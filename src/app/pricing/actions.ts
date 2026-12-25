@@ -28,7 +28,6 @@ export async function requestActivationAction(
     telegram_username: parsed.data.telegramUsername,
     phone: parsed.data.phone,
     notes: parsed.data.notes ?? null,
-    status: "pending",
   });
 
   if (error) return { ok: false, error: error.message };

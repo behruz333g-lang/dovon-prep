@@ -10,8 +10,8 @@ import {
   type OptionKey,
 } from "@/lib/questions";
 import type { PersistedModuleProgress } from "@/lib/stores/exam-store";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/types/database";
 
 const MODULE_LABELS: Record<string, string> = {
   rw_m1: "Section 1, Module 1: Reading and Writing",
@@ -51,27 +51,19 @@ export default async function MockAttemptPage({
   }
 
   if (attempt.status === "completed") {
-    // Ownership verified above; use service role to fetch explanations & answer keys
-    const admin = createAdminClient();
-    const [{ data: answers }, { data: allQuestions }] = await Promise.all([
-      admin
-        .from("user_answers")
-        .select("*")
-        .eq("mock_attempt_id", attempt.id)
-        .eq("user_id", user.id),
-      admin
-        .from("questions")
-        .select("*")
-        .in("id", [
-          ...exam.rw_m1_ids,
-          ...(attempt.rw_route === "hard" ? exam.rw_m2_hard_ids : exam.rw_m2_easy_ids),
-          ...exam.math_m1_ids,
-          ...(attempt.math_route === "hard" ? exam.math_m2_hard_ids : exam.math_m2_easy_ids),
-        ]),
-    ]);
+    // Ownership and completed status verified both above and inside get_completed_mock_review RPC.
+    const { data: reviewData } = await supabase.rpc("get_completed_mock_review", {
+      p_attempt_id: attempt.id,
+    });
+    const parsed = (reviewData as unknown as {
+      answers?: Tables<"user_answers">[];
+      questions?: Tables<"questions">[];
+    } | null) ?? {};
+    const answers = parsed.answers ?? [];
+    const allQuestions = parsed.questions ?? [];
 
-    const answerByQ = new Map((answers ?? []).map((a) => [a.question_id, a]));
-    const qById = new Map((allQuestions ?? []).map((q) => [q.id, normalizeFullQuestion(q)]));
+    const answerByQ = new Map(answers.map((a) => [a.question_id, a]));
+    const qById = new Map(allQuestions.map((q) => [q.id, normalizeFullQuestion(q)]));
 
     const orderedIds = [
       ...exam.rw_m1_ids,

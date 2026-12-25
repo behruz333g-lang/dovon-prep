@@ -131,34 +131,100 @@ export function LessonsClient({
                 </div>
               </CardHeader>
               <CardContent className="pt-6">
-                <article className="space-y-4 text-sm leading-relaxed">
-                  {activeLesson.content_markdown.split("\n\n").map((block, idx) => {
-                    if (block.startsWith("### ")) {
-                      return (
-                        <h3 key={idx} className="pt-2 text-lg font-semibold">
-                          <MathText text={block.slice(4)} />
-                        </h3>
-                      );
-                    }
-                    if (block.startsWith("## ")) {
-                      return (
-                        <h2 key={idx} className="pt-2 text-xl font-semibold">
-                          <MathText text={block.slice(3)} />
-                        </h2>
-                      );
-                    }
-                    return (
-                      <p key={idx} className="text-foreground/90">
-                        <MathText text={block} />
-                      </p>
-                    );
-                  })}
-                </article>
+                <LessonMarkdown content={activeLesson.content_markdown} />
               </CardContent>
             </Card>
           )}
         </div>
       )}
     </div>
+  );
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-foreground">
+          <MathText text={tok.slice(2, -2)} />
+        </strong>
+      );
+    }
+    if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
+      return (
+        <em key={i} className="italic">
+          <MathText text={tok.slice(1, -1)} />
+        </em>
+      );
+    }
+    return <MathText key={i} text={tok} />;
+  });
+}
+
+function LessonMarkdown({ content }: { content: string }) {
+  const blocks = content.split(/\n{2,}/);
+  return (
+    <article className="space-y-4 text-sm leading-relaxed">
+      {blocks.map((rawBlock, idx) => {
+        const block = rawBlock.trim();
+        if (!block) return null;
+        if (block === "---" || block === "***") {
+          return <hr key={idx} className="border-border/80" />;
+        }
+        if (block.startsWith("### ")) {
+          return (
+            <h3 key={idx} className="pt-2 text-lg font-semibold">
+              {renderInlineMarkdown(block.slice(4))}
+            </h3>
+          );
+        }
+        if (block.startsWith("## ")) {
+          return (
+            <h2 key={idx} className="pt-2 text-xl font-semibold">
+              {renderInlineMarkdown(block.slice(3))}
+            </h2>
+          );
+        }
+        if (block.startsWith("> ")) {
+          const quoteText = block
+            .split("\n")
+            .map((line) => line.replace(/^>\s?/, ""))
+            .join("\n");
+          return (
+            <blockquote
+              key={idx}
+              className="rounded-r-lg border-l-4 border-primary/50 bg-muted/50 px-4 py-2.5 text-foreground/90 italic"
+            >
+              {renderInlineMarkdown(quoteText)}
+            </blockquote>
+          );
+        }
+        const lines = block.split("\n");
+        if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
+          return (
+            <ul key={idx} className="list-disc space-y-1.5 pl-5 text-foreground/90">
+              {lines.map((l, li) => (
+                <li key={li}>{renderInlineMarkdown(l.trim().replace(/^[-*]\s+/, ""))}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (lines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
+          return (
+            <ol key={idx} className="list-decimal space-y-1.5 pl-5 text-foreground/90">
+              {lines.map((l, li) => (
+                <li key={li}>{renderInlineMarkdown(l.trim().replace(/^\d+\.\s+/, ""))}</li>
+              ))}
+            </ol>
+          );
+        }
+        return (
+          <p key={idx} className="text-foreground/90">
+            {renderInlineMarkdown(block)}
+          </p>
+        );
+      })}
+    </article>
   );
 }

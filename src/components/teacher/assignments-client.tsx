@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Calendar, Plus, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { createAssignmentAction, deleteAssignmentAction } from "@/app/teacher/actions";
+import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -248,9 +249,9 @@ export function AssignmentsClient({
                           {q.difficulty}
                         </Badge>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                        {q.question_text}
-                      </p>
+                      <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                        <MathText text={q.question_text} />
+                      </div>
                     </div>
                   </label>
                 );

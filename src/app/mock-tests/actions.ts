@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { OptionKey } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/types/database";
+import type { Json, TablesInsert } from "@/types/database";
 
 export async function startMockAttemptAction(
   mockExamId: string,
@@ -54,36 +54,75 @@ export async function saveMockProgressAction(
   });
 }
 
-export async function submitModuleAnswersAction(
-  attemptId: string,
-  answers: {
-    questionId: string;
-    selectedOption: OptionKey | null;
-    timeSpentSec: number;
-    notes: string;
-  }[],
+type ScopedAnswerInput = {
+  questionId: string;
+  selectedOption: OptionKey | null;
+  timeSpentSec: number;
+  notes: string;
+};
+
+async function insertMissingScopedAnswers(
+  userId: string,
+  scopeColumn: "mock_attempt_id" | "assignment_id",
+  scopeId: string,
+  answers: ScopedAnswerInput[],
 ): Promise<{ ok: boolean; error?: string }> {
-  const { user } = await requireOnboardedUser(["student"]);
+  if (answers.length === 0) return { ok: true };
   const supabase = await createClient();
 
-  const rows = answers.map((a) => ({
-    user_id: user.id,
-    question_id: a.questionId,
-    mock_attempt_id: attemptId,
-    selected_option: a.selectedOption,
-    time_spent_sec: Math.min(86400, Math.max(0, Math.round(a.timeSpentSec))),
-    notes: a.notes.slice(0, 10000),
-  }));
+  const { data: existingRows, error: existingErr } = await supabase
+    .from("user_answers")
+    .select("question_id")
+    .eq("user_id", userId)
+    .eq(scopeColumn, scopeId);
 
-  const { error } = await supabase.from("user_answers").upsert(rows, {
-    onConflict: "user_id,mock_attempt_id,question_id",
-    ignoreDuplicates: true,
-  });
-
-  if (error) {
-    return { ok: false, error: error.message };
+  if (existingErr) {
+    return { ok: false, error: existingErr.message };
   }
-  return { ok: true };
+
+  const existingIds = new Set((existingRows ?? []).map((r) => r.question_id));
+  const missingRows: TablesInsert<"user_answers">[] = answers
+    .filter((a) => !existingIds.has(a.questionId))
+    .map((a) => ({
+      user_id: userId,
+      question_id: a.questionId,
+      ...(scopeColumn === "mock_attempt_id"
+        ? { mock_attempt_id: scopeId }
+        : { assignment_id: scopeId }),
+      selected_option: a.selectedOption,
+      time_spent_sec: Math.min(86400, Math.max(0, Math.round(a.timeSpentSec))),
+      notes: a.notes.slice(0, 10000),
+    }));
+
+  if (missingRows.length === 0) {
+    return { ok: true };
+  }
+
+  const { error: insertErr } = await supabase.from("user_answers").insert(missingRows);
+  if (!insertErr) {
+    return { ok: true };
+  }
+
+  // Handle rare concurrent double-submit race by inserting rows individually and ignoring 23505 unique conflicts.
+  if (insertErr.code === "23505") {
+    for (const row of missingRows) {
+      const { error: singleErr } = await supabase.from("user_answers").insert(row);
+      if (singleErr && singleErr.code !== "23505") {
+        return { ok: false, error: singleErr.message };
+      }
+    }
+    return { ok: true };
+  }
+
+  return { ok: false, error: insertErr.message };
+}
+
+export async function submitModuleAnswersAction(
+  attemptId: string,
+  answers: ScopedAnswerInput[],
+): Promise<{ ok: boolean; error?: string }> {
+  const { user } = await requireOnboardedUser(["student"]);
+  return insertMissingScopedAnswers(user.id, "mock_attempt_id", attemptId, answers);
 }
 
 export async function advanceMockModuleAction(
@@ -108,34 +147,15 @@ export async function advanceMockModuleAction(
 
 export async function submitAssignmentAnswersAction(
   assignmentId: string,
-  answers: {
-    questionId: string;
-    selectedOption: OptionKey | null;
-    timeSpentSec: number;
-    notes: string;
-  }[],
+  answers: ScopedAnswerInput[],
 ): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["student"]);
-  const supabase = await createClient();
-
-  const rows = answers.map((a) => ({
-    user_id: user.id,
-    question_id: a.questionId,
-    assignment_id: assignmentId,
-    selected_option: a.selectedOption,
-    time_spent_sec: Math.min(86400, Math.max(0, Math.round(a.timeSpentSec))),
-    notes: a.notes.slice(0, 10000),
-  }));
-
-  const { error: insertError } = await supabase.from("user_answers").upsert(rows, {
-    onConflict: "user_id,assignment_id,question_id",
-    ignoreDuplicates: true,
-  });
-
-  if (insertError) {
-    return { ok: false, error: insertError.message };
+  const inserted = await insertMissingScopedAnswers(user.id, "assignment_id", assignmentId, answers);
+  if (!inserted.ok) {
+    return inserted;
   }
 
+  const supabase = await createClient();
   const { error: submitError } = await supabase.rpc("submit_assignment", {
     p_assignment_id: assignmentId,
   });

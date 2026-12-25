@@ -1018,6 +1018,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_class_question_keys: {
+        Args: { p_class_id: string; p_question_ids: string[] }
+        Returns: Database["public"]["Tables"]["questions"]["Row"][]
+      }
+      get_completed_mock_review: {
+        Args: { p_attempt_id: string }
+        Returns: Json
+      }
       join_class_by_code: { Args: { p_code: string }; Returns: string }
       join_live_by_pin: {
         Args: { p_nickname: string; p_pin: string }
@@ -1050,6 +1058,14 @@ export type Database = {
       }
       submit_live_answer: {
         Args: { p_selected_option: string; p_session_id: string }
+        Returns: Json
+      }
+      submit_practice_answer: {
+        Args: {
+          p_question_id: string
+          p_selected_option: string
+          p_time_spent_sec?: number
+        }
         Returns: Json
       }
     }

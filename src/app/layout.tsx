@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="min-h-dvh">
         <I18nProvider locale={locale}>
           <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-          <Toaster position="top-center" richColors closeButton />
+          <Toaster position="top-right" offset={72} richColors closeButton />
         </I18nProvider>
       </body>
     </html>

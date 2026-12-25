@@ -12,7 +12,6 @@ import {
   normalizeSafeQuestion,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function TeacherClassDetailPage({
@@ -146,10 +145,12 @@ export default async function TeacherClassDetailPage({
   }
 
   const missedQuestionIds = Array.from(missAgg.keys());
-  const admin = createAdminClient();
   const { data: fullMissedQuestions } =
     missedQuestionIds.length > 0
-      ? await admin.from("questions").select("*").in("id", missedQuestionIds)
+      ? await supabase.rpc("get_class_question_keys", {
+          p_class_id: classId,
+          p_question_ids: missedQuestionIds,
+        })
       : { data: [] };
 
   const missedStats: MissedQuestionStat[] = (fullMissedQuestions ?? [])

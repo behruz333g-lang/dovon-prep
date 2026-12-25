@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { OptionKey } from "@/lib/questions";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export async function submitPracticeAnswerAction(input: {
@@ -14,39 +13,27 @@ export async function submitPracticeAnswerAction(input: {
   | { ok: true; isCorrect: boolean; correctOption: OptionKey; explanation: string }
   | { ok: false; error: string }
 > {
-  const { user } = await requireOnboardedUser(["student"]);
+  await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const { data: inserted, error } = await supabase
-    .from("user_answers")
-    .insert({
-      user_id: user.id,
-      question_id: input.questionId,
-      selected_option: input.selectedOption,
-      time_spent_sec: Math.min(86400, Math.max(0, Math.round(input.timeSpentSec))),
-    })
-    .select("is_correct")
-    .single();
+  const { data, error } = await supabase.rpc("submit_practice_answer", {
+    p_question_id: input.questionId,
+    p_selected_option: input.selectedOption,
+    p_time_spent_sec: Math.min(86400, Math.max(0, Math.round(input.timeSpentSec))),
+  });
 
-  if (error || !inserted) {
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
     return { ok: false, error: error?.message ?? "Could not submit answer" };
   }
 
-  // User already answered this question; use service role to read explanation & answer key
-  const admin = createAdminClient();
-  const { data: q } = await admin
-    .from("questions")
-    .select("correct_option,explanation")
-    .eq("id", input.questionId)
-    .single();
-
-  const correct =
-    q?.correct_option === "A" ||
-    q?.correct_option === "B" ||
-    q?.correct_option === "C" ||
-    q?.correct_option === "D"
-      ? q.correct_option
-      : "A";
+  const payload = data as {
+    is_correct?: unknown;
+    correct_option?: unknown;
+    explanation?: unknown;
+  };
+  const opt = payload.correct_option;
+  const correct: OptionKey =
+    opt === "A" || opt === "B" || opt === "C" || opt === "D" ? opt : "A";
 
   revalidatePath("/dashboard");
   revalidatePath("/practice");
@@ -54,9 +41,9 @@ export async function submitPracticeAnswerAction(input: {
 
   return {
     ok: true,
-    isCorrect: inserted.is_correct,
+    isCorrect: Boolean(payload.is_correct),
     correctOption: correct,
-    explanation: q?.explanation ?? "",
+    explanation: typeof payload.explanation === "string" ? payload.explanation : "",
   };
 }
 
@@ -69,7 +56,7 @@ export async function toggleMistakeMasteredAction(
 
   const { error } = await supabase
     .from("mistake_bank")
-    .update({ is_mastered: isMastered, updated_at: new Date().toISOString() })
+    .update({ is_mastered: isMastered })
     .eq("id", mistakeId)
     .eq("user_id", user.id);
 

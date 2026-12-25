@@ -137,7 +137,7 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
                       <Button
                         variant={item.is_mastered ? "outline" : "default"}
                         size="sm"
-                        onClick={() => handleToggleMastered(item.id, !item.is_mastered)}
+                        onClick={() => void handleToggleMastered(item.id, !item.is_mastered)}
                         className="gap-1.5"
                       >
                         <Sparkles className="size-3.5" />

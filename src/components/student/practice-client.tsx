@@ -218,9 +218,9 @@ export function PracticeClient({ initialQuestions }: { initialQuestions: Practic
                     </div>
                   </div>
                   <p className="mt-1 truncate text-xs font-medium">{q.domain}</p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                    {q.question_text}
-                  </p>
+                  <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    <MathText text={q.question_text} />
+                  </div>
                 </button>
               ))}
             </div>
