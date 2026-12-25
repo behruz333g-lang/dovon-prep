@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { PDFParse } from "pdf-parse";
+import { getSessionContext } from "@/lib/auth/session";
+
+export const runtime = "nodejs";
+
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+
+export async function POST(request: Request) {
+  try {
+    const ctx = await getSessionContext();
+    if (!ctx || !ctx.profile?.role || (ctx.profile.role !== "teacher" && ctx.profile.role !== "admin")) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
+
+    const formData = await request.formData();
+    const file = formData.get("file");
+    if (!(file instanceof File)) {
+      return NextResponse.json({ ok: false, error: "No PDF file provided" }, { status: 400 });
+    }
+
+    if (file.size === 0 || file.size > MAX_PDF_BYTES) {
+      return NextResponse.json(
+        { ok: false, error: "PDF file must be between 1 byte and 10 MB." },
+        { status: 400 },
+      );
+    }
+
+    const buffer = new Uint8Array(await file.arrayBuffer());
+    const parser = new PDFParse({ data: buffer });
+    try {
+      const result = await parser.getText();
+      return NextResponse.json({ ok: true, text: result.text ?? "" });
+    } finally {
+      await parser.destroy();
+    }
+  } catch (err) {
+    console.error("[extract-pdf] Failed to parse PDF:", err);
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : "Could not read PDF text." },
+      { status: 500 },
+    );
+  }
+}

@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireOnboardedUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+
+const updateSubscriptionSchema = z.object({
+  teacherId: z.string().uuid(),
+  planName: z.enum(["trial", "starter", "pro", "center", "markaz"]),
+  maxStudents: z.number().int().min(1).max(100000),
+  status: z.enum(["active", "expired", "cancelled"]),
+  expiresAt: z.string().min(1),
+  requestId: z.string().uuid().optional(),
+});
+
+export async function updateTeacherSubscriptionAction(
+  input: z.infer<typeof updateSubscriptionSchema>,
+): Promise<{ ok: boolean; error?: string }> {
+  const parsed = updateSubscriptionSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid subscription update" };
+  }
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+
+  const { error: subErr } = await supabase
+    .from("subscriptions")
+    .upsert(
+      {
+        teacher_id: parsed.data.teacherId,
+        plan_name: parsed.data.planName,
+        max_students: parsed.data.maxStudents,
+        status: parsed.data.status,
+        expires_at: new Date(parsed.data.expiresAt).toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "teacher_id" },
+    );
+
+  if (subErr) return { ok: false, error: subErr.message };
+
+  if (parsed.data.requestId) {
+    await supabase
+      .from("subscription_requests")
+      .update({ status: "approved" })
+      .eq("id", parsed.data.requestId);
+  }
+
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+export async function rejectSubscriptionRequestAction(
+  requestId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("subscription_requests")
+    .update({ status: "rejected" })
+    .eq("id", requestId);
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
+  return { ok: true };
+}

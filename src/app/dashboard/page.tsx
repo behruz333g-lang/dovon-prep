@@ -1,0 +1,295 @@
+import Link from "next/link";
+import { ArrowRight, ClipboardList, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
+import { PortalShell } from "@/components/portal/portal-shell";
+import {
+  DashboardCharts,
+  type DomainAccuracyPoint,
+  type ScoreTrendPoint,
+} from "@/components/student/dashboard-charts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { requireOnboardedUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function StudentDashboardPage() {
+  const { user, profile } = await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+
+  const [
+    { data: attempts },
+    { data: answers },
+    { data: memberships },
+    { data: submissions },
+    { count: mistakeCount },
+    { count: savedWordCount },
+  ] = await Promise.all([
+    supabase
+      .from("mock_attempts")
+      .select("id,rw_score,math_score,total_score,completed_at,status,mock_exams(title)")
+      .eq("user_id", user.id)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: true }),
+    supabase
+      .from("user_answers")
+      .select("is_correct, questions(domain)")
+      .eq("user_id", user.id),
+    supabase.from("class_members").select("class_id").eq("student_id", user.id),
+    supabase
+      .from("assignment_submissions")
+      .select("assignment_id,status")
+      .eq("student_id", user.id),
+    supabase
+      .from("mistake_bank")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("is_mastered", false),
+    supabase
+      .from("saved_words")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id),
+  ]);
+
+  const classIds = (memberships ?? []).map((m) => m.class_id);
+  const { data: assignments } =
+    classIds.length > 0
+      ? await supabase
+          .from("assignments")
+          .select("id,title,deadline,question_ids,classes(name)")
+          .in("class_id", classIds)
+          .order("deadline", { ascending: true, nullsFirst: false })
+      : { data: [] };
+
+  const completedAssignmentIds = new Set(
+    (submissions ?? []).filter((s) => s.status === "completed").map((s) => s.assignment_id),
+  );
+  const activeHomework = (assignments ?? []).filter((a) => !completedAssignmentIds.has(a.id));
+
+  const latestAttempt = attempts && attempts.length > 0 ? attempts[attempts.length - 1] : null;
+  const currentScore = latestAttempt?.total_score ?? null;
+  const targetScore = profile.target_score ?? 1400;
+  const targetProgress =
+    currentScore !== null
+      ? Math.min(100, Math.max(0, Math.round(((currentScore - 400) / (targetScore - 400)) * 100)))
+      : 0;
+
+  const scoreTrend: ScoreTrendPoint[] = (attempts ?? []).map((a, idx) => ({
+    label: a.completed_at
+      ? new Date(a.completed_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+      : `Test ${idx + 1}`,
+    total: a.total_score ?? 400,
+    rw: a.rw_score ?? 200,
+    math: a.math_score ?? 200,
+  }));
+
+  const domainMap = new Map<string, { correct: number; total: number }>();
+  for (const row of answers ?? []) {
+    const domain = (row.questions as { domain?: string } | null)?.domain;
+    if (!domain) continue;
+    const prev = domainMap.get(domain) ?? { correct: 0, total: 0 };
+    domainMap.set(domain, {
+      correct: prev.correct + (row.is_correct ? 1 : 0),
+      total: prev.total + 1,
+    });
+  }
+  const domainAccuracy: DomainAccuracyPoint[] = Array.from(domainMap.entries()).map(
+    ([domain, stats]) => ({
+      domain,
+      accuracy: Math.round((stats.correct / stats.total) * 100),
+      total: stats.total,
+    }),
+  );
+
+  return (
+    <PortalShell profile={profile}>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Welcome back, {profile.full_name || profile.username}
+            </h1>
+            <p className="mt-1 text-muted-foreground">
+              Track your digital test score, active class homework, and daily study streak.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/practice">Practice Questions</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/mock-tests">Launch Digital Test</Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* KPI Cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5">
+                <Target className="size-4 text-primary" />
+                Target Score
+              </CardDescription>
+              <CardTitle className="font-mono text-2xl">
+                {currentScore ?? "—"} <span className="text-sm font-normal text-muted-foreground">/ {targetScore}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Progress value={targetProgress} className="h-2" />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5">
+                <Flame className="size-4 text-summit" />
+                Study Streak
+              </CardDescription>
+              <CardTitle className="font-mono text-2xl">{profile.streak_days} days</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Keep answering daily to extend your streak.
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5">
+                <Sparkles className="size-4 text-summit" />
+                Total XP
+              </CardDescription>
+              <CardTitle className="font-mono text-2xl">{profile.xp}</CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              +10 XP for each newly solved question.
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-1.5">
+                <TrendingUp className="size-4 text-primary" />
+                Mistakes & Vocabulary
+              </CardDescription>
+              <CardTitle className="font-mono text-2xl">
+                {mistakeCount ?? 0}{" "}
+                <span className="text-sm font-normal text-muted-foreground">
+                  to review · {savedWordCount ?? 0} words
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex gap-3 text-xs">
+              <Link href="/mistake-bank" className="font-medium text-primary hover:underline">
+                Mistake Bank →
+              </Link>
+              <Link href="/saved-words" className="font-medium text-primary hover:underline">
+                Flashcards →
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+
+        <DashboardCharts scoreTrend={scoreTrend} domainAccuracy={domainAccuracy} />
+
+        {/* Active Homework & Recent Mock Scores */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-lg">Active Homework</CardTitle>
+                <CardDescription>Assignments from your enrolled classes</CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/classes">All Classes</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {activeHomework.length === 0 ? (
+                <p className="py-4 text-sm text-muted-foreground">
+                  No pending homework. Join a class with your tutor&apos;s code on the Classes page.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {activeHomework.slice(0, 5).map((hw) => {
+                    const clsName = (hw.classes as { name?: string } | null)?.name ?? "Class";
+                    return (
+                      <div
+                        key={hw.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border bg-background p-3.5"
+                      >
+                        <div className="flex items-center gap-3">
+                          <ClipboardList className="size-4 shrink-0 text-primary" />
+                          <div>
+                            <p className="text-sm font-medium">{hw.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {clsName} · {hw.question_ids.length} Qs
+                              {hw.deadline ? ` · Due ${new Date(hw.deadline).toLocaleDateString()}` : ""}
+                            </p>
+                          </div>
+                        </div>
+                        <Button size="xs" asChild>
+                          <Link href={`/classes?assignment=${hw.id}`}>Start</Link>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-lg">Recent Digital Tests</CardTitle>
+                <CardDescription>Your latest adaptive test results</CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/mock-tests">View All</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {(attempts ?? []).length === 0 ? (
+                <p className="py-4 text-sm text-muted-foreground">
+                  No completed digital tests yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {[...(attempts ?? [])]
+                    .reverse()
+                    .slice(0, 5)
+                    .map((a) => {
+                      const title =
+                        (a.mock_exams as { title?: string } | null)?.title ?? "Digital Test";
+                      return (
+                        <div
+                          key={a.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border bg-background p-3.5"
+                        >
+                          <div>
+                            <p className="text-sm font-medium">{title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              R&W {a.rw_score} · Math {a.math_score}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge className="font-mono">{a.total_score}</Badge>
+                            <Button variant="ghost" size="icon-xs" asChild>
+                              <Link href={`/mock-tests/${a.id}`}>
+                                <ArrowRight className="size-4" />
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </PortalShell>
+  );
+}

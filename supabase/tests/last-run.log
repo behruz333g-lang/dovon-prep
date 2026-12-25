@@ -1,0 +1,238 @@
+ok 1 - create student Auth user
+ok 2 - sign in student
+ok 3 - create student2 Auth user
+ok 4 - sign in student2
+ok 5 - create student3 Auth user
+ok 6 - sign in student3
+ok 7 - create teacher Auth user
+ok 8 - sign in teacher
+ok 9 - create teacher2 Auth user
+ok 10 - sign in teacher2
+ok 11 - create admin Auth user
+ok 12 - sign in admin
+ok 13 - create newbie Auth user
+ok 14 - sign in newbie
+ok 15 - signup metadata cannot raise role or XP
+ok 16 - student completes onboarding
+ok 17 - student2 completes onboarding
+ok 18 - student3 completes onboarding
+ok 19 - teacher completes onboarding
+ok 20 - teacher2 completes onboarding
+ok 21 - onboarding cannot request admin
+ok 22 - onboarding is one-time
+ok 23 - teacher can read own subscription
+ok 24 - trial is exactly 10 seats and 7 days
+ok 25 - anon cannot onboard
+ok 26 - anon can read public profile fields
+ok 27 - own editable profile
+ok 28 - other profile update returns no rows
+ok 29 - another profile cannot be changed
+ok 30 - cannot self-edit role
+ok 31 - cannot self-edit xp
+ok 32 - cannot self-edit streak_days
+ok 33 - cannot self-edit last_active_date
+ok 34 - teacher cannot upgrade subscription
+ok 35 - student cannot create subscription
+ok 36 - teacher2 query subscription
+ok 37 - other teacher subscription private
+ok 38 - admin sets seat limit
+ok 39 - teacher requests paid plan
+ok 40 - teacher cannot approve request
+ok 41 - admin approves request
+ok 42 - teacher2 request read
+ok 43 - another teacher cannot read request
+ok 44 - admin creates question q
+ok 45 - admin creates question q2
+ok 46 - admin creates question q3
+ok 47 - admin creates question q4
+ok 48 - admin creates question q5
+ok 49 - admin creates question q6
+ok 50 - authenticated reads safe question fields
+ok 51 - anon cannot read questions
+ok 52 - student cannot read answer key
+ok 53 - student2 cannot read answer key
+ok 54 - teacher cannot read answer key
+ok 55 - teacher2 cannot read answer key
+ok 56 - admin cannot read answer key
+ok 57 - select star cannot leak keys
+ok 58 - student cannot write content
+ok 59 - admin creates lessons
+ok 60 - student reads lessons
+ok 61 - anon cannot read lessons
+ok 62 - teacher write lessons
+ok 63 - teacher cannot modify lessons
+ok 64 - admin creates articles
+ok 65 - student reads articles
+ok 66 - anon cannot read articles
+ok 67 - teacher write articles
+ok 68 - teacher cannot modify articles
+ok 69 - teacher creates class
+ok 70 - teacher creates class2
+ok 71 - teacher creates otherclass
+ok 72 - student2 class read
+ok 73 - unrelated student cannot discover class code
+ok 74 - student cannot create class
+ok 75 - teacher cannot impersonate class owner
+ok 76 - other teacher class update
+ok 77 - teacher2 cannot update class
+ok 78 - raw member inserts cannot bypass seats
+ok 79 - anon cannot join class
+ok 80 - teacher cannot join as student
+ok 81 - simultaneous joins cannot exceed the last seat
+ok 82 - exactly one distinct seat after race
+ok 83 - existing student can join second class at cap
+ok 84 - same class join is idempotent
+ok 85 - enrolled student can read class
+ok 86 - members query has no RLS recursion
+ok 87 - teacher2 roster read
+ok 88 - unrelated teacher cannot read roster
+ok 89 - admin increases seats
+ok 90 - loser joins after capacity increase
+ok 91 - admin expires subscription
+ok 92 - expired subscription blocks join
+ok 93 - admin reactivates subscription
+ok 94 - teacher creates assignment
+ok 95 - teacher cannot assign another teacher class
+ok 96 - enrolled student reads assignment
+ok 97 - teacher2 assignment read
+ok 98 - unrelated teacher cannot read assignment
+ok 99 - nonmember cannot answer assignment
+ok 100 - cannot impersonate answer owner
+ok 101 - teacher cannot submit student answers
+ok 102 - student submits wrong answer with forged correctness
+ok 103 - database overwrites forged is_correct
+ok 104 - wrong answer auto creates mistake
+ok 105 - mistake starts unmastered with one miss
+ok 106 - student marks mistake mastered
+ok 107 - second wrong answer
+ok 108 - mistake updated on retry
+ok 109 - repeat miss increments count and clears mastery
+ok 110 - student cannot forge miss count
+ok 111 - correct answer awarded XP
+ok 112 - correct answer retry
+ok 113 - XP awarded once and streak is Tashkent day
+ok 114 - other student answers read
+ok 115 - another student cannot read answers
+ok 116 - teacher answers read
+ok 117 - teacher reads enrolled student answers
+ok 118 - other teacher answers read
+ok 119 - another teacher cannot read answers
+ok 120 - answer correctness cannot be edited
+ok 121 - answer assignment q
+ok 122 - answer assignment q2
+ok 123 - database scores assignment
+ok 124 - assignment score uses authoritative answers
+ok 125 - completed answers cannot be resubmitted
+ok 126 - student cannot forge submission score
+ok 127 - teacher submissions
+ok 128 - teacher reads own assignment results
+ok 129 - other teacher submissions
+ok 130 - other teacher cannot read assignment results
+ok 131 - admin creates adaptive mock
+ok 132 - anon cannot read mock catalog
+ok 133 - student starts adaptive mock
+ok 134 - student cannot create scored mock attempt
+ok 135 - other student cannot advance attempt
+ok 136 - cannot skip incomplete timed module
+ok 137 - cannot answer wrong-route question
+ok 138 - save mock UI-only progress
+ok 139 - another student cannot save progress
+ok 140 - answer mock q
+ok 141 - advance mock after q
+ok 142 - answer mock q4
+ok 143 - advance mock after q4
+ok 144 - answer mock q2
+ok 145 - advance mock after q2
+ok 146 - answer mock q6
+ok 147 - advance mock after q6
+ok 148 - adaptive routes and 1600 scoring are authoritative
+ok 149 - student attempt privacy
+ok 150 - another student cannot read mock attempts
+ok 151 - teacher mock read
+ok 152 - teacher can read enrolled mock attempt
+ok 153 - teacher2 mock read
+ok 154 - unrelated teacher cannot read mock attempt
+ok 155 - student owns saved_words
+ok 156 - isolation read saved_words
+ok 157 - other student cannot read saved_words
+ok 158 - teacher privacy saved_words
+ok 159 - teacher cannot read private saved_words
+ok 160 - cannot forge owner in saved_words
+ok 161 - student owns lesson_progress
+ok 162 - isolation read lesson_progress
+ok 163 - other student cannot read lesson_progress
+ok 164 - teacher privacy lesson_progress
+ok 165 - teacher cannot read private lesson_progress
+ok 166 - cannot forge owner in lesson_progress
+ok 167 - student owns article_annotations
+ok 168 - isolation read article_annotations
+ok 169 - other student cannot read article_annotations
+ok 170 - teacher privacy article_annotations
+ok 171 - teacher cannot read private article_annotations
+ok 172 - cannot forge owner in article_annotations
+ok 173 - student sends group message
+ok 174 - teacher sends direct message
+ok 175 - DM participant read
+ok 176 - student2 reads own DM
+ok 177 - DM participant read
+ok 178 - teacher reads own DM
+ok 179 - student cannot read someone else's DM
+ok 180 - teacher2 cannot read someone else's DM
+ok 181 - admin cannot read someone else's DM
+ok 182 - anon cannot read someone else's DM
+ok 183 - group message read
+ok 184 - classmate can read group message
+ok 185 - outsider cannot send class message
+ok 186 - cannot forge chat sender
+ok 187 - student-to-student DMs disallowed
+ok 188 - owner uploads avatar
+ok 189 - other user cannot overwrite avatar
+ok 190 - avatar is public
+ok 191 - teacher uploads chat image group
+ok 192 - recipient can read chat image
+ok 193 - nonmember cannot read chat image
+ok 194 - anon cannot read chat image
+ok 195 - teacher uploads chat image 3581fd45-3919-44db-a736-f2788352ac6b
+ok 196 - recipient can read chat image
+ok 197 - nonmember cannot read chat image
+ok 198 - anon cannot read chat image
+ok 199 - classmate cannot read DM image
+ok 200 - classmate reads group image
+ok 201 - cannot forge chat image sender
+ok 202 - delete fixture avatar
+ok 203 - delete fixture chat images
+ok 204 - host creates live battle
+ok 205 - outsider cannot join private battle
+ok 206 - enrolled player joins live
+ok 207 - enrolled player joins live
+ok 208 - cannot submit live answer in lobby
+ok 209 - host starts question
+ok 210 - student locks live answer
+ok 211 - live submit does not disclose correctness
+ok 212 - duplicate live answer blocked
+ok 213 - student cannot read live answers
+ok 214 - score delta cannot leak unrevealed correctness
+ok 215 - results hidden before reveal
+ok 216 - student cannot forge live score
+ok 217 - student live update
+ok 218 - student cannot advance battle
+ok 219 - host reveals answers
+ok 220 - revealed results available to participants
+ok 221 - live scoring/distribution is authoritative
+ok 222 - nonparticipant cannot read live results
+ok realtime 1 - student2: can join live-battle:540689
+ok realtime 2 - student: cannot join class:9ae523e2-9758-47ff-a288-6520c40afd2a:dm:daf45269-1ddb-4ab8-b5df-f8a4eb4b79ee:3581fd45-3919-44db-a736-f2788352ac6b
+ok realtime 3 - teacher: can join class:9ae523e2-9758-47ff-a288-6520c40afd2a
+ok realtime 4 - teacher2: cannot join live-battle:540689
+ok realtime 5 - student2: can join class:9ae523e2-9758-47ff-a288-6520c40afd2a:dm:daf45269-1ddb-4ab8-b5df-f8a4eb4b79ee:3581fd45-3919-44db-a736-f2788352ac6b
+ok realtime 6 - teacher2: cannot join class:9ae523e2-9758-47ff-a288-6520c40afd2a
+ok realtime 7 - student2: can join class:9ae523e2-9758-47ff-a288-6520c40afd2a
+ok realtime 8 - student3: cannot join class:9ae523e2-9758-47ff-a288-6520c40afd2a
+PASS: 8 private Realtime channel checks
+ok 223 - Realtime private channel authorization tests passed
+ok 224 - guest starts anonymous Auth
+ok 225 - teacher creates public battle
+ok 226 - guest joins battle without signup
+ok 227 - RLS enabled on every application table
+ok 228 - all security definer functions pin search_path
+PASS: 228 authorization and integrity checks

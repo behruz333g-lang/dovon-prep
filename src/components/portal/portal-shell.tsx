@@ -1,0 +1,240 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  BookOpen,
+  ClipboardList,
+  FileText,
+  FileUp,
+  Flame,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Presentation,
+  Radio,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Users,
+  AlertTriangle,
+  BookmarkCheck,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Logo } from "@/components/brand/logo";
+import { LocaleToggle } from "@/components/locale-toggle";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+export interface PortalProfileSummary {
+  id: string;
+  full_name: string;
+  username: string | null;
+  role: string | null;
+  avatar_url: string | null;
+  xp: number;
+  streak_days: number;
+}
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  matchExact?: boolean;
+}
+
+export function PortalShell({
+  profile,
+  children,
+}: {
+  profile: PortalProfileSummary;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { t } = useI18n();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  const navItems: NavItem[] = React.useMemo(() => {
+    if (profile.role === "teacher") {
+      return [
+        { href: "/teacher", label: t.portal.nav.teacherOverview, icon: LayoutDashboard, matchExact: true },
+        { href: "/teacher/classes", label: t.portal.nav.teacherClasses, icon: Users },
+        { href: "/teacher/assignments", label: t.portal.nav.teacherAssignments, icon: ClipboardList },
+        { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
+        { href: "/teacher/live", label: t.portal.nav.teacherLive, icon: Radio },
+        { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
+      ];
+    }
+    if (profile.role === "admin") {
+      return [
+        { href: "/admin", label: t.portal.nav.adminPanel, icon: ShieldCheck, matchExact: true },
+        { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
+        { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
+      ];
+    }
+    return [
+      { href: "/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true },
+      { href: "/practice", label: t.portal.nav.practice, icon: BookOpen },
+      { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation },
+      { href: "/mistake-bank", label: t.portal.nav.mistakeBank, icon: AlertTriangle },
+      { href: "/saved-words", label: t.portal.nav.savedWords, icon: BookmarkCheck },
+      { href: "/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
+      { href: "/articles", label: t.portal.nav.articles, icon: FileText },
+      { href: "/classes", label: t.portal.nav.classes, icon: Users },
+      { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
+    ];
+  }, [profile.role, t]);
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    toast.success(t.auth.signedOut);
+    router.push("/login");
+    router.refresh();
+  }
+
+  const initials = (profile.full_name || profile.username || "U")
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const isActive = (item: NavItem) => {
+    if (item.matchExact) return pathname === item.href;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col gap-4 p-4">
+      <div className="flex items-center justify-between px-1">
+        <Link href={profile.role === "teacher" ? "/teacher" : profile.role === "admin" ? "/admin" : "/dashboard"}>
+          <Logo />
+        </Link>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-label={t.portal.common.close}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+
+      {profile.role === "student" && (
+        <div className="flex items-center justify-between rounded-xl border bg-background px-3 py-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <Flame className="size-4 text-summit" />
+            <span className="font-mono font-semibold">{profile.streak_days}</span>
+          </span>
+          <span className="font-mono font-semibold text-summit-foreground">
+            {profile.xp} XP
+          </span>
+        </div>
+      )}
+
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon className="size-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t pt-3">
+        {profile.username && (
+          <Link
+            href={`/profile/${profile.username}`}
+            onClick={() => setMobileOpen(false)}
+            className="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted"
+          >
+            <Avatar className="size-8">
+              {profile.avatar_url ? (
+                <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
+              ) : null}
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{profile.full_name || profile.username}</p>
+              <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
+            </div>
+            <User className="size-3.5 text-muted-foreground" />
+          </Link>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <LocaleToggle />
+          <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-1.5 text-muted-foreground">
+            <LogOut className="size-3.5" />
+            <span>{t.auth.signOut}</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-dvh bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r bg-card lg:block">
+        <div className="sticky top-0 h-dvh">{sidebarContent}</div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-foreground/25 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] border-r bg-card shadow-xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:hidden">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={() => setMobileOpen(true)}
+            aria-label={t.portal.header.menu}
+          >
+            <Menu className="size-4" />
+          </Button>
+          <Link href={profile.role === "teacher" ? "/teacher" : profile.role === "admin" ? "/admin" : "/dashboard"}>
+            <Logo />
+          </Link>
+          <LocaleToggle />
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
