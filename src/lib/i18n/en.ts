@@ -54,6 +54,8 @@ export const en = {
   },
   footer: {
     copyright: "© {year} {brand}",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
   },
   auth: authEn,
   portal: portalEn,

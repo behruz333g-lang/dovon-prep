@@ -52,6 +52,8 @@ export const uz: Dictionary = {
   },
   footer: {
     copyright: "© {year} {brand}",
+    privacy: "Maxfiylik siyosati",
+    terms: "Foydalanish shartlari",
   },
   auth: authUz,
   portal: portalUz,
