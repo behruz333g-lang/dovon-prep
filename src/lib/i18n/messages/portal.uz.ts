@@ -133,8 +133,10 @@ export const portalUz: Widen<typeof portalEn> = {
   },
   mockCatalog: {
     title: "Raqamli SAT moslashuvchan Mock imtihonlari",
-    subtitle: "Module 1 → Module 2 moslashuvchan tizim, Desmos kalkulyator, marker va 400–1600 ball baholashga ega to‘liq Bluebook tajribasi.",
+    subtitle: "2,100+ ta rasmiy darajadagi savollarga asoslangan 30 ta to‘liq SAT Mock imtihoni (10 ta Bepul + 20 ta Pro), Desmos va 400–1600 ball tizimi bilan.",
     allPapers: "Barcha testlar",
+    freePapers: "Bepul (#1–#10)",
+    proPapers: "Pro (#11–#30)",
     newTests: "Yangi testlar",
     inProgress: "Jarayonda",
     completed: "Tugatilgan",
@@ -151,6 +153,10 @@ export const portalUz: Widen<typeof portalEn> = {
     noTestsTitle: "Bu filtr bo‘yicha test topilmadi",
     noTestsHint: "Barcha mavjud mock testlarni ko‘rish uchun yuqoridagi bo‘limlarni almashtiring.",
     attemptHistory: "Urinishlar tarixi",
+    progressSummary: "{done} / {total} Tugatildi",
+    freeBanner: "10 ta to‘liq SAT Mock barcha uchun bepul — #11–#30 ni ochish uchun Student Pro ga o‘ting yoki sinfga qo‘shiling.",
+    freeSectionTitle: "Bepul To‘liq SAT Mocklar (#1–#10) va Diagnostika",
+    proSectionTitle: "Pro To‘liq SAT Mocklar (#11–#30)",
   },
   vocabHub: {
     pageTitle: "SAT Lug‘at Markazi",

@@ -130,8 +130,10 @@ export const portalEn = {
   },
   mockCatalog: {
     title: "Digital SAT Adaptive Mock Exams",
-    subtitle: "Full-length Bluebook simulation with adaptive Module 1 → Module 2 routing, Desmos calculator, highlighter, and official 400–1600 scoring.",
+    subtitle: "30 Full Digital SAT Mocks (10 Free + 20 Pro) backed by 2,100+ official-style SAT questions with Desmos, highlighter, and 400–1600 scoring.",
     allPapers: "All Papers",
+    freePapers: "Free (#1–#10)",
+    proPapers: "Pro (#11–#30)",
     newTests: "New Tests",
     inProgress: "In Progress",
     completed: "Completed",
@@ -148,6 +150,10 @@ export const portalEn = {
     noTestsTitle: "No mock tests match this filter",
     noTestsHint: "Switch filter tabs above to view all available mock tests.",
     attemptHistory: "Attempt History",
+    progressSummary: "{done} / {total} Completed",
+    freeBanner: "10 Free Full Mocks unlocked — Upgrade to Student Pro or Join a Teacher's Class to unlock #11–#30.",
+    freeSectionTitle: "Free Full SAT Mocks (#1–#10) & Diagnostic",
+    proSectionTitle: "Pro Full SAT Mocks (#11–#30)",
   },
   vocabHub: {
     pageTitle: "SAT Vocabulary Hub",

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Clock, FileCheck2, Layers, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, Clock, FileCheck2, Layers, Lock, Sparkles } from "lucide-react";
 import { StartMockButton } from "@/components/bluebook/start-mock-button";
 import { AccessStatusBanner, MockTierBadge } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import type { StudentAccessStatus } from "@/lib/access/types";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -41,7 +42,7 @@ export interface CatalogMockAttempt {
   examTitle: string | null;
 }
 
-type FilterTab = "all" | "new" | "in_progress" | "completed";
+type FilterTab = "all" | "free" | "pro" | "new" | "in_progress" | "completed";
 
 function getModuleStepNumber(currentModule: string): number {
   switch (currentModule) {
@@ -101,15 +102,21 @@ export function MockCatalogClient({
     let newCount = 0;
     let inProgCount = 0;
     let compCount = 0;
+    let freeCount = 0;
+    let proCount = 0;
     for (const exam of exams) {
       const hasInProg = inProgressByExam.has(exam.id);
       const hasComp = completedByExam.has(exam.id);
+      if (exam.is_free) freeCount++;
+      else proCount++;
       if (hasInProg) inProgCount++;
       if (hasComp) compCount++;
       if (!hasInProg && !hasComp) newCount++;
     }
     return {
       all: exams.length,
+      free: freeCount,
+      pro: proCount,
       new: newCount,
       in_progress: inProgCount,
       completed: compCount,
@@ -120,6 +127,8 @@ export function MockCatalogClient({
     return exams.filter((exam) => {
       const hasInProg = inProgressByExam.has(exam.id);
       const hasComp = completedByExam.has(exam.id);
+      if (filter === "free") return exam.is_free;
+      if (filter === "pro") return !exam.is_free;
       if (filter === "new") return !hasInProg && !hasComp;
       if (filter === "in_progress") return hasInProg;
       if (filter === "completed") return hasComp;
@@ -129,19 +138,197 @@ export function MockCatalogClient({
 
   const filterTabs: { id: FilterTab; label: string; count: number }[] = [
     { id: "all", label: c.allPapers, count: counts.all },
+    { id: "free", label: c.freePapers, count: counts.free },
+    { id: "pro", label: c.proPapers, count: counts.pro },
     { id: "new", label: c.newTests, count: counts.new },
     { id: "in_progress", label: c.inProgress, count: counts.in_progress },
     { id: "completed", label: c.completed, count: counts.completed },
   ];
 
+  const fullMocksTotal = exams.filter((e) => e.sort_order >= 1).length || exams.length;
+  const completedFullCount = exams.filter(
+    (e) => e.sort_order >= 1 && completedByExam.has(e.id),
+  ).length;
+  const completedPct =
+    fullMocksTotal > 0 ? Math.round((completedFullCount / fullMocksTotal) * 100) : 0;
+
+  function renderExamCard(exam: CatalogMockExam) {
+    const inProg = inProgressByExam.get(exam.id);
+    const comp = completedByExam.get(exam.id);
+    const isLocked = !exam.is_free && !access.has_full_access;
+    const { eyebrow, displayTitle } = parseMockHeadline(
+      exam.title,
+      c.fullMockEyebrow,
+      c.miniMockEyebrow,
+    );
+    const moduleStep = inProg ? getModuleStepNumber(inProg.current_module) : null;
+
+    return (
+      <Card
+        key={exam.id}
+        className={`flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md ${
+          inProg
+            ? "border-blue-500/40 bg-card"
+            : comp
+              ? "border-emerald-500/30 bg-card"
+              : ""
+        }`}
+      >
+        <CardHeader className="space-y-3 pb-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                {eyebrow}
+              </p>
+              <CardTitle className="text-2xl font-bold tracking-tight">
+                {displayTitle}
+              </CardTitle>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <MockTierBadge isFree={exam.is_free} hasFullAccess={access.has_full_access} />
+            </div>
+          </div>
+
+          {/* Dynamic Status Pill Row */}
+          <div className="flex flex-wrap items-center gap-2">
+            {inProg && moduleStep !== null ? (
+              <Badge
+                variant="secondary"
+                className="gap-1 border border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
+              >
+                <Clock className="size-3" />
+                <span>{c.moduleProgress.replace("{current}", String(moduleStep))}</span>
+              </Badge>
+            ) : null}
+            {comp && comp.total_score !== null ? (
+              <Badge
+                variant="secondary"
+                className="gap-1 border border-emerald-500/30 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
+              >
+                <CheckCircle2 className="size-3" />
+                <span>{c.scoreLabel.replace("{score}", String(comp.total_score))}</span>
+              </Badge>
+            ) : null}
+          </div>
+
+          {exam.description ? (
+            <CardDescription className="line-clamp-2 text-xs leading-relaxed">
+              {exam.description}
+            </CardDescription>
+          ) : null}
+        </CardHeader>
+
+        <CardContent className="pb-3 pt-0">
+          <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+              <Layers className="size-3.5 text-primary" />
+              {c.questionsAdministered
+                .replace("{rw}", String(exam.rwCount))
+                .replace("{math}", String(exam.mathCount))}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Award className="size-3.5 text-primary" />
+              400–1600
+            </span>
+          </div>
+        </CardContent>
+
+        <CardFooter className="border-t bg-muted/15 px-5 py-3.5">
+          {isLocked ? (
+            <StartMockButton
+              mockExamId={exam.id}
+              mockTitle={exam.title}
+              isFree={exam.is_free}
+              hasFullAccess={access.has_full_access}
+              label={c.unlockPro}
+              className="w-full"
+            />
+          ) : inProg ? (
+            <StartMockButton
+              mockExamId={exam.id}
+              mockTitle={exam.title}
+              isFree={exam.is_free}
+              hasFullAccess={access.has_full_access}
+              resumeAttemptId={inProg.id}
+              label={c.continue}
+              className="w-full"
+            />
+          ) : comp ? (
+            <div className="grid w-full grid-cols-2 gap-2">
+              <Button variant="outline" className="w-full gap-1.5" asChild>
+                <Link href={`/mock-tests/${comp.id}`}>
+                  <FileCheck2 className="size-4" />
+                  <span>{c.review}</span>
+                </Link>
+              </Button>
+              <StartMockButton
+                mockExamId={exam.id}
+                mockTitle={exam.title}
+                isFree={exam.is_free}
+                hasFullAccess={access.has_full_access}
+                forceNew
+                label={c.retake}
+                className="w-full"
+              />
+            </div>
+          ) : (
+            <StartMockButton
+              mockExamId={exam.id}
+              mockTitle={exam.title}
+              isFree={exam.is_free}
+              hasFullAccess={access.has_full_access}
+              label={c.start}
+              className="w-full"
+            />
+          )}
+        </CardFooter>
+      </Card>
+    );
+  }
+
+  const freeGroup = filteredExams.filter((e) => e.is_free);
+  const proGroup = filteredExams.filter((e) => !e.is_free);
+
   return (
     <div className="space-y-7">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{c.title}</h1>
-        <p className="mt-1 text-muted-foreground">{c.subtitle}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">{c.title}</h1>
+          <p className="mt-1 max-w-3xl text-muted-foreground">{c.subtitle}</p>
+        </div>
+
+        {/* SAT Mock Progress Summary Pill */}
+        <div className="w-full max-w-xs space-y-1.5 rounded-xl border bg-card p-3.5">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span>
+              {c.progressSummary
+                .replace("{done}", String(completedFullCount))
+                .replace("{total}", String(fullMocksTotal))}
+            </span>
+            <span className="font-mono text-primary">{completedPct}%</span>
+          </div>
+          <Progress value={completedPct} className="h-2" />
+        </div>
       </div>
 
       <AccessStatusBanner access={access} />
+
+      {!access.has_full_access && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
+            <Lock className="size-4 shrink-0" />
+            <span>{c.freeBanner}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="xs" variant="outline" asChild>
+              <Link href="/classes">Join Class</Link>
+            </Button>
+            <Button size="xs" asChild>
+              <Link href="/pricing">{c.unlockPro}</Link>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Top Filter Pills */}
       <div
@@ -179,7 +366,7 @@ export function MockCatalogClient({
         })}
       </div>
 
-      {/* Responsive Card Grid */}
+      {/* Grouped or Filtered Card Grid */}
       {filteredExams.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
@@ -188,141 +375,29 @@ export function MockCatalogClient({
             <p className="mt-1 text-sm text-muted-foreground">{c.noTestsHint}</p>
           </CardContent>
         </Card>
+      ) : filter === "all" && freeGroup.length > 0 && proGroup.length > 0 ? (
+        <div className="space-y-8">
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold tracking-tight text-emerald-700 dark:text-emerald-300">
+              {c.freeSectionTitle}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {freeGroup.map(renderExamCard)}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold tracking-tight">
+              {c.proSectionTitle}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {proGroup.map(renderExamCard)}
+            </div>
+          </section>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredExams.map((exam) => {
-            const inProg = inProgressByExam.get(exam.id);
-            const comp = completedByExam.get(exam.id);
-            const isLocked = !exam.is_free && !access.has_full_access;
-            const { eyebrow, displayTitle } = parseMockHeadline(
-              exam.title,
-              c.fullMockEyebrow,
-              c.miniMockEyebrow,
-            );
-            const moduleStep = inProg ? getModuleStepNumber(inProg.current_module) : null;
-
-            return (
-              <Card
-                key={exam.id}
-                className={`flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md ${
-                  inProg
-                    ? "border-blue-500/40 bg-card"
-                    : comp
-                      ? "border-emerald-500/30 bg-card"
-                      : ""
-                }`}
-              >
-                <CardHeader className="space-y-3 pb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                        {eyebrow}
-                      </p>
-                      <CardTitle className="text-2xl font-bold tracking-tight">
-                        {displayTitle}
-                      </CardTitle>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-end gap-1.5">
-                      <MockTierBadge isFree={exam.is_free} hasFullAccess={access.has_full_access} />
-                    </div>
-                  </div>
-
-                  {/* Dynamic Status Pill Row */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {inProg && moduleStep !== null ? (
-                      <Badge
-                        variant="secondary"
-                        className="gap-1 border border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
-                      >
-                        <Clock className="size-3" />
-                        <span>{c.moduleProgress.replace("{current}", String(moduleStep))}</span>
-                      </Badge>
-                    ) : null}
-                    {comp && comp.total_score !== null ? (
-                      <Badge
-                        variant="secondary"
-                        className="gap-1 border border-emerald-500/30 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
-                      >
-                        <CheckCircle2 className="size-3" />
-                        <span>{c.scoreLabel.replace("{score}", String(comp.total_score))}</span>
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  {exam.description ? (
-                    <CardDescription className="line-clamp-2 text-xs leading-relaxed">
-                      {exam.description}
-                    </CardDescription>
-                  ) : null}
-                </CardHeader>
-
-                <CardContent className="pb-3 pt-0">
-                  <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
-                      <Layers className="size-3.5 text-primary" />
-                      {c.questionsAdministered
-                        .replace("{rw}", String(exam.rwCount))
-                        .replace("{math}", String(exam.mathCount))}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Award className="size-3.5 text-primary" />
-                      400–1600
-                    </span>
-                  </div>
-                </CardContent>
-
-                <CardFooter className="border-t bg-muted/15 px-5 py-3.5">
-                  {isLocked ? (
-                    <StartMockButton
-                      mockExamId={exam.id}
-                      mockTitle={exam.title}
-                      isFree={exam.is_free}
-                      hasFullAccess={access.has_full_access}
-                      label={c.unlockPro}
-                      className="w-full"
-                    />
-                  ) : inProg ? (
-                    <StartMockButton
-                      mockExamId={exam.id}
-                      mockTitle={exam.title}
-                      isFree={exam.is_free}
-                      hasFullAccess={access.has_full_access}
-                      resumeAttemptId={inProg.id}
-                      label={c.continue}
-                      className="w-full"
-                    />
-                  ) : comp ? (
-                    <div className="grid w-full grid-cols-2 gap-2">
-                      <Button variant="outline" className="w-full gap-1.5" asChild>
-                        <Link href={`/mock-tests/${comp.id}`}>
-                          <FileCheck2 className="size-4" />
-                          <span>{c.review}</span>
-                        </Link>
-                      </Button>
-                      <StartMockButton
-                        mockExamId={exam.id}
-                        mockTitle={exam.title}
-                        isFree={exam.is_free}
-                        hasFullAccess={access.has_full_access}
-                        forceNew
-                        label={c.retake}
-                        className="w-full"
-                      />
-                    </div>
-                  ) : (
-                    <StartMockButton
-                      mockExamId={exam.id}
-                      mockTitle={exam.title}
-                      isFree={exam.is_free}
-                      hasFullAccess={access.has_full_access}
-                      label={c.start}
-                      className="w-full"
-                    />
-                  )}
-                </CardFooter>
-              </Card>
-            );
-          })}
+          {filteredExams.map(renderExamCard)}
         </div>
       )}
 
