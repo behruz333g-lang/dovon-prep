@@ -10,16 +10,25 @@ const STUDENT_PREFIXES = [
   "/lessons",
   "/articles",
   "/classes",
+  "/ielts",
+  "/multilevel",
 ];
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-function getHomeForRole(role: string | null | undefined): string {
+function getHomeForRole(
+  role: string | null | undefined,
+  activeExam?: string | null,
+): string {
   if (role === "teacher") return "/teacher";
   if (role === "admin") return "/admin";
-  if (role === "student") return "/dashboard";
+  if (role === "student") {
+    if (activeExam === "ielts") return "/ielts/dashboard";
+    if (activeExam === "multilevel") return "/multilevel/dashboard";
+    return "/dashboard";
+  }
   return "/onboarding";
 }
 
@@ -60,14 +69,15 @@ export async function middleware(request: NextRequest) {
   if (isAuthPage || requiresAccount) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role,onboarding_completed_at")
+      .select("role,active_exam,onboarding_completed_at")
       .eq("id", user!.id)
       .maybeSingle();
 
     const onboarded = Boolean(profile?.onboarding_completed_at && profile?.role);
+    const home = getHomeForRole(profile?.role, profile?.active_exam);
 
     if (isAuthPage) {
-      return redirectTo(onboarded ? getHomeForRole(profile?.role) : "/onboarding");
+      return redirectTo(onboarded ? home : "/onboarding");
     }
 
     if (!onboarded) {
@@ -78,23 +88,23 @@ export async function middleware(request: NextRequest) {
     }
 
     if (isOnboarding) {
-      return redirectTo(getHomeForRole(profile?.role));
+      return redirectTo(home);
     }
 
     const isTeacherImport = matchesPrefix(pathname, "/teacher/import");
 
     if (isTeacherImport) {
       if (profile?.role !== "teacher" && profile?.role !== "admin") {
-        return redirectTo(getHomeForRole(profile?.role));
+        return redirectTo(home);
       }
     } else if (isTeacherArea && profile?.role !== "teacher") {
-      return redirectTo(getHomeForRole(profile?.role));
+      return redirectTo(home);
     }
     if (isAdminArea && profile?.role !== "admin") {
-      return redirectTo(getHomeForRole(profile?.role));
+      return redirectTo(home);
     }
     if (isStudentArea && profile?.role !== "student") {
-      return redirectTo(getHomeForRole(profile?.role));
+      return redirectTo(home);
     }
   }
 

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { PortalShell } from "@/components/portal/portal-shell";
 import type { ChatParticipant } from "@/components/chat/class-chat-client";
+import { PortalShell } from "@/components/portal/portal-shell";
 import {
   ClassAnalyticsClient,
   type MatrixSubmissionRow,
@@ -8,8 +8,11 @@ import {
 } from "@/components/teacher/class-analytics-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
+  normalizeFullExamQuestion,
   normalizeFullQuestion,
+  normalizeSafeExamQuestion,
   normalizeSafeQuestion,
+  SAFE_EXAM_QUESTION_COLUMNS,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -34,40 +37,62 @@ export default async function TeacherClassDetailPage({
     notFound();
   }
 
-  const [{ data: members }, { data: assignments }, { data: messages }, { data: safeQuestions }] =
-    await Promise.all([
-      supabase
-        .from("class_members")
-        .select("student_id, profiles(id,full_name,username,avatar_url,xp,streak_days)")
-        .eq("class_id", classId),
-      supabase
-        .from("assignments")
-        .select("*")
-        .eq("class_id", classId)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("class_messages")
-        .select("*")
-        .eq("class_id", classId)
-        .order("created_at", { ascending: true }),
-      supabase.from("questions").select(SAFE_QUESTION_COLUMNS),
-    ]);
+  const isSat = cls.exam_type === "sat";
 
-  const assignmentIds = (assignments ?? []).map((a) => a.id);
-  const [{ data: submissions }, { data: answers }] = await Promise.all([
-    assignmentIds.length > 0
-      ? supabase
-          .from("assignment_submissions")
-          .select("*")
-          .in("assignment_id", assignmentIds)
+  const [
+    { data: members },
+    { data: assignments },
+    { data: messages },
+    { data: safeSatQuestions },
+    { data: safeExamQuestions },
+  ] = await Promise.all([
+    supabase
+      .from("class_members")
+      .select("student_id, profiles(id,full_name,username,avatar_url,xp,streak_days)")
+      .eq("class_id", classId),
+    supabase
+      .from("assignments")
+      .select("*")
+      .eq("class_id", classId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("class_messages")
+      .select("*")
+      .eq("class_id", classId)
+      .order("created_at", { ascending: true }),
+    isSat
+      ? supabase.from("questions").select(SAFE_QUESTION_COLUMNS)
       : Promise.resolve({ data: [] }),
-    assignmentIds.length > 0
+    !isSat
       ? supabase
-          .from("user_answers")
-          .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
-          .in("assignment_id", assignmentIds)
+          .from("exam_questions")
+          .select(SAFE_EXAM_QUESTION_COLUMNS)
+          .eq("exam_type", cls.exam_type)
       : Promise.resolve({ data: [] }),
   ]);
+
+  const assignmentIds = (assignments ?? []).map((a) => a.id);
+  const [{ data: submissions }, { data: satAnswers }, { data: examAnswers }] =
+    await Promise.all([
+      assignmentIds.length > 0
+        ? supabase
+            .from("assignment_submissions")
+            .select("*")
+            .in("assignment_id", assignmentIds)
+        : Promise.resolve({ data: [] }),
+      isSat && assignmentIds.length > 0
+        ? supabase
+            .from("user_answers")
+            .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
+            .in("assignment_id", assignmentIds)
+        : Promise.resolve({ data: [] }),
+      !isSat && assignmentIds.length > 0
+        ? supabase
+            .from("exam_user_answers")
+            .select("assignment_id,user_id,exam_question_id,is_correct,time_spent_sec")
+            .in("assignment_id", assignmentIds)
+        : Promise.resolve({ data: [] }),
+    ]);
 
   const roster = (members ?? [])
     .map((m) => {
@@ -95,17 +120,24 @@ export default async function TeacherClassDetailPage({
     (submissions ?? []).map((s) => [`${s.assignment_id}:${s.student_id}`, s]),
   );
 
-  // Build Student Progress Matrix
   const matrixRows: MatrixSubmissionRow[] = [];
   for (const a of assignments ?? []) {
     for (const st of roster) {
       const sub = subMap.get(`${a.id}:${st.id}`);
-      const studentAns = (answers ?? []).filter(
-        (ans) => ans.assignment_id === a.id && ans.user_id === st.id,
-      );
+      const studentAns = isSat
+        ? (satAnswers ?? []).filter(
+            (ans) => ans.assignment_id === a.id && ans.user_id === st.id,
+          )
+        : (examAnswers ?? []).filter(
+            (ans) => ans.assignment_id === a.id && ans.user_id === st.id,
+          );
       const totalTime =
         sub?.total_time_sec ?? studentAns.reduce((sum, x) => sum + x.time_spent_sec, 0);
-      const qCount = a.question_ids.length;
+      const qCount = isSat
+        ? a.question_ids.length
+        : a.exam_question_ids.length > 0
+          ? a.exam_question_ids.length
+          : 1;
       matrixRows.push({
         assignmentId: a.id,
         studentId: st.id,
@@ -117,9 +149,12 @@ export default async function TeacherClassDetailPage({
             : sub?.status === "in_progress" || studentAns.length > 0
               ? "in_progress"
               : "not_started",
-        scorePercent: sub?.score_percent !== null && sub?.score_percent !== undefined ? Number(sub.score_percent) : null,
+        scorePercent:
+          sub?.score_percent !== null && sub?.score_percent !== undefined
+            ? Number(sub.score_percent)
+            : null,
         correctCount: sub?.correct_count ?? studentAns.filter((x) => x.is_correct).length,
-        totalCount: qCount,
+        totalCount: sub?.total_count ?? qCount,
         avgTimeSec:
           studentAns.length > 0 ? Math.round(totalTime / studentAns.length) : null,
         completedAt: sub?.completed_at ?? null,
@@ -127,45 +162,81 @@ export default async function TeacherClassDetailPage({
     }
   }
 
-  // Aggregate Top Missed Questions (teacher owns class -> use service role to include explanation & answer key for Board Presenter)
+  // Aggregate Top Missed Questions
   const missAgg = new Map<
     string,
     { attempts: number; missed: number; assignmentIds: Set<string> }
   >();
-  for (const ans of answers ?? []) {
-    const prev = missAgg.get(ans.question_id) ?? {
-      attempts: 0,
-      missed: 0,
-      assignmentIds: new Set<string>(),
-    };
-    prev.attempts += 1;
-    if (!ans.is_correct) prev.missed += 1;
-    if (ans.assignment_id) prev.assignmentIds.add(ans.assignment_id);
-    missAgg.set(ans.question_id, prev);
+  if (isSat) {
+    for (const ans of satAnswers ?? []) {
+      const prev = missAgg.get(ans.question_id) ?? {
+        attempts: 0,
+        missed: 0,
+        assignmentIds: new Set<string>(),
+      };
+      prev.attempts += 1;
+      if (!ans.is_correct) prev.missed += 1;
+      if (ans.assignment_id) prev.assignmentIds.add(ans.assignment_id);
+      missAgg.set(ans.question_id, prev);
+    }
+  } else {
+    for (const ans of examAnswers ?? []) {
+      const prev = missAgg.get(ans.exam_question_id) ?? {
+        attempts: 0,
+        missed: 0,
+        assignmentIds: new Set<string>(),
+      };
+      prev.attempts += 1;
+      if (!ans.is_correct) prev.missed += 1;
+      if (ans.assignment_id) prev.assignmentIds.add(ans.assignment_id);
+      missAgg.set(ans.exam_question_id, prev);
+    }
   }
 
   const missedQuestionIds = Array.from(missAgg.keys());
-  const { data: fullMissedQuestions } =
-    missedQuestionIds.length > 0
-      ? await supabase.rpc("get_class_question_keys", {
-          p_class_id: classId,
-          p_question_ids: missedQuestionIds,
-        })
-      : { data: [] };
+  let missedStats: MissedQuestionStat[] = [];
 
-  const missedStats: MissedQuestionStat[] = (fullMissedQuestions ?? [])
-    .map((q) => {
-      const agg = missAgg.get(q.id);
-      if (!agg || agg.attempts === 0 || agg.missed === 0) return null;
-      return {
-        question: normalizeFullQuestion(q),
-        assignmentIds: Array.from(agg.assignmentIds),
-        attempts: agg.attempts,
-        missed: agg.missed,
-        missRate: Math.round((agg.missed / agg.attempts) * 100),
-      };
-    })
-    .filter((x): x is MissedQuestionStat => Boolean(x));
+  if (missedQuestionIds.length > 0) {
+    if (isSat) {
+      const { data: fullSat } = await supabase.rpc("get_class_question_keys", {
+        p_class_id: classId,
+        p_question_ids: missedQuestionIds,
+      });
+      missedStats = (fullSat ?? [])
+        .map((q) => {
+          const agg = missAgg.get(q.id);
+          if (!agg || agg.attempts === 0 || agg.missed === 0) return null;
+          return {
+            kind: "sat" as const,
+            question: normalizeFullQuestion(q),
+            assignmentIds: Array.from(agg.assignmentIds),
+            attempts: agg.attempts,
+            missed: agg.missed,
+            missRate: Math.round((agg.missed / agg.attempts) * 100),
+          };
+        })
+        .filter((x): x is Extract<MissedQuestionStat, { kind: "sat" }> => Boolean(x));
+    } else {
+      const { data: fullExam } = await supabase.rpc("get_class_exam_question_keys", {
+        p_class_id: classId,
+        p_question_ids: missedQuestionIds,
+      });
+      missedStats = (fullExam ?? [])
+        .map((q) => {
+          const agg = missAgg.get(q.id);
+          if (!agg || agg.attempts === 0 || agg.missed === 0) return null;
+          return {
+            kind: "exam" as const,
+            question: normalizeFullExamQuestion(q),
+            assignmentIds: Array.from(agg.assignmentIds),
+            attempts: agg.attempts,
+            missed: agg.missed,
+            missRate: Math.round((agg.missed / agg.attempts) * 100),
+          };
+        })
+        .filter((x): x is Extract<MissedQuestionStat, { kind: "exam" }> => Boolean(x));
+    }
+  }
 
   const participants: ChatParticipant[] = [
     {
@@ -192,12 +263,13 @@ export default async function TeacherClassDetailPage({
           name: cls.name,
           description: cls.description,
           joinCode: cls.join_code,
+          examType: cls.exam_type,
         }}
         teacherId={user.id}
         assignments={(assignments ?? []).map((a) => ({
           id: a.id,
           title: a.title,
-          questionCount: a.question_ids.length,
+          questionCount: isSat ? a.question_ids.length : a.exam_question_ids.length || 1,
         }))}
         matrixRows={matrixRows}
         missedStats={missedStats}
@@ -209,7 +281,8 @@ export default async function TeacherClassDetailPage({
           streakDays: r.streakDays,
         }))}
         participants={participants}
-        questions={(safeQuestions ?? []).map(normalizeSafeQuestion)}
+        questions={(safeSatQuestions ?? []).map(normalizeSafeQuestion)}
+        examQuestions={(safeExamQuestions ?? []).map(normalizeSafeExamQuestion)}
         initialMessages={messages ?? []}
       />
     </PortalShell>

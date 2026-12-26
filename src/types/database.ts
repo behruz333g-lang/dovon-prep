@@ -171,31 +171,43 @@ export type Database = {
           class_id: string
           created_at: string
           deadline: string | null
+          exam_question_ids: string[]
+          exam_type: string
           id: string
           instructions: string
           question_ids: string[]
+          speaking_prompt_id: string | null
           teacher_id: string
           title: string
+          writing_prompt_id: string | null
         }
         Insert: {
           class_id: string
           created_at?: string
           deadline?: string | null
+          exam_question_ids?: string[]
+          exam_type?: string
           id?: string
           instructions?: string
-          question_ids: string[]
+          question_ids?: string[]
+          speaking_prompt_id?: string | null
           teacher_id?: string
           title: string
+          writing_prompt_id?: string | null
         }
         Update: {
           class_id?: string
           created_at?: string
           deadline?: string | null
+          exam_question_ids?: string[]
+          exam_type?: string
           id?: string
           instructions?: string
           question_ids?: string[]
+          speaking_prompt_id?: string | null
           teacher_id?: string
           title?: string
+          writing_prompt_id?: string | null
         }
         Relationships: [
           {
@@ -252,6 +264,7 @@ export type Database = {
           image_url: string | null
           recipient_id: string | null
           sender_id: string
+          shared_exam_question_id: string | null
           shared_question_id: string | null
         }
         Insert: {
@@ -262,6 +275,7 @@ export type Database = {
           image_url?: string | null
           recipient_id?: string | null
           sender_id?: string
+          shared_exam_question_id?: string | null
           shared_question_id?: string | null
         }
         Update: {
@@ -272,6 +286,7 @@ export type Database = {
           image_url?: string | null
           recipient_id?: string | null
           sender_id?: string
+          shared_exam_question_id?: string | null
           shared_question_id?: string | null
         }
         Relationships: [
@@ -309,6 +324,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          exam_type: string
           id: string
           is_active: boolean
           join_code: string
@@ -318,6 +334,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string
+          exam_type?: string
           id?: string
           is_active?: boolean
           join_code?: string
@@ -327,6 +344,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string
+          exam_type?: string
           id?: string
           is_active?: boolean
           join_code?: string
@@ -342,6 +360,93 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      exam_questions: {
+        Row: {
+          audio_url: string | null
+          correct_answer: string
+          created_at: string
+          created_by: string | null
+          difficulty: string
+          exam_type: string
+          explanation: string
+          id: string
+          options_json: Json | null
+          part_number: number
+          passage_or_transcript: string
+          question_text: string
+          question_type: string
+          skill: string
+        }
+        Insert: {
+          audio_url?: string | null
+          correct_answer: string
+          created_at?: string
+          created_by?: string | null
+          difficulty?: string
+          exam_type: string
+          explanation: string
+          id?: string
+          options_json?: Json | null
+          part_number: number
+          passage_or_transcript: string
+          question_text: string
+          question_type: string
+          skill: string
+        }
+        Update: {
+          audio_url?: string | null
+          correct_answer?: string
+          created_at?: string
+          created_by?: string | null
+          difficulty?: string
+          exam_type?: string
+          explanation?: string
+          id?: string
+          options_json?: Json | null
+          part_number?: number
+          passage_or_transcript?: string
+          question_text?: string
+          question_type?: string
+          skill?: string
+        }
+        Relationships: []
+      }
+      exam_user_answers: {
+        Row: {
+          assignment_id: string | null
+          created_at: string
+          exam_question_id: string
+          id: string
+          is_correct: boolean
+          multi_exam_attempt_id: string | null
+          submitted_answer: string
+          time_spent_sec: number
+          user_id: string
+        }
+        Insert: {
+          assignment_id?: string | null
+          created_at?: string
+          exam_question_id: string
+          id?: string
+          is_correct?: boolean
+          multi_exam_attempt_id?: string | null
+          submitted_answer?: string
+          time_spent_sec?: number
+          user_id?: string
+        }
+        Update: {
+          assignment_id?: string | null
+          created_at?: string
+          exam_question_id?: string
+          id?: string
+          is_correct?: boolean
+          multi_exam_attempt_id?: string | null
+          submitted_answer?: string
+          time_spent_sec?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       lesson_progress: {
         Row: {
@@ -383,6 +488,7 @@ export type Database = {
         Row: {
           content_markdown: string
           domain: string
+          exam_type: string
           id: string
           order_index: number
           section: string
@@ -391,6 +497,7 @@ export type Database = {
         Insert: {
           content_markdown: string
           domain: string
+          exam_type?: string
           id?: string
           order_index: number
           section: string
@@ -399,6 +506,7 @@ export type Database = {
         Update: {
           content_markdown?: string
           domain?: string
+          exam_type?: string
           id?: string
           order_index?: number
           section?: string
@@ -468,10 +576,12 @@ export type Database = {
           class_id: string | null
           created_at: string
           current_question_index: number
+          exam_type: string
           host_id: string
           id: string
           pin_code: string
           question_ids: string[]
+          question_source: string
           question_started_at: string | null
           seconds_per_question: number
           status: string
@@ -480,10 +590,12 @@ export type Database = {
           class_id?: string | null
           created_at?: string
           current_question_index?: number
+          exam_type?: string
           host_id?: string
           id?: string
           pin_code?: string
           question_ids: string[]
+          question_source?: string
           question_started_at?: string | null
           seconds_per_question?: number
           status?: string
@@ -492,10 +604,12 @@ export type Database = {
           class_id?: string | null
           created_at?: string
           current_question_index?: number
+          exam_type?: string
           host_id?: string
           id?: string
           pin_code?: string
           question_ids?: string[]
+          question_source?: string
           question_started_at?: string | null
           seconds_per_question?: number
           status?: string
@@ -667,8 +781,96 @@ export type Database = {
         }
         Relationships: []
       }
+      multi_exam_attempts: {
+        Row: {
+          cefr_level: string | null
+          completed_at: string | null
+          exam_type: string
+          id: string
+          listening_score: number | null
+          mock_id: string
+          overall_score: number | null
+          progress_json: Json
+          reading_score: number | null
+          speaking_score: number | null
+          started_at: string
+          status: string
+          user_id: string
+          writing_score: number | null
+        }
+        Insert: {
+          cefr_level?: string | null
+          completed_at?: string | null
+          exam_type: string
+          id?: string
+          listening_score?: number | null
+          mock_id: string
+          overall_score?: number | null
+          progress_json?: Json
+          reading_score?: number | null
+          speaking_score?: number | null
+          started_at?: string
+          status?: string
+          user_id?: string
+          writing_score?: number | null
+        }
+        Update: {
+          cefr_level?: string | null
+          completed_at?: string | null
+          exam_type?: string
+          id?: string
+          listening_score?: number | null
+          mock_id?: string
+          overall_score?: number | null
+          progress_json?: Json
+          reading_score?: number | null
+          speaking_score?: number | null
+          started_at?: string
+          status?: string
+          user_id?: string
+          writing_score?: number | null
+        }
+        Relationships: []
+      }
+      multi_exam_mocks: {
+        Row: {
+          created_at: string
+          description: string
+          exam_type: string
+          id: string
+          listening_question_ids: string[]
+          reading_question_ids: string[]
+          speaking_prompt_ids: string[]
+          title: string
+          writing_prompt_ids: string[]
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          exam_type: string
+          id?: string
+          listening_question_ids?: string[]
+          reading_question_ids?: string[]
+          speaking_prompt_ids?: string[]
+          title: string
+          writing_prompt_ids?: string[]
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          exam_type?: string
+          id?: string
+          listening_question_ids?: string[]
+          reading_question_ids?: string[]
+          speaking_prompt_ids?: string[]
+          title?: string
+          writing_prompt_ids?: string[]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          active_exam: string
           avatar_url: string | null
           bio: string
           country: string | null
@@ -679,11 +881,14 @@ export type Database = {
           onboarding_completed_at: string | null
           role: string | null
           streak_days: number
+          target_ielts_band: number
+          target_multilevel_score: number
           target_score: number | null
           username: string | null
           xp: number
         }
         Insert: {
+          active_exam?: string
           avatar_url?: string | null
           bio?: string
           country?: string | null
@@ -694,11 +899,14 @@ export type Database = {
           onboarding_completed_at?: string | null
           role?: string | null
           streak_days?: number
+          target_ielts_band?: number
+          target_multilevel_score?: number
           target_score?: number | null
           username?: string | null
           xp?: number
         }
         Update: {
+          active_exam?: string
           avatar_url?: string | null
           bio?: string
           country?: string | null
@@ -709,6 +917,8 @@ export type Database = {
           onboarding_completed_at?: string | null
           role?: string | null
           streak_days?: number
+          target_ielts_band?: number
+          target_multilevel_score?: number
           target_score?: number | null
           username?: string | null
           xp?: number
@@ -808,6 +1018,84 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      speaking_attempts: {
+        Row: {
+          assignment_id: string | null
+          audio_url: string | null
+          created_at: string
+          id: string
+          notes: string
+          prompt_id: string
+          self_score: number | null
+          teacher_feedback: string | null
+          teacher_score: number | null
+          user_id: string
+        }
+        Insert: {
+          assignment_id?: string | null
+          audio_url?: string | null
+          created_at?: string
+          id?: string
+          notes?: string
+          prompt_id: string
+          self_score?: number | null
+          teacher_feedback?: string | null
+          teacher_score?: number | null
+          user_id?: string
+        }
+        Update: {
+          assignment_id?: string | null
+          audio_url?: string | null
+          created_at?: string
+          id?: string
+          notes?: string
+          prompt_id?: string
+          self_score?: number | null
+          teacher_feedback?: string | null
+          teacher_score?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      speaking_prompts: {
+        Row: {
+          created_at: string
+          cue_card_bullets_json: Json
+          exam_type: string
+          follow_up_questions_json: Json
+          id: string
+          part_label: string
+          prep_sec: number
+          sample_answer: string
+          speak_sec: number
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          cue_card_bullets_json?: Json
+          exam_type: string
+          follow_up_questions_json?: Json
+          id?: string
+          part_label: string
+          prep_sec?: number
+          sample_answer: string
+          speak_sec?: number
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          cue_card_bullets_json?: Json
+          exam_type?: string
+          follow_up_questions_json?: Json
+          id?: string
+          part_label?: string
+          prep_sec?: number
+          sample_answer?: string
+          speak_sec?: number
+          topic?: string
+        }
+        Relationships: []
       }
       subscription_requests: {
         Row: {
@@ -956,6 +1244,99 @@ export type Database = {
           },
         ]
       }
+      writing_prompts: {
+        Row: {
+          created_at: string
+          exam_type: string
+          id: string
+          min_words: number
+          prompt_text: string
+          rubric_json: Json
+          sample_answer: string
+          task_type: string
+          title: string
+          visual_data_json: Json | null
+        }
+        Insert: {
+          created_at?: string
+          exam_type: string
+          id?: string
+          min_words: number
+          prompt_text: string
+          rubric_json?: Json
+          sample_answer: string
+          task_type: string
+          title: string
+          visual_data_json?: Json | null
+        }
+        Update: {
+          created_at?: string
+          exam_type?: string
+          id?: string
+          min_words?: number
+          prompt_text?: string
+          rubric_json?: Json
+          sample_answer?: string
+          task_type?: string
+          title?: string
+          visual_data_json?: Json | null
+        }
+        Relationships: []
+      }
+      writing_submissions: {
+        Row: {
+          ai_cefr_level: string | null
+          ai_feedback_json: Json | null
+          ai_score: number | null
+          assignment_id: string | null
+          created_at: string
+          essay_text: string
+          id: string
+          prompt_id: string
+          rubric_scores_json: Json | null
+          status: string
+          teacher_feedback: string | null
+          teacher_score: number | null
+          time_spent_sec: number
+          user_id: string
+          word_count: number
+        }
+        Insert: {
+          ai_cefr_level?: string | null
+          ai_feedback_json?: Json | null
+          ai_score?: number | null
+          assignment_id?: string | null
+          created_at?: string
+          essay_text: string
+          id?: string
+          prompt_id: string
+          rubric_scores_json?: Json | null
+          status?: string
+          teacher_feedback?: string | null
+          teacher_score?: number | null
+          time_spent_sec?: number
+          user_id?: string
+          word_count?: number
+        }
+        Update: {
+          ai_cefr_level?: string | null
+          ai_feedback_json?: Json | null
+          ai_score?: number | null
+          assignment_id?: string | null
+          created_at?: string
+          essay_text?: string
+          id?: string
+          prompt_id?: string
+          rubric_scores_json?: Json | null
+          status?: string
+          teacher_feedback?: string | null
+          teacher_score?: number | null
+          time_spent_sec?: number
+          user_id?: string
+          word_count?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -987,36 +1368,33 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      complete_multi_exam_attempt: {
+        Args: { p_attempt_id: string }
+        Returns: Database["public"]["Tables"]["multi_exam_attempts"]["Row"]
+      }
       complete_onboarding: {
         Args: {
+          p_active_exam?: string
           p_bio?: string
           p_country?: string
           p_full_name: string
           p_role: string
+          p_target_ielts_band?: number
+          p_target_multilevel_score?: number
           p_target_score?: number
           p_username: string
         }
-        Returns: {
-          avatar_url: string | null
-          bio: string
-          country: string | null
-          created_at: string
-          full_name: string
-          id: string
-          last_active_date: string | null
-          onboarding_completed_at: string | null
-          role: string | null
-          streak_days: number
-          target_score: number | null
-          username: string | null
-          xp: number
-        }
+        Returns: Database["public"]["Tables"]["profiles"]["Row"]
         SetofOptions: {
           from: "*"
           to: "profiles"
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      get_class_exam_question_keys: {
+        Args: { p_class_id: string; p_question_ids: string[] }
+        Returns: Database["public"]["Tables"]["exam_questions"]["Row"][]
       }
       get_class_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
@@ -1026,14 +1404,26 @@ export type Database = {
         Args: { p_attempt_id: string }
         Returns: Json
       }
+      get_completed_multi_exam_review: {
+        Args: { p_attempt_id: string }
+        Returns: Json
+      }
       join_class_by_code: { Args: { p_code: string }; Returns: string }
       join_live_by_pin: {
         Args: { p_nickname: string; p_pin: string }
         Returns: string
       }
+      kick_live_participant: {
+        Args: { p_participant_id: string; p_session_id: string }
+        Returns: undefined
+      }
       live_results: { Args: { p_session_id: string }; Returns: Json }
       save_mock_progress: {
         Args: { p_attempt_id: string; p_progress: Json }
+        Returns: undefined
+      }
+      set_active_exam: {
+        Args: { p_exam: string }
         Returns: undefined
       }
       submit_assignment: {
@@ -1055,6 +1445,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      submit_exam_assignment: {
+        Args: { p_assignment_id: string }
+        Returns: Database["public"]["Tables"]["assignment_submissions"]["Row"]
+      }
+      submit_exam_practice_answer: {
+        Args: {
+          p_answer: string
+          p_exam_question_id: string
+          p_time_spent_sec?: number
+        }
+        Returns: Json
       }
       submit_live_answer: {
         Args: { p_selected_option: string; p_session_id: string }

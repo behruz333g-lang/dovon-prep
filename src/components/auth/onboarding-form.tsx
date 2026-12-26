@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GraduationCap, Presentation } from "lucide-react";
+import { Award, BookOpen, GraduationCap, Presentation, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   role: z.enum(["student", "teacher"]),
+  activeExam: z.enum(["sat", "ielts", "multilevel"]),
   fullName: z.string().trim().min(2).max(120),
   username: z
     .string()
@@ -32,6 +33,8 @@ const formSchema = z.object({
     .min(800)
     .max(1600)
     .refine((v) => v % 10 === 0, "Must be a multiple of 10"),
+  targetIeltsBand: z.number().min(5).max(9),
+  targetMultilevelScore: z.number().int().min(38).max(75),
   bio: z.string().trim().max(1000),
 });
 
@@ -45,15 +48,19 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
     resolver: zodResolver(formSchema),
     defaultValues: {
       role: "student",
+      activeExam: "sat",
       fullName: defaultFullName,
       username: "",
       country: "Uzbekistan",
       targetScore: 1400,
+      targetIeltsBand: 7.5,
+      targetMultilevelScore: 65,
       bio: "",
     },
   });
 
   const selectedRole = form.watch("role");
+  const selectedExam = form.watch("activeExam");
 
   async function onSubmit(values: FormValues) {
     const res = await completeOnboardingAction(values);
@@ -122,6 +129,53 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
             </div>
           </div>
 
+          <div className="space-y-2">
+            <Label>{t.auth.onboarding.primaryExamLabel}</Label>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(
+                [
+                  {
+                    id: "sat",
+                    title: t.auth.onboarding.examSatTitle,
+                    desc: t.auth.onboarding.examSatDesc,
+                    icon: BookOpen,
+                  },
+                  {
+                    id: "ielts",
+                    title: t.auth.onboarding.examIeltsTitle,
+                    desc: t.auth.onboarding.examIeltsDesc,
+                    icon: Sparkles,
+                  },
+                  {
+                    id: "multilevel",
+                    title: t.auth.onboarding.examMultilevelTitle,
+                    desc: t.auth.onboarding.examMultilevelDesc,
+                    icon: Award,
+                  },
+                ] as const
+              ).map((exam) => {
+                const Icon = exam.icon;
+                return (
+                  <button
+                    key={exam.id}
+                    type="button"
+                    onClick={() => form.setValue("activeExam", exam.id)}
+                    className={cn(
+                      "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all",
+                      selectedExam === exam.id
+                        ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
+                        : "hover:bg-muted/60",
+                    )}
+                  >
+                    <Icon className="size-4 text-primary" />
+                    <div className="text-sm font-semibold">{exam.title}</div>
+                    <p className="text-[11px] leading-snug text-muted-foreground">{exam.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="onboard-fullname">{t.auth.onboarding.fullNameLabel}</Label>
@@ -156,7 +210,7 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
               />
             </div>
 
-            {selectedRole === "student" && (
+            {selectedRole === "student" && selectedExam === "sat" && (
               <div className="space-y-1.5">
                 <Label htmlFor="onboard-target">{t.auth.onboarding.targetScoreLabel}</Label>
                 <Input
@@ -170,6 +224,44 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
                 {form.formState.errors.targetScore && (
                   <p className="text-xs text-destructive">
                     {form.formState.errors.targetScore.message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {selectedRole === "student" && selectedExam === "ielts" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="onboard-target-ielts">{t.auth.onboarding.targetIeltsLabel}</Label>
+                <Input
+                  id="onboard-target-ielts"
+                  type="number"
+                  min={5.0}
+                  max={9.0}
+                  step={0.5}
+                  {...form.register("targetIeltsBand", { valueAsNumber: true })}
+                />
+                {form.formState.errors.targetIeltsBand && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors.targetIeltsBand.message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {selectedRole === "student" && selectedExam === "multilevel" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="onboard-target-ml">{t.auth.onboarding.targetMultilevelLabel}</Label>
+                <Input
+                  id="onboard-target-ml"
+                  type="number"
+                  min={38}
+                  max={75}
+                  step={1}
+                  {...form.register("targetMultilevelScore", { valueAsNumber: true })}
+                />
+                {form.formState.errors.targetMultilevelScore && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors.targetMultilevelScore.message}
                   </p>
                 )}
               </div>

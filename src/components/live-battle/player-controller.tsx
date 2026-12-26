@@ -3,7 +3,18 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { CheckCircle2, Circle, Diamond, Lock, Radio, Square, Triangle, Trophy, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Circle,
+  Diamond,
+  Flame,
+  Lock,
+  Radio,
+  Square,
+  Triangle,
+  Trophy,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +30,13 @@ interface RevealResults {
   correct_option: OptionKey;
   explanation: string;
   top5: { id: string; nickname: string; score: number; streak: number }[];
+}
+
+interface AnswerFeedback {
+  is_correct: boolean;
+  points_earned: number;
+  new_score: number;
+  new_streak: number;
 }
 
 const TILE_CONFIG: Record<
@@ -131,12 +149,21 @@ export function LivePlayerController({
     "lobby" | "question" | "reveal" | "leaderboard" | "finished"
   >("lobby");
   const [questionIndex, setQuestionIndex] = React.useState(0);
+  const [countdown, setCountdown] = React.useState(0);
+  const [questionWindow, setQuestionWindow] = React.useState<{
+    startedAtIso: string;
+    durationSec: number;
+  } | null>(null);
   const [lockedOption, setLockedOption] = React.useState<OptionKey | null>(null);
   const [lockedForIndex, setLockedForIndex] = React.useState<number>(-1);
   const lockedForIndexRef = React.useRef(lockedForIndex);
   React.useEffect(() => {
     lockedForIndexRef.current = lockedForIndex;
   }, [lockedForIndex]);
+
+  const [answerFeedback, setAnswerFeedback] = React.useState<AnswerFeedback | null>(null);
+  const [liveScore, setLiveScore] = React.useState(0);
+  const [liveStreak, setLiveStreak] = React.useState(0);
   const [results, setResults] = React.useState<RevealResults | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
 
@@ -144,7 +171,21 @@ export function LivePlayerController({
     null,
   );
 
-  // Load current session snapshot and subscribe to live_sessions + private live-battle:<pin>
+  React.useEffect(() => {
+    if (status !== "question" || !questionWindow) {
+      setCountdown(0);
+      return;
+    }
+    const startMs = new Date(questionWindow.startedAtIso).getTime();
+    const tick = () => {
+      const elapsed = (Date.now() - startMs) / 1000;
+      setCountdown(Math.max(0, Math.ceil(questionWindow.durationSec - elapsed)));
+    };
+    tick();
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [status, questionWindow]);
+
   React.useEffect(() => {
     const supabase = createClient();
     let mounted = true;
@@ -152,7 +193,7 @@ export function LivePlayerController({
     async function loadSession() {
       const { data } = await supabase
         .from("live_sessions")
-        .select("id,status,current_question_index")
+        .select("id,status,current_question_index,question_started_at,seconds_per_question")
         .eq("pin_code", pinCode)
         .maybeSingle();
 
@@ -160,6 +201,12 @@ export function LivePlayerController({
       setSessionId(data.id);
       setStatus(data.status as typeof status);
       setQuestionIndex(data.current_question_index);
+      if (data.status === "question" && data.question_started_at) {
+        setQuestionWindow({
+          startedAtIso: data.question_started_at,
+          durationSec: data.seconds_per_question,
+        });
+      }
       if (data.status === "reveal" || data.status === "leaderboard" || data.status === "finished") {
         const { data: resData } = await supabase.rpc("live_results", { p_session_id: data.id });
         if (mounted && resData) setResults(resData as unknown as RevealResults);
@@ -181,8 +228,25 @@ export function LivePlayerController({
       setQuestionIndex(payload.question_index);
       if (payload.status === "question") {
         setLockedOption(null);
+        setAnswerFeedback(null);
         setResults(null);
       }
+    });
+
+    privateChannel.on("broadcast", { event: "battle:question_start" }, (msg) => {
+      const payload = msg.payload as {
+        question_index: number;
+        started_at_iso: string;
+        duration_sec: number;
+      };
+      setQuestionIndex(payload.question_index);
+      setQuestionWindow({
+        startedAtIso: payload.started_at_iso,
+        durationSec: payload.duration_sec,
+      });
+      setLockedOption(null);
+      setAnswerFeedback(null);
+      setResults(null);
     });
 
     privateChannel.on("broadcast", { event: "battle:reveal" }, (msg) => {
@@ -229,13 +293,22 @@ export function LivePlayerController({
             id: string;
             status: typeof status;
             current_question_index: number;
+            question_started_at: string | null;
+            seconds_per_question: number;
           };
           setSessionId(updated.id);
           setStatus(updated.status);
           setQuestionIndex(updated.current_question_index);
           if (updated.status === "question") {
             setLockedOption(null);
+            setAnswerFeedback(null);
             setResults(null);
+            if (updated.question_started_at) {
+              setQuestionWindow({
+                startedAtIso: updated.question_started_at,
+                durationSec: updated.seconds_per_question,
+              });
+            }
           } else if (
             updated.status === "reveal" ||
             updated.status === "leaderboard" ||
@@ -262,13 +335,19 @@ export function LivePlayerController({
     setSubmitting(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.rpc("submit_live_answer", {
+      const { data, error } = await supabase.rpc("submit_live_answer", {
         p_session_id: sessionId,
         p_selected_option: opt,
       });
       if (error) {
         toast.error(error.message);
         return;
+      }
+      const fb = data as unknown as AnswerFeedback | null;
+      if (fb) {
+        setAnswerFeedback(fb);
+        if (typeof fb.new_score === "number") setLiveScore(fb.new_score);
+        if (typeof fb.new_streak === "number") setLiveStreak(fb.new_streak);
       }
       setLockedOption(opt);
       setLockedForIndex(questionIndex);
@@ -284,6 +363,7 @@ export function LivePlayerController({
 
   const isLocked = lockedForIndex >= questionIndex && lockedOption !== null;
   const myRank = results?.top5.find((r) => r.id === participantId);
+  const displayScore = myRank?.score ?? liveScore;
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6">
@@ -292,11 +372,16 @@ export function LivePlayerController({
           <p className="text-xs text-muted-foreground">PIN {pinCode}</p>
           <p className="font-semibold">{nickname}</p>
         </div>
-        {myRank && (
+        <div className="flex items-center gap-2">
+          {liveStreak > 1 && (
+            <Badge variant="outline" className="gap-1 font-mono text-xs">
+              <Flame className="size-3.5 text-summit" /> {liveStreak} Streak
+            </Badge>
+          )}
           <Badge variant="secondary" className="font-mono text-sm">
-            {myRank.score} pts
+            {displayScore} pts
           </Badge>
-        )}
+        </div>
       </div>
 
       {status === "lobby" && (
@@ -312,7 +397,13 @@ export function LivePlayerController({
       )}
 
       {status === "question" && (
-        <>
+        <div className="space-y-4">
+          {countdown > 0 && (
+            <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-4 py-2 text-xs font-semibold">
+              <span>Question {questionIndex + 1}</span>
+              <span className="font-mono text-base text-primary">{countdown}s</span>
+            </div>
+          )}
           {isLocked ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
@@ -347,27 +438,36 @@ export function LivePlayerController({
               })}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {status === "reveal" && results && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              {lockedOption === results.correct_option ? (
-                <>
-                  <CheckCircle2 className="size-6 text-success" />
-                  <span className="text-success">Correct!</span>
-                </>
-              ) : (
-                <>
-                  <XCircle className="size-6 text-destructive" />
-                  <span className="text-destructive">
-                    Correct answer was {results.correct_option}
-                  </span>
-                </>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                {lockedOption === results.correct_option ? (
+                  <>
+                    <CheckCircle2 className="size-6 text-success" />
+                    <span className="text-success">Correct!</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="size-6 text-destructive" />
+                    <span className="text-destructive">
+                      Correct answer was {results.correct_option}
+                    </span>
+                  </>
+                )}
+              </CardTitle>
+              {answerFeedback && (
+                <Badge variant={answerFeedback.is_correct ? "default" : "secondary"} className="font-mono">
+                  {answerFeedback.is_correct
+                    ? `+${answerFeedback.points_earned.toLocaleString()} pts | ${answerFeedback.new_streak} Streak`
+                    : "+0 pts"}
+                </Badge>
               )}
-            </CardTitle>
+            </div>
           </CardHeader>
           <CardContent className="text-sm leading-relaxed text-muted-foreground">
             <MathText text={results.explanation} />

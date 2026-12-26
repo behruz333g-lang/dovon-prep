@@ -6,11 +6,15 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { importedQuestionSchema, type ImportedQuestionInput } from "@/lib/import/question-parser";
 import { createClient } from "@/lib/supabase/server";
 
+const examTrackSchema = z.enum(["sat", "ielts", "multilevel"]).default("sat");
+
 const saveBankSchema = z.object({
+  examTrack: examTrackSchema,
   questions: z.array(importedQuestionSchema).min(1).max(100),
 });
 
 const saveAssignSchema = z.object({
+  examTrack: examTrackSchema,
   questions: z.array(importedQuestionSchema).min(1).max(100),
   classId: z.string().uuid("Select a valid class"),
   title: z.string().trim().min(2, "Assignment title is required").max(160),
@@ -19,6 +23,7 @@ const saveAssignSchema = z.object({
 });
 
 const saveLiveSchema = z.object({
+  examTrack: examTrackSchema,
   questions: z.array(importedQuestionSchema).min(1).max(100),
   classId: z.string().uuid().nullable(),
   secondsPerQuestion: z.number().int().min(5).max(300),
@@ -26,42 +31,76 @@ const saveLiveSchema = z.object({
 
 async function insertImportedQuestions(
   userId: string,
+  examTrack: "sat" | "ielts" | "multilevel",
   questions: ImportedQuestionInput[],
 ): Promise<{ ok: true; ids: string[] } | { ok: false; error: string }> {
   const supabase = await createClient();
-  const rows = questions.map((q) => ({
-    section: q.section,
-    domain: q.domain,
-    skill: q.skill?.trim() || null,
-    difficulty: q.difficulty,
-    passage: q.passage?.trim() || null,
-    question_text: q.question_text.trim(),
-    options_json: {
-      A: q.options_json.A.trim(),
-      B: q.options_json.B.trim(),
-      C: q.options_json.C.trim(),
-      D: q.options_json.D.trim(),
-    },
-    correct_option: q.correct_option,
-    explanation: q.explanation.trim(),
-    is_math: q.section === "math",
-    created_by: userId,
-  }));
 
-  const { data, error } = await supabase
-    .from("questions")
-    .insert(rows)
-    .select("id");
+  if (examTrack === "sat") {
+    const rows = questions.map((q) => ({
+      section: q.section,
+      domain: q.domain,
+      skill: q.skill?.trim() || null,
+      difficulty: q.difficulty,
+      passage: q.passage?.trim() || null,
+      question_text: q.question_text.trim(),
+      options_json: {
+        A: q.options_json.A.trim(),
+        B: q.options_json.B.trim(),
+        C: q.options_json.C.trim(),
+        D: q.options_json.D.trim(),
+      },
+      correct_option: q.correct_option,
+      explanation: q.explanation.trim(),
+      is_math: q.section === "math",
+      created_by: userId,
+    }));
 
-  if (error || !data) {
-    return { ok: false, error: error?.message ?? "Failed to save imported questions." };
+    const { data, error } = await supabase.from("questions").insert(rows).select("id");
+    if (error || !data) {
+      return { ok: false, error: error?.message ?? "Failed to save imported SAT questions." };
+    }
+    return { ok: true, ids: data.map((row) => row.id) };
   }
 
+  // IELTS or Multilevel -> public.exam_questions
+  const rows = questions.map((q) => {
+    const skill: "listening" | "reading" =
+      q.skill?.toLowerCase().includes("listen") ? "listening" : "reading";
+    return {
+      exam_type: examTrack,
+      skill,
+      part_number: 1,
+      question_type: "mcq" as const,
+      passage_or_transcript:
+        q.passage?.trim() ||
+        `(${examTrack.toUpperCase()} ${skill} prompt imported by instructor)`,
+      question_text: q.question_text.trim(),
+      options_json: {
+        A: q.options_json.A.trim(),
+        B: q.options_json.B.trim(),
+        C: q.options_json.C.trim(),
+        D: q.options_json.D.trim(),
+      },
+      correct_answer: q.correct_option,
+      explanation: q.explanation.trim(),
+      difficulty: q.difficulty,
+      created_by: userId,
+    };
+  });
+
+  const { data, error } = await supabase.from("exam_questions").insert(rows).select("id");
+  if (error || !data) {
+    return {
+      ok: false,
+      error: error?.message ?? `Failed to save imported ${examTrack.toUpperCase()} questions.`,
+    };
+  }
   return { ok: true, ids: data.map((row) => row.id) };
 }
 
 export async function saveImportedQuestionsAction(
-  input: z.infer<typeof saveBankSchema>,
+  input: z.input<typeof saveBankSchema>,
 ): Promise<{ ok: true; count: number; ids: string[] } | { ok: false; error: string }> {
   const parsed = saveBankSchema.safeParse(input);
   if (!parsed.success) {
@@ -69,18 +108,26 @@ export async function saveImportedQuestionsAction(
   }
 
   const { user } = await requireOnboardedUser(["teacher", "admin"]);
-  const inserted = await insertImportedQuestions(user.id, parsed.data.questions);
+  const inserted = await insertImportedQuestions(
+    user.id,
+    parsed.data.examTrack,
+    parsed.data.questions,
+  );
   if (!inserted.ok) return inserted;
 
   revalidatePath("/teacher");
   revalidatePath("/teacher/assignments");
   revalidatePath("/teacher/live");
   revalidatePath("/practice");
+  revalidatePath("/ielts/reading");
+  revalidatePath("/ielts/listening");
+  revalidatePath("/multilevel/reading");
+  revalidatePath("/multilevel/listening");
   return { ok: true, count: inserted.ids.length, ids: inserted.ids };
 }
 
 export async function saveAndCreateAssignmentAction(
-  input: z.infer<typeof saveAssignSchema>,
+  input: z.input<typeof saveAssignSchema>,
 ): Promise<{ ok: true; count: number; assignmentId: string } | { ok: false; error: string }> {
   const parsed = saveAssignSchema.safeParse(input);
   if (!parsed.success) {
@@ -88,7 +135,8 @@ export async function saveAndCreateAssignmentAction(
   }
 
   const { user } = await requireOnboardedUser(["teacher"]);
-  const inserted = await insertImportedQuestions(user.id, parsed.data.questions);
+  const { examTrack } = parsed.data;
+  const inserted = await insertImportedQuestions(user.id, examTrack, parsed.data.questions);
   if (!inserted.ok) return inserted;
 
   const supabase = await createClient();
@@ -97,9 +145,11 @@ export async function saveAndCreateAssignmentAction(
     .insert({
       class_id: parsed.data.classId,
       teacher_id: user.id,
+      exam_type: examTrack,
       title: parsed.data.title,
       instructions: parsed.data.instructions,
-      question_ids: inserted.ids,
+      question_ids: examTrack === "sat" ? inserted.ids : [],
+      exam_question_ids: examTrack !== "sat" ? inserted.ids : [],
       deadline: parsed.data.deadline || null,
     })
     .select("id")
@@ -116,7 +166,7 @@ export async function saveAndCreateAssignmentAction(
 }
 
 export async function saveAndLaunchLiveAction(
-  input: z.infer<typeof saveLiveSchema>,
+  input: z.input<typeof saveLiveSchema>,
 ): Promise<{ ok: true; count: number; sessionId: string; pinCode: string } | { ok: false; error: string }> {
   const parsed = saveLiveSchema.safeParse(input);
   if (!parsed.success) {
@@ -124,7 +174,8 @@ export async function saveAndLaunchLiveAction(
   }
 
   const { user } = await requireOnboardedUser(["teacher"]);
-  const inserted = await insertImportedQuestions(user.id, parsed.data.questions);
+  const { examTrack } = parsed.data;
+  const inserted = await insertImportedQuestions(user.id, examTrack, parsed.data.questions);
   if (!inserted.ok) return inserted;
 
   const supabase = await createClient();
@@ -133,6 +184,8 @@ export async function saveAndLaunchLiveAction(
     .insert({
       host_id: user.id,
       class_id: parsed.data.classId,
+      exam_type: examTrack,
+      question_source: examTrack === "sat" ? "sat_questions" : "exam_questions",
       question_ids: inserted.ids,
       seconds_per_question: parsed.data.secondsPerQuestion,
     })

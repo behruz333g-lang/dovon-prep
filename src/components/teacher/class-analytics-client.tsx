@@ -11,7 +11,10 @@ import {
   type ChatParticipant,
 } from "@/components/chat/class-chat-client";
 import { MathText } from "@/components/math/math-text";
-import { BoardPresenterModal } from "@/components/teacher/board-presenter-modal";
+import {
+  BoardPresenterModal,
+  type BoardPresenterTarget,
+} from "@/components/teacher/board-presenter-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +34,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { FullQuestion, SafeQuestion } from "@/lib/questions";
+import type {
+  FullExamQuestion,
+  FullQuestion,
+  SafeExamQuestion,
+  SafeQuestion,
+} from "@/lib/questions";
+import { rawToIeltsBand } from "@/lib/scoring/ielts-scoring";
+import {
+  multilevelScoreToCefr,
+  rawToMultilevelScore,
+} from "@/lib/scoring/multilevel-scoring";
 
 export interface MatrixSubmissionRow {
   assignmentId: string;
@@ -46,12 +59,39 @@ export interface MatrixSubmissionRow {
   completedAt: string | null;
 }
 
-export interface MissedQuestionStat {
-  question: FullQuestion;
-  assignmentIds: string[];
-  attempts: number;
-  missed: number;
-  missRate: number;
+export type MissedQuestionStat =
+  | {
+      kind: "sat";
+      question: FullQuestion;
+      assignmentIds: string[];
+      attempts: number;
+      missed: number;
+      missRate: number;
+    }
+  | {
+      kind: "exam";
+      question: FullExamQuestion;
+      assignmentIds: string[];
+      attempts: number;
+      missed: number;
+      missRate: number;
+    };
+
+function formatExamNativeScore(
+  examType: string,
+  correctCount: number,
+  totalCount: number,
+  scorePercent: number | null,
+): string {
+  if (scorePercent === null) return "—";
+  if (examType === "ielts") {
+    return `Band ${rawToIeltsBand(correctCount, totalCount).toFixed(1)} (${scorePercent}%)`;
+  }
+  if (examType === "multilevel") {
+    const ml = rawToMultilevelScore(correctCount, totalCount);
+    return `${ml}/75 ${multilevelScoreToCefr(ml)} (${scorePercent}%)`;
+  }
+  return `${scorePercent}%`;
 }
 
 export function ClassAnalyticsClient({
@@ -63,9 +103,16 @@ export function ClassAnalyticsClient({
   roster,
   participants,
   questions,
+  examQuestions = [],
   initialMessages,
 }: {
-  classInfo: { id: string; name: string; description: string; joinCode: string };
+  classInfo: {
+    id: string;
+    name: string;
+    description: string;
+    joinCode: string;
+    examType?: string;
+  };
   teacherId: string;
   assignments: { id: string; title: string; questionCount: number }[];
   matrixRows: MatrixSubmissionRow[];
@@ -73,17 +120,16 @@ export function ClassAnalyticsClient({
   roster: { id: string; fullName: string; username: string | null; xp: number; streakDays: number }[];
   participants: ChatParticipant[];
   questions: SafeQuestion[];
+  examQuestions?: SafeExamQuestion[];
   initialMessages: ChatMessageItem[];
 }) {
   const router = useRouter();
+  const examType = classInfo.examType ?? "sat";
   const [selectedAssignment, setSelectedAssignment] = React.useState<string>(
     assignments[0]?.id ?? "all",
   );
   const [sortBy, setSortBy] = React.useState<"student" | "score">("score");
-  const [boardTarget, setBoardTarget] = React.useState<{
-    question: FullQuestion;
-    missRate: number;
-  } | null>(null);
+  const [boardTarget, setBoardTarget] = React.useState<BoardPresenterTarget | null>(null);
 
   const visibleRows = React.useMemo(() => {
     const rows =
@@ -105,21 +151,28 @@ export function ClassAnalyticsClient({
   }, [missedStats, selectedAssignment]);
 
   function handleExportCsv() {
-    const header = ["Student", "Status", "Score (%)", "Raw", "Avg Time/Q (s)", "Submitted At"];
+    const header = [
+      "Student",
+      "Status",
+      "Score",
+      "Raw",
+      "Avg Time/Q (s)",
+      "Submitted At",
+    ];
     const lines = visibleRows.map((r) => [
       `"${r.studentName.replace(/"/g, '""')}"`,
       r.status,
-      r.scorePercent !== null ? String(r.scorePercent) : "",
+      `"${formatExamNativeScore(examType, r.correctCount, r.totalCount, r.scorePercent)}"`,
       `${r.correctCount}/${r.totalCount}`,
       r.avgTimeSec !== null ? String(r.avgTimeSec) : "",
       r.completedAt ? new Date(r.completedAt).toISOString() : "",
     ]);
     const csv = [header.join(","), ...lines.map((l) => l.join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${classInfo.name.replace(/\s+/g, "_")}_progress.csv`;
+    a.download = `${classInfo.name.toLowerCase().replace(/\s+/g, "-")}-progress.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -130,18 +183,21 @@ export function ClassAnalyticsClient({
       toast.error(res.error || "Could not remove student");
       return;
     }
-    toast.success("Student removed from class");
+    toast.success("Student removed");
     router.refresh();
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant="default" className="uppercase">
+              {examType}
+            </Badge>
             <h1 className="text-3xl font-semibold tracking-tight">{classInfo.name}</h1>
-            <Badge variant="outline" className="font-mono">
-              {classInfo.joinCode}
+            <Badge variant="secondary" className="font-mono">
+              Code: {classInfo.joinCode}
             </Badge>
           </div>
           {classInfo.description && (
@@ -192,13 +248,13 @@ export function ClassAnalyticsClient({
             <CardHeader>
               <CardTitle className="text-lg">Student Progress Matrix</CardTitle>
               <CardDescription>
-                Completion status, raw scores, and average response time per question.
+                Completion status, exam-native scores, and average response time.
               </CardDescription>
             </CardHeader>
             <CardContent>
               {visibleRows.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  Assign homework and enroll students to see submission data.
+                  No assignments or enrolled students yet.
                 </p>
               ) : (
                 <Table>
@@ -206,7 +262,7 @@ export function ClassAnalyticsClient({
                     <TableRow>
                       <TableHead>Student</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Score (%)</TableHead>
+                      <TableHead>Score</TableHead>
                       <TableHead>Raw</TableHead>
                       <TableHead>Avg Time/Q</TableHead>
                       <TableHead>Submitted At</TableHead>
@@ -220,10 +276,10 @@ export function ClassAnalyticsClient({
                           <Badge
                             variant={
                               row.status === "completed"
-                                ? "secondary"
+                                ? "default"
                                 : row.status === "in_progress"
-                                  ? "outline"
-                                  : "destructive"
+                                  ? "secondary"
+                                  : "outline"
                             }
                             className="capitalize"
                           >
@@ -231,7 +287,12 @@ export function ClassAnalyticsClient({
                           </Badge>
                         </TableCell>
                         <TableCell className="font-mono">
-                          {row.scorePercent !== null ? `${row.scorePercent}%` : "—"}
+                          {formatExamNativeScore(
+                            examType,
+                            row.correctCount,
+                            row.totalCount,
+                            row.scorePercent,
+                          )}
                         </TableCell>
                         <TableCell className="font-mono">
                           {row.correctCount}/{row.totalCount}
@@ -240,7 +301,9 @@ export function ClassAnalyticsClient({
                           {row.avgTimeSec !== null ? `${row.avgTimeSec}s` : "—"}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {row.completedAt ? new Date(row.completedAt).toLocaleString() : "—"}
+                          {row.completedAt
+                            ? new Date(row.completedAt).toLocaleString()
+                            : "—"}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -277,16 +340,28 @@ export function ClassAnalyticsClient({
                         <Badge variant="destructive" className="font-mono">
                           {item.missRate}% Missed ({item.missed}/{item.attempts})
                         </Badge>
-                        <Badge variant="outline">{item.question.domain}</Badge>
+                        <Badge variant="outline">
+                          {item.kind === "sat"
+                            ? item.question.domain
+                            : `${item.question.skill.toUpperCase()} Part ${item.question.part_number}`}
+                        </Badge>
                       </div>
                       <p className="line-clamp-2 text-sm font-medium">
-                        <MathText text={item.question.question_text} />
+                        {item.kind === "sat" ? (
+                          <MathText text={item.question.question_text} />
+                        ) : (
+                          item.question.question_text
+                        )}
                       </p>
                     </div>
                     <Button
                       size="sm"
                       onClick={() =>
-                        setBoardTarget({ question: item.question, missRate: item.missRate })
+                        setBoardTarget(
+                          item.kind === "sat"
+                            ? { kind: "sat", question: item.question, missRate: item.missRate }
+                            : { kind: "exam", question: item.question, missRate: item.missRate },
+                        )
                       }
                       className="gap-1.5"
                     >
@@ -347,16 +422,13 @@ export function ClassAnalyticsClient({
             currentUserRole="teacher"
             participants={participants}
             questions={questions}
+            examQuestions={examQuestions}
             initialMessages={initialMessages}
           />
         </TabsContent>
       </Tabs>
 
-      <BoardPresenterModal
-        question={boardTarget?.question ?? null}
-        missRate={boardTarget?.missRate ?? 0}
-        onClose={() => setBoardTarget(null)}
-      />
+      <BoardPresenterModal target={boardTarget} onClose={() => setBoardTarget(null)} />
     </div>
   );
 }

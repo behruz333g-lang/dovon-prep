@@ -27,6 +27,7 @@ export default async function TeacherClassesPage() {
       id: c.id,
       name: c.name,
       description: c.description,
+      exam_type: c.exam_type,
       join_code: c.join_code,
       is_active: c.is_active,
       created_at: c.created_at,

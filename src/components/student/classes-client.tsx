@@ -16,16 +16,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { SafeQuestion } from "@/lib/questions";
+import type { SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 
 export interface StudentClassBundle {
   id: string;
   name: string;
   description: string;
+  examType?: string;
   teacherId: string;
   teacherName: string;
   assignments: {
     id: string;
+    examType?: string;
     title: string;
     instructions: string;
     questionCount: number;
@@ -48,11 +50,13 @@ export function StudentClassesClient({
   currentUserId,
   initialClasses,
   questions,
+  examQuestions = [],
   prefillCode,
 }: {
   currentUserId: string;
   initialClasses: StudentClassBundle[];
   questions: SafeQuestion[];
+  examQuestions?: SafeExamQuestion[];
   prefillCode?: string;
 }) {
   const router = useRouter();
@@ -134,7 +138,12 @@ export function StudentClassesClient({
             <Tabs defaultValue="homework">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-semibold">{activeClass.name}</h2>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="default" className="text-[10px] uppercase">
+                      {activeClass.examType ?? "sat"}
+                    </Badge>
+                    <h2 className="text-xl font-semibold">{activeClass.name}</h2>
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     Tutor: {activeClass.teacherName}
                     {activeClass.description ? ` · ${activeClass.description}` : ""}
@@ -236,7 +245,12 @@ export function StudentClassesClient({
                   currentUserId={currentUserId}
                   currentUserRole="student"
                   participants={activeClass.participants}
-                  questions={questions}
+                  questions={activeClass.examType === "sat" || !activeClass.examType ? questions : []}
+                  examQuestions={
+                    activeClass.examType && activeClass.examType !== "sat"
+                      ? examQuestions.filter((eq) => eq.exam_type === activeClass.examType)
+                      : []
+                  }
                   initialMessages={activeClass.messages}
                 />
               </TabsContent>

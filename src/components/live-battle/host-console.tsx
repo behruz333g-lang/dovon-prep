@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { Award, ChevronDown, ChevronUp, Copy, Play, Radio, SkipForward, Trophy, UserX, Users } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Award, Copy, Play, Radio, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   createLiveSessionAction,
+  kickLiveParticipantAction,
   updateLiveSessionStateAction,
 } from "@/app/teacher/live/actions";
 import { MathText } from "@/components/math/math-text";
@@ -16,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -23,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { OptionKey, SafeQuestion } from "@/lib/questions";
+import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
 
@@ -40,33 +42,143 @@ interface PresenceParticipant {
   answered_index?: number;
 }
 
+type LiveSatItem = SafeQuestion & { created_by: string | null };
+type LiveExamItem = SafeExamQuestion & { created_by: string | null };
+
+interface UnifiedLiveQuestion {
+  id: string;
+  examType: "sat" | "ielts" | "multilevel";
+  label: string;
+  difficulty: string;
+  passage: string | null;
+  questionText: string;
+  options: Record<OptionKey, string>;
+  isSat: boolean;
+}
+
+function toUnifiedSat(q: LiveSatItem): UnifiedLiveQuestion {
+  return {
+    id: q.id,
+    examType: "sat",
+    label: q.domain,
+    difficulty: q.difficulty,
+    passage: q.passage,
+    questionText: q.question_text,
+    options: q.options_json,
+    isSat: true,
+  };
+}
+
+function toUnifiedExam(q: LiveExamItem): UnifiedLiveQuestion | null {
+  const opts = q.options_json;
+  if (!opts || !opts.A || !opts.B || !opts.C || !opts.D) return null;
+  return {
+    id: q.id,
+    examType: q.exam_type,
+    label: `${q.skill.toUpperCase()} Part ${q.part_number}`,
+    difficulty: q.difficulty,
+    passage: q.passage_or_transcript,
+    questionText: q.question_text,
+    options: { A: opts.A, B: opts.B, C: opts.C, D: opts.D },
+    isSat: false,
+  };
+}
+
 export function LiveHostConsole({
+  userId,
   classes,
-  questions,
+  satQuestions,
+  examQuestions,
+  assignments,
   activeSessionInitial,
 }: {
-  classes: { id: string; name: string }[];
-  questions: SafeQuestion[];
+  userId: string;
+  classes: { id: string; name: string; exam_type?: string }[];
+  satQuestions: LiveSatItem[];
+  examQuestions: LiveExamItem[];
+  assignments: {
+    id: string;
+    title: string;
+    exam_type: string;
+    question_ids: string[];
+    exam_question_ids: string[];
+  }[];
   activeSessionInitial: Tables<"live_sessions"> | null;
 }) {
   const [session, setSession] = React.useState<Tables<"live_sessions"> | null>(
     activeSessionInitial,
   );
+  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts" | "multilevel">("sat");
+  const [sourceMode, setSourceMode] = React.useState<"official" | "imported" | "assignment">(
+    "official",
+  );
+  const [selectedAssignmentId, setSelectedAssignmentId] = React.useState<string>("");
   const [classId, setClassId] = React.useState<string>("open");
   const [secondsPerQ, setSecondsPerQ] = React.useState(30);
   const [selectedQIds, setSelectedQIds] = React.useState<string[]>(() =>
-    questions.slice(0, 5).map((q) => q.id),
+    satQuestions.slice(0, 5).map((q) => q.id),
   );
   const [creating, setCreating] = React.useState(false);
 
   const [participants, setParticipants] = React.useState<PresenceParticipant[]>([]);
   const [results, setResults] = React.useState<LiveResultsPayload | null>(null);
   const [countdown, setCountdown] = React.useState(0);
+  const [showExplanation, setShowExplanation] = React.useState(true);
   const channelRef = React.useRef<ReturnType<ReturnType<typeof createClient>["channel"]> | null>(
     null,
   );
+  const autoRevealedIdxRef = React.useRef<number>(-1);
 
-  const questionMap = React.useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
+  const allUnifiedMap = React.useMemo(() => {
+    const map = new Map<string, UnifiedLiveQuestion>();
+    for (const q of satQuestions) map.set(q.id, toUnifiedSat(q));
+    for (const eq of examQuestions) {
+      const u = toUnifiedExam(eq);
+      if (u) map.set(u.id, u);
+    }
+    return map;
+  }, [satQuestions, examQuestions]);
+
+  const scopedAssignments = React.useMemo(
+    () => assignments.filter((a) => a.exam_type === examTrack),
+    [assignments, examTrack],
+  );
+
+  const availablePool = React.useMemo<UnifiedLiveQuestion[]>(() => {
+    if (examTrack === "sat") {
+      if (sourceMode === "imported") {
+        return satQuestions.filter((q) => q.created_by === userId).map(toUnifiedSat);
+      }
+      if (sourceMode === "assignment" && selectedAssignmentId) {
+        const hw = assignments.find((a) => a.id === selectedAssignmentId);
+        const set = new Set(hw?.question_ids ?? []);
+        return satQuestions.filter((q) => set.has(q.id)).map(toUnifiedSat);
+      }
+      return satQuestions.map(toUnifiedSat);
+    }
+
+    const base = examQuestions
+      .filter((q) => q.exam_type === examTrack)
+      .map(toUnifiedExam)
+      .filter((x): x is UnifiedLiveQuestion => Boolean(x));
+
+    if (sourceMode === "imported") {
+      const impIds = new Set(
+        examQuestions.filter((q) => q.created_by === userId).map((q) => q.id),
+      );
+      return base.filter((q) => impIds.has(q.id));
+    }
+    if (sourceMode === "assignment" && selectedAssignmentId) {
+      const hw = assignments.find((a) => a.id === selectedAssignmentId);
+      const set = new Set(hw?.exam_question_ids ?? []);
+      return base.filter((q) => set.has(q.id));
+    }
+    return base;
+  }, [examTrack, sourceMode, selectedAssignmentId, satQuestions, examQuestions, assignments, userId]);
+
+  React.useEffect(() => {
+    setSelectedQIds(availablePool.slice(0, 5).map((q) => q.id));
+  }, [examTrack, sourceMode, selectedAssignmentId, availablePool]);
 
   const sessionId = session?.id;
   const sessionPin = session?.pin_code;
@@ -102,7 +214,80 @@ export function LiveHostConsole({
     };
   }, [sessionId, sessionPin]);
 
-  // Question countdown timer
+  const broadcastState = React.useCallback(
+    async (
+      status: "lobby" | "question" | "reveal" | "leaderboard" | "finished",
+      questionIndex: number,
+      startedAt: string | null,
+    ) => {
+      if (!session) return;
+      const res = await updateLiveSessionStateAction({
+        sessionId: session.id,
+        status,
+        questionIndex,
+        questionStartedAt: startedAt,
+      });
+      if (!res.ok) {
+        toast.error(res.error || "Failed to update battle state");
+        return;
+      }
+      const nextSession: Tables<"live_sessions"> = {
+        ...session,
+        status,
+        current_question_index: questionIndex,
+        question_started_at: startedAt,
+      };
+      setSession(nextSession);
+
+      await channelRef.current?.send({
+        type: "broadcast",
+        event: "battle:state_change",
+        payload: { status, question_index: questionIndex },
+      });
+
+      if (status === "question") {
+        setResults(null);
+        autoRevealedIdxRef.current = -1;
+        await channelRef.current?.send({
+          type: "broadcast",
+          event: "battle:question_start",
+          payload: {
+            question_index: questionIndex,
+            question_id: session.question_ids[questionIndex],
+            started_at_iso: startedAt,
+            duration_sec: session.seconds_per_question,
+          },
+        });
+      } else if (status === "reveal" || status === "leaderboard" || status === "finished") {
+        const supabase = createClient();
+        const { data } = await supabase.rpc("live_results", { p_session_id: session.id });
+        const parsed = data as unknown as LiveResultsPayload | null;
+        if (parsed) {
+          setResults(parsed);
+          if (status === "reveal") {
+            await channelRef.current?.send({
+              type: "broadcast",
+              event: "battle:reveal",
+              payload: {
+                correct_option: parsed.correct_option,
+                distribution: parsed.distribution,
+                explanation: parsed.explanation,
+              },
+            });
+          } else {
+            await channelRef.current?.send({
+              type: "broadcast",
+              event: "battle:leaderboard",
+              payload: { top5: parsed.top5 },
+            });
+          }
+        }
+      }
+    },
+    [session],
+  );
+
+  // Question countdown timer + auto-reveal at 0s
   React.useEffect(() => {
     if (!session || session.status !== "question" || !session.question_started_at) {
       setCountdown(0);
@@ -113,11 +298,33 @@ export function LiveHostConsole({
       const elapsed = (Date.now() - startMs) / 1000;
       const rem = Math.max(0, Math.ceil(session.seconds_per_question - elapsed));
       setCountdown(rem);
+      if (rem === 0 && autoRevealedIdxRef.current !== session.current_question_index) {
+        autoRevealedIdxRef.current = session.current_question_index;
+        void broadcastState("reveal", session.current_question_index, null);
+      }
     };
     update();
     const id = window.setInterval(update, 500);
     return () => window.clearInterval(id);
-  }, [session]);
+  }, [session, broadcastState]);
+
+  // Auto-reveal if every connected Presence player answered
+  const answeredCount = session
+    ? participants.filter((p) => (p.answered_index ?? -1) >= session.current_question_index).length
+    : 0;
+
+  React.useEffect(() => {
+    if (
+      session &&
+      session.status === "question" &&
+      participants.length > 0 &&
+      answeredCount >= participants.length &&
+      autoRevealedIdxRef.current !== session.current_question_index
+    ) {
+      autoRevealedIdxRef.current = session.current_question_index;
+      void broadcastState("reveal", session.current_question_index, null);
+    }
+  }, [session, participants.length, answeredCount, broadcastState]);
 
   async function handleCreateSession() {
     if (selectedQIds.length === 0) {
@@ -128,6 +335,8 @@ export function LiveHostConsole({
     try {
       const res = await createLiveSessionAction({
         classId: classId === "open" ? null : classId,
+        examType: examTrack,
+        questionSource: examTrack === "sat" ? "sat_questions" : "exam_questions",
         questionIds: selectedQIds,
         secondsPerQuestion: secondsPerQ,
       });
@@ -148,73 +357,15 @@ export function LiveHostConsole({
     }
   }
 
-  async function broadcastState(
-    status: "lobby" | "question" | "reveal" | "leaderboard" | "finished",
-    questionIndex: number,
-    startedAt: string | null,
-  ) {
+  async function handleKick(participantId: string, nickname: string) {
     if (!session) return;
-    const res = await updateLiveSessionStateAction({
-      sessionId: session.id,
-      status,
-      questionIndex,
-      questionStartedAt: startedAt,
-    });
+    const res = await kickLiveParticipantAction(session.id, participantId);
     if (!res.ok) {
-      toast.error(res.error || "Failed to update battle state");
+      toast.error(res.error || "Could not kick participant");
       return;
     }
-    const nextSession: Tables<"live_sessions"> = {
-      ...session,
-      status,
-      current_question_index: questionIndex,
-      question_started_at: startedAt,
-    };
-    setSession(nextSession);
-
-    await channelRef.current?.send({
-      type: "broadcast",
-      event: "battle:state_change",
-      payload: { status, question_index: questionIndex },
-    });
-
-    if (status === "question") {
-      setResults(null);
-      await channelRef.current?.send({
-        type: "broadcast",
-        event: "battle:question_start",
-        payload: {
-          question_index: questionIndex,
-          question_id: session.question_ids[questionIndex],
-          started_at_iso: startedAt,
-          duration_sec: session.seconds_per_question,
-        },
-      });
-    } else if (status === "reveal" || status === "leaderboard" || status === "finished") {
-      const supabase = createClient();
-      const { data } = await supabase.rpc("live_results", { p_session_id: session.id });
-      const parsed = data as unknown as LiveResultsPayload | null;
-      if (parsed) {
-        setResults(parsed);
-        if (status === "reveal") {
-          await channelRef.current?.send({
-            type: "broadcast",
-            event: "battle:reveal",
-            payload: {
-              correct_option: parsed.correct_option,
-              distribution: parsed.distribution,
-              explanation: parsed.explanation,
-            },
-          });
-        } else {
-          await channelRef.current?.send({
-            type: "broadcast",
-            event: "battle:leaderboard",
-            payload: { top5: parsed.top5 },
-          });
-        }
-      }
-    }
+    setParticipants((prev) => prev.filter((p) => p.participant_id !== participantId));
+    toast.success(`Removed ${nickname} from lobby.`);
   }
 
   if (!session) {
@@ -223,17 +374,51 @@ export function LiveHostConsole({
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Live Battle Host Console</h1>
           <p className="mt-1 text-muted-foreground">
-            Launch a real-time Kahoot-style SAT quiz battle with a 6-digit PIN.
+            Host real-time Kahoot-style quiz battles across SAT, IELTS, and Multilevel with a 6-digit PIN.
           </p>
         </div>
 
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Configure Battle</CardTitle>
-            <CardDescription>{selectedQIds.length} question(s) selected</CardDescription>
+            <CardDescription>
+              {selectedQIds.length} question(s) selected from {examTrack.toUpperCase()}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase text-muted-foreground">Exam Track:</span>
+              {(["sat", "ielts", "multilevel"] as const).map((tr) => (
+                <Button
+                  key={tr}
+                  type="button"
+                  size="sm"
+                  variant={examTrack === tr ? "default" : "outline"}
+                  onClick={() => setExamTrack(tr)}
+                >
+                  {tr === "sat" ? "Digital SAT®" : tr === "ielts" ? "IELTS" : "Multilevel"}
+                </Button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label>Question Source</Label>
+                <Select
+                  value={sourceMode}
+                  onValueChange={(v) => setSourceMode(v as typeof sourceMode)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="official">Official Bank</SelectItem>
+                    <SelectItem value="imported">My Imported Questions</SelectItem>
+                    <SelectItem value="assignment">Class Assignment</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-1.5">
                 <Label>Audience</Label>
                 <Select value={classId} onValueChange={setClassId}>
@@ -250,46 +435,87 @@ export function LiveHostConsole({
                   </SelectContent>
                 </Select>
               </div>
+
               <div className="space-y-1.5">
-                <Label htmlFor="sec-per-q">Seconds per Question</Label>
-                <Input
-                  id="sec-per-q"
-                  type="number"
-                  min={10}
-                  max={180}
-                  value={secondsPerQ}
-                  onChange={(e) => setSecondsPerQ(Number(e.target.value) || 30)}
-                />
+                <Label htmlFor="sec-per-q">Seconds / Question</Label>
+                <div className="flex items-center gap-1.5">
+                  {[20, 30, 45, 60].map((sec) => (
+                    <Button
+                      key={sec}
+                      type="button"
+                      size="sm"
+                      variant={secondsPerQ === sec ? "default" : "outline"}
+                      onClick={() => setSecondsPerQ(sec)}
+                    >
+                      {sec}s
+                    </Button>
+                  ))}
+                  <Input
+                    id="sec-per-q"
+                    type="number"
+                    min={10}
+                    max={180}
+                    value={secondsPerQ}
+                    onChange={(e) => setSecondsPerQ(Number(e.target.value) || 30)}
+                    className="w-20"
+                  />
+                </div>
               </div>
             </div>
 
+            {sourceMode === "assignment" && (
+              <div className="space-y-1.5">
+                <Label>Select {examTrack.toUpperCase()} Assignment</Label>
+                <Select value={selectedAssignmentId} onValueChange={setSelectedAssignmentId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose assignment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {scopedAssignments.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border p-3">
-              {questions.map((q) => {
-                const checked = selectedQIds.includes(q.id);
-                return (
-                  <label
-                    key={q.id}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-2.5"
-                  >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={() =>
-                        setSelectedQIds((prev) =>
-                          prev.includes(q.id) ? prev.filter((x) => x !== q.id) : [...prev, q.id],
-                        )
-                      }
-                      className="mt-0.5"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 text-xs">
-                        <Badge variant="outline">{q.domain}</Badge>
-                        <span className="capitalize text-muted-foreground">{q.difficulty}</span>
+              {availablePool.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  No 4-option multiple-choice questions available in this source.
+                </p>
+              ) : (
+                availablePool.map((q) => {
+                  const checked = selectedQIds.includes(q.id);
+                  return (
+                    <label
+                      key={q.id}
+                      className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-2.5"
+                    >
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={() =>
+                          setSelectedQIds((prev) =>
+                            prev.includes(q.id) ? prev.filter((x) => x !== q.id) : [...prev, q.id],
+                          )
+                        }
+                        className="mt-0.5"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-xs">
+                          <Badge variant="outline">{q.label}</Badge>
+                          <span className="capitalize text-muted-foreground">{q.difficulty}</span>
+                        </div>
+                        <div className="mt-1 line-clamp-2 text-xs">
+                          {q.isSat ? <MathText text={q.questionText} /> : q.questionText}
+                        </div>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs">{q.question_text}</p>
-                    </div>
-                  </label>
-                );
-              })}
+                    </label>
+                  );
+                })
+              )}
             </div>
 
             <Button onClick={() => void handleCreateSession()} disabled={creating} className="gap-2">
@@ -302,11 +528,12 @@ export function LiveHostConsole({
     );
   }
 
-  const currentQ = questionMap.get(session.question_ids[session.current_question_index] ?? "");
-  const answeredCount = participants.filter(
-    (p) => (p.answered_index ?? -1) >= session.current_question_index,
-  ).length;
+  const currentQ = allUnifiedMap.get(session.question_ids[session.current_question_index] ?? "");
   const hasNext = session.current_question_index < session.question_ids.length - 1;
+  const countdownPct =
+    session.seconds_per_question > 0
+      ? Math.round((countdown / session.seconds_per_question) * 100)
+      : 0;
 
   const chartData = results
     ? [
@@ -321,9 +548,12 @@ export function LiveHostConsole({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5">
         <div>
-          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            Join at /live/{session.pin_code}
-          </p>
+          <div className="flex items-center gap-2">
+            <Badge className="uppercase">{session.exam_type}</Badge>
+            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              Join at /live/{session.pin_code}
+            </p>
+          </div>
           <div className="mt-1 flex items-center gap-3">
             <span className="font-mono text-4xl font-bold tracking-widest text-primary">
               {session.pin_code}
@@ -350,7 +580,14 @@ export function LiveHostConsole({
             <Users className="size-4" />
             <span>{participants.length} players</span>
           </Badge>
-          <Button variant="ghost" size="sm" onClick={() => setSession(null)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setSession(null);
+              setResults(null);
+            }}
+          >
             New Battle
           </Button>
         </div>
@@ -375,8 +612,16 @@ export function LiveHostConsole({
                     initial={{ scale: 0.85, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                   >
-                    <Badge variant="secondary" className="px-3 py-1.5 text-sm">
-                      {p.nickname}
+                    <Badge variant="secondary" className="gap-1.5 px-3 py-1.5 text-sm">
+                      <span>{p.nickname}</span>
+                      <button
+                        type="button"
+                        onClick={() => void handleKick(p.participant_id, p.nickname)}
+                        aria-label={`Kick ${p.nickname}`}
+                        className="rounded-full p-0.5 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                      >
+                        <UserX className="size-3.5" />
+                      </button>
                     </Badge>
                   </motion.div>
                 ))
@@ -396,33 +641,36 @@ export function LiveHostConsole({
 
       {session.status === "question" && currentQ && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between border-b">
-            <div>
-              <Badge variant="outline">
-                Question {session.current_question_index + 1} of {session.question_ids.length}
-              </Badge>
-              <CardTitle className="mt-2 text-lg">{currentQ.domain}</CardTitle>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">Answered</p>
-                <p className="font-mono text-xl font-bold">
-                  {answeredCount} / {participants.length}
-                </p>
+          <CardHeader className="space-y-3 border-b">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Badge variant="outline">
+                  Question {session.current_question_index + 1} of {session.question_ids.length}
+                </Badge>
+                <CardTitle className="mt-2 text-lg">{currentQ.label}</CardTitle>
               </div>
-              <div className="flex size-14 items-center justify-center rounded-full border-2 border-primary font-mono text-xl font-bold">
-                {countdown}
+              <div className="flex items-center gap-4">
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">Answered</p>
+                  <p className="font-mono text-xl font-bold">
+                    {answeredCount} / {participants.length}
+                  </p>
+                </div>
+                <div className="flex size-14 items-center justify-center rounded-full border-2 border-primary font-mono text-xl font-bold">
+                  {countdown}
+                </div>
               </div>
             </div>
+            <Progress value={countdownPct} />
           </CardHeader>
           <CardContent className="space-y-6 pt-6">
             {currentQ.passage && (
-              <div className="rounded-xl border bg-muted/40 p-4 text-base leading-relaxed">
-                <MathText text={currentQ.passage} />
+              <div className="max-h-48 overflow-y-auto rounded-xl border bg-muted/40 p-4 text-base leading-relaxed">
+                {currentQ.isSat ? <MathText text={currentQ.passage} /> : currentQ.passage}
               </div>
             )}
             <div className="text-xl leading-relaxed font-semibold">
-              <MathText text={currentQ.question_text} />
+              {currentQ.isSat ? <MathText text={currentQ.questionText} /> : currentQ.questionText}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => (
@@ -432,7 +680,11 @@ export function LiveHostConsole({
                 >
                   <span className="font-mono font-bold">{opt}.</span>
                   <span>
-                    <MathText text={currentQ.options_json[opt]} />
+                    {currentQ.isSat ? (
+                      <MathText text={currentQ.options[opt]} />
+                    ) : (
+                      currentQ.options[opt]
+                    )}
                   </span>
                 </div>
               ))}
@@ -440,8 +692,10 @@ export function LiveHostConsole({
             <Button
               size="lg"
               onClick={() => void broadcastState("reveal", session.current_question_index, null)}
+              className="gap-2"
             >
-              Reveal Answer
+              <SkipForward className="size-4" />
+              <span>Skip Timer & Reveal Answer</span>
             </Button>
           </CardContent>
         </Card>
@@ -482,8 +736,20 @@ export function LiveHostConsole({
               </ResponsiveContainer>
             </div>
             <div className="space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
-              <p className="font-semibold">Explanation</p>
-              <MathText text={results.explanation} />
+              <button
+                type="button"
+                onClick={() => setShowExplanation((v) => !v)}
+                className="flex w-full items-center justify-between font-semibold"
+              >
+                <span>Explanation</span>
+                {showExplanation ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+              </button>
+              {showExplanation &&
+                (currentQ.isSat ? (
+                  <MathText text={results.explanation} />
+                ) : (
+                  <p className="leading-relaxed">{results.explanation}</p>
+                ))}
             </div>
           </CardContent>
         </Card>
@@ -498,7 +764,7 @@ export function LiveHostConsole({
                 {session.status === "finished" ? "Final Podium" : "Top 5 Standings"}
               </CardTitle>
             </div>
-            {session.status === "leaderboard" && hasNext && (
+            {session.status === "leaderboard" && hasNext ? (
               <Button
                 size="lg"
                 onClick={() =>
@@ -510,6 +776,17 @@ export function LiveHostConsole({
                 }
               >
                 Next Question
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => {
+                  setSession(null);
+                  setResults(null);
+                }}
+              >
+                Play Again
               </Button>
             )}
           </CardHeader>

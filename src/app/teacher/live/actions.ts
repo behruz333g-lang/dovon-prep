@@ -7,12 +7,14 @@ import { createClient } from "@/lib/supabase/server";
 
 const createLiveSchema = z.object({
   classId: z.string().uuid().nullable(),
+  examType: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  questionSource: z.enum(["sat_questions", "exam_questions"]).default("sat_questions"),
   questionIds: z.array(z.string().uuid()).min(1).max(100),
   secondsPerQuestion: z.number().int().min(5).max(300),
 });
 
 export async function createLiveSessionAction(
-  input: z.infer<typeof createLiveSchema>,
+  input: z.input<typeof createLiveSchema>,
 ): Promise<{ ok: true; sessionId: string; pinCode: string } | { ok: false; error: string }> {
   const parsed = createLiveSchema.safeParse(input);
   if (!parsed.success) {
@@ -26,6 +28,8 @@ export async function createLiveSessionAction(
     .insert({
       host_id: user.id,
       class_id: parsed.data.classId,
+      exam_type: parsed.data.examType,
+      question_source: parsed.data.questionSource,
       question_ids: parsed.data.questionIds,
       seconds_per_question: parsed.data.secondsPerQuestion,
     })
@@ -58,6 +62,20 @@ export async function updateLiveSessionStateAction(input: {
     .eq("id", input.sessionId)
     .eq("host_id", user.id);
 
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+export async function kickLiveParticipantAction(
+  sessionId: string,
+  participantId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["teacher"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("kick_live_participant", {
+    p_session_id: sessionId,
+    p_participant_id: participantId,
+  });
   if (error) return { ok: false, error: error.message };
   return { ok: true };
 }

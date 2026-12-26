@@ -20,12 +20,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { SafeQuestion } from "@/lib/questions";
+import type { SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 
 export interface TeacherAssignmentSummary {
   id: string;
   classId: string;
   className: string;
+  examType?: string;
   title: string;
   instructions: string;
   questionCount: number;
@@ -36,21 +37,42 @@ export interface TeacherAssignmentSummary {
 export function AssignmentsClient({
   classes,
   questions,
+  examQuestions = [],
+  writingPrompts = [],
+  speakingPrompts = [],
   initialAssignments,
 }: {
-  classes: { id: string; name: string }[];
+  classes: { id: string; name: string; exam_type?: string }[];
   questions: SafeQuestion[];
+  examQuestions?: SafeExamQuestion[];
+  writingPrompts?: { id: string; exam_type: string; task_type: string; title: string }[];
+  speakingPrompts?: { id: string; exam_type: string; part_label: string; topic: string }[];
   initialAssignments: TeacherAssignmentSummary[];
 }) {
   const router = useRouter();
   const [classId, setClassId] = React.useState(classes[0]?.id ?? "");
+  const activeClass = classes.find((c) => c.id === classId) ?? classes[0];
+  const activeExamType = (activeClass?.exam_type ?? "sat") as "sat" | "ielts" | "multilevel";
+
   const [title, setTitle] = React.useState("");
   const [instructions, setInstructions] = React.useState("");
   const [deadline, setDeadline] = React.useState("");
+
+  // SAT filters & picks
   const [sectionFilter, setSectionFilter] = React.useState("all");
   const [difficultyFilter, setDifficultyFilter] = React.useState("all");
   const [autoCount, setAutoCount] = React.useState(5);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
+  // IELTS / Multilevel mode & picks
+  const [examTaskMode, setExamTaskMode] = React.useState<"questions" | "writing" | "speaking">(
+    "questions",
+  );
+  const [examSkillFilter, setExamSkillFilter] = React.useState("all");
+  const [selectedExamIds, setSelectedExamIds] = React.useState<string[]>([]);
+  const [selectedWritingId, setSelectedWritingId] = React.useState<string>("");
+  const [selectedSpeakingId, setSelectedSpeakingId] = React.useState<string>("");
+
   const [submitting, setSubmitting] = React.useState(false);
 
   const filteredQuestions = React.useMemo(() => {
@@ -61,10 +83,34 @@ export function AssignmentsClient({
     });
   }, [questions, sectionFilter, difficultyFilter]);
 
+  const filteredExamQuestions = React.useMemo(() => {
+    return examQuestions.filter((q) => {
+      if (q.exam_type !== activeExamType) return false;
+      if (examSkillFilter !== "all" && q.skill !== examSkillFilter) return false;
+      if (difficultyFilter !== "all" && q.difficulty !== difficultyFilter) return false;
+      return true;
+    });
+  }, [examQuestions, activeExamType, examSkillFilter, difficultyFilter]);
+
+  const scopedWritings = React.useMemo(
+    () => writingPrompts.filter((w) => w.exam_type === activeExamType),
+    [writingPrompts, activeExamType],
+  );
+  const scopedSpeakings = React.useMemo(
+    () => speakingPrompts.filter((s) => s.exam_type === activeExamType),
+    [speakingPrompts, activeExamType],
+  );
+
   function handleAutoSelect() {
-    const picked = filteredQuestions.slice(0, Math.max(1, autoCount)).map((q) => q.id);
-    setSelectedIds(picked);
-    toast.success(`Selected ${picked.length} question(s)`);
+    if (activeExamType === "sat") {
+      const picks = filteredQuestions.slice(0, autoCount).map((q) => q.id);
+      setSelectedIds(picks);
+      toast.success(`Selected ${picks.length} SAT question(s).`);
+    } else {
+      const picks = filteredExamQuestions.slice(0, autoCount).map((q) => q.id);
+      setSelectedExamIds(picks);
+      toast.success(`Selected ${picks.length} ${activeExamType.toUpperCase()} question(s).`);
+    }
   }
 
   function toggleQuestion(id: string) {
@@ -73,19 +119,51 @@ export function AssignmentsClient({
     );
   }
 
+  function toggleExamQuestion(id: string) {
+    setSelectedExamIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    if (!classId || !title.trim() || selectedIds.length === 0) {
-      toast.error("Select a class, enter a title, and pick at least 1 question.");
+    if (!classId || !title.trim()) {
+      toast.error("Select a class and enter an assignment title.");
       return;
     }
+    if (activeExamType === "sat" && selectedIds.length === 0) {
+      toast.error("Pick at least 1 SAT question.");
+      return;
+    }
+    if (activeExamType !== "sat") {
+      if (examTaskMode === "questions" && selectedExamIds.length === 0) {
+        toast.error("Pick at least 1 Listening/Reading question.");
+        return;
+      }
+      if (examTaskMode === "writing" && !selectedWritingId) {
+        toast.error("Choose a Writing prompt.");
+        return;
+      }
+      if (examTaskMode === "speaking" && !selectedSpeakingId) {
+        toast.error("Choose a Speaking prompt.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       const res = await createAssignmentAction({
         classId,
+        examType: activeExamType,
         title: title.trim(),
         instructions: instructions.trim(),
-        questionIds: selectedIds,
+        questionIds: activeExamType === "sat" ? selectedIds : [],
+        examQuestionIds:
+          activeExamType !== "sat" && examTaskMode === "questions" ? selectedExamIds : [],
+        writingPromptId:
+          activeExamType !== "sat" && examTaskMode === "writing" ? selectedWritingId : null,
+        speakingPromptId:
+          activeExamType !== "sat" && examTaskMode === "speaking" ? selectedSpeakingId : null,
         deadline: deadline ? new Date(deadline).toISOString() : null,
       });
       if (!res.ok) {
@@ -95,8 +173,8 @@ export function AssignmentsClient({
       toast.success("Assignment created!");
       setTitle("");
       setInstructions("");
-      setDeadline("");
       setSelectedIds([]);
+      setSelectedExamIds([]);
       router.refresh();
     } finally {
       setSubmitting(false);
@@ -106,7 +184,7 @@ export function AssignmentsClient({
   async function handleDelete(id: string) {
     const res = await deleteAssignmentAction(id);
     if (!res.ok) {
-      toast.error(res.error || "Delete failed");
+      toast.error(res.error || "Could not delete assignment");
       return;
     }
     toast.success("Assignment deleted");
@@ -114,36 +192,56 @@ export function AssignmentsClient({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Assignment Builder</h1>
         <p className="mt-1 text-muted-foreground">
-          Auto-select questions by section and difficulty or hand-pick items for your class.
+          Dynamically builds SAT, IELTS, or Multilevel homework based on the selected class track.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Create New Assignment</CardTitle>
-          <CardDescription>
-            {classes.length === 0
-              ? "Create a class first before assigning homework."
-              : `${selectedIds.length} question(s) selected`}
-          </CardDescription>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-lg">Create New Assignment</CardTitle>
+              <CardDescription>
+                {classes.length === 0
+                  ? "Create a class first before assigning homework."
+                  : activeExamType === "sat"
+                    ? `${selectedIds.length} SAT question(s) selected`
+                    : examTaskMode === "questions"
+                      ? `${selectedExamIds.length} ${activeExamType.toUpperCase()} question(s) selected`
+                      : `Assigning ${examTaskMode} prompt`}
+              </CardDescription>
+            </div>
+            {classes.length > 0 && (
+              <Badge className="uppercase">{activeExamType} Track</Badge>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleCreate} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>Class</Label>
-                <Select value={classId} onValueChange={setClassId}>
+                <Select
+                  value={classId}
+                  onValueChange={(v) => {
+                    setClassId(v);
+                    setSelectedIds([]);
+                    setSelectedExamIds([]);
+                    setSelectedWritingId("");
+                    setSelectedSpeakingId("");
+                  }}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose class" />
                   </SelectTrigger>
                   <SelectContent>
                     {classes.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.name}
+                        [{(c.exam_type ?? "sat").toUpperCase()}] {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -153,7 +251,7 @@ export function AssignmentsClient({
                 <Label htmlFor="hw-title">Title</Label>
                 <Input
                   id="hw-title"
-                  placeholder="Week 3: Algebra & Transitions"
+                  placeholder="Week 3 Practice / Academic Reading Set"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
@@ -174,89 +272,191 @@ export function AssignmentsClient({
               <Textarea
                 id="hw-instructions"
                 rows={2}
-                placeholder="Complete without using notes before Friday's session."
+                placeholder="Complete before Friday's review session."
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
               />
             </div>
 
-            {/* Auto-select bar */}
-            <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-muted/40 p-3.5">
-              <div className="w-40 space-y-1">
-                <Label className="text-xs">Section</Label>
-                <Select value={sectionFilter} onValueChange={setSectionFilter}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="reading_writing">Reading & Writing</SelectItem>
-                    <SelectItem value="math">Math</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="w-36 space-y-1">
-                <Label className="text-xs">Difficulty</Label>
-                <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="easy">Easy</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="hard">Hard</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="w-24 space-y-1">
-                <Label className="text-xs">Count</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={50}
-                  value={autoCount}
-                  onChange={(e) => setAutoCount(Number(e.target.value) || 5)}
-                />
-              </div>
-              <Button type="button" variant="secondary" onClick={handleAutoSelect} className="gap-1.5">
-                <Wand2 className="size-4" />
-                <span>Auto-select</span>
-              </Button>
-            </div>
-
-            {/* Hand-pick list */}
-            <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border p-3">
-              {filteredQuestions.map((q) => {
-                const checked = selectedIds.includes(q.id);
-                return (
-                  <label
-                    key={q.id}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-2.5 hover:bg-muted/40"
+            {activeExamType !== "sat" && (
+              <div className="flex flex-wrap gap-2">
+                {(["questions", "writing", "speaking"] as const).map((mode) => (
+                  <Button
+                    key={mode}
+                    type="button"
+                    size="sm"
+                    variant={examTaskMode === mode ? "default" : "outline"}
+                    onClick={() => setExamTaskMode(mode)}
+                    className="capitalize"
                   >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={() => toggleQuestion(q.id)}
-                      className="mt-0.5"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="outline" className="text-[10px]">
-                          {q.section === "math" ? "Math" : "R&W"}
-                        </Badge>
-                        <span className="text-xs font-medium">{q.domain}</span>
-                        <Badge variant="secondary" className="text-[10px] capitalize">
-                          {q.difficulty}
-                        </Badge>
-                      </div>
-                      <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                        <MathText text={q.question_text} />
-                      </div>
+                    {mode === "questions" ? "Listening / Reading Qs" : `${mode} Prompt`}
+                  </Button>
+                ))}
+              </div>
+            )}
+
+            {(activeExamType === "sat" || examTaskMode === "questions") && (
+              <>
+                <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-muted/40 p-3.5">
+                  {activeExamType === "sat" ? (
+                    <div className="w-44 space-y-1">
+                      <Label className="text-xs">Section</Label>
+                      <Select value={sectionFilter} onValueChange={setSectionFilter}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All</SelectItem>
+                          <SelectItem value="reading_writing">Reading & Writing</SelectItem>
+                          <SelectItem value="math">Math</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-                  </label>
-                );
-              })}
-            </div>
+                  ) : (
+                    <div className="w-44 space-y-1">
+                      <Label className="text-xs">Skill</Label>
+                      <Select value={examSkillFilter} onValueChange={setExamSkillFilter}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Skills</SelectItem>
+                          <SelectItem value="listening">Listening</SelectItem>
+                          <SelectItem value="reading">Reading</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  <div className="w-36 space-y-1">
+                    <Label className="text-xs">Difficulty</Label>
+                    <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        <SelectItem value="easy">Easy</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="hard">Hard</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="w-24 space-y-1">
+                    <Label className="text-xs">Count</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={autoCount}
+                      onChange={(e) => setAutoCount(Number(e.target.value) || 5)}
+                    />
+                  </div>
+                  <Button type="button" variant="secondary" onClick={handleAutoSelect} className="gap-1.5">
+                    <Wand2 className="size-4" />
+                    <span>Auto-select</span>
+                  </Button>
+                </div>
+
+                <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border p-3">
+                  {activeExamType === "sat"
+                    ? filteredQuestions.map((q) => {
+                        const checked = selectedIds.includes(q.id);
+                        return (
+                          <label
+                            key={q.id}
+                            className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-2.5 hover:bg-muted/40"
+                          >
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={() => toggleQuestion(q.id)}
+                              className="mt-0.5"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Badge variant="outline" className="text-[10px]">
+                                  {q.section === "math" ? "Math" : "R&W"}
+                                </Badge>
+                                <span className="text-xs font-medium">{q.domain}</span>
+                                <Badge variant="secondary" className="text-[10px] capitalize">
+                                  {q.difficulty}
+                                </Badge>
+                              </div>
+                              <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                <MathText text={q.question_text} />
+                              </div>
+                            </div>
+                          </label>
+                        );
+                      })
+                    : filteredExamQuestions.map((q) => {
+                        const checked = selectedExamIds.includes(q.id);
+                        return (
+                          <label
+                            key={q.id}
+                            className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-2.5 hover:bg-muted/40"
+                          >
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={() => toggleExamQuestion(q.id)}
+                              className="mt-0.5"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Badge variant="outline" className="text-[10px] uppercase">
+                                  {q.skill} · Part {q.part_number}
+                                </Badge>
+                                <Badge variant="secondary" className="text-[10px] uppercase">
+                                  {q.question_type}
+                                </Badge>
+                              </div>
+                              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                {q.question_text}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                </div>
+              </>
+            )}
+
+            {activeExamType !== "sat" && examTaskMode === "writing" && (
+              <div className="space-y-1.5">
+                <Label>Select {activeExamType.toUpperCase()} Writing Prompt</Label>
+                <Select value={selectedWritingId} onValueChange={setSelectedWritingId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a writing prompt" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {scopedWritings.map((w) => (
+                      <SelectItem key={w.id} value={w.id}>
+                        {w.task_type.toUpperCase()} — {w.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {activeExamType !== "sat" && examTaskMode === "speaking" && (
+              <div className="space-y-1.5">
+                <Label>Select {activeExamType.toUpperCase()} Speaking Prompt</Label>
+                <Select value={selectedSpeakingId} onValueChange={setSelectedSpeakingId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a speaking cue card" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {scopedSpeakings.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.part_label} — {s.topic}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <Button type="submit" disabled={submitting || classes.length === 0} className="gap-1.5">
               <Plus className="size-4" />
@@ -281,11 +481,14 @@ export function AssignmentsClient({
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <div>
                     <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-[10px] uppercase">
+                        {a.examType ?? "sat"}
+                      </Badge>
                       <p className="font-medium">{a.title}</p>
                       <Badge variant="outline">{a.className}</Badge>
                     </div>
                     <p className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span>{a.questionCount} questions</span>
+                      <span>{a.questionCount} item(s)</span>
                       <span>{a.completedCount} completed</span>
                       {a.deadline && (
                         <span className="inline-flex items-center gap-1">

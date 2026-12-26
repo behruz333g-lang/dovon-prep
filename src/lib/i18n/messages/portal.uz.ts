@@ -3,6 +3,12 @@ import type { portalEn } from "./portal.en";
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 
 export const portalUz: Widen<typeof portalEn> = {
+  examSwitcher: {
+    label: "Imtihon yo‘nalishi",
+    sat: "SAT",
+    ielts: "IELTS",
+    multilevel: "Multilevel",
+  },
   nav: {
     dashboard: "Boshqaruv paneli",
     practice: "Mashqlar",
@@ -13,9 +19,22 @@ export const portalUz: Widen<typeof portalEn> = {
     articles: "Maqolalar",
     classes: "Sinflar",
     liveJoin: "Jonli o‘yin",
+    ieltsListening: "Listening",
+    ieltsReading: "Reading",
+    ieltsWriting: "Writing",
+    ieltsSpeaking: "Speaking",
+    ieltsMocks: "IELTS Mocklar",
+    ieltsVocabulary: "Lug‘at",
+    multilevelListening: "Listening",
+    multilevelReading: "Reading",
+    multilevelWriting: "Writing",
+    multilevelSpeaking: "Speaking",
+    multilevelMocks: "Multilevel Mocklar",
+    multilevelVocabulary: "Lug‘at",
     teacherOverview: "Umumiy ko‘rinish",
     teacherClasses: "Sinflar",
     teacherAssignments: "Vazifalar",
+    teacherGrading: "Baholash navbati",
     teacherImport: "Test importi",
     teacherLive: "Jonli bellashuv",
     adminPanel: "Admin paneli",

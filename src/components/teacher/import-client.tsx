@@ -61,6 +61,7 @@ import {
 interface TeacherClassOption {
   id: string;
   name: string;
+  exam_type?: string;
 }
 
 const OPTION_KEYS: readonly CorrectOption[] = ["A", "B", "C", "D"];
@@ -108,6 +109,7 @@ export function ImportClient({
   const copy = t.portal.teacherImport;
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
+  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts" | "multilevel">("sat");
   const [rawText, setRawText] = React.useState("");
   const [sourceFilename, setSourceFilename] = React.useState<string | undefined>(undefined);
   const [extractingPdf, setExtractingPdf] = React.useState(false);
@@ -203,7 +205,7 @@ export function ImportClient({
     if (!payload) return;
     setSavingMode("bank");
     try {
-      const res = await saveImportedQuestionsAction({ questions: payload });
+      const res = await saveImportedQuestionsAction({ examTrack, questions: payload });
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -229,6 +231,7 @@ export function ImportClient({
     setSavingMode("assign");
     try {
       const res = await saveAndCreateAssignmentAction({
+        examTrack,
         questions: payload,
         classId: selectedClassId,
         title: assignmentTitle,
@@ -255,6 +258,7 @@ export function ImportClient({
     try {
       const sec = Math.min(300, Math.max(5, Number(secondsPerQuestion) || 45));
       const res = await saveAndLaunchLiveAction({
+        examTrack,
         questions: payload,
         classId: liveClassId === "open" ? null : liveClassId,
         secondsPerQuestion: sec,
@@ -301,6 +305,23 @@ export function ImportClient({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase text-muted-foreground">
+              Target Exam Track:
+            </span>
+            {(["sat", "ielts", "multilevel"] as const).map((track) => (
+              <Button
+                key={track}
+                type="button"
+                size="xs"
+                variant={examTrack === track ? "default" : "outline"}
+                onClick={() => setExamTrack(track)}
+              >
+                {track === "sat" ? "Digital SAT®" : track === "ielts" ? "IELTS" : "Multilevel"}
+              </Button>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center gap-3">
             <Input
               ref={fileInputRef}

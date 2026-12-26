@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { BRAND } from "@/lib/brand";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
+import { getExamHomeRoute } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 
 const loginSchema = z.object({
@@ -83,7 +84,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role,onboarding_completed_at")
+      .select("role,active_exam,onboarding_completed_at")
       .eq("id", data.user.id)
       .maybeSingle();
 
@@ -98,7 +99,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         ? "/teacher"
         : profile.role === "admin"
           ? "/admin"
-          : "/dashboard";
+          : getExamHomeRoute(profile.active_exam);
     const safeNext =
       nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
         ? nextPath

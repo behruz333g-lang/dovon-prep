@@ -12,7 +12,7 @@ export default async function TeacherImportPage() {
       ? (
           await supabase
             .from("classes")
-            .select("id,name")
+            .select("id,name,exam_type")
             .eq("teacher_id", user.id)
             .eq("is_active", true)
             .order("created_at", { ascending: false })

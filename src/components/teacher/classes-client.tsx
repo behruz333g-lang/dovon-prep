@@ -14,11 +14,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 const classSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000),
+  examType: z.enum(["sat", "ielts", "multilevel"]),
 });
 
 type ClassFormValues = z.infer<typeof classSchema>;
@@ -27,6 +35,7 @@ export interface TeacherClassItem {
   id: string;
   name: string;
   description: string;
+  exam_type: string;
   join_code: string;
   is_active: boolean;
   created_at: string;
@@ -47,7 +56,7 @@ export function TeacherClassesClient({
 
   const form = useForm<ClassFormValues>({
     resolver: zodResolver(classSchema),
-    defaultValues: { name: "", description: "" },
+    defaultValues: { name: "", description: "", examType: "sat" },
   });
 
   async function onCreate(values: ClassFormValues) {
@@ -57,7 +66,7 @@ export function TeacherClassesClient({
       return;
     }
     toast.success("Class created!");
-    form.reset();
+    form.reset({ name: "", description: "", examType: "sat" });
     setCreating(false);
     router.refresh();
   }
@@ -83,7 +92,7 @@ export function TeacherClassesClient({
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Classes</h1>
           <p className="mt-1 text-muted-foreground">
-            Share a 6-character join code with your students ({usedSeats} / {maxSeats} seats used).
+            Share a 6-character join code across SAT, IELTS & Multilevel ({usedSeats} / {maxSeats} seats used).
           </p>
         </div>
         <Button onClick={() => setCreating((v) => !v)} className="gap-1.5">
@@ -99,23 +108,43 @@ export function TeacherClassesClient({
           </CardHeader>
           <CardContent>
             <form onSubmit={form.handleSubmit(onCreate)} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="cls-name">Class Name</Label>
-                <Input
-                  id="cls-name"
-                  placeholder="Saturday 1400+ Cohort"
-                  {...form.register("name")}
-                />
-                {form.formState.errors.name && (
-                  <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
-                )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cls-name">Class Name</Label>
+                  <Input
+                    id="cls-name"
+                    placeholder="Saturday 1400+ / IELTS 7.5 Cohort"
+                    {...form.register("name")}
+                  />
+                  {form.formState.errors.name && (
+                    <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Exam Track</Label>
+                  <Select
+                    value={form.watch("examType")}
+                    onValueChange={(v) =>
+                      form.setValue("examType", v as "sat" | "ielts" | "multilevel")
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sat">Digital SAT®</SelectItem>
+                      <SelectItem value="ielts">IELTS Academic</SelectItem>
+                      <SelectItem value="multilevel">Multilevel (CEFR)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="cls-desc">Description</Label>
                 <Textarea
                   id="cls-desc"
                   rows={2}
-                  placeholder="Focus on Digital SAT Math & Reading pacing."
+                  placeholder="Focus on pacing, strategies, and weekly mock reviews."
                   {...form.register("description")}
                 />
               </div>
@@ -145,7 +174,12 @@ export function TeacherClassesClient({
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <CardTitle className="text-xl">{cls.name}</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default" className="text-[10px] uppercase">
+                        {cls.exam_type}
+                      </Badge>
+                      <CardTitle className="text-xl">{cls.name}</CardTitle>
+                    </div>
                     {cls.description && (
                       <CardDescription className="mt-1">{cls.description}</CardDescription>
                     )}

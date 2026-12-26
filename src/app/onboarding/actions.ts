@@ -1,12 +1,15 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getHomeForRole, getSessionContext } from "@/lib/auth/session";
+import { ACTIVE_EXAM_COOKIE } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 const onboardingSchema = z.object({
   role: z.enum(["student", "teacher"]),
+  activeExam: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
   fullName: z.string().trim().min(2).max(120),
   username: z
     .string()
@@ -19,7 +22,19 @@ const onboardingSchema = z.object({
     .int()
     .min(800)
     .max(1600)
-    .refine((v) => v % 10 === 0, "Must be a multiple of 10"),
+    .refine((v) => v % 10 === 0, "Must be a multiple of 10")
+    .default(1400),
+  targetIeltsBand: z
+    .number()
+    .min(1)
+    .max(9)
+    .default(7.5),
+  targetMultilevelScore: z
+    .number()
+    .int()
+    .min(0)
+    .max(75)
+    .default(65),
 });
 
 export type OnboardingResult =
@@ -27,7 +42,7 @@ export type OnboardingResult =
   | { ok: false; code: "username_taken" | "generic"; message?: string };
 
 export async function completeOnboardingAction(
-  input: z.infer<typeof onboardingSchema>,
+  input: z.input<typeof onboardingSchema>,
 ): Promise<OnboardingResult> {
   const parsed = onboardingSchema.safeParse(input);
   if (!parsed.success) {
@@ -51,6 +66,9 @@ export async function completeOnboardingAction(
     p_country: parsed.data.country || undefined,
     p_bio: parsed.data.bio ?? "",
     p_target_score: parsed.data.targetScore,
+    p_active_exam: parsed.data.activeExam,
+    p_target_ielts_band: parsed.data.targetIeltsBand,
+    p_target_multilevel_score: parsed.data.targetMultilevelScore,
   });
 
   if (error) {
@@ -60,6 +78,13 @@ export async function completeOnboardingAction(
     return { ok: false, code: "generic", message: error.message };
   }
 
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_EXAM_COOKIE, data.active_exam, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
+
   revalidatePath("/", "layout");
-  return { ok: true, redirectTo: getHomeForRole(data.role) };
+  return { ok: true, redirectTo: getHomeForRole(data.role, data.active_exam) };
 }

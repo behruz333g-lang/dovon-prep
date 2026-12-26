@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ImagePlus, MessageSquare, Send, BookOpen, X } from "lucide-react";
+import { BookOpen, ImagePlus, MessageSquare, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { MathText } from "@/components/math/math-text";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { OptionKey, SafeQuestion } from "@/lib/questions";
+import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -43,8 +43,13 @@ export interface ChatMessageItem {
   content: string;
   image_url: string | null;
   shared_question_id: string | null;
+  shared_exam_question_id?: string | null;
   created_at: string;
 }
+
+type PreviewTarget =
+  | { kind: "sat"; q: SafeQuestion }
+  | { kind: "exam"; q: SafeExamQuestion };
 
 export function ClassChatClient({
   classId,
@@ -53,6 +58,7 @@ export function ClassChatClient({
   currentUserRole,
   participants,
   questions,
+  examQuestions = [],
   initialMessages,
 }: {
   classId: string;
@@ -61,16 +67,17 @@ export function ClassChatClient({
   currentUserRole: "teacher" | "student";
   participants: ChatParticipant[];
   questions: SafeQuestion[];
+  examQuestions?: SafeExamQuestion[];
   initialMessages: ChatMessageItem[];
 }) {
   const [messages, setMessages] = React.useState<ChatMessageItem[]>(initialMessages);
   const [channelTarget, setChannelTarget] = React.useState<"group" | string>("group");
   const [draft, setDraft] = React.useState("");
-  const [sharedQuestionId, setSharedQuestionId] = React.useState<string>("");
+  const [sharedRef, setSharedRef] = React.useState<string>("");
   const [imageFile, setImageFile] = React.useState<File | null>(null);
   const [sending, setSending] = React.useState(false);
   const [signedUrls, setSignedUrls] = React.useState<Record<string, string>>({});
-  const [previewQuestion, setPreviewQuestion] = React.useState<SafeQuestion | null>(null);
+  const [previewTarget, setPreviewTarget] = React.useState<PreviewTarget | null>(null);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const bottomRef = React.useRef<HTMLDivElement>(null);
@@ -83,8 +90,11 @@ export function ClassChatClient({
     () => new Map(questions.map((q) => [q.id, q])),
     [questions],
   );
+  const examQuestionMap = React.useMemo(
+    () => new Map(examQuestions.map((q) => [q.id, q])),
+    [examQuestions],
+  );
 
-  // DM peer options: teacher can DM any student; student can DM the teacher
   const dmTargets = React.useMemo(() => {
     if (currentUserRole === "teacher") {
       return participants.filter((p) => p.role === "student");
@@ -104,7 +114,6 @@ export function ClassChatClient({
     });
   }, [messages, channelTarget, currentUserId]);
 
-  // Sign private chat-media URLs on demand
   React.useEffect(() => {
     const missing = visibleMessages
       .map((m) => m.image_url)
@@ -123,7 +132,6 @@ export function ClassChatClient({
     );
   }, [visibleMessages, signedUrls]);
 
-  // Realtime subscription: Postgres changes on class_messages + private Realtime channel
   React.useEffect(() => {
     const supabase = createClient();
 
@@ -168,7 +176,7 @@ export function ClassChatClient({
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const content = draft.trim();
-    if (!content && !imageFile && !sharedQuestionId) return;
+    if (!content && !imageFile && !sharedRef) return;
     if (sending) return;
 
     setSending(true);
@@ -190,6 +198,9 @@ export function ClassChatClient({
         imagePath = path;
       }
 
+      const satQId = sharedRef.startsWith("sat:") ? sharedRef.slice(4) : null;
+      const examQId = sharedRef.startsWith("exam:") ? sharedRef.slice(5) : null;
+
       const { data: inserted, error } = await supabase
         .from("class_messages")
         .insert({
@@ -198,7 +209,8 @@ export function ClassChatClient({
           recipient_id: recipientId,
           content,
           image_url: imagePath,
-          shared_question_id: sharedQuestionId || null,
+          shared_question_id: satQId,
+          shared_exam_question_id: examQId,
         })
         .select("*")
         .single();
@@ -213,7 +225,7 @@ export function ClassChatClient({
       );
       setDraft("");
       setImageFile(null);
-      setSharedQuestionId("");
+      setSharedRef("");
     } finally {
       setSending(false);
     }
@@ -227,7 +239,7 @@ export function ClassChatClient({
           <CardTitle className="text-base">Class Chat</CardTitle>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant={channelTarget === "group" ? "default" : "outline"}
@@ -259,8 +271,11 @@ export function ClassChatClient({
           visibleMessages.map((msg) => {
             const sender = participantMap.get(msg.sender_id);
             const isSelf = msg.sender_id === currentUserId;
-            const sharedQ = msg.shared_question_id
+            const sharedSat = msg.shared_question_id
               ? questionMap.get(msg.shared_question_id)
+              : undefined;
+            const sharedExam = msg.shared_exam_question_id
+              ? examQuestionMap.get(msg.shared_exam_question_id)
               : undefined;
             const signedImg = msg.image_url ? signedUrls[msg.image_url] : undefined;
 
@@ -316,18 +331,36 @@ export function ClassChatClient({
                     />
                   )}
 
-                  {sharedQ && (
+                  {sharedSat && (
                     <button
                       type="button"
-                      onClick={() => setPreviewQuestion(sharedQ)}
+                      onClick={() => setPreviewTarget({ kind: "sat", q: sharedSat })}
                       className="flex w-full flex-col gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary"
                     >
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                         <BookOpen className="size-3.5" />
-                        <span>Shared Question · {sharedQ.domain}</span>
+                        <span>Shared SAT Question · {sharedSat.domain}</span>
                       </div>
                       <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {sharedQ.question_text}
+                        {sharedSat.question_text}
+                      </p>
+                    </button>
+                  )}
+
+                  {sharedExam && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewTarget({ kind: "exam", q: sharedExam })}
+                      className="flex w-full flex-col gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary"
+                    >
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                        <BookOpen className="size-3.5" />
+                        <span className="uppercase">
+                          Shared {sharedExam.exam_type} · {sharedExam.skill} Part {sharedExam.part_number}
+                        </span>
+                      </div>
+                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                        {sharedExam.question_text}
                       </p>
                     </button>
                   )}
@@ -339,9 +372,8 @@ export function ClassChatClient({
         <div ref={bottomRef} />
       </CardContent>
 
-      {/* Composer */}
       <form onSubmit={handleSend} className="space-y-2 border-t bg-muted/30 p-3">
-        {(imageFile || sharedQuestionId) && (
+        {(imageFile || sharedRef) && (
           <div className="flex flex-wrap items-center gap-2">
             {imageFile && (
               <Badge variant="secondary" className="gap-1">
@@ -351,10 +383,10 @@ export function ClassChatClient({
                 </button>
               </Badge>
             )}
-            {sharedQuestionId && (
+            {sharedRef && (
               <Badge variant="secondary" className="gap-1">
                 <span>Question attached</span>
-                <button type="button" onClick={() => setSharedQuestionId("")}>
+                <button type="button" onClick={() => setSharedRef("")}>
                   <X className="size-3" />
                 </button>
               </Badge>
@@ -387,15 +419,20 @@ export function ClassChatClient({
             <ImagePlus className="size-4" />
           </Button>
 
-          <Select value={sharedQuestionId || "none"} onValueChange={(v) => setSharedQuestionId(v === "none" ? "" : v)}>
-            <SelectTrigger className="w-40 shrink-0">
+          <Select value={sharedRef || "none"} onValueChange={(v) => setSharedRef(v === "none" ? "" : v)}>
+            <SelectTrigger className="w-44 shrink-0">
               <SelectValue placeholder="Share Q" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">No question</SelectItem>
-              {questions.slice(0, 30).map((q, idx) => (
-                <SelectItem key={q.id} value={q.id}>
-                  Q{idx + 1}: {q.domain}
+              {questions.slice(0, 20).map((q, idx) => (
+                <SelectItem key={`sat:${q.id}`} value={`sat:${q.id}`}>
+                  SAT Q{idx + 1}: {q.domain}
+                </SelectItem>
+              ))}
+              {examQuestions.slice(0, 20).map((q, idx) => (
+                <SelectItem key={`exam:${q.id}`} value={`exam:${q.id}`}>
+                  {q.exam_type.toUpperCase()} Q{idx + 1}: {q.skill} P{q.part_number}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -414,31 +451,55 @@ export function ClassChatClient({
         </div>
       </form>
 
-      <Dialog open={Boolean(previewQuestion)} onOpenChange={(open) => !open && setPreviewQuestion(null)}>
+      <Dialog open={Boolean(previewTarget)} onOpenChange={(open) => !open && setPreviewTarget(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {previewQuestion?.domain} ({previewQuestion?.difficulty})
+              {previewTarget?.kind === "sat"
+                ? `${previewTarget.q.domain} (${previewTarget.q.difficulty})`
+                : previewTarget?.kind === "exam"
+                  ? `${previewTarget.q.exam_type.toUpperCase()} · ${previewTarget.q.skill} Part ${previewTarget.q.part_number}`
+                  : ""}
             </DialogTitle>
           </DialogHeader>
-          {previewQuestion && (
+          {previewTarget?.kind === "sat" && (
             <div className="space-y-4">
-              {previewQuestion.passage && (
+              {previewTarget.q.passage && (
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed">
-                  <MathText text={previewQuestion.passage} />
+                  <MathText text={previewTarget.q.passage} />
                 </div>
               )}
               <div className="text-sm font-medium leading-relaxed">
-                <MathText text={previewQuestion.question_text} />
+                <MathText text={previewTarget.q.question_text} />
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => (
                   <div key={opt} className="rounded-lg border p-2.5 text-xs">
                     <span className="mr-1.5 font-mono font-semibold">{opt}.</span>
-                    <MathText text={previewQuestion.options_json[opt]} />
+                    <MathText text={previewTarget.q.options_json[opt]} />
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+          {previewTarget?.kind === "exam" && (
+            <div className="space-y-4">
+              <div className="max-h-56 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
+                {previewTarget.q.passage_or_transcript}
+              </div>
+              <p className="text-sm font-medium leading-relaxed">
+                {previewTarget.q.question_text}
+              </p>
+              {previewTarget.q.options_json && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(previewTarget.q.options_json).map(([opt, label]) => (
+                    <div key={opt} className="rounded-lg border p-2.5 text-xs">
+                      <span className="mr-1.5 font-mono font-semibold">{opt}.</span>
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

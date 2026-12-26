@@ -1,0 +1,344 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import {
+  CheckCircle2,
+  Clock,
+  Headphones,
+  Play,
+  Square,
+  XCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  completeMultiExamAttemptAction,
+  saveMultiExamProgressAction,
+  startMultiExamAttemptAction,
+} from "@/app/actions/multi-exam";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { FullExamQuestion, SafeExamQuestion } from "@/lib/questions";
+import { cn } from "@/lib/utils";
+
+export function StartMultiMockButton({
+  mockId,
+  examType,
+  hasInProgress,
+}: {
+  mockId: string;
+  examType: "ielts" | "multilevel";
+  hasInProgress: boolean;
+}) {
+  const router = useRouter();
+  const [loading, setLoading] = React.useState(false);
+
+  async function handleStart() {
+    setLoading(true);
+    const res = await startMultiExamAttemptAction(mockId, examType);
+    setLoading(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    router.push(`/${examType}/mock-tests/${res.attemptId}`);
+  }
+
+  return (
+    <Button onClick={() => void handleStart()} disabled={loading} className="gap-1.5">
+      <Play className="size-4" />
+      <span>{loading ? "Starting..." : hasInProgress ? "Resume Exam" : "Start Exam"}</span>
+    </Button>
+  );
+}
+
+export function MultiMockEngine({
+  attemptId,
+  examType,
+  title,
+  listeningQuestions,
+  readingQuestions,
+  initialAnswers,
+}: {
+  attemptId: string;
+  examType: "ielts" | "multilevel";
+  title: string;
+  listeningQuestions: SafeExamQuestion[];
+  readingQuestions: SafeExamQuestion[];
+  initialAnswers: Record<string, string>;
+}) {
+  const router = useRouter();
+  const [section, setSection] = React.useState<"listening" | "reading">(
+    listeningQuestions.length > 0 ? "listening" : "reading",
+  );
+  const [answers, setAnswers] = React.useState<Record<string, string>>(initialAnswers);
+  const [secondsLeft, setSecondsLeft] = React.useState(3600);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [playingAudioId, setPlayingAudioId] = React.useState<string | null>(null);
+
+  const activeList = section === "listening" ? listeningQuestions : readingQuestions;
+
+  React.useEffect(() => {
+    const t = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  React.useEffect(() => {
+    const saveTimer = setTimeout(() => {
+      void saveMultiExamProgressAction(attemptId, { answers });
+    }, 800);
+    return () => clearTimeout(saveTimer);
+  }, [attemptId, answers]);
+
+  function handlePlayTts(q: SafeExamQuestion) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(q.passage_or_transcript);
+    utter.lang = "en-GB";
+    utter.onend = () => setPlayingAudioId(null);
+    window.speechSynthesis.speak(utter);
+    setPlayingAudioId(q.id);
+  }
+
+  function handleStopTts() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setPlayingAudioId(null);
+  }
+
+  async function handleSubmitExam() {
+    setSubmitting(true);
+    handleStopTts();
+    const allQs = [...listeningQuestions, ...readingQuestions];
+    const payload = allQs.map((q) => ({
+      examQuestionId: q.id,
+      submittedAnswer: answers[q.id] ?? "",
+      timeSpentSec: 30,
+    }));
+
+    const res = await completeMultiExamAttemptAction({
+      attemptId,
+      examType,
+      answers: payload,
+    });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      toast.error(res.error || "Could not submit exam");
+      return;
+    }
+    toast.success("Mock Exam graded!");
+    router.refresh();
+  }
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+        <div>
+          <Badge variant="outline" className="mb-1 uppercase">
+            {examType === "ielts" ? "IELTS Computer-Delivered Mock" : "Multilevel CEFR Mock"}
+          </Badge>
+          <h1 className="text-xl font-semibold">{title}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-sm font-semibold">
+            <Clock className="size-4 text-primary" />
+            <span>
+              {mm}:{ss}
+            </span>
+          </div>
+          {listeningQuestions.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant={section === "listening" ? "default" : "outline"}
+              onClick={() => setSection("listening")}
+            >
+              Listening ({listeningQuestions.length})
+            </Button>
+          )}
+          {readingQuestions.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant={section === "reading" ? "default" : "outline"}
+              onClick={() => setSection("reading")}
+            >
+              Reading ({readingQuestions.length})
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            disabled={submitting}
+            onClick={() => void handleSubmitExam()}
+            className="bg-success text-white hover:bg-success/90"
+          >
+            {submitting ? "Grading..." : "Submit Mock Exam"}
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {activeList.map((q, idx) => (
+          <Card key={q.id}>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline">
+                    Q{idx + 1} · Part {q.part_number}
+                  </Badge>
+                  <Badge variant="secondary" className="uppercase">
+                    {q.question_type.replace("_", " ")}
+                  </Badge>
+                </div>
+                {section === "listening" && (
+                  <div className="flex items-center gap-2">
+                    {playingAudioId === q.id ? (
+                      <Button type="button" size="xs" variant="destructive" onClick={handleStopTts}>
+                        <Square className="mr-1 size-3" /> Stop Audio
+                      </Button>
+                    ) : (
+                      <Button type="button" size="xs" variant="outline" onClick={() => handlePlayTts(q)}>
+                        <Headphones className="mr-1 size-3" /> Play Audio
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {section === "reading" && (
+                <div className="max-h-56 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
+                  {q.passage_or_transcript}
+                </div>
+              )}
+              <p className="font-medium">{q.question_text}</p>
+              {q.question_type === "gap_fill" || !q.options_json ? (
+                <Input
+                  value={answers[q.id] ?? ""}
+                  onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                  placeholder="Enter your answer..."
+                />
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(q.options_json).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: k }))}
+                      className={cn(
+                        "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition-colors",
+                        answers[q.id] === k
+                          ? "border-primary bg-secondary/70"
+                          : "hover:bg-muted/50",
+                      )}
+                    >
+                      <span className="font-mono font-semibold">{k}.</span>
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function MultiMockResultsView({
+  examType,
+  title,
+  listeningScore,
+  readingScore,
+  overallScore,
+  cefrLevel,
+  items,
+}: {
+  examType: "ielts" | "multilevel";
+  title: string;
+  listeningScore: number | null;
+  readingScore: number | null;
+  overallScore: number | null;
+  cefrLevel: string | null;
+  items: { question: FullExamQuestion; submittedAnswer: string; isCorrect: boolean }[];
+}) {
+  const correctCount = items.filter((i) => i.isCorrect).length;
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <Badge variant="outline" className="w-fit uppercase">
+            {examType === "ielts" ? "IELTS Official Score Report" : "Multilevel CEFR Report"}
+          </Badge>
+          <CardTitle className="mt-2 text-2xl">{title}</CardTitle>
+          <CardDescription>
+            {correctCount}/{items.length} objective questions answered correctly
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-4">
+          <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">Overall</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-primary">
+              {overallScore ?? "—"}
+            </p>
+          </div>
+          <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">Listening</p>
+            <p className="mt-1 font-mono text-2xl font-bold">{listeningScore ?? "—"}</p>
+          </div>
+          <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">Reading</p>
+            <p className="mt-1 font-mono text-2xl font-bold">{readingScore ?? "—"}</p>
+          </div>
+          <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">CEFR Level</p>
+            <p className="mt-1 font-mono text-2xl font-bold">{cefrLevel ?? "—"}</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-3">
+        <h2 className="text-lg font-semibold">Detailed Answer Review</h2>
+        {items.map((item, idx) => (
+          <Card key={item.question.id}>
+            <CardContent className="space-y-2 pt-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono font-semibold">
+                  Q{idx + 1} · {item.question.skill.toUpperCase()} Part {item.question.part_number}
+                </span>
+                {item.isCorrect ? (
+                  <Badge className="gap-1 bg-success text-white">
+                    <CheckCircle2 className="size-3" /> Correct
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive" className="gap-1">
+                    <XCircle className="size-3" /> Missed
+                  </Badge>
+                )}
+              </div>
+              <p className="font-medium">{item.question.question_text}</p>
+              <p className="text-xs text-muted-foreground">
+                Your answer: <span className="font-mono">{item.submittedAnswer || "(blank)"}</span> ·
+                Correct answer: <span className="font-mono font-semibold text-foreground">{item.question.correct_answer}</span>
+              </p>
+              <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                {item.question.explanation}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,11 +1,40 @@
 import type { Tables } from "@/types/database";
 
+export type ExamTrack = "sat" | "ielts" | "multilevel";
+
+export const ACTIVE_EXAM_COOKIE = "dovon_active_exam";
+
+export const EXAM_TRACKS: readonly ExamTrack[] = ["sat", "ielts", "multilevel"];
+
+export function isExamTrack(value: unknown): value is ExamTrack {
+  return typeof value === "string" && (EXAM_TRACKS as readonly string[]).includes(value);
+}
+
+export function getExamHomeRoute(exam: ExamTrack | string | null | undefined): string {
+  if (exam === "ielts") return "/ielts/dashboard";
+  if (exam === "multilevel") return "/multilevel/dashboard";
+  return "/dashboard";
+}
+
+export function getExamLabel(exam: ExamTrack | string | null | undefined): string {
+  if (exam === "ielts") return "IELTS";
+  if (exam === "multilevel") return "Multilevel";
+  return "SAT";
+}
+
 /**
  * Column projection required for browser/user-scoped reads of `public.questions`.
- * Answer keys (`correct_option`, `explanation`) are only readable via `createAdminClient()`.
+ * Answer keys (`correct_option`, `explanation`) are only readable via server RPCs or `createAdminClient()`.
  */
 export const SAFE_QUESTION_COLUMNS =
   "id,section,domain,skill,difficulty,passage,question_text,options_json,is_math" as const;
+
+/**
+ * Column projection required for browser/user-scoped reads of `public.exam_questions` (IELTS / Multilevel).
+ * Answer keys (`correct_answer`, `explanation`) are hidden from direct SELECTs.
+ */
+export const SAFE_EXAM_QUESTION_COLUMNS =
+  "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,created_by,created_at" as const;
 
 export type OptionKey = "A" | "B" | "C" | "D";
 
@@ -25,6 +54,24 @@ export interface SafeQuestion {
 
 export interface FullQuestion extends SafeQuestion {
   correct_option: OptionKey;
+  explanation: string;
+}
+
+export interface SafeExamQuestion {
+  id: string;
+  exam_type: "ielts" | "multilevel";
+  skill: "listening" | "reading";
+  part_number: number;
+  question_type: "mcq" | "tfng" | "gap_fill" | "matching";
+  passage_or_transcript: string;
+  audio_url: string | null;
+  question_text: string;
+  options_json: Record<string, string> | null;
+  difficulty: "easy" | "medium" | "hard";
+}
+
+export interface FullExamQuestion extends SafeExamQuestion {
+  correct_answer: string;
   explanation: string;
 }
 
@@ -73,6 +120,62 @@ export function normalizeFullQuestion(row: Tables<"questions">): FullQuestion {
   return {
     ...safe,
     correct_option: correct,
+    explanation: row.explanation,
+  };
+}
+
+export function normalizeSafeExamQuestion(
+  row: Pick<
+    Tables<"exam_questions">,
+    | "id"
+    | "exam_type"
+    | "skill"
+    | "part_number"
+    | "question_type"
+    | "passage_or_transcript"
+    | "audio_url"
+    | "question_text"
+    | "options_json"
+    | "difficulty"
+  >,
+): SafeExamQuestion {
+  const optsRaw = row.options_json;
+  let options: Record<string, string> | null = null;
+  if (optsRaw && typeof optsRaw === "object" && !Array.isArray(optsRaw)) {
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(optsRaw as Record<string, unknown>)) {
+      if (typeof v === "string") out[k] = v;
+    }
+    options = Object.keys(out).length > 0 ? out : null;
+  }
+
+  return {
+    id: row.id,
+    exam_type: row.exam_type === "multilevel" ? "multilevel" : "ielts",
+    skill: row.skill === "listening" ? "listening" : "reading",
+    part_number: row.part_number,
+    question_type:
+      row.question_type === "tfng" ||
+      row.question_type === "gap_fill" ||
+      row.question_type === "matching"
+        ? row.question_type
+        : "mcq",
+    passage_or_transcript: row.passage_or_transcript,
+    audio_url: row.audio_url,
+    question_text: row.question_text,
+    options_json: options,
+    difficulty:
+      row.difficulty === "easy" || row.difficulty === "hard"
+        ? row.difficulty
+        : "medium",
+  };
+}
+
+export function normalizeFullExamQuestion(row: Tables<"exam_questions">): FullExamQuestion {
+  const safe = normalizeSafeExamQuestion(row);
+  return {
+    ...safe,
+    correct_answer: row.correct_answer,
     explanation: row.explanation,
   };
 }

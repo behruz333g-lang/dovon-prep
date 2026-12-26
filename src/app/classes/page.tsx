@@ -5,7 +5,12 @@ import {
   type StudentClassBundle,
 } from "@/components/student/classes-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { normalizeSafeQuestion, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
+import {
+  normalizeSafeExamQuestion,
+  normalizeSafeQuestion,
+  SAFE_EXAM_QUESTION_COLUMNS,
+  SAFE_QUESTION_COLUMNS,
+} from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function StudentClassesPage({
@@ -24,12 +29,14 @@ export default async function StudentClassesPage({
 
   const classIds = (memberships ?? []).map((m) => m.class_id);
 
-  const [{ data: classes }, { data: safeQuestions }] = await Promise.all([
-    classIds.length > 0
-      ? supabase.from("classes").select("*").in("id", classIds).eq("is_active", true)
-      : Promise.resolve({ data: [] }),
-    supabase.from("questions").select(SAFE_QUESTION_COLUMNS),
-  ]);
+  const [{ data: classes }, { data: safeQuestions }, { data: safeExamQuestions }] =
+    await Promise.all([
+      classIds.length > 0
+        ? supabase.from("classes").select("*").in("id", classIds).eq("is_active", true)
+        : Promise.resolve({ data: [] }),
+      supabase.from("questions").select(SAFE_QUESTION_COLUMNS),
+      supabase.from("exam_questions").select(SAFE_EXAM_QUESTION_COLUMNS),
+    ]);
 
   const bundles: StudentClassBundle[] = [];
 
@@ -112,11 +119,18 @@ export default async function StudentClassesPage({
         .filter((a) => a.class_id === cls.id)
         .map((a) => {
           const sub = subMap.get(a.id);
+          const count =
+            a.exam_type === "sat"
+              ? a.question_ids.length
+              : a.exam_question_ids.length > 0
+                ? a.exam_question_ids.length
+                : 1;
           return {
             id: a.id,
+            examType: a.exam_type,
             title: a.title,
             instructions: a.instructions,
-            questionCount: a.question_ids.length,
+            questionCount: count,
             deadline: a.deadline,
             status:
               sub?.status === "completed"
@@ -145,6 +159,7 @@ export default async function StudentClassesPage({
         id: cls.id,
         name: cls.name,
         description: cls.description,
+        examType: cls.exam_type,
         teacherId: cls.teacher_id,
         teacherName: tProf?.full_name || tProf?.username || "Tutor",
         assignments: clsAssignments,
@@ -161,6 +176,7 @@ export default async function StudentClassesPage({
         currentUserId={user.id}
         initialClasses={bundles}
         questions={(safeQuestions ?? []).map(normalizeSafeQuestion)}
+        examQuestions={(safeExamQuestions ?? []).map(normalizeSafeExamQuestion)}
         prefillCode={code}
       />
     </PortalShell>

@@ -4,31 +4,37 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   BookOpen,
+  BookmarkCheck,
+  CheckSquare,
   ClipboardList,
   FileText,
   FileUp,
   Flame,
   GraduationCap,
+  Headphones,
   LayoutDashboard,
   LogOut,
   Menu,
+  Mic,
+  PenTool,
   Presentation,
   Radio,
   ShieldCheck,
   Sparkles,
   User,
   Users,
-  AlertTriangle,
-  BookmarkCheck,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
+import { ExamSwitcher } from "@/components/exam-switcher";
 import { LocaleToggle } from "@/components/locale-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
+import { getExamHomeRoute, isExamTrack, type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +43,7 @@ export interface PortalProfileSummary {
   full_name: string;
   username: string | null;
   role: string | null;
+  active_exam?: string | null;
   avatar_url: string | null;
   xp: number;
   streak_days: number;
@@ -61,12 +68,29 @@ export function PortalShell({
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
+  const activeExam: ExamTrack = React.useMemo(() => {
+    if (pathname.startsWith("/ielts")) return "ielts";
+    if (pathname.startsWith("/multilevel")) return "multilevel";
+    if (
+      pathname === "/dashboard" ||
+      pathname.startsWith("/practice") ||
+      pathname.startsWith("/mock-tests") ||
+      pathname.startsWith("/mistake-bank") ||
+      pathname.startsWith("/articles") ||
+      pathname.startsWith("/lessons")
+    ) {
+      return "sat";
+    }
+    return isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
+  }, [pathname, profile.active_exam]);
+
   const navItems: NavItem[] = React.useMemo(() => {
     if (profile.role === "teacher") {
       return [
         { href: "/teacher", label: t.portal.nav.teacherOverview, icon: LayoutDashboard, matchExact: true },
         { href: "/teacher/classes", label: t.portal.nav.teacherClasses, icon: Users },
         { href: "/teacher/assignments", label: t.portal.nav.teacherAssignments, icon: ClipboardList },
+        { href: "/teacher/grading", label: t.portal.nav.teacherGrading, icon: CheckSquare },
         { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
         { href: "/teacher/live", label: t.portal.nav.teacherLive, icon: Radio },
         { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
@@ -77,6 +101,34 @@ export function PortalShell({
         { href: "/admin", label: t.portal.nav.adminPanel, icon: ShieldCheck, matchExact: true },
         { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
         { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
+      ];
+    }
+    if (activeExam === "ielts") {
+      return [
+        { href: "/ielts/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true },
+        { href: "/ielts/listening", label: t.portal.nav.ieltsListening, icon: Headphones },
+        { href: "/ielts/reading", label: t.portal.nav.ieltsReading, icon: BookOpen },
+        { href: "/ielts/writing", label: t.portal.nav.ieltsWriting, icon: PenTool },
+        { href: "/ielts/speaking", label: t.portal.nav.ieltsSpeaking, icon: Mic },
+        { href: "/ielts/mock-tests", label: t.portal.nav.ieltsMocks, icon: Presentation },
+        { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck },
+        { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
+        { href: "/classes", label: t.portal.nav.classes, icon: Users },
+        { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
+      ];
+    }
+    if (activeExam === "multilevel") {
+      return [
+        { href: "/multilevel/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true },
+        { href: "/multilevel/listening", label: t.portal.nav.multilevelListening, icon: Headphones },
+        { href: "/multilevel/reading", label: t.portal.nav.multilevelReading, icon: BookOpen },
+        { href: "/multilevel/writing", label: t.portal.nav.multilevelWriting, icon: PenTool },
+        { href: "/multilevel/speaking", label: t.portal.nav.multilevelSpeaking, icon: Mic },
+        { href: "/multilevel/mock-tests", label: t.portal.nav.multilevelMocks, icon: Presentation },
+        { href: "/multilevel/vocabulary", label: t.portal.nav.multilevelVocabulary, icon: BookmarkCheck },
+        { href: "/multilevel/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
+        { href: "/classes", label: t.portal.nav.classes, icon: Users },
+        { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
       ];
     }
     return [
@@ -90,7 +142,7 @@ export function PortalShell({
       { href: "/classes", label: t.portal.nav.classes, icon: Users },
       { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
     ];
-  }, [profile.role, t]);
+  }, [activeExam, profile.role, t]);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -107,6 +159,13 @@ export function PortalShell({
     .slice(0, 2)
     .toUpperCase();
 
+  const homeHref =
+    profile.role === "teacher"
+      ? "/teacher"
+      : profile.role === "admin"
+        ? "/admin"
+        : getExamHomeRoute(activeExam);
+
   const isActive = (item: NavItem) => {
     if (item.matchExact) return pathname === item.href;
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -115,7 +174,7 @@ export function PortalShell({
   const sidebarContent = (
     <div className="flex h-full flex-col gap-4 p-4">
       <div className="flex items-center justify-between px-1">
-        <Link href={profile.role === "teacher" ? "/teacher" : profile.role === "admin" ? "/admin" : "/dashboard"}>
+        <Link href={homeHref}>
           <Logo />
         </Link>
         <Button
@@ -130,14 +189,17 @@ export function PortalShell({
       </div>
 
       {profile.role === "student" && (
-        <div className="flex items-center justify-between rounded-xl border bg-background px-3 py-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <Flame className="size-4 text-summit" />
-            <span className="font-mono font-semibold">{profile.streak_days}</span>
-          </span>
-          <span className="font-mono font-semibold text-summit-foreground">
-            {profile.xp} XP
-          </span>
+        <div className="space-y-2">
+          <ExamSwitcher activeExam={activeExam} />
+          <div className="flex items-center justify-between rounded-xl border bg-background px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Flame className="size-4 text-summit" />
+              <span className="font-mono font-semibold">{profile.streak_days}</span>
+            </span>
+            <span className="font-mono font-semibold text-summit-foreground">
+              {profile.xp} XP
+            </span>
+          </div>
         </div>
       )}
 
@@ -197,12 +259,10 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-dvh bg-background">
-      {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r bg-card lg:block">
         <div className="sticky top-0 h-dvh">{sidebarContent}</div>
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -215,9 +275,8 @@ export function PortalShell({
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:hidden">
           <Button
             variant="outline"
             size="icon-sm"
@@ -226,9 +285,13 @@ export function PortalShell({
           >
             <Menu className="size-4" />
           </Button>
-          <Link href={profile.role === "teacher" ? "/teacher" : profile.role === "admin" ? "/admin" : "/dashboard"}>
-            <Logo />
-          </Link>
+          {profile.role === "student" ? (
+            <ExamSwitcher activeExam={activeExam} compact />
+          ) : (
+            <Link href={homeHref}>
+              <Logo />
+            </Link>
+          )}
           <LocaleToggle />
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">

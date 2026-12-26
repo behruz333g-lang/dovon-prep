@@ -8,7 +8,11 @@ export default async function LessonsPage() {
   const supabase = await createClient();
 
   const [{ data: lessons }, { data: progress }] = await Promise.all([
-    supabase.from("lessons").select("*").order("order_index", { ascending: true }),
+    supabase
+      .from("lessons")
+      .select("*")
+      .eq("exam_type", "sat")
+      .order("order_index", { ascending: true }),
     supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
   ]);
 
