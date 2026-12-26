@@ -4,11 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Mic, PenTool, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
 import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
 import {
   gradeSpeakingAttemptAction,
   gradeWritingSubmissionAction,
 } from "@/app/teacher/actions";
+import { SpeakingAiFeedbackPanel } from "@/components/speaking/speaking-ai-feedback-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,8 +48,12 @@ export interface TeacherSpeakingGradeItem {
   notes: string;
   signedAudioUrl: string | null;
   selfScore: number | null;
+  aiScore: number | null;
+  aiCefr: string | null;
+  aiFeedback: AiSpeakingFeedback | null;
   teacherScore: number | null;
   teacherFeedback: string | null;
+  status: string;
   createdAt: string;
 }
 
@@ -72,11 +78,32 @@ export function GradingQueueClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ submissionId: id }),
       });
+      const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        toast.error("AI evaluation failed.");
+        toast.error(json.error || "AI evaluation failed.");
         return;
       }
       toast.success("AI pre-evaluation ready!");
+      router.refresh();
+    } finally {
+      setAiLoadingId(null);
+    }
+  }
+
+  async function handleRunSpeakingAi(id: string) {
+    setAiLoadingId(id);
+    try {
+      const res = await fetch("/api/ai/evaluate-speaking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId: id }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        toast.error(json.error || "AI speaking evaluation failed.");
+        return;
+      }
+      toast.success("AI speaking pre-evaluation ready!");
       router.refresh();
     } finally {
       setAiLoadingId(null);
@@ -107,7 +134,8 @@ export function GradingQueueClient({
   }
 
   async function handleSaveSpeakingGrade(item: TeacherSpeakingGradeItem) {
-    const raw = scores[item.id] ?? (item.teacherScore ?? item.selfScore ?? "").toString();
+    const raw =
+      scores[item.id] ?? (item.teacherScore ?? item.aiScore ?? item.selfScore ?? "").toString();
     const num = Number(raw);
     if (!Number.isFinite(num)) {
       toast.error("Enter a valid numeric score.");
@@ -268,11 +296,31 @@ export function GradingQueueClient({
                         {item.selfScore !== null ? ` · Self-estimate: ${item.selfScore}` : ""}
                       </CardDescription>
                     </div>
-                    {item.teacherScore !== null && (
-                      <Badge className="bg-success text-white">
-                        Teacher Score: {item.teacherScore}
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {item.aiScore !== null && (
+                        <Badge variant="secondary">
+                          AI: {item.aiScore} ({item.aiCefr})
+                        </Badge>
+                      )}
+                      {item.status === "teacher_graded" && item.teacherScore !== null ? (
+                        <Badge className="gap-1 bg-success text-white">
+                          <CheckCircle2 className="size-3" /> Teacher Score: {item.teacherScore}
+                        </Badge>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={aiLoadingId === item.id}
+                          onClick={() => void handleRunSpeakingAi(item.id)}
+                          className="gap-1.5"
+                        >
+                          <Sparkles className="size-3.5" />
+                          <span>
+                            {aiLoadingId === item.id ? "Running AI..." : "Run AI Pre-Check"}
+                          </span>
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -287,6 +335,7 @@ export function GradingQueueClient({
                       <p>{item.notes}</p>
                     </div>
                   )}
+                  {item.aiFeedback && <SpeakingAiFeedbackPanel feedback={item.aiFeedback} />}
                   <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-12">
                     <div className="space-y-1.5 sm:col-span-3">
                       <Label>
@@ -297,7 +346,10 @@ export function GradingQueueClient({
                         step={item.examType === "ielts" ? 0.5 : 1}
                         min={item.examType === "ielts" ? 1 : 0}
                         max={item.examType === "ielts" ? 9 : 75}
-                        value={scores[item.id] ?? (item.teacherScore ?? item.selfScore ?? "").toString()}
+                        value={
+                          scores[item.id] ??
+                          (item.teacherScore ?? item.aiScore ?? item.selfScore ?? "").toString()
+                        }
                         onChange={(e) => setScores((p) => ({ ...p, [item.id]: e.target.value }))}
                       />
                     </div>

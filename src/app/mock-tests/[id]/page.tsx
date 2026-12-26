@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { MockResultsView, type ReviewedAnswer } from "@/components/bluebook/mock-results-view";
 import { TestEngine } from "@/components/bluebook/test-engine";
+import { ProGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
   normalizeFullQuestion,
@@ -48,6 +50,17 @@ export default async function MockAttemptPage({
 
   if (!exam) {
     notFound();
+  }
+
+  if (attempt.status !== "completed" && !exam.is_free) {
+    const access = await getStudentAccess(user.id);
+    if (!access.has_full_access) {
+      return (
+        <PortalShell profile={profile}>
+          <ProGateCard mockTitle={exam.title} backHref="/mock-tests" />
+        </PortalShell>
+      );
+    }
   }
 
   if (attempt.status === "completed") {

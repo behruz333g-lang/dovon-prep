@@ -333,6 +333,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Writing prompt not found" }, { status: 404 });
     }
 
+    const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
+      p_feature: "writing",
+      p_exam_type: promptRow.exam_type,
+    });
+    if (quotaErr) {
+      return NextResponse.json({ error: quotaErr.message }, { status: 500 });
+    }
+    const quota = (quotaRaw ?? {}) as {
+      allowed?: boolean;
+      reason?: string | null;
+      remaining?: number;
+      has_full_access?: boolean;
+    };
+    if (!quota.allowed) {
+      const upgradeRequired = quota.reason === "upgrade_required";
+      return NextResponse.json(
+        {
+          error: upgradeRequired
+            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a teacher's class for 5/day."
+            : "Daily limit of 5 AI Writing evaluations reached. Resets at midnight Tashkent time.",
+          reason: quota.reason ?? "limit_reached",
+          upgradeRequired,
+          remaining: 0,
+        },
+        { status: 429 },
+      );
+    }
+
     const isIelts = promptRow.exam_type === "ielts";
     const systemPrompt = isIelts
       ? `You are a certified IELTS Academic Writing Examiner. Evaluate the student's essay strictly and return ONLY valid JSON matching:
@@ -507,7 +535,12 @@ ${submission.essay_text}`;
       return NextResponse.json({ error: updateErr.message }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, feedback });
+    return NextResponse.json({
+      ok: true,
+      feedback,
+      remaining: quota.remaining ?? 0,
+      hasFullAccess: Boolean(quota.has_full_access),
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Evaluation failed" },

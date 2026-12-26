@@ -1,29 +1,38 @@
 "use client";
 
 import * as React from "react";
-import { Clock, Eye, EyeOff, Mic, Play, Save, Square } from "lucide-react";
+import { Clock, Eye, EyeOff, Mic, Play, Save, Sparkles, Square } from "lucide-react";
 import { toast } from "sonner";
 import { submitSpeakingAttemptAction } from "@/app/actions/multi-exam";
+import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
+import { UpgradeModal } from "@/components/paywall/upgrade-modal";
+import { SpeakingAiFeedbackPanel } from "@/components/speaking/speaking-ai-feedback-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DEFAULT_FREE_ACCESS, type StudentAccessStatus } from "@/lib/access/types";
+import { format } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
-import type { Tables } from "@/types/database";
+import type { Json, Tables } from "@/types/database";
 
 export function SpeakingStudioClient({
   examType,
   userId,
   prompts,
   initialAttempts,
+  initialAccess = DEFAULT_FREE_ACCESS,
 }: {
   examType: "ielts" | "multilevel";
   userId: string;
   prompts: Tables<"speaking_prompts">[];
   initialAttempts: Tables<"speaking_attempts">[];
+  initialAccess?: StudentAccessStatus;
 }) {
+  const { t } = useI18n();
   const [activeId, setActiveId] = React.useState(prompts[0]?.id ?? "");
   const activePrompt = prompts.find((p) => p.id === activeId) ?? prompts[0] ?? null;
 
@@ -37,7 +46,12 @@ export function SpeakingStudioClient({
   const [selfScore, setSelfScore] = React.useState("");
   const [showSample, setShowSample] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [evaluating, setEvaluating] = React.useState(false);
   const [attempts, setAttempts] = React.useState(initialAttempts);
+  const [lastAttemptId, setLastAttemptId] = React.useState<string | null>(null);
+  const [activeFeedback, setActiveFeedback] = React.useState<AiSpeakingFeedback | null>(null);
+  const [aiRemaining, setAiRemaining] = React.useState(initialAccess.ai_speaking_remaining);
+  const [upgradeOpen, setUpgradeOpen] = React.useState(false);
 
   const recorderRef = React.useRef<MediaRecorder | null>(null);
   const chunksRef = React.useRef<BlobPart[]>([]);
@@ -50,12 +64,14 @@ export function SpeakingStudioClient({
     setAudioPreviewUrl(null);
     setNotes("");
     setShowSample(false);
+    setLastAttemptId(null);
+    setActiveFeedback(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePrompt?.id]);
 
   React.useEffect(() => {
     if (phase === "idle" || secondsLeft <= 0) return;
-    const t = setInterval(() => {
+    const tmr = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           if (phase === "prep" && activePrompt) {
@@ -68,7 +84,7 @@ export function SpeakingStudioClient({
         return prev - 1;
       });
     }, 1000);
-    return () => clearInterval(t);
+    return () => clearInterval(tmr);
   }, [phase, secondsLeft, activePrompt]);
 
   function startPrepTimer() {
@@ -98,6 +114,7 @@ export function SpeakingStudioClient({
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioPreviewUrl(URL.createObjectURL(blob));
+        setLastAttemptId(null);
         stream.getTracks().forEach((tr) => tr.stop());
       };
       recorder.start();
@@ -118,8 +135,12 @@ export function SpeakingStudioClient({
     setPhase("idle");
   }
 
-  async function handleSaveAttempt() {
-    if (!activePrompt) return;
+  async function handleSaveAttempt(silentToast = false): Promise<string | null> {
+    if (!activePrompt) return null;
+    if (!audioBlob && notes.trim().length < 5) {
+      toast.error("Record your voice or add preparation notes before saving.");
+      return null;
+    }
     setSaving(true);
     let uploadedUrl: string | null = null;
 
@@ -146,9 +167,10 @@ export function SpeakingStudioClient({
 
       if (!res.ok) {
         toast.error(res.error);
-        return;
+        return null;
       }
 
+      setLastAttemptId(res.attemptId);
       setAttempts((prev) => [
         {
           id: res.attemptId,
@@ -158,15 +180,95 @@ export function SpeakingStudioClient({
           audio_url: uploadedUrl,
           notes,
           self_score: parsedScore,
+          ai_score: null,
+          ai_cefr_level: null,
+          ai_feedback_json: null,
+          status: "submitted",
           teacher_score: null,
           teacher_feedback: null,
           created_at: new Date().toISOString(),
         },
         ...prev,
       ]);
-      toast.success("Speaking attempt saved!");
+      if (!silentToast) {
+        toast.success("Speaking attempt saved!");
+      }
+      return res.attemptId;
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleAiEvaluate() {
+    let attemptId = lastAttemptId;
+    if (!attemptId) {
+      attemptId = await handleSaveAttempt(true);
+    }
+    if (!attemptId) return;
+
+    setEvaluating(true);
+    try {
+      const formData = new FormData();
+      formData.append("attemptId", attemptId);
+      if (audioBlob) {
+        formData.append("audio", audioBlob, "speaking-response.webm");
+      }
+
+      const res = await fetch("/api/ai/evaluate-speaking", {
+        method: "POST",
+        body: formData,
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        feedback?: AiSpeakingFeedback;
+        error?: string;
+        remaining?: number;
+        upgradeRequired?: boolean;
+      };
+
+      if (!res.ok || !json.feedback) {
+        if (res.status === 429) {
+          setAiRemaining(0);
+          if (json.upgradeRequired) {
+            toast.error(t.portal.monetization.aiUpgradeRequired);
+            setUpgradeOpen(true);
+            return;
+          }
+          toast.error(t.portal.monetization.aiDailyLimitReached);
+          return;
+        }
+        toast.error(json.error || "AI Speaking evaluation failed.");
+        return;
+      }
+
+      if (typeof json.remaining === "number") {
+        setAiRemaining(json.remaining);
+      }
+
+      setActiveFeedback(json.feedback);
+      const aiScore =
+        json.feedback.exam_type === "ielts"
+          ? json.feedback.overall_band
+          : json.feedback.score_out_of_75;
+
+      setAttempts((prev) =>
+        prev.map((a) =>
+          a.id === attemptId
+            ? {
+                ...a,
+                status: "ai_graded",
+                ai_score: aiScore,
+                ai_cefr_level: json.feedback!.cefr_level,
+                ai_feedback_json: json.feedback as unknown as Json,
+              }
+            : a,
+        ),
+      );
+      toast.success("AI Speaking evaluation complete!");
+    } catch {
+      toast.error("Network error during AI Speaking evaluation.");
+    } finally {
+      setEvaluating(false);
     }
   }
 
@@ -179,14 +281,30 @@ export function SpeakingStudioClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Badge variant="outline" className="mb-2 uppercase">
-          {examType === "ielts" ? "IELTS Speaking Studio" : "Multilevel CEFR Speaking Studio"}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Badge variant="outline" className="mb-2 uppercase">
+            {examType === "ielts" ? "IELTS Speaking Studio" : "Multilevel CEFR Speaking Studio"}
+          </Badge>
+          <h1 className="text-3xl font-semibold tracking-tight">Speaking Practice &amp; AI Grader</h1>
+          <p className="mt-1 text-muted-foreground">
+            Rehearse with real prep &amp; speaking timers, record your voice in-browser, and get Gemini AI fluency &amp; pronunciation feedback.
+          </p>
+        </div>
+        <Badge variant={aiRemaining > 0 ? "secondary" : "destructive"} className="gap-1 px-3 py-1.5">
+          <Sparkles className="size-3.5" />
+          <span>
+            {initialAccess.has_full_access
+              ? format(t.portal.monetization.aiQuotaToday, {
+                  remaining: aiRemaining,
+                  limit: initialAccess.ai_speaking_limit,
+                })
+              : format(t.portal.monetization.aiQuotaTrial, {
+                  remaining: aiRemaining,
+                  limit: initialAccess.ai_speaking_limit,
+                })}
+          </span>
         </Badge>
-        <h1 className="text-3xl font-semibold tracking-tight">Speaking Practice & Recorder</h1>
-        <p className="mt-1 text-muted-foreground">
-          Rehearse with real prep & speaking timers, record your voice in-browser, and compare with top-band model responses.
-        </p>
       </div>
 
       {prompts.length === 0 ? (
@@ -285,7 +403,7 @@ export function SpeakingStudioClient({
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <CardTitle className="text-lg">Recorder & Timer</CardTitle>
+                        <CardTitle className="text-lg">Recorder &amp; Timer</CardTitle>
                         <CardDescription>
                           {phase === "idle"
                             ? "Start prep timer or record immediately."
@@ -342,13 +460,16 @@ export function SpeakingStudioClient({
                         id="spk-notes"
                         rows={4}
                         value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
+                        onChange={(e) => {
+                          setNotes(e.target.value);
+                          setLastAttemptId(null);
+                        }}
                         placeholder="Jot down keywords, idioms, and examples..."
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-end gap-3">
-                      <div className="w-44 space-y-1.5">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div className="w-40 space-y-1.5">
                         <Label htmlFor="spk-self">
                           Self-estimate ({examType === "ielts" ? "Band 1–9" : "0–75"})
                         </Label>
@@ -364,16 +485,30 @@ export function SpeakingStudioClient({
                       </div>
                       <Button
                         type="button"
-                        disabled={saving}
-                        onClick={() => void handleSaveAttempt()}
+                        variant="outline"
+                        disabled={saving || evaluating}
+                        onClick={() => void handleSaveAttempt(false)}
                         className="gap-1.5"
                       >
                         <Save className="size-4" />
                         <span>{saving ? "Saving..." : "Save Attempt"}</span>
                       </Button>
+                      <Button
+                        type="button"
+                        disabled={saving || evaluating || (!audioBlob && !lastAttemptId && notes.trim().length < 5)}
+                        onClick={() => void handleAiEvaluate()}
+                        className="gap-1.5"
+                      >
+                        <Sparkles className="size-4" />
+                        <span>
+                          {evaluating ? "Analyzing Audio..." : t.portal.monetization.aiEvaluateSpeaking}
+                        </span>
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
+
+                {activeFeedback && <SpeakingAiFeedbackPanel feedback={activeFeedback} />}
 
                 {attempts.length > 0 && (
                   <Card>
@@ -396,7 +531,12 @@ export function SpeakingStudioClient({
                               </p>
                             )}
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {a.ai_score !== null && (
+                              <Badge variant="secondary">
+                                AI: {a.ai_score} ({a.ai_cefr_level ?? "Graded"})
+                              </Badge>
+                            )}
                             {a.self_score !== null && (
                               <Badge variant="outline">Self: {a.self_score}</Badge>
                             )}
@@ -404,6 +544,18 @@ export function SpeakingStudioClient({
                               <Badge className="bg-success text-white">
                                 Teacher: {a.teacher_score}
                               </Badge>
+                            )}
+                            {a.ai_feedback_json && (
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="ghost"
+                                onClick={() =>
+                                  setActiveFeedback(a.ai_feedback_json as unknown as AiSpeakingFeedback)
+                                }
+                              >
+                                View AI
+                              </Button>
                             )}
                           </div>
                         </div>
@@ -416,6 +568,7 @@ export function SpeakingStudioClient({
           )}
         </>
       )}
+      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
   );
 }

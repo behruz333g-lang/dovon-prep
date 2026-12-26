@@ -197,6 +197,7 @@ export async function gradeSpeakingAttemptAction(input: {
     .update({
       teacher_score: input.teacherScore,
       teacher_feedback: input.teacherFeedback.trim(),
+      status: "teacher_graded",
     })
     .eq("id", input.attemptId);
 

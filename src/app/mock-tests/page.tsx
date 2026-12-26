@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Award, Clock, FileCheck2 } from "lucide-react";
 import { StartMockButton } from "@/components/bluebook/start-mock-button";
+import { AccessStatusBanner, MockTierBadge } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,13 +14,18 @@ export default async function MockTestsPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const [{ data: exams }, { data: attempts }] = await Promise.all([
-    supabase.from("mock_exams").select("*").order("created_at", { ascending: true }),
+  const [{ data: exams }, { data: attempts }, access] = await Promise.all([
+    supabase
+      .from("mock_exams")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
     supabase
       .from("mock_attempts")
       .select("*, mock_exams(title)")
       .eq("user_id", user.id)
       .order("started_at", { ascending: false }),
+    getStudentAccess(user.id),
   ]);
 
   const inProgressByExam = new Map<string, string>();
@@ -34,9 +41,11 @@ export default async function MockTestsPage() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Adaptive Digital Tests</h1>
           <p className="mt-1 text-muted-foreground">
-            Timed two-stage adaptive sections scored on the 400–1600 scale.
+            Timed two-stage adaptive sections scored on the 400–1600 scale. Mocks #1–#5 are free for everyone.
           </p>
         </div>
+
+        <AccessStatusBanner access={access} />
 
         <div className="grid gap-4 md:grid-cols-2">
           {(exams ?? []).map((exam) => {
@@ -50,7 +59,13 @@ export default async function MockTestsPage() {
               <Card key={exam.id} className="flex flex-col justify-between">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="secondary">Adaptive</Badge>
+                    <div className="flex items-center gap-2">
+                      <MockTierBadge
+                        isFree={exam.is_free}
+                        hasFullAccess={access.has_full_access}
+                      />
+                      <Badge variant="secondary">Adaptive</Badge>
+                    </div>
                     <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
                       <Clock className="size-3.5" />
                       {totalAdministered} Qs
@@ -60,7 +75,13 @@ export default async function MockTestsPage() {
                   <CardDescription>{exam.description}</CardDescription>
                 </CardHeader>
                 <CardFooter>
-                  <StartMockButton mockExamId={exam.id} resumeAttemptId={resumeId} />
+                  <StartMockButton
+                    mockExamId={exam.id}
+                    mockTitle={exam.title}
+                    isFree={exam.is_free}
+                    hasFullAccess={access.has_full_access}
+                    resumeAttemptId={resumeId}
+                  />
                 </CardFooter>
               </Card>
             );

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Json, TablesInsert } from "@/types/database";
@@ -140,6 +141,23 @@ export async function startMultiExamAttemptAction(
 ): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
+
+  const { data: mock } = await supabase
+    .from("multi_exam_mocks")
+    .select("id, is_free")
+    .eq("id", mockId)
+    .maybeSingle();
+
+  if (!mock) {
+    return { ok: false, error: "Mock exam not found" };
+  }
+
+  if (!mock.is_free) {
+    const access = await getStudentAccess(user.id);
+    if (!access.has_full_access) {
+      return { ok: false, error: "PRO_ACCESS_REQUIRED" };
+    }
+  }
 
   const { data: existing } = await supabase
     .from("multi_exam_attempts")

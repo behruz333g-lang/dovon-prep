@@ -18,6 +18,11 @@ import {
   MultiMockResultsView,
   StartMultiMockButton,
 } from "@/components/exam/multi-mock-engine";
+import {
+  AccessStatusBanner,
+  MockTierBadge,
+  ProGateCard,
+} from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { LessonsClient } from "@/components/student/lessons-client";
@@ -27,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { WritingStudioClient } from "@/components/writing/writing-studio-client";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
   normalizeFullExamQuestion,
@@ -388,7 +394,7 @@ export async function renderExamWritingPage(examType: "ielts" | "multilevel") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const [{ data: prompts }, { data: submissions }] = await Promise.all([
+  const [{ data: prompts }, { data: submissions }, access] = await Promise.all([
     supabase
       .from("writing_prompts")
       .select("*")
@@ -401,6 +407,7 @@ export async function renderExamWritingPage(examType: "ielts" | "multilevel") {
       .eq("writing_prompts.exam_type", examType)
       .order("created_at", { ascending: false })
       .limit(10),
+    getStudentAccess(user.id),
   ]);
 
   return (
@@ -409,6 +416,7 @@ export async function renderExamWritingPage(examType: "ielts" | "multilevel") {
         examType={examType}
         prompts={prompts ?? []}
         initialSubmissions={(submissions ?? []) as unknown as Tables<"writing_submissions">[]}
+        initialAccess={access}
       />
     </PortalShell>
   );
@@ -418,7 +426,7 @@ export async function renderExamSpeakingPage(examType: "ielts" | "multilevel") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const [{ data: prompts }, { data: attempts }] = await Promise.all([
+  const [{ data: prompts }, { data: attempts }, access] = await Promise.all([
     supabase
       .from("speaking_prompts")
       .select("*")
@@ -431,6 +439,7 @@ export async function renderExamSpeakingPage(examType: "ielts" | "multilevel") {
       .eq("speaking_prompts.exam_type", examType)
       .order("created_at", { ascending: false })
       .limit(10),
+    getStudentAccess(user.id),
   ]);
 
   return (
@@ -440,6 +449,7 @@ export async function renderExamSpeakingPage(examType: "ielts" | "multilevel") {
         userId={user.id}
         prompts={prompts ?? []}
         initialAttempts={(attempts ?? []) as unknown as Tables<"speaking_attempts">[]}
+        initialAccess={access}
       />
     </PortalShell>
   );
@@ -449,11 +459,12 @@ export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const [{ data: mocks }, { data: attempts }] = await Promise.all([
+  const [{ data: mocks }, { data: attempts }, access] = await Promise.all([
     supabase
       .from("multi_exam_mocks")
       .select("*")
       .eq("exam_type", examType)
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
     supabase
       .from("multi_exam_attempts")
@@ -461,6 +472,7 @@ export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel
       .eq("user_id", user.id)
       .eq("exam_type", examType)
       .order("started_at", { ascending: false }),
+    getStudentAccess(user.id),
   ]);
 
   const inProgressByMock = new Map(
@@ -476,29 +488,37 @@ export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Full Timed Mock Tests</h1>
           <p className="mt-1 text-muted-foreground">
-            Simulate computer-delivered Listening and Reading modules with automated scoring and full explanations.
+            Simulate computer-delivered Listening and Reading modules with automated scoring and full explanations. Mocks #1–#5 are free for everyone.
           </p>
         </div>
 
+        <AccessStatusBanner access={access} />
+
         <div className="grid gap-4 md:grid-cols-2">
           {(mocks ?? []).map((mk) => (
-            <Card key={mk.id}>
+            <Card key={mk.id} className="flex flex-col justify-between">
               <CardHeader>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <MockTierBadge isFree={mk.is_free} hasFullAccess={access.has_full_access} />
+                  <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
+                    <Badge variant="secondary">
+                      Listening: {mk.listening_question_ids.length} Qs
+                    </Badge>
+                    <Badge variant="secondary">
+                      Reading: {mk.reading_question_ids.length} Qs
+                    </Badge>
+                  </div>
+                </div>
                 <CardTitle>{mk.title}</CardTitle>
                 <CardDescription>{mk.description}</CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  <Badge variant="secondary">
-                    Listening: {mk.listening_question_ids.length} Qs
-                  </Badge>
-                  <Badge variant="secondary">
-                    Reading: {mk.reading_question_ids.length} Qs
-                  </Badge>
-                </div>
+              <CardContent className="flex flex-wrap items-center justify-end gap-3 pt-0">
                 <StartMultiMockButton
                   mockId={mk.id}
+                  mockTitle={mk.title}
                   examType={examType}
+                  isFree={mk.is_free}
+                  hasFullAccess={access.has_full_access}
                   hasInProgress={inProgressByMock.has(mk.id)}
                 />
               </CardContent>
@@ -560,6 +580,17 @@ export async function renderMultiMockAttemptPage(
     .maybeSingle();
 
   if (!mock) notFound();
+
+  if (attempt.status !== "completed" && !mock.is_free) {
+    const access = await getStudentAccess(user.id);
+    if (!access.has_full_access) {
+      return (
+        <PortalShell profile={profile}>
+          <ProGateCard mockTitle={mock.title} backHref={`/${examType}/mock-tests`} />
+        </PortalShell>
+      );
+    }
+  }
 
   if (attempt.status === "completed") {
     const { data: reviewData } = await supabase.rpc("get_completed_multi_exam_review", {

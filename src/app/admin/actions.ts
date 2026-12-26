@@ -14,6 +14,14 @@ const updateSubscriptionSchema = z.object({
   requestId: z.string().uuid().optional(),
 });
 
+const updateStudentSubSchema = z.object({
+  studentId: z.string().uuid(),
+  planName: z.enum(["free", "student_pro", "student_all_access"]),
+  status: z.enum(["active", "expired", "cancelled"]),
+  expiresAt: z.string().min(1),
+  requestId: z.string().uuid().optional(),
+});
+
 export async function updateTeacherSubscriptionAction(
   input: z.infer<typeof updateSubscriptionSchema>,
 ): Promise<{ ok: boolean; error?: string }> {
@@ -58,6 +66,60 @@ export async function rejectSubscriptionRequestAction(
   const supabase = await createClient();
   const { error } = await supabase
     .from("subscription_requests")
+    .update({ status: "rejected" })
+    .eq("id", requestId);
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+export async function updateStudentSubscriptionAction(
+  input: z.infer<typeof updateStudentSubSchema>,
+): Promise<{ ok: boolean; error?: string }> {
+  const parsed = updateStudentSubSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid student subscription" };
+  }
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+
+  const { error: subErr } = await supabase
+    .from("student_subscriptions")
+    .upsert(
+      {
+        student_id: parsed.data.studentId,
+        plan_name: parsed.data.planName,
+        status: parsed.data.status,
+        expires_at: new Date(parsed.data.expiresAt).toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "student_id" },
+    );
+
+  if (subErr) return { ok: false, error: subErr.message };
+
+  if (parsed.data.requestId) {
+    await supabase
+      .from("student_subscription_requests")
+      .update({ status: "approved" })
+      .eq("id", parsed.data.requestId);
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/mock-tests");
+  revalidatePath("/ielts/mock-tests");
+  revalidatePath("/multilevel/mock-tests");
+  return { ok: true };
+}
+
+export async function rejectStudentSubscriptionRequestAction(
+  requestId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("student_subscription_requests")
     .update({ status: "rejected" })
     .eq("id", requestId);
 

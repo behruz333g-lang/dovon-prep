@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { OptionKey } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,23 @@ export async function startMockAttemptAction(
 ): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
+
+  const { data: exam } = await supabase
+    .from("mock_exams")
+    .select("id, is_free")
+    .eq("id", mockExamId)
+    .maybeSingle();
+
+  if (!exam) {
+    return { ok: false, error: "Mock test not found" };
+  }
+
+  if (!exam.is_free) {
+    const access = await getStudentAccess(user.id);
+    if (!access.has_full_access) {
+      return { ok: false, error: "PRO_ACCESS_REQUIRED" };
+    }
+  }
 
   // Resume existing in-progress attempt if present
   const { data: existing } = await supabase

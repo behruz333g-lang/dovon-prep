@@ -16,12 +16,16 @@ import {
 import { toast } from "sonner";
 import { submitWritingEssayAction } from "@/app/actions/multi-exam";
 import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
+import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AiFeedbackPanel } from "@/components/writing/ai-feedback-panel";
+import { DEFAULT_FREE_ACCESS, type StudentAccessStatus } from "@/lib/access/types";
+import { format } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
 import type { Tables } from "@/types/database";
 import { cn } from "@/lib/utils";
 
@@ -37,11 +41,14 @@ export function WritingStudioClient({
   examType,
   prompts,
   initialSubmissions,
+  initialAccess = DEFAULT_FREE_ACCESS,
 }: {
   examType: "ielts" | "multilevel";
   prompts: Tables<"writing_prompts">[];
   initialSubmissions: Tables<"writing_submissions">[];
+  initialAccess?: StudentAccessStatus;
 }) {
+  const { t } = useI18n();
   const [activePromptId, setActivePromptId] = React.useState(prompts[0]?.id ?? "");
   const activePrompt = prompts.find((p) => p.id === activePromptId) ?? prompts[0] ?? null;
 
@@ -56,6 +63,8 @@ export function WritingStudioClient({
   const [submissions, setSubmissions] = React.useState(initialSubmissions);
   const [lastSubmissionId, setLastSubmissionId] = React.useState<string | null>(null);
   const [activeFeedback, setActiveFeedback] = React.useState<AiWritingFeedback | null>(null);
+  const [aiRemaining, setAiRemaining] = React.useState(initialAccess.ai_writing_remaining);
+  const [upgradeOpen, setUpgradeOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (!timerRunning) return;
@@ -155,10 +164,25 @@ export function WritingStudioClient({
         ok?: boolean;
         feedback?: AiWritingFeedback;
         error?: string;
+        remaining?: number;
+        upgradeRequired?: boolean;
       };
       if (!response.ok || !json.feedback) {
+        if (response.status === 429) {
+          setAiRemaining(0);
+          if (json.upgradeRequired) {
+            toast.error(t.portal.monetization.aiUpgradeRequired);
+            setUpgradeOpen(true);
+            return;
+          }
+          toast.error(t.portal.monetization.aiDailyLimitReached);
+          return;
+        }
         toast.error(json.error || "AI evaluation failed.");
         return;
+      }
+      if (typeof json.remaining === "number") {
+        setAiRemaining(json.remaining);
       }
       setActiveFeedback(json.feedback);
       setSubmissions((prev) =>
@@ -200,19 +224,35 @@ export function WritingStudioClient({
             Draft essays with live word count, timer, rubric checklist, instant AI evaluation, and model answers.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
-          <Clock className="size-4 text-primary" />
-          <span className="font-mono font-semibold">
-            {mm}:{ss}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() => setTimerRunning((v) => !v)}
-          >
-            {timerRunning ? "Pause" : "Resume"}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={aiRemaining > 0 ? "secondary" : "destructive"} className="gap-1 px-3 py-1.5">
+            <Sparkles className="size-3.5" />
+            <span>
+              {initialAccess.has_full_access
+                ? format(t.portal.monetization.aiQuotaToday, {
+                    remaining: aiRemaining,
+                    limit: initialAccess.ai_writing_limit,
+                  })
+                : format(t.portal.monetization.aiQuotaTrial, {
+                    remaining: aiRemaining,
+                    limit: initialAccess.ai_writing_limit,
+                  })}
+            </span>
+          </Badge>
+          <div className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
+            <Clock className="size-4 text-primary" />
+            <span className="font-mono font-semibold">
+              {mm}:{ss}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => setTimerRunning((v) => !v)}
+            >
+              {timerRunning ? "Pause" : "Resume"}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -463,6 +503,7 @@ export function WritingStudioClient({
           )}
         </>
       )}
+      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
   );
 }

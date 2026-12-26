@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Headphones,
+  Lock,
   Play,
   Square,
   XCircle,
@@ -16,6 +17,7 @@ import {
   saveMultiExamProgressAction,
   startMultiExamAttemptAction,
 } from "@/app/actions/multi-exam";
+import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,21 +27,38 @@ import { cn } from "@/lib/utils";
 
 export function StartMultiMockButton({
   mockId,
+  mockTitle,
   examType,
+  isFree,
+  hasFullAccess,
   hasInProgress,
 }: {
   mockId: string;
+  mockTitle: string;
   examType: "ielts" | "multilevel";
+  isFree: boolean;
+  hasFullAccess: boolean;
   hasInProgress: boolean;
 }) {
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
+  const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+
+  const isLocked = !isFree && !hasFullAccess;
 
   async function handleStart() {
+    if (isLocked) {
+      setUpgradeOpen(true);
+      return;
+    }
     setLoading(true);
     const res = await startMultiExamAttemptAction(mockId, examType);
     setLoading(false);
     if (!res.ok) {
+      if (res.error === "PRO_ACCESS_REQUIRED") {
+        setUpgradeOpen(true);
+        return;
+      }
       toast.error(res.error);
       return;
     }
@@ -47,10 +66,30 @@ export function StartMultiMockButton({
   }
 
   return (
-    <Button onClick={() => void handleStart()} disabled={loading} className="gap-1.5">
-      <Play className="size-4" />
-      <span>{loading ? "Starting..." : hasInProgress ? "Resume Exam" : "Start Exam"}</span>
-    </Button>
+    <>
+      <Button
+        onClick={() => void handleStart()}
+        disabled={loading}
+        variant={isLocked ? "outline" : "default"}
+        className="gap-1.5"
+      >
+        {isLocked ? <Lock className="size-4 text-amber-500" /> : <Play className="size-4" />}
+        <span>
+          {isLocked
+            ? "Unlock with Pro"
+            : loading
+              ? "Starting..."
+              : hasInProgress
+                ? "Resume Exam"
+                : "Start Exam"}
+        </span>
+      </Button>
+      <UpgradeModal
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        mockTitle={mockTitle}
+      />
+    </>
   );
 }
 

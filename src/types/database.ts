@@ -34,6 +34,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage_logs: {
+        Row: {
+          created_at: string
+          exam_type: string
+          feature: string
+          id: string
+          usage_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exam_type: string
+          feature: string
+          id?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exam_type?: string
+          feature?: string
+          id?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       article_annotations: {
         Row: {
           article_id: string
@@ -747,36 +774,42 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_free: boolean
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
           rw_m1_ids: string[]
           rw_m2_easy_ids: string[]
           rw_m2_hard_ids: string[]
+          sort_order: number
           title: string
         }
         Insert: {
           created_at?: string
           description?: string
           id?: string
+          is_free?: boolean
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
           rw_m1_ids: string[]
           rw_m2_easy_ids: string[]
           rw_m2_hard_ids: string[]
+          sort_order?: number
           title: string
         }
         Update: {
           created_at?: string
           description?: string
           id?: string
+          is_free?: boolean
           math_m1_ids?: string[]
           math_m2_easy_ids?: string[]
           math_m2_hard_ids?: string[]
           rw_m1_ids?: string[]
           rw_m2_easy_ids?: string[]
           rw_m2_hard_ids?: string[]
+          sort_order?: number
           title?: string
         }
         Relationships: []
@@ -838,8 +871,10 @@ export type Database = {
           description: string
           exam_type: string
           id: string
+          is_free: boolean
           listening_question_ids: string[]
           reading_question_ids: string[]
+          sort_order: number
           speaking_prompt_ids: string[]
           title: string
           writing_prompt_ids: string[]
@@ -849,8 +884,10 @@ export type Database = {
           description?: string
           exam_type: string
           id?: string
+          is_free?: boolean
           listening_question_ids?: string[]
           reading_question_ids?: string[]
+          sort_order?: number
           speaking_prompt_ids?: string[]
           title: string
           writing_prompt_ids?: string[]
@@ -860,8 +897,10 @@ export type Database = {
           description?: string
           exam_type?: string
           id?: string
+          is_free?: boolean
           listening_question_ids?: string[]
           reading_question_ids?: string[]
+          sort_order?: number
           speaking_prompt_ids?: string[]
           title?: string
           writing_prompt_ids?: string[]
@@ -1021,6 +1060,9 @@ export type Database = {
       }
       speaking_attempts: {
         Row: {
+          ai_cefr_level: string | null
+          ai_feedback_json: Json | null
+          ai_score: number | null
           assignment_id: string | null
           audio_url: string | null
           created_at: string
@@ -1028,11 +1070,15 @@ export type Database = {
           notes: string
           prompt_id: string
           self_score: number | null
+          status: string
           teacher_feedback: string | null
           teacher_score: number | null
           user_id: string
         }
         Insert: {
+          ai_cefr_level?: string | null
+          ai_feedback_json?: Json | null
+          ai_score?: number | null
           assignment_id?: string | null
           audio_url?: string | null
           created_at?: string
@@ -1040,11 +1086,15 @@ export type Database = {
           notes?: string
           prompt_id: string
           self_score?: number | null
+          status?: string
           teacher_feedback?: string | null
           teacher_score?: number | null
           user_id?: string
         }
         Update: {
+          ai_cefr_level?: string | null
+          ai_feedback_json?: Json | null
+          ai_score?: number | null
           assignment_id?: string | null
           audio_url?: string | null
           created_at?: string
@@ -1052,9 +1102,70 @@ export type Database = {
           notes?: string
           prompt_id?: string
           self_score?: number | null
+          status?: string
           teacher_feedback?: string | null
           teacher_score?: number | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      student_subscription_requests: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          phone: string | null
+          requested_plan: string
+          status: string
+          student_id: string
+          telegram_username: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          requested_plan: string
+          status?: string
+          student_id?: string
+          telegram_username?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          requested_plan?: string
+          status?: string
+          student_id?: string
+          telegram_username?: string | null
+        }
+        Relationships: []
+      }
+      student_subscriptions: {
+        Row: {
+          expires_at: string | null
+          id: string
+          plan_name: string
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          expires_at?: string | null
+          id?: string
+          plan_name?: string
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          expires_at?: string | null
+          id?: string
+          plan_name?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1368,6 +1479,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      check_and_log_ai_usage: {
+        Args: { p_exam_type: string; p_feature: string }
+        Returns: Json
+      }
       complete_multi_exam_attempt: {
         Args: { p_attempt_id: string }
         Returns: Database["public"]["Tables"]["multi_exam_attempts"]["Row"]
@@ -1406,6 +1521,10 @@ export type Database = {
       }
       get_completed_multi_exam_review: {
         Args: { p_attempt_id: string }
+        Returns: Json
+      }
+      get_student_access_status: {
+        Args: { p_user_id?: string }
         Returns: Json
       }
       join_class_by_code: { Args: { p_code: string }; Returns: string }

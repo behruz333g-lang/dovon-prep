@@ -1,6 +1,8 @@
 import {
   AdminClient,
   type AdminRequestRow,
+  type AdminStudentRequestRow,
+  type AdminStudentRow,
   type AdminTeacherRow,
 } from "@/components/admin/admin-client";
 import { PortalShell } from "@/components/portal/portal-shell";
@@ -15,25 +17,34 @@ export default async function AdminPage() {
 
   const [
     { data: teachers },
+    { data: students },
     { data: subscriptions },
     { data: requests },
+    { data: studentSubscriptions },
+    { data: studentRequests },
     { data: classes },
-    { count: studentCount },
     { count: mockCount },
   ] = await Promise.all([
     db.from("profiles").select("*").eq("role", "teacher").order("created_at", { ascending: false }),
+    db.from("profiles").select("*").eq("role", "student").order("created_at", { ascending: false }),
     db.from("subscriptions").select("*"),
     db
       .from("subscription_requests")
       .select("*")
       .order("created_at", { ascending: false }),
+    db.from("student_subscriptions").select("*"),
+    db
+      .from("student_subscription_requests")
+      .select("*")
+      .order("created_at", { ascending: false }),
     db.from("classes").select("id,teacher_id,class_members(student_id)"),
-    db.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
     db.from("mock_attempts").select("id", { count: "exact", head: true }),
   ]);
 
   const subByTeacher = new Map((subscriptions ?? []).map((s) => [s.teacher_id, s]));
   const teacherMap = new Map((teachers ?? []).map((t) => [t.id, t]));
+  const subByStudent = new Map((studentSubscriptions ?? []).map((s) => [s.student_id, s]));
+  const studentMap = new Map((students ?? []).map((s) => [s.id, s]));
 
   const seatsByTeacher = new Map<string, Set<string>>();
   for (const c of classes ?? []) {
@@ -72,13 +83,45 @@ export default async function AdminPage() {
     };
   });
 
+  const studentRows: AdminStudentRow[] = (students ?? []).map((s) => {
+    const sub = subByStudent.get(s.id);
+    return {
+      studentId: s.id,
+      fullName: s.full_name || s.username || "Student",
+      username: s.username,
+      activeExam: s.active_exam,
+      planName: (sub?.plan_name ?? "free") as AdminStudentRow["planName"],
+      status: (sub?.status ?? "active") as AdminStudentRow["status"],
+      expiresAt:
+        sub?.expires_at ??
+        new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+    };
+  });
+
+  const studentRequestRows: AdminStudentRequestRow[] = (studentRequests ?? []).map((r) => {
+    const sProf = studentMap.get(r.student_id);
+    return {
+      id: r.id,
+      studentId: r.student_id,
+      studentName: sProf?.full_name || sProf?.username || r.student_id,
+      requestedPlan: r.requested_plan as AdminStudentRequestRow["requestedPlan"],
+      telegramUsername: r.telegram_username,
+      phone: r.phone,
+      notes: r.notes,
+      status: r.status,
+      createdAt: r.created_at,
+    };
+  });
+
   return (
     <PortalShell profile={profile}>
       <AdminClient
         teachers={teacherRows}
         requests={requestRows}
+        students={studentRows}
+        studentRequests={studentRequestRows}
         totals={{
-          students: studentCount ?? 0,
+          students: (students ?? []).length,
           teachers: (teachers ?? []).length,
           classes: (classes ?? []).length,
           mockAttempts: mockCount ?? 0,

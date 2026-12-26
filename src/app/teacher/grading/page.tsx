@@ -1,3 +1,4 @@
+import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
 import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
 import { PortalShell } from "@/components/portal/portal-shell";
 import {
@@ -100,8 +101,12 @@ export default async function TeacherGradingPage() {
         notes: r.notes,
         signedAudioUrl,
         selfScore: r.self_score,
+        aiScore: r.ai_score,
+        aiCefr: r.ai_cefr_level,
+        aiFeedback: r.ai_feedback_json as unknown as AiSpeakingFeedback | null,
         teacherScore: r.teacher_score,
         teacherFeedback: r.teacher_feedback,
+        status: r.status,
         createdAt: r.created_at,
       };
     }),
