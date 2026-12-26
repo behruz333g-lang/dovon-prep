@@ -1355,6 +1355,93 @@ export type Database = {
           },
         ]
       }
+      user_vocab_progress: {
+        Row: {
+          last_reviewed_at: string | null
+          status: string
+          times_reviewed: number
+          user_id: string
+          vocab_id: string
+        }
+        Insert: {
+          last_reviewed_at?: string | null
+          status?: string
+          times_reviewed?: number
+          user_id: string
+          vocab_id: string
+        }
+        Update: {
+          last_reviewed_at?: string | null
+          status?: string
+          times_reviewed?: number
+          user_id?: string
+          vocab_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_vocab_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_vocab_progress_vocab_id_fkey"
+            columns: ["vocab_id"]
+            isOneToOne: false
+            referencedRelation: "vocabulary_bank"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vocabulary_bank: {
+        Row: {
+          antonyms: string[]
+          context_sentence: string
+          created_at: string
+          definition: string
+          exam_type: string
+          frequency_tier: string
+          id: string
+          part_of_speech: string
+          russian_translation: string | null
+          source_tag: string
+          synonyms: string[]
+          uzbek_translation: string
+          word: string
+        }
+        Insert: {
+          antonyms?: string[]
+          context_sentence: string
+          created_at?: string
+          definition: string
+          exam_type?: string
+          frequency_tier: string
+          id?: string
+          part_of_speech: string
+          russian_translation?: string | null
+          source_tag?: string
+          synonyms?: string[]
+          uzbek_translation: string
+          word: string
+        }
+        Update: {
+          antonyms?: string[]
+          context_sentence?: string
+          created_at?: string
+          definition?: string
+          exam_type?: string
+          frequency_tier?: string
+          id?: string
+          part_of_speech?: string
+          russian_translation?: string | null
+          source_tag?: string
+          synonyms?: string[]
+          uzbek_translation?: string
+          word?: string
+        }
+        Relationships: []
+      }
       writing_prompts: {
         Row: {
           created_at: string
@@ -1537,6 +1624,14 @@ export type Database = {
         Returns: undefined
       }
       live_results: { Args: { p_session_id: string }; Returns: Json }
+      record_vocab_quiz_completion: {
+        Args: { p_correct_count: number }
+        Returns: Json
+      }
+      record_vocab_review: {
+        Args: { p_status: string; p_vocab_id: string }
+        Returns: Json
+      }
       save_mock_progress: {
         Args: { p_attempt_id: string; p_progress: Json }
         Returns: undefined

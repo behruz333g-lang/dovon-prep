@@ -1,0 +1,5194 @@
+[
+  {
+    "num": 1,
+    "page": 1,
+    "word": "Illusory",
+    "definition": "based on illusion; not real or true; deceptive.",
+    "uzbek_translation": "xayoliy, sarobiy, aldamchi",
+    "russian_translation": "иллюзорный, обманчивый"
+  },
+  {
+    "num": 2,
+    "page": 1,
+    "word": "Imposing",
+    "definition": "grand and impressive in appearance.",
+    "uzbek_translation": "mahobatli, haybatli, ulug'vor",
+    "russian_translation": "внушительный, величественный"
+  },
+  {
+    "num": 3,
+    "page": 1,
+    "word": "Ingenious",
+    "definition": "clever, original, and inventive.",
+    "uzbek_translation": "topqir, ixtirochi, zukko",
+    "russian_translation": "изобретательный, остроумный"
+  },
+  {
+    "num": 4,
+    "page": 1,
+    "word": "Meticulous",
+    "definition": "showing great attention to detail; very careful and precise.",
+    "uzbek_translation": "juda sinchkov, puxta, ehtiyotkor",
+    "russian_translation": "скрупулёзный, тщательный"
+  },
+  {
+    "num": 5,
+    "page": 1,
+    "word": "Pristine",
+    "definition": "in its original condition; unspoiled or clean.",
+    "uzbek_translation": "bokira, top-toza, buzilmagan",
+    "russian_translation": "первозданный, чистый"
+  },
+  {
+    "num": 6,
+    "page": 1,
+    "word": "Affecting",
+    "definition": "causing emotion or touching the feelings.",
+    "uzbek_translation": "ta'sirchan, hayajonli, qalbga yetib boradigan",
+    "russian_translation": "трогательный, волнующий"
+  },
+  {
+    "num": 7,
+    "page": 1,
+    "word": "Engender",
+    "definition": "to cause or give rise to (a feeling, situation, or condition).",
+    "uzbek_translation": "keltirib chiqarmoq, uyg'otmoq",
+    "russian_translation": "порождать, вызывать"
+  },
+  {
+    "num": 8,
+    "page": 1,
+    "word": "Constrict",
+    "definition": "to make narrower, tighter, or smaller.",
+    "uzbek_translation": "toraytirmoq, siqmoq, qismoq",
+    "russian_translation": "сжимать, сужать"
+  },
+  {
+    "num": 9,
+    "page": 1,
+    "word": "Honor",
+    "definition": "high respect; to regard with great respect and esteem.",
+    "uzbek_translation": "hurmat, sharaf; e'zozlamoq",
+    "russian_translation": "честь, почёт; чтить"
+  },
+  {
+    "num": 10,
+    "page": 1,
+    "word": "Repudiate",
+    "definition": "to reject or refuse to accept.",
+    "uzbek_translation": "rad etmoq, inkor qilmoq",
+    "russian_translation": "отвергать, отрекаться"
+  },
+  {
+    "num": 11,
+    "page": 1,
+    "word": "Pervasive",
+    "definition": "spreading widely throughout an area or group of people.",
+    "uzbek_translation": "keng tarqalgan, hamma joyni qamrab olgan",
+    "russian_translation": "всепроникающий, повсеместный"
+  },
+  {
+    "num": 12,
+    "page": 1,
+    "word": "Credible",
+    "definition": "believable or convincing.",
+    "uzbek_translation": "ishonarli, haqiqatga yaqin",
+    "russian_translation": "достоверный, убедительный"
+  },
+  {
+    "num": 13,
+    "page": 2,
+    "word": "Assertive",
+    "definition": "confident and forceful in expressing opinions or desires.",
+    "uzbek_translation": "qat'iyatli, o'ziga ishongan, dadil",
+    "russian_translation": "напористый, уверенный в себе"
+  },
+  {
+    "num": 14,
+    "page": 2,
+    "word": "Profound",
+    "definition": "very great or intense; showing deep insight.",
+    "uzbek_translation": "chuqur, teran, juda kuchli",
+    "russian_translation": "глубокий, основательный"
+  },
+  {
+    "num": 15,
+    "page": 2,
+    "word": "Anticipate",
+    "definition": "to expect or look forward to something.",
+    "uzbek_translation": "kutmoq, oldindan bilmoq (sezmoq)",
+    "russian_translation": "ожидать, предвидеть"
+  },
+  {
+    "num": 16,
+    "page": 2,
+    "word": "Withdraw",
+    "definition": "to remove or take away; to retreat or pull back.",
+    "uzbek_translation": "olib qo'ymoq; chekinmoq, qaytarib olmoq",
+    "russian_translation": "изъять, отступать, отзывать"
+  },
+  {
+    "num": 17,
+    "page": 2,
+    "word": "Steer",
+    "definition": "to guide or control the direction of something.",
+    "uzbek_translation": "yo'naltirmoq, boshqarmoq",
+    "russian_translation": "направлять, управлять"
+  },
+  {
+    "num": 18,
+    "page": 2,
+    "word": "Controversy in",
+    "definition": "public disagreement or heated discussion within a topic or field.",
+    "uzbek_translation": "bahs-munozara, tortishuv",
+    "russian_translation": "спор, полемика, разногласие"
+  },
+  {
+    "num": 19,
+    "page": 2,
+    "word": "Exposure to",
+    "definition": "the state of being introduced to or affected by something.",
+    "uzbek_translation": "duchor bo'lish, ta'sir ostida bo'lish; tanishuv",
+    "russian_translation": "воздействие, подверженность"
+  },
+  {
+    "num": 20,
+    "page": 2,
+    "word": "Dependence on",
+    "definition": "reliance on or need for something or someone.",
+    "uzbek_translation": "qaramlik, bog'liqlik, suyanish",
+    "russian_translation": "зависимость от"
+  },
+  {
+    "num": 21,
+    "page": 2,
+    "word": "Advancement in",
+    "definition": "progress or development in a particular area.",
+    "uzbek_translation": "rivojlanish, ilgarilash, taraqqiyot",
+    "russian_translation": "продвижение, прогресс в"
+  },
+  {
+    "num": 22,
+    "page": 2,
+    "word": "Prolong",
+    "definition": "to extend the duration of something.",
+    "uzbek_translation": "uzaytirmoq, cho'zmoq",
+    "russian_translation": "продлевать, затягивать"
+  },
+  {
+    "num": 23,
+    "page": 2,
+    "word": "Counteract",
+    "definition": "to act against or neutralize the effect of something.",
+    "uzbek_translation": "qarshi ta'sir ko'rsatmoq, zararsizlantirmoq",
+    "russian_translation": "противодействовать, нейтрализовать"
+  },
+  {
+    "num": 24,
+    "page": 2,
+    "word": "Trigger",
+    "definition": "to cause something to start or happen.",
+    "uzbek_translation": "turtki bo'lmoq, keltirib chiqarmoq",
+    "russian_translation": "вызывать, запускать"
+  },
+  {
+    "num": 25,
+    "page": 2,
+    "word": "Soothe",
+    "definition": "to calm or relieve pain or distress.",
+    "uzbek_translation": "tinchlantirmoq, og'riqni bosmoq",
+    "russian_translation": "успокаивать, смягчать"
+  },
+  {
+    "num": 26,
+    "page": 2,
+    "word": "Indifferent",
+    "definition": "having no particular interest or sympathy; unconcerned.",
+    "uzbek_translation": "befarq, loqayd, qiziqmas",
+    "russian_translation": "безразличный, равнодушный"
+  },
+  {
+    "num": 27,
+    "page": 2,
+    "word": "Revolted",
+    "definition": "disgusted or shocked by something.",
+    "uzbek_translation": "jirkanib ketgan, nafratlangan",
+    "russian_translation": "испытывающий отвращение"
+  },
+  {
+    "num": 28,
+    "page": 2,
+    "word": "Superior",
+    "definition": "higher in rank, status, or quality.",
+    "uzbek_translation": "ustun, yuqori darajali, a'lo",
+    "russian_translation": "превосходящий, высший"
+  },
+  {
+    "num": 29,
+    "page": 2,
+    "word": "Fusion",
+    "definition": "the process or result of joining two or more things together.",
+    "uzbek_translation": "qo'shilish, birikma, uyg'unlashuv",
+    "russian_translation": "слияние, синтез, сплав"
+  },
+  {
+    "num": 30,
+    "page": 2,
+    "word": "Dismissal",
+    "definition": "the act of sending someone away or rejecting something.",
+    "uzbek_translation": "ishdan bo'shatish; rad etish",
+    "russian_translation": "увольнение; отклонение"
+  },
+  {
+    "num": 31,
+    "page": 2,
+    "word": "Critique",
+    "definition": "a detailed analysis and assessment.",
+    "uzbek_translation": "tanqidiy tahlil, baholash",
+    "russian_translation": "критический разбор, рецензия"
+  },
+  {
+    "num": 32,
+    "page": 3,
+    "word": "Simplification",
+    "definition": "the process of making something simpler or easier to understand.",
+    "uzbek_translation": "soddalashtirish, osonlashtirish",
+    "russian_translation": "упрощение"
+  },
+  {
+    "num": 33,
+    "page": 3,
+    "word": "Restate",
+    "definition": "to say something again or differently.",
+    "uzbek_translation": "qayta ifodalamoq, boshqacha aytmoq",
+    "russian_translation": "переформулировать, повторить"
+  },
+  {
+    "num": 34,
+    "page": 3,
+    "word": "Detect",
+    "definition": "to discover or identify the presence of something.",
+    "uzbek_translation": "aniqlamoq, payqamoq, topmoq",
+    "russian_translation": "обнаруживать, выявлять"
+  },
+  {
+    "num": 35,
+    "page": 3,
+    "word": "Enroll",
+    "definition": "to officially register as a member or participant.",
+    "uzbek_translation": "ro'yxatdan o'tmoq, a'zo bo'lib yozilmoq",
+    "russian_translation": "зачислять ( ся ), регистрироваться"
+  },
+  {
+    "num": 36,
+    "page": 3,
+    "word": "Value",
+    "definition": "the importance, worth, or usefulness of something.",
+    "uzbek_translation": "qiymat, qadr, ahamiyat",
+    "russian_translation": "ценность, значимость"
+  },
+  {
+    "num": 37,
+    "page": 3,
+    "word": "Disregard",
+    "definition": "to pay no attention to; ignore.",
+    "uzbek_translation": "e'tiborsiz qoldirmoq, mensimaslik",
+    "russian_translation": "игнорировать, пренебрегать"
+  },
+  {
+    "num": 38,
+    "page": 3,
+    "word": "Display",
+    "definition": "to show or exhibit.",
+    "uzbek_translation": "namoyish etmoq, ko'rsatmoq",
+    "russian_translation": "демонстрировать, показывать"
+  },
+  {
+    "num": 39,
+    "page": 3,
+    "word": "Irrelevant to",
+    "definition": "not related or applicable to something.",
+    "uzbek_translation": "aloqasiz, mavzuga tegishli bo'lmagan",
+    "russian_translation": "не имеющий отношения к"
+  },
+  {
+    "num": 40,
+    "page": 3,
+    "word": "Prohibitive in",
+    "definition": "serving to forbid or prevent something by making it difficult or costly.",
+    "uzbek_translation": "taqiqlovchi; haddan tashqari qimmat/qiyin",
+    "russian_translation": "запретительный, непомерный"
+  },
+  {
+    "num": 41,
+    "page": 3,
+    "word": "Distinctive to",
+    "definition": "characteristic of and unique to something.",
+    "uzbek_translation": "o'ziga xos, ajralib turadigan",
+    "russian_translation": "отличительный, характерныйдля"
+  },
+  {
+    "num": 42,
+    "page": 3,
+    "word": "Constrain",
+    "definition": "to limit or restrict.",
+    "uzbek_translation": "cheklamoq, tiyib turmoq, majburlamoq",
+    "russian_translation": "ограничивать, сдерживать"
+  },
+  {
+    "num": 43,
+    "page": 3,
+    "word": "Undermine",
+    "definition": "to weaken or damage gradually or insidiously.",
+    "uzbek_translation": "putur yetkazmoq, zaiflashtirmoq",
+    "russian_translation": "подрывать, ослаблять"
+  },
+  {
+    "num": 44,
+    "page": 3,
+    "word": "Captivated by",
+    "definition": "strongly attracted or fascinated by something.",
+    "uzbek_translation": "maftun bo'lgan, rom etilgan",
+    "russian_translation": "очарованный, плененный"
+  },
+  {
+    "num": 45,
+    "page": 3,
+    "word": "Predictable",
+    "definition": "able to be foreseen or expected.",
+    "uzbek_translation": "oldindan aytib bo'ladigan, kutilgan",
+    "russian_translation": "предсказуемый, ожидаемый"
+  },
+  {
+    "num": 46,
+    "page": 3,
+    "word": "Timeworn",
+    "definition": "damaged or impaired by age or use; old-fashioned.",
+    "uzbek_translation": "eskirgan, siyqasi chiqqan",
+    "russian_translation": "изношенный временем, устаревший"
+  },
+  {
+    "num": 47,
+    "page": 3,
+    "word": "Accentuate",
+    "definition": "to make something more noticeable or prominent.",
+    "uzbek_translation": "urg'u bermoq, bo'rttirib ko'rsatmoq",
+    "russian_translation": "акцентировать, подчёркивать"
+  },
+  {
+    "num": 48,
+    "page": 3,
+    "word": "Rectify",
+    "definition": "to correct or put right.",
+    "uzbek_translation": "tuzatmoq, to'g'rilamoq",
+    "russian_translation": "исправлять, выправлять"
+  },
+  {
+    "num": 49,
+    "page": 3,
+    "word": "Obscure",
+    "definition": "not well known; unclear or difficult to understand.",
+    "uzbek_translation": "noaniq, mavhum, kam tanilgan",
+    "russian_translation": "неясный, малоизвестный"
+  },
+  {
+    "num": 50,
+    "page": 4,
+    "word": "Nebulous",
+    "definition": "vague, unclear, or ill-defined.",
+    "uzbek_translation": "tumanli, mavhum, noaniq",
+    "russian_translation": "туманный, расплывчатый"
+  },
+  {
+    "num": 51,
+    "page": 4,
+    "word": "Unprecedented",
+    "definition": "never done or known before; without previous example.",
+    "uzbek_translation": "misli ko'rilmagan, ilgari uchramagan",
+    "russian_translation": "беспрецедентный, небывалый"
+  },
+  {
+    "num": 52,
+    "page": 4,
+    "word": "Concrete",
+    "definition": "existing in a real, tangible form; specific and definite.",
+    "uzbek_translation": "aniq, moddiy, yaqqol",
+    "russian_translation": "конкретный, вещественный"
+  },
+  {
+    "num": 53,
+    "page": 4,
+    "word": "Spectacle",
+    "definition": "an impressive or unusual sight or display.",
+    "uzbek_translation": "ajoyib tomosha, manzara",
+    "russian_translation": "зрелище, представление"
+  },
+  {
+    "num": 54,
+    "page": 4,
+    "word": "Reproduction",
+    "definition": "the process of making a copy or duplicate of something.",
+    "uzbek_translation": "nusxa ko'chirish, qayta yaratish",
+    "russian_translation": "воспроизведение, репродукция"
+  },
+  {
+    "num": 55,
+    "page": 4,
+    "word": "Pretentiousness",
+    "definition": "the quality of trying to appear more important or clever than one really is.",
+    "uzbek_translation": "manmanlik, o'zini katta olish, soxta dabdaba",
+    "russian_translation": "претенциозность, вычурность"
+  },
+  {
+    "num": 56,
+    "page": 4,
+    "word": "Disguise",
+    "definition": "something that changes appearance to hide identity.",
+    "uzbek_translation": "niqob, qiyofani o'zgartirish",
+    "russian_translation": "маскировка, изменение внешности"
+  },
+  {
+    "num": 57,
+    "page": 4,
+    "word": "Enduring",
+    "definition": "lasting for a long time; durable.",
+    "uzbek_translation": "uzoq davom etadigan, bardoshli, boqiy",
+    "russian_translation": "прочный, долговечный, стойкий"
+  },
+  {
+    "num": 58,
+    "page": 4,
+    "word": "Conspicuous",
+    "definition": "easily seen or noticed; attracting attention.",
+    "uzbek_translation": "ko'zga tashlanadigan, yaqqol",
+    "russian_translation": "заметный, бросающийся в глаза"
+  },
+  {
+    "num": 59,
+    "page": 4,
+    "word": "Deserving",
+    "definition": "worthy of reward or praise.",
+    "uzbek_translation": "munosib, loyiq, sazovor",
+    "russian_translation": "достойный, заслуживающий"
+  },
+  {
+    "num": 60,
+    "page": 4,
+    "word": "Uncertain",
+    "definition": "not sure or definite; doubtful.",
+    "uzbek_translation": "noaniq, shubhali, ikkilangan",
+    "russian_translation": "неопределённый, неуверенный"
+  },
+  {
+    "num": 61,
+    "page": 4,
+    "word": "Equivocal",
+    "definition": "ambiguous; open to more than one interpretation.",
+    "uzbek_translation": "ikki ma'noli, mavhum, shubhali",
+    "russian_translation": "двусмысленный, неоднозначный"
+  },
+  {
+    "num": 62,
+    "page": 4,
+    "word": "Persuasive",
+    "definition": "able to convince or influence someone.",
+    "uzbek_translation": "ishonarli, ta'sirchan, ko'ndiruvchi",
+    "russian_translation": "убедительный"
+  },
+  {
+    "num": 63,
+    "page": 4,
+    "word": "Exclusive",
+    "definition": "limited to a particular group; not shared.",
+    "uzbek_translation": "maxsus, faqat ma'lum guruh uchun, eksklyuziv",
+    "russian_translation": "эксклюзивный, исключительный"
+  },
+  {
+    "num": 64,
+    "page": 4,
+    "word": "Irreproachable",
+    "definition": "faultless; beyond criticism.",
+    "uzbek_translation": "beqiyos, benuqson, aybsiz",
+    "russian_translation": "безупречный, безукоризненный"
+  },
+  {
+    "num": 65,
+    "page": 4,
+    "word": "Unequivocal",
+    "definition": "leaving no doubt; clear and unambiguous.",
+    "uzbek_translation": "aniq-ravshan, shubhasiz, qat'iy",
+    "russian_translation": "недвусмысленный, однозначный"
+  },
+  {
+    "num": 66,
+    "page": 4,
+    "word": "Insuperable",
+    "definition": "impossible to overcome.",
+    "uzbek_translation": "yengib bo'lmas, bartaraf etib bo'lmaydigan",
+    "russian_translation": "непреодолимый"
+  },
+  {
+    "num": 67,
+    "page": 4,
+    "word": "Ineluctable",
+    "definition": "inevitable; unable to be avoided.",
+    "uzbek_translation": "muqarrar, qochib qutulib bo'lmas",
+    "russian_translation": "неизбежный, неотвратимый"
+  },
+  {
+    "num": 68,
+    "page": 5,
+    "word": "Precede",
+    "definition": "to come before in time or order.",
+    "uzbek_translation": "oldin kelmoq, avval sodir bo'lmoq",
+    "russian_translation": "предшествовать"
+  },
+  {
+    "num": 69,
+    "page": 5,
+    "word": "Designate",
+    "definition": "to officially choose or appoint someone or something for a specific purpose.",
+    "uzbek_translation": "tayinlamoq, belgilamoq",
+    "russian_translation": "назначать, определять, обозначать"
+  },
+  {
+    "num": 70,
+    "page": 5,
+    "word": "Nurture",
+    "definition": "to care for and encourage growth or development.",
+    "uzbek_translation": "parvarishlamoq, tarbiyalamoq, o'stirmoq",
+    "russian_translation": "взращивать, воспитывать, лелеять"
+  },
+  {
+    "num": 71,
+    "page": 5,
+    "word": "Preclude",
+    "definition": "to prevent or make impossible.",
+    "uzbek_translation": "oldini olmoq, imkonsiz qilmoq, istisno etmoq",
+    "russian_translation": "предотвращать, исключать"
+  },
+  {
+    "num": 72,
+    "page": 5,
+    "word": "Assess",
+    "definition": "to evaluate or estimate the nature, quality, or value of something.",
+    "uzbek_translation": "baholamoq, qiymatini aniqlamoq",
+    "russian_translation": "оценивать, давать оценку"
+  },
+  {
+    "num": 73,
+    "page": 5,
+    "word": "Unvarying",
+    "definition": "not changing; constant.",
+    "uzbek_translation": "o'zgarmas, doimiy, bir xil",
+    "russian_translation": "неизменный, постоянный"
+  },
+  {
+    "num": 74,
+    "page": 5,
+    "word": "Objective",
+    "definition": "based on facts, not influenced by personal feelings or opinions.",
+    "uzbek_translation": "xolis, obyektiv, haqqoniy",
+    "russian_translation": "объективный, беспристрастный"
+  },
+  {
+    "num": 75,
+    "page": 5,
+    "word": "Reciprocate",
+    "definition": "to give or feel in return; respond mutually.",
+    "uzbek_translation": "javoban xuddi shunday munosabat bildirmoq",
+    "russian_translation": "отвечать взаимностью, отплачивать"
+  },
+  {
+    "num": 76,
+    "page": 5,
+    "word": "Annotate",
+    "definition": "to add notes or comments to a text or diagram.",
+    "uzbek_translation": "izoh yozmoq, sharh qo'shmoq",
+    "russian_translation": "аннотировать, снабжать примечаниями"
+  },
+  {
+    "num": 77,
+    "page": 5,
+    "word": "Equalize",
+    "definition": "to make equal or uniform.",
+    "uzbek_translation": "tenglashtirmoq, barobar qilmoq",
+    "russian_translation": "уравнивать, выравнивать"
+  },
+  {
+    "num": 78,
+    "page": 5,
+    "word": "Achieved",
+    "definition": "successfully reached a goal or completed a task.",
+    "uzbek_translation": "erishilgan, amalga oshirilgan",
+    "russian_translation": "достигнутый, осуществлённый"
+  },
+  {
+    "num": 79,
+    "page": 5,
+    "word": "Eccentric",
+    "definition": "unconventional or slightly strange behavior or style.",
+    "uzbek_translation": "g'alati, noodatiy, o'ziga xos",
+    "russian_translation": "эксцентричный, чудаковатый"
+  },
+  {
+    "num": 80,
+    "page": 5,
+    "word": "Meager",
+    "definition": "lacking in quantity or quality; insufficient.",
+    "uzbek_translation": "ozgina, kam, yetarli bo'lmagan, qashshoq",
+    "russian_translation": "скудный, недостаточный, тощий"
+  },
+  {
+    "num": 81,
+    "page": 5,
+    "word": "Conventional",
+    "definition": "based on or in accordance with what is generally done or believed.",
+    "uzbek_translation": "an'anaviy, odatiy, umumqabul qilingan",
+    "russian_translation": "традиционный, общепринятый"
+  },
+  {
+    "num": 82,
+    "page": 5,
+    "word": "Random",
+    "definition": "made or done without method or conscious decision.",
+    "uzbek_translation": "tasodifiy, tartibsiz, tanlab olinmagan",
+    "russian_translation": "случайный, произвольный"
+  },
+  {
+    "num": 83,
+    "page": 5,
+    "word": "Tough",
+    "definition": "strong and durable; difficult to break or deal with.",
+    "uzbek_translation": "qattiq, chidamli, og'ir, murakkab",
+    "russian_translation": "жёсткий, прочный, трудный"
+  },
+  {
+    "num": 84,
+    "page": 5,
+    "word": "Hideous",
+    "definition": "extremely ugly or unpleasant.",
+    "uzbek_translation": "juda xunuk, dahshatli, jirkanch",
+    "russian_translation": "уродливый, отвратительный"
+  },
+  {
+    "num": 85,
+    "page": 6,
+    "word": "Irresolvable",
+    "definition": "impossible to solve or fix.",
+    "uzbek_translation": "hal qilib bo'lmaydigan, yechimsiz",
+    "russian_translation": "неразрешимый"
+  },
+  {
+    "num": 86,
+    "page": 6,
+    "word": "Self-contradictory",
+    "definition": "containing opposing or conflicting statements or ideas.",
+    "uzbek_translation": "o'z-o'ziga zid, qarama-qarshi",
+    "russian_translation": "противоречащий самомусебе"
+  },
+  {
+    "num": 87,
+    "page": 6,
+    "word": "Imperative",
+    "definition": "of vital importance; necessary.",
+    "uzbek_translation": "o'ta muhim, zarur, majburiy",
+    "russian_translation": "крайне важный, повелительный"
+  },
+  {
+    "num": 88,
+    "page": 6,
+    "word": "Unavoidable",
+    "definition": "certain to happen; impossible to avoid.",
+    "uzbek_translation": "muqarrar, qochib bo'lmaydigan",
+    "russian_translation": "неизбежный, неотвратимый"
+  },
+  {
+    "num": 89,
+    "page": 6,
+    "word": "Convince",
+    "definition": "to persuade someone to believe or do something.",
+    "uzbek_translation": "ishontirmoq, ko'ndirmoq",
+    "russian_translation": "убеждать, уверять"
+  },
+  {
+    "num": 90,
+    "page": 6,
+    "word": "Distract",
+    "definition": "to divert attention away from something.",
+    "uzbek_translation": "chalg'itmoq, diqqatni bo'lmoq",
+    "russian_translation": "отвлекать"
+  },
+  {
+    "num": 91,
+    "page": 6,
+    "word": "Fluctuate",
+    "definition": "to change or vary irregularly.",
+    "uzbek_translation": "o'zgarib turmoq, tebranmoq",
+    "russian_translation": "колебаться, меняться"
+  },
+  {
+    "num": 92,
+    "page": 6,
+    "word": "Testify",
+    "definition": "to give evidence or bear witness, especially in a legal context.",
+    "uzbek_translation": "guvohlik bermoq, tasdiqlamoq",
+    "russian_translation": "свидетельствовать, давать показания"
+  },
+  {
+    "num": 93,
+    "page": 6,
+    "word": "Conflict",
+    "definition": "a serious disagreement or argument.",
+    "uzbek_translation": "ziddiyat, nizo, to'qnashuv",
+    "russian_translation": "конфликт, столкновение"
+  },
+  {
+    "num": 94,
+    "page": 6,
+    "word": "Mock",
+    "definition": "to make fun of or ridicule.",
+    "uzbek_translation": "masxara qilmoq, ustidan kulmoq",
+    "russian_translation": "насмехаться, высмеивать"
+  },
+  {
+    "num": 95,
+    "page": 6,
+    "word": "Apprised of",
+    "definition": "informed or notified about something.",
+    "uzbek_translation": "xabardor qilingan, ogohlantirilgan",
+    "russian_translation": "извещённый, информированный о"
+  },
+  {
+    "num": 96,
+    "page": 6,
+    "word": "Unsympathetic to",
+    "definition": "showing no pity or understanding toward someone or something.",
+    "uzbek_translation": "achinmaydigan, hamdard bo'lmagan, bag'ritosh",
+    "russian_translation": "несочувствующий, безучастный к"
+  },
+  {
+    "num": 97,
+    "page": 6,
+    "word": "Cited in",
+    "definition": "mentioned or referred to in a particular source.",
+    "uzbek_translation": "manbada keltirilgan, iqtibos qilingan",
+    "russian_translation": "процитированный, упомянутый в"
+  },
+  {
+    "num": 98,
+    "page": 6,
+    "word": "Placated by",
+    "definition": "calmed or pacified by something.",
+    "uzbek_translation": "tinchlantirilgan, hovuridan tushirilgan",
+    "russian_translation": "умиротворённый, успокоенный"
+  },
+  {
+    "num": 99,
+    "page": 6,
+    "word": "Dispersed",
+    "definition": "scattered or spread over a wide area.",
+    "uzbek_translation": "tarqatilgan, sochib yuborilgan",
+    "russian_translation": "рассеянный, рассредоточенный"
+  },
+  {
+    "num": 100,
+    "page": 6,
+    "word": "Customary",
+    "definition": "according to the usual practices or traditions.",
+    "uzbek_translation": "odatiy, an'anaviy, rasm bo'lgan",
+    "russian_translation": "обычный, привычный, традиционный"
+  },
+  {
+    "num": 101,
+    "page": 6,
+    "word": "Amorphous",
+    "definition": "lacking a clear shape or form; shapeless.",
+    "uzbek_translation": "shaklsiz, aniq tuzilishga ega bo'lmagan",
+    "russian_translation": "аморфный, бесформенный"
+  },
+  {
+    "num": 102,
+    "page": 7,
+    "word": "Neutral",
+    "definition": "not taking sides; unbiased or impartial.",
+    "uzbek_translation": "betaraf, neytral, xolis",
+    "russian_translation": "нейтральный, беспристрастный"
+  },
+  {
+    "num": 103,
+    "page": 7,
+    "word": "Stipulate",
+    "definition": "to specify a condition or requirement clearly.",
+    "uzbek_translation": "shart qilib qo'ymoq, aniq belgilamoq",
+    "russian_translation": "оговаривать ( условие ), предусматривать"
+  },
+  {
+    "num": 104,
+    "page": 7,
+    "word": "Supplant",
+    "definition": "to replace something, often by force or strategy.",
+    "uzbek_translation": "o'rnini egallamoq, siqib chiqarmoq",
+    "russian_translation": "вытеснять, заменять, замещать"
+  },
+  {
+    "num": 105,
+    "page": 7,
+    "word": "Musical",
+    "definition": "relating to music; having a pleasant sound.",
+    "uzbek_translation": "musiqiy, ohangdor, yoqimli",
+    "russian_translation": "музыкальный, мелодичный"
+  },
+  {
+    "num": 106,
+    "page": 7,
+    "word": "Distinctive",
+    "definition": "clearly different or characteristic of something.",
+    "uzbek_translation": "o'ziga xos, ajralib turadigan",
+    "russian_translation": "отличительный, своеобразный"
+  },
+  {
+    "num": 107,
+    "page": 7,
+    "word": "Beneficial",
+    "definition": "helpful or good; producing a positive effect.",
+    "uzbek_translation": "foydali, manfaatli, naf keltiradigan",
+    "russian_translation": "полезный, благотворный, выгодный"
+  },
+  {
+    "num": 108,
+    "page": 7,
+    "word": "Misconstrued",
+    "definition": "misunderstood or interpreted incorrectly.",
+    "uzbek_translation": "noto'g'ri tushunilgan, xato talqin qilingan",
+    "russian_translation": "неверно истолкованный, неправильно понятый"
+  },
+  {
+    "num": 109,
+    "page": 7,
+    "word": "Catalyzing",
+    "definition": "causing or speeding up a reaction or change.",
+    "uzbek_translation": "tezlashtiruvchi, turtki beruvchi",
+    "russian_translation": "катализирующий, ускоряющий"
+  },
+  {
+    "num": 110,
+    "page": 7,
+    "word": "Appraising",
+    "definition": "evaluating or judging the value or quality of something.",
+    "uzbek_translation": "baholovchi, sinchkovlik bilan o'rganuvchi",
+    "russian_translation": "оценивающий, приценивающийся"
+  },
+  {
+    "num": 111,
+    "page": 7,
+    "word": "Exploiting",
+    "definition": "using something or someone unfairly for benefit.",
+    "uzbek_translation": "foydalanish, ekspluatatsiya qilish",
+    "russian_translation": "эксплуатирующий, использующий"
+  },
+  {
+    "num": 112,
+    "page": 7,
+    "word": "Monetizing",
+    "definition": "converting something into money or a source of income.",
+    "uzbek_translation": "daromad manbaiga aylantirish, pullash",
+    "russian_translation": "монетизирующий, обращающий в деньги"
+  },
+  {
+    "num": 113,
+    "page": 7,
+    "word": "Voluntarily",
+    "definition": "done by choice or free will, without being forced.",
+    "uzbek_translation": "ixtiyoriy ravishda, o'z xohishi bilan",
+    "russian_translation": "добровольно, по собственному желанию"
+  },
+  {
+    "num": 114,
+    "page": 7,
+    "word": "Tenderly",
+    "definition": "gently and with care or affection.",
+    "uzbek_translation": "muloyimlik bilan, mehr bilan",
+    "russian_translation": "нежно, ласково, бережно"
+  },
+  {
+    "num": 115,
+    "page": 7,
+    "word": "Mitigate",
+    "definition": "to make something less severe, serious, or painful.",
+    "uzbek_translation": "yumshatmoq, yengillashtirmoq, kamaytirmoq",
+    "russian_translation": "смягчать, ослаблять"
+  },
+  {
+    "num": 116,
+    "page": 7,
+    "word": "Venerate",
+    "definition": "to regard with great respect or reverence.",
+    "uzbek_translation": "qattiq hurmat qilmoq, e'zozlamoq",
+    "russian_translation": "почитать, благоговеть, чтить"
+  },
+  {
+    "num": 117,
+    "page": 7,
+    "word": "Satiate",
+    "definition": "to satisfy fully, especially hunger or desire.",
+    "uzbek_translation": "to'ydirmoq, to'liq qondirmoq",
+    "russian_translation": "насыщать, утолять полностью"
+  },
+  {
+    "num": 118,
+    "page": 8,
+    "word": "Orthodox",
+    "definition": "following established or traditional beliefs or practices.",
+    "uzbek_translation": "an'anaviy, sof e'tiqodli, ortodoksal",
+    "russian_translation": "ортодоксальный, традиционный"
+  },
+  {
+    "num": 119,
+    "page": 8,
+    "word": "Redundancy",
+    "definition": "unnecessary repetition or duplication.",
+    "uzbek_translation": "ortiqcha takrorlanish, keraksiz ko'plik",
+    "russian_translation": "избыточность, излишество"
+  },
+  {
+    "num": 120,
+    "page": 8,
+    "word": "Recurrent",
+    "definition": "occurring repeatedly or periodically.",
+    "uzbek_translation": "qayta-qayta takrorlanadigan, davriy",
+    "russian_translation": "периодический, повторяющийся"
+  },
+  {
+    "num": 121,
+    "page": 8,
+    "word": "Complaint about",
+    "definition": "an expression of dissatisfaction concerning something.",
+    "uzbek_translation": "shikoyat, norozilik",
+    "russian_translation": "жалоба на, недовольствочем -либо"
+  },
+  {
+    "num": 122,
+    "page": 8,
+    "word": "Unbothered by",
+    "definition": "not disturbed or troubled by something.",
+    "uzbek_translation": "bezovta bo'lmagan, parvo qilmagan",
+    "russian_translation": "необеспокоенный, невозмутимый"
+  },
+  {
+    "num": 123,
+    "page": 8,
+    "word": "Hesitant",
+    "definition": "uncertain or slow to act due to doubt or fear.",
+    "uzbek_translation": "ikkilanuvchi, jur'atsiz",
+    "russian_translation": "нерешительный, колеблющийся"
+  },
+  {
+    "num": 124,
+    "page": 8,
+    "word": "Inconsequential",
+    "definition": "not important or significant.",
+    "uzbek_translation": "ahamiyatsiz, arzimas, ikkinchi darajali",
+    "russian_translation": "несущественный, незначительный"
+  },
+  {
+    "num": 125,
+    "page": 8,
+    "word": "Momentous",
+    "definition": "of great importance or significance.",
+    "uzbek_translation": "o'ta muhim, tarixiy ahamiyatga ega",
+    "russian_translation": "судьбоносный, чрезвычайно важный"
+  },
+  {
+    "num": 126,
+    "page": 8,
+    "word": "Benevolent",
+    "definition": "kind and generous.",
+    "uzbek_translation": "mehribon, saxovatli, xayrixoh",
+    "russian_translation": "благожелательный, великодушный"
+  },
+  {
+    "num": 127,
+    "page": 8,
+    "word": "Genuine",
+    "definition": "authentic, real, or sincere.",
+    "uzbek_translation": "haqiqiy, asl, samimiy",
+    "russian_translation": "подлинный, искренний, настоящий"
+  },
+  {
+    "num": 128,
+    "page": 8,
+    "word": "Repository",
+    "definition": "a place where things are stored or collected.",
+    "uzbek_translation": "ombor, xazina, saqlash joyi",
+    "russian_translation": "хранилище, сокровищница, склад"
+  },
+  {
+    "num": 129,
+    "page": 8,
+    "word": "Disparity",
+    "definition": "a great difference or inequality.",
+    "uzbek_translation": "tafovut, tengsizlik, katta farq",
+    "russian_translation": "неравенство, несоответствие, разрыв"
+  },
+  {
+    "num": 130,
+    "page": 8,
+    "word": "Vindicate",
+    "definition": "to clear someone of blame or suspicion.",
+    "uzbek_translation": "oqlamoq, aybsizligini isbotlamoq",
+    "russian_translation": "оправдывать, реабилитировать"
+  },
+  {
+    "num": 131,
+    "page": 8,
+    "word": "Petition",
+    "definition": "a formal request, often signed by many people.",
+    "uzbek_translation": "petitsiya, rasmiy iltimosnoma, murojaat",
+    "russian_translation": "петиция, ходатайство, прошение"
+  },
+  {
+    "num": 132,
+    "page": 8,
+    "word": "Synopsis",
+    "definition": "a brief summary or general overview.",
+    "uzbek_translation": "qisqacha mazmun, konspekt, umumiy sharh",
+    "russian_translation": "краткий обзор, синопсис, резюме"
+  },
+  {
+    "num": 133,
+    "page": 9,
+    "word": "Supposition",
+    "definition": "an assumption or hypothesis without proof.",
+    "uzbek_translation": "taxmin, faraz, gumon",
+    "russian_translation": "предположение, допущение, гипотеза"
+  },
+  {
+    "num": 134,
+    "page": 9,
+    "word": "Register",
+    "definition": "to record or enroll officially.",
+    "uzbek_translation": "ro'yxatga olmoq, qayd etmoq",
+    "russian_translation": "регистрировать, фиксировать"
+  },
+  {
+    "num": 135,
+    "page": 9,
+    "word": "Impeding",
+    "definition": "obstructing or slowing the progress of something.",
+    "uzbek_translation": "to'sqinlik qiluvchi, sekinlashtiruvchi",
+    "russian_translation": "препятствующий, затрудняющий"
+  },
+  {
+    "num": 136,
+    "page": 9,
+    "word": "Individualistic",
+    "definition": "showing independence or uniqueness in thought or behavior.",
+    "uzbek_translation": "individualistik, mustaqil fikrlaydigan",
+    "russian_translation": "индивидуалистич еский, самобытный"
+  },
+  {
+    "num": 137,
+    "page": 9,
+    "word": "Uncontroversial",
+    "definition": "not likely to cause disagreement or argument.",
+    "uzbek_translation": "bahstalab bo'lmagan, e'tiroz uyg'otmaydigan",
+    "russian_translation": "бесспорный, не вызывающий разногласий"
+  },
+  {
+    "num": 138,
+    "page": 9,
+    "word": "Homogeneous",
+    "definition": "made up of parts that are all the same kind.",
+    "uzbek_translation": "bir jinsli, bir xil tarkibli",
+    "russian_translation": "однородный, гомогенный"
+  },
+  {
+    "num": 139,
+    "page": 9,
+    "word": "Heterogeneous",
+    "definition": "made up of different kinds or types.",
+    "uzbek_translation": "turli jinsli, har xil tarkibli, xilma-xil",
+    "russian_translation": "разнородный, гетерогенный"
+  },
+  {
+    "num": 140,
+    "page": 9,
+    "word": "Theoretical",
+    "definition": "based on ideas or theory rather than practice.",
+    "uzbek_translation": "nazariy, amaliyotga emas nazariyaga asoslangan",
+    "russian_translation": "теоретический, умозрительный"
+  },
+  {
+    "num": 141,
+    "page": 9,
+    "word": "Crumble",
+    "definition": "to break into small pieces or collapse gradually.",
+    "uzbek_translation": "uvalanmoq, nuramoq, parchalanib ketmoq",
+    "russian_translation": "крошиться, рушиться, распадаться"
+  },
+  {
+    "num": 142,
+    "page": 9,
+    "word": "Startle",
+    "definition": "to surprise or frighten suddenly.",
+    "uzbek_translation": "cho'chitib yubormoq, hayratga solmoq",
+    "russian_translation": "испугать, вздрогнуть, поразить"
+  },
+  {
+    "num": 143,
+    "page": 9,
+    "word": "Familiarize",
+    "definition": "to make someone well-acquainted or knowledgeable about something.",
+    "uzbek_translation": "tanishtirmoq, xabardor qilmoq",
+    "russian_translation": "ознакомить, приучать"
+  },
+  {
+    "num": 144,
+    "page": 9,
+    "word": "Overlook",
+    "definition": "to fail to notice or consider something.",
+    "uzbek_translation": "payqamay qolmoq, e'tibordan chetda qoldirmoq",
+    "russian_translation": "упускать из виду, не замечать"
+  },
+  {
+    "num": 145,
+    "page": 9,
+    "word": "Modest",
+    "definition": "not overly proud or boastful; humble.",
+    "uzbek_translation": "kamtarin, oddiy, mo''tadil",
+    "russian_translation": "скромный, умеренный, сдержанный"
+  },
+  {
+    "num": 146,
+    "page": 9,
+    "word": "Paucity",
+    "definition": "a small amount or scarcity.",
+    "uzbek_translation": "tanqislik, kamlik, yetishmovchilik",
+    "russian_translation": "нехватка, скудость, малочисленность"
+  },
+  {
+    "num": 147,
+    "page": 9,
+    "word": "Sympathy",
+    "definition": "understanding or sharing someone else's feelings, especially sadness.",
+    "uzbek_translation": "hamdardlik, achinish, xayrixohlik",
+    "russian_translation": "сочувствие, сострадание, симпатия"
+  },
+  {
+    "num": 148,
+    "page": 9,
+    "word": "Tenuous",
+    "definition": "very weak or slight; insubstantial.",
+    "uzbek_translation": "zaif, nozik, asoslari bo'sh",
+    "russian_translation": "слабый, шаткий, незначительный"
+  },
+  {
+    "num": 149,
+    "page": 10,
+    "word": "Interdependent",
+    "definition": "mutually reliant on each other.",
+    "uzbek_translation": "o'zaro bog'liq, bir-biriga tayanadigan",
+    "russian_translation": "взаимозависимый"
+  },
+  {
+    "num": 150,
+    "page": 10,
+    "word": "Unyielding",
+    "definition": "firm; not giving way under pressure.",
+    "uzbek_translation": "bukilmas, qat'iy, yon bermaydigan",
+    "russian_translation": "непреклонный, непоколебимый"
+  },
+  {
+    "num": 151,
+    "page": 10,
+    "word": "Comprehensive",
+    "definition": "complete and including everything necessary.",
+    "uzbek_translation": "har tomonlama, keng qamrovli, to'liq",
+    "russian_translation": "всесторонний, исчерпывающий, полный"
+  },
+  {
+    "num": 152,
+    "page": 10,
+    "word": "Indication of",
+    "definition": "a sign or piece of evidence that suggests something.",
+    "uzbek_translation": "belgi, ishora, dalil",
+    "russian_translation": "признак, указание на, свидетельство"
+  },
+  {
+    "num": 153,
+    "page": 10,
+    "word": "Rarely",
+    "definition": "not often; infrequently.",
+    "uzbek_translation": "kamdan-kam hollarda, siyrak",
+    "russian_translation": "редко, нечасто"
+  },
+  {
+    "num": 154,
+    "page": 10,
+    "word": "Buttress",
+    "definition": "to support or strengthen something.",
+    "uzbek_translation": "qo'llab-quvvatlamoq, mustahkamlamoq",
+    "russian_translation": "подкреплять, поддерживать, усиливать"
+  },
+  {
+    "num": 155,
+    "page": 10,
+    "word": "Antagonistic toward",
+    "definition": "hostile or opposed to someone or something.",
+    "uzbek_translation": "dushmanona, qarshi, adovatli",
+    "russian_translation": "враждебный, антагонистический к"
+  },
+  {
+    "num": 156,
+    "page": 10,
+    "word": "Imitated by",
+    "definition": "copied or reproduced by someone else.",
+    "uzbek_translation": "taqlid qilingan, nusxa olingan",
+    "russian_translation": "скопированный, имитируемыйкем -либо"
+  },
+  {
+    "num": 157,
+    "page": 10,
+    "word": "Inconsequential to",
+    "definition": "not important or relevant to something.",
+    "uzbek_translation": "ahamiyatsiz, aloqasi yo'q",
+    "russian_translation": "несущественный, не имеющий значениядля"
+  },
+  {
+    "num": 158,
+    "page": 10,
+    "word": "Suspicion",
+    "definition": "a feeling or belief that something is wrong or likely true without proof.",
+    "uzbek_translation": "shubha, gumon",
+    "russian_translation": "подозрение, сомнение, догадка"
+  },
+  {
+    "num": 159,
+    "page": 10,
+    "word": "Assumption",
+    "definition": "something accepted as true without proof.",
+    "uzbek_translation": "faraz, taxmin, oldindan qabul qilingan fikr",
+    "russian_translation": "предположение, допущение"
+  },
+  {
+    "num": 160,
+    "page": 10,
+    "word": "Partition",
+    "definition": "a division or separation into parts.",
+    "uzbek_translation": "bo'linish, taqsimlash, to'siq",
+    "russian_translation": "разделение, расчленение, перегородка"
+  },
+  {
+    "num": 161,
+    "page": 10,
+    "word": "Refute",
+    "definition": "to prove something wrong or false.",
+    "uzbek_translation": "rad etmoq, yolg'onligini isbotlamoq",
+    "russian_translation": "опровергать, доказывать ложность"
+  },
+  {
+    "num": 162,
+    "page": 10,
+    "word": "Vacate",
+    "definition": "to leave a place empty or to give up a position.",
+    "uzbek_translation": "bo'shatmoq, tark etmoq, lavozimdan ketmoq",
+    "russian_translation": "освобождать ( помещение ), покидать"
+  },
+  {
+    "num": 163,
+    "page": 10,
+    "word": "Visualize",
+    "definition": "to form a mental image of something.",
+    "uzbek_translation": "tasavvur qilmoq, ko'z oldiga keltirmoq",
+    "russian_translation": "визуализировать, мысленно представлять"
+  },
+  {
+    "num": 164,
+    "page": 10,
+    "word": "Stretching toward",
+    "definition": "reaching out or extending in the direction of something.",
+    "uzbek_translation": "tomon cho'zilish, intilish",
+    "russian_translation": "тянущийся к, простирающийся к"
+  },
+  {
+    "num": 165,
+    "page": 11,
+    "word": "Clumsily",
+    "definition": "in an awkward or uncoordinated way.",
+    "uzbek_translation": "beso'naqaylik bilan, qo'pollik bilan",
+    "russian_translation": "неуклюже, неловко, топорно"
+  },
+  {
+    "num": 166,
+    "page": 11,
+    "word": "Reliably",
+    "definition": "consistently and dependably.",
+    "uzbek_translation": "ishonchli tarzda, barqaror ravishda",
+    "russian_translation": "надёжно, достоверно, безотказно"
+  },
+  {
+    "num": 167,
+    "page": 11,
+    "word": "Enhancement",
+    "definition": "an improvement or increase in quality or value.",
+    "uzbek_translation": "yaxshilanish, takomillashtirish, kuchaytirish",
+    "russian_translation": "улучшение, совершенствование, усиление"
+  },
+  {
+    "num": 168,
+    "page": 11,
+    "word": "Fabrication",
+    "definition": "something made up or invented; a lie or falsehood.",
+    "uzbek_translation": "uydirma, soxtalashtirish, yolg'on",
+    "russian_translation": "вымысел, фабрикация, фальшивка"
+  },
+  {
+    "num": 169,
+    "page": 11,
+    "word": "Revelation",
+    "definition": "a surprising or unknown fact made known.",
+    "uzbek_translation": "kashfiyot, sirning ochilishi, vahiy",
+    "russian_translation": "откровение, разоблачение, открытие"
+  },
+  {
+    "num": 170,
+    "page": 11,
+    "word": "Ineligible",
+    "definition": "not qualified or allowed to do or be something.",
+    "uzbek_translation": "noloyiq, huquqqa ega bo'lmagan, mos kelmaydigan",
+    "russian_translation": "не имеющий права, неподходящий"
+  },
+  {
+    "num": 171,
+    "page": 11,
+    "word": "Reluctant",
+    "definition": "unwilling or hesitant to do something.",
+    "uzbek_translation": "istamaydigan, xohlamay, ikkilanayotgan",
+    "russian_translation": "неохотный, делающий с неохотой"
+  },
+  {
+    "num": 172,
+    "page": 11,
+    "word": "Precariousness",
+    "definition": "the state of being uncertain or unstable.",
+    "uzbek_translation": "qaltislik, beqarorlik, xavflilik",
+    "russian_translation": "ненадёжность, шаткость, опасность"
+  },
+  {
+    "num": 173,
+    "page": 11,
+    "word": "Exactitude",
+    "definition": "the quality of being very accurate or precise.",
+    "uzbek_translation": "o'ta aniqlik, puxtalik",
+    "russian_translation": "точность, аккуратность, педантичность"
+  },
+  {
+    "num": 174,
+    "page": 11,
+    "word": "Resilience",
+    "definition": "the ability to recover quickly from difficulties.",
+    "uzbek_translation": "chidamlilik, tez tiklanish qobiliyati, matonat",
+    "russian_translation": "жизнестойкость, упругость, устойчивость"
+  },
+  {
+    "num": 175,
+    "page": 11,
+    "word": "Inconspicuousness",
+    "definition": "the quality of not attracting attention.",
+    "uzbek_translation": "ko'zga tashlanmaslik, sezilmaslik",
+    "russian_translation": "незаметность, неприметность"
+  },
+  {
+    "num": 176,
+    "page": 11,
+    "word": "Hesitancy about",
+    "definition": "uncertainty or delay in deciding or acting.",
+    "uzbek_translation": "ikkilanish, jur'atsizlik",
+    "russian_translation": "нерешительность, колебание в"
+  },
+  {
+    "num": 177,
+    "page": 11,
+    "word": "Exception",
+    "definition": "something that does not follow a rule or pattern.",
+    "uzbek_translation": "istisno, qoidadan chetga chiqish",
+    "russian_translation": "исключение, изъятие"
+  },
+  {
+    "num": 178,
+    "page": 11,
+    "word": "Affinity",
+    "definition": "a natural liking or attraction to something.",
+    "uzbek_translation": "moyillik, yaqinlik, tabiiy tortishish",
+    "russian_translation": "склонность, близость, симпатия"
+  },
+  {
+    "num": 179,
+    "page": 11,
+    "word": "Insensible to",
+    "definition": "not aware of or affected by something.",
+    "uzbek_translation": "sezmaydigan, bexabar, ta'sirlanmaydigan",
+    "russian_translation": "нечувствительный к, не осознающий"
+  },
+  {
+    "num": 180,
+    "page": 12,
+    "word": "Manifest in",
+    "definition": "clearly shown or demonstrated in something.",
+    "uzbek_translation": "namoyon bo'lgan, yaqqol ko'ringan",
+    "russian_translation": "проявляющийся в, очевидный в"
+  },
+  {
+    "num": 181,
+    "page": 12,
+    "word": "Infer",
+    "definition": "to conclude based on evidence and reasoning.",
+    "uzbek_translation": "xulosa chiqarmoq, mantiqan anglamoq",
+    "russian_translation": "делать вывод, заключать"
+  },
+  {
+    "num": 182,
+    "page": 12,
+    "word": "Complicated by",
+    "definition": "made more complex or difficult because of something.",
+    "uzbek_translation": "murakkablashgan, qiyinlashgan",
+    "russian_translation": "осложнённыйчем -либо"
+  },
+  {
+    "num": 183,
+    "page": 12,
+    "word": "Corroborate",
+    "definition": "to confirm or support a statement or idea with evidence.",
+    "uzbek_translation": "tasdiqlamoq, dalillar bilan quvvatlamoq",
+    "russian_translation": "подтверждать, подкреплять фактами"
+  },
+  {
+    "num": 184,
+    "page": 12,
+    "word": "Convening with",
+    "definition": "coming together or meeting with others.",
+    "uzbek_translation": "yig'ilish, uchrashish, kengashish",
+    "russian_translation": "собирающийся с, созывающий"
+  },
+  {
+    "num": 185,
+    "page": 12,
+    "word": "Scrutinize",
+    "definition": "to examine carefully and in detail.",
+    "uzbek_translation": "sinchiklab tekshirmoq, diqqat bilan o'rganmoq",
+    "russian_translation": "тщательно изучать, пристально рассматривать"
+  },
+  {
+    "num": 186,
+    "page": 12,
+    "word": "Extrapolate from",
+    "definition": "to estimate or infer something based on known information.",
+    "uzbek_translation": "bor ma'lumot asosida taxmin/xulosa qilmoq",
+    "russian_translation": "экстраполировать, делать вывод на основе"
+  },
+  {
+    "num": 187,
+    "page": 12,
+    "word": "Recognize",
+    "definition": "to identify something as known or familiar.",
+    "uzbek_translation": "tanimoq, e'tirof etmoq, anglamoq",
+    "russian_translation": "узнавать, признавать, осознавать"
+  },
+  {
+    "num": 188,
+    "page": 12,
+    "word": "Launch",
+    "definition": "to start or introduce something, such as a project or product.",
+    "uzbek_translation": "ishga tushirmoq, boshlamoq",
+    "russian_translation": "запускать, начинать, вводить в действие"
+  },
+  {
+    "num": 189,
+    "page": 12,
+    "word": "Minimize",
+    "definition": "to reduce something to the smallest possible amount or degree.",
+    "uzbek_translation": "eng kam darajaga tushirmoq, kamaytirmoq",
+    "russian_translation": "минимизировать, сводить к минимуму"
+  },
+  {
+    "num": 190,
+    "page": 12,
+    "word": "Symbolize",
+    "definition": "to represent or stand for something else.",
+    "uzbek_translation": "ramzi bo'lmoq, ifodalamoq",
+    "russian_translation": "символизировать, олицетворять"
+  },
+  {
+    "num": 191,
+    "page": 12,
+    "word": "Conceal",
+    "definition": "to hide or keep something secret.",
+    "uzbek_translation": "yashirmoq, sir tutmoq, berkitmoq",
+    "russian_translation": "скрывать, прятать, утаивать"
+  },
+  {
+    "num": 192,
+    "page": 12,
+    "word": "Prestige",
+    "definition": "widespread respect and admiration based on achievements.",
+    "uzbek_translation": "obro'-e'tibor, nufuz, mavqe",
+    "russian_translation": "престиж, авторитет, почёт"
+  },
+  {
+    "num": 193,
+    "page": 12,
+    "word": "Reliable",
+    "definition": "able to be trusted or depended on.",
+    "uzbek_translation": "ishonchli, suyanish mumkin bo'lgan",
+    "russian_translation": "надёжный, заслуживающий доверия"
+  },
+  {
+    "num": 194,
+    "page": 12,
+    "word": "Assistance",
+    "definition": "help or support.",
+    "uzbek_translation": "yordam, ko'mak, madad",
+    "russian_translation": "помощь, содействие, поддержка"
+  },
+  {
+    "num": 195,
+    "page": 13,
+    "word": "Verifiable",
+    "definition": "able to be checked or proven true.",
+    "uzbek_translation": "tekshirib (isbotlab) bo'ladigan",
+    "russian_translation": "проверяемый, поддающийся проверке"
+  },
+  {
+    "num": 196,
+    "page": 13,
+    "word": "Infinitesimal",
+    "definition": "extremely small; tiny.",
+    "uzbek_translation": "nihoyatda kichik, zarra kabi",
+    "russian_translation": "бесконечно малый, крошечный"
+  },
+  {
+    "num": 197,
+    "page": 13,
+    "word": "Supportive",
+    "definition": "providing encouragement or help.",
+    "uzbek_translation": "qo'llab-quvvatlovchi, yordam beruvchi",
+    "russian_translation": "поддерживающий, благожелательный"
+  },
+  {
+    "num": 198,
+    "page": 13,
+    "word": "Empty",
+    "definition": "containing nothing; vacant.",
+    "uzbek_translation": "bo'sh, huvillagan, puch",
+    "russian_translation": "пустой, незанятый, порожний"
+  },
+  {
+    "num": 199,
+    "page": 13,
+    "word": "Prediction",
+    "definition": "a statement about what will happen in the future.",
+    "uzbek_translation": "bashorat, oldindan aytish, prognoz",
+    "russian_translation": "предсказание, прогноз"
+  },
+  {
+    "num": 200,
+    "page": 13,
+    "word": "Emulate",
+    "definition": "to imitate or strive to equal someone or something.",
+    "uzbek_translation": "taqlid qilmoq, tenglashishga intilmoq",
+    "russian_translation": "подражать, стремиться превзойти"
+  },
+  {
+    "num": 201,
+    "page": 13,
+    "word": "Install",
+    "definition": "to set up or put something in place so it is ready to use.",
+    "uzbek_translation": "o'rnatmoq, joylashtirmoq",
+    "russian_translation": "устанавливать, монтировать"
+  },
+  {
+    "num": 202,
+    "page": 13,
+    "word": "Exhaust",
+    "definition": "to use up completely or to tire out.",
+    "uzbek_translation": "holdan toydirmoq; butunlay tugatmoq",
+    "russian_translation": "истощать, исчерпывать, изнурять"
+  },
+  {
+    "num": 203,
+    "page": 13,
+    "word": "Duplicate",
+    "definition": "an exact copy of something.",
+    "uzbek_translation": "dublikat, aniq nusxa; nusxalamoq",
+    "russian_translation": "дубликат, точная копия; копировать"
+  },
+  {
+    "num": 204,
+    "page": 13,
+    "word": "Hastily",
+    "definition": "done quickly and without careful thought.",
+    "uzbek_translation": "shoshilinch ravishda, o'ylamasdan",
+    "russian_translation": "поспешно, торопливо, впопыхах"
+  },
+  {
+    "num": 205,
+    "page": 13,
+    "word": "Nonstop",
+    "definition": "continuing without any breaks or pauses.",
+    "uzbek_translation": "to'xtovsiz, uzluksiz",
+    "russian_translation": "безостановочный, непрерывный"
+  },
+  {
+    "num": 206,
+    "page": 13,
+    "word": "Compensated for",
+    "definition": "made up for something lost or lacking.",
+    "uzbek_translation": "o'rni qoplangan, kompensatsiya qilingan",
+    "russian_translation": "компенсированный, возмещённый"
+  },
+  {
+    "num": 207,
+    "page": 13,
+    "word": "Coincide with",
+    "definition": "to happen at the same time as something else.",
+    "uzbek_translation": "bir vaqtga to'g'ri kelmoq, mos tushmoq",
+    "russian_translation": "совпадать с, происходить одновременно"
+  },
+  {
+    "num": 208,
+    "page": 13,
+    "word": "Clash with",
+    "definition": "to conflict or disagree with someone or something.",
+    "uzbek_translation": "to'qnash kelmoq, zid kelmoq",
+    "russian_translation": "сталкиваться с, противоречить"
+  },
+  {
+    "num": 209,
+    "page": 13,
+    "word": "Calibration with",
+    "definition": "the process of adjusting or aligning with a standard.",
+    "uzbek_translation": "sozlash, me'yorga moslashtirish (kalibrlash)",
+    "russian_translation": "калибровка, выверка по стандарту"
+  },
+  {
+    "num": 210,
+    "page": 14,
+    "word": "Incentive for",
+    "definition": "a reason or motivation to do something.",
+    "uzbek_translation": "rag'bat, motivatsiya, turtki",
+    "russian_translation": "стимул, побуждение, мотивация к"
+  },
+  {
+    "num": 211,
+    "page": 14,
+    "word": "Protect",
+    "definition": "to keep safe from harm or danger.",
+    "uzbek_translation": "himoya qilmoq, asramoq",
+    "russian_translation": "защищать, охранять, оберегать"
+  },
+  {
+    "num": 212,
+    "page": 14,
+    "word": "Candor",
+    "definition": "honesty and straightforwardness.",
+    "uzbek_translation": "samimiylik, ochiqko'ngillik, rostgo'ylik",
+    "russian_translation": "искренность, прямота, откровенность"
+  },
+  {
+    "num": 213,
+    "page": 14,
+    "word": "Reverence",
+    "definition": "deep respect or admiration.",
+    "uzbek_translation": "chuqur ehtirom, ta'zim, ulug'lash",
+    "russian_translation": "благоговение, глубокое почтение"
+  },
+  {
+    "num": 214,
+    "page": 14,
+    "word": "Prudence",
+    "definition": "careful good judgment that avoids risks.",
+    "uzbek_translation": "ehtiyotkorlik, mulohazakorlik, oqillik",
+    "russian_translation": "благоразумие, осмотрительность"
+  },
+  {
+    "num": 215,
+    "page": 14,
+    "word": "Exhaustive",
+    "definition": "thorough and complete.",
+    "uzbek_translation": "to'liq, har tomonlama, mukammal",
+    "russian_translation": "исчерпывающий, всесторонний"
+  },
+  {
+    "num": 216,
+    "page": 14,
+    "word": "Superficial",
+    "definition": "concerned only with the obvious or surface details.",
+    "uzbek_translation": "yuzaki, sayoz, chuqur bo'lmagan",
+    "russian_translation": "поверхностный, неглубокий"
+  },
+  {
+    "num": 217,
+    "page": 14,
+    "word": "Questionable",
+    "definition": "doubtful or uncertain.",
+    "uzbek_translation": "shubhali, bahsli, ishonchsiz",
+    "russian_translation": "сомнительный, спорный"
+  },
+  {
+    "num": 218,
+    "page": 14,
+    "word": "Imaginative",
+    "definition": "creative and full of new ideas.",
+    "uzbek_translation": "ijodkor, tasavvuri boy, ixtirochi",
+    "russian_translation": "одарённый богатым воображением"
+  },
+  {
+    "num": 219,
+    "page": 14,
+    "word": "Capable",
+    "definition": "having the ability or skill to do something.",
+    "uzbek_translation": "qobiliyatli, layoqatli, qodir",
+    "russian_translation": "способный, умелый, компетентный"
+  },
+  {
+    "num": 220,
+    "page": 14,
+    "word": "Well-behaved",
+    "definition": "acting in a socially acceptable or polite way.",
+    "uzbek_translation": "odobli, tarbiyali, o'zini yaxshi tutadigan",
+    "russian_translation": "воспитанный, благонравный"
+  },
+  {
+    "num": 221,
+    "page": 14,
+    "word": "Considerable",
+    "definition": "large in size, amount, or importance.",
+    "uzbek_translation": "sezilarli, ancha katta, salmoqli",
+    "russian_translation": "значительный, немалый, весомый"
+  },
+  {
+    "num": 222,
+    "page": 14,
+    "word": "Praise",
+    "definition": "to express approval or admiration.",
+    "uzbek_translation": "maqtamoq, olqishlamoq; maqtov",
+    "russian_translation": "хвалить, восхвалять; похвала"
+  },
+  {
+    "num": 223,
+    "page": 14,
+    "word": "Convert",
+    "definition": "to change from one form or purpose to another.",
+    "uzbek_translation": "aylantirmoq, o'zgartirmoq",
+    "russian_translation": "превращать, преобразовывать"
+  },
+  {
+    "num": 224,
+    "page": 14,
+    "word": "Sensitive",
+    "definition": "easily affected by feelings or external conditions.",
+    "uzbek_translation": "ta'sirchan, sezgir, nozik",
+    "russian_translation": "чувствительный, восприимчивый"
+  },
+  {
+    "num": 225,
+    "page": 14,
+    "word": "Biased",
+    "definition": "unfairly favoring one side or opinion.",
+    "uzbek_translation": "tarafkash, noxolis, bir yoqlama",
+    "russian_translation": "предвзятый, пристрастный"
+  },
+  {
+    "num": 226,
+    "page": 15,
+    "word": "Misinform",
+    "definition": "to give wrong or misleading information.",
+    "uzbek_translation": "noto'g'ri ma'lumot bermoq, chalg'itmoq",
+    "russian_translation": "дезинформировать, вводить в заблуждение"
+  },
+  {
+    "num": 227,
+    "page": 15,
+    "word": "Irrelevant",
+    "definition": "not connected or related to the matter at hand.",
+    "uzbek_translation": "aloqasiz, mavzuga oid bo'lmagan, o'rinsiz",
+    "russian_translation": "неуместный, не относящийся к делу"
+  },
+  {
+    "num": 228,
+    "page": 15,
+    "word": "Inestimable",
+    "definition": "too great to be measured or calculated.",
+    "uzbek_translation": "bebaho, o'lchab bo'lmaydigan darajada katta",
+    "russian_translation": "неоценимый, неисчислимый"
+  },
+  {
+    "num": 229,
+    "page": 15,
+    "word": "Precursor",
+    "definition": "something that comes before and signals the approach of another.",
+    "uzbek_translation": "darakchi, o'tmishdosh, boshlab beruvchi",
+    "russian_translation": "предшественник, предвестник"
+  },
+  {
+    "num": 230,
+    "page": 15,
+    "word": "Detractors",
+    "definition": "people who criticize or speak against someone or something.",
+    "uzbek_translation": "tanqidchilar, qoralovchilar, yomonlovchilar",
+    "russian_translation": "недоброжелатели, хулители, критики"
+  },
+  {
+    "num": 231,
+    "page": 15,
+    "word": "Collaborator",
+    "definition": "a person who works together with others.",
+    "uzbek_translation": "hamkor, birga ishlovchi shaxs",
+    "russian_translation": "сотрудник, соавтор, партнёр"
+  },
+  {
+    "num": 232,
+    "page": 15,
+    "word": "Imitator",
+    "definition": "a person who copies others.",
+    "uzbek_translation": "taqlidchi, nusxa ko'chiruvchi",
+    "russian_translation": "подражатель, имитатор"
+  },
+  {
+    "num": 233,
+    "page": 15,
+    "word": "Dogmatic",
+    "definition": "stubbornly sticking to beliefs without considering others' opinions.",
+    "uzbek_translation": "dogmatik, o'z fikrida qaysarlik bilan turib olgan",
+    "russian_translation": "догматический, безапелляционный"
+  },
+  {
+    "num": 234,
+    "page": 15,
+    "word": "Vacillating",
+    "definition": "wavering between different opinions or actions.",
+    "uzbek_translation": "ikkilanuvchi, bir qarorga kela olmaydigan",
+    "russian_translation": "колеблющийся, нерешительный"
+  },
+  {
+    "num": 235,
+    "page": 15,
+    "word": "Banal",
+    "definition": "boringly ordinary or predictable.",
+    "uzbek_translation": "siyqasi chiqqan, oddiy, zerikarli",
+    "russian_translation": "банальный, избитый, пошлый"
+  },
+  {
+    "num": 236,
+    "page": 15,
+    "word": "Disingenuous",
+    "definition": "not sincere or honest.",
+    "uzbek_translation": "nosamimiy, munofiqona, mug'ombir",
+    "russian_translation": "неискренний, лицемерный, лукавый"
+  },
+  {
+    "num": 237,
+    "page": 15,
+    "word": "Excessive",
+    "definition": "more than necessary or reasonable.",
+    "uzbek_translation": "haddan tashqari ko'p, ortiqcha, me'yordan ortiq",
+    "russian_translation": "чрезмерный, избыточный, излишний"
+  },
+  {
+    "num": 238,
+    "page": 15,
+    "word": "Equivalence",
+    "definition": "equality in value, amount, or meaning.",
+    "uzbek_translation": "tenglik, barobarlik, ekvivalentlik",
+    "russian_translation": "эквивалентность, равноценность"
+  },
+  {
+    "num": 239,
+    "page": 15,
+    "word": "Interaction",
+    "definition": "communication or direct involvement between people or things.",
+    "uzbek_translation": "o'zaro ta'sir, muloqot, hamkorlik",
+    "russian_translation": "взаимодействие, общение"
+  },
+  {
+    "num": 240,
+    "page": 15,
+    "word": "Solitary",
+    "definition": "done or existing alone.",
+    "uzbek_translation": "yolg'iz, yakka, tanho",
+    "russian_translation": "одинокий, уединённый, единичный"
+  },
+  {
+    "num": 241,
+    "page": 15,
+    "word": "Expansion",
+    "definition": "the act of growing or increasing in size or amount.",
+    "uzbek_translation": "kengayish, o'sish, rivojlanish",
+    "russian_translation": "расширение, экспансия, рост"
+  },
+  {
+    "num": 242,
+    "page": 16,
+    "word": "Reform",
+    "definition": "to make changes in order to improve something.",
+    "uzbek_translation": "isloh qilmoq, yaxshilamoq; islohot",
+    "russian_translation": "реформировать, преобразовывать"
+  },
+  {
+    "num": 243,
+    "page": 16,
+    "word": "Possession",
+    "definition": "ownership or control of something.",
+    "uzbek_translation": "egalik, mulk, qo'l ostida bo'lish",
+    "russian_translation": "владение, обладание, собственность"
+  },
+  {
+    "num": 244,
+    "page": 16,
+    "word": "Awkward",
+    "definition": "uncomfortable or clumsy in manner or situation.",
+    "uzbek_translation": "noqulay, beso'naqay, g'alati",
+    "russian_translation": "неловкий, неуклюжий, неудобный"
+  },
+  {
+    "num": 245,
+    "page": 16,
+    "word": "Competent",
+    "definition": "having the necessary ability or knowledge to do something well.",
+    "uzbek_translation": "malakali, layoqatli, bilimli",
+    "russian_translation": "компетентный, грамотный, знающий"
+  },
+  {
+    "num": 246,
+    "page": 16,
+    "word": "Conference",
+    "definition": "a formal meeting for discussion.",
+    "uzbek_translation": "konferensiya, anjuman, kengash",
+    "russian_translation": "конференция, совещание"
+  },
+  {
+    "num": 247,
+    "page": 16,
+    "word": "Remark",
+    "definition": "a comment or statement.",
+    "uzbek_translation": "mulohaza, izoh, fikr; ta'kidlamoq",
+    "russian_translation": "замечание, высказывание, реплика"
+  },
+  {
+    "num": 248,
+    "page": 16,
+    "word": "Quintessential",
+    "definition": "representing the most perfect or typical example of something.",
+    "uzbek_translation": "eng mukammal namuna bo'la oladigan, asl",
+    "russian_translation": "квинтэссенциальный, самый типичный"
+  },
+  {
+    "num": 249,
+    "page": 16,
+    "word": "Sacred",
+    "definition": "regarded with great respect and reverence, often religious.",
+    "uzbek_translation": "muqaddas, tabarruk, aziz",
+    "russian_translation": "священный, святой, неприкосновенный"
+  },
+  {
+    "num": 250,
+    "page": 16,
+    "word": "Unnerving",
+    "definition": "causing anxiety or discomfort.",
+    "uzbek_translation": "asabiylashtiradiga n, jur'atni oladigan, xavotirli",
+    "russian_translation": "нервирующий, обескураживающий"
+  },
+  {
+    "num": 251,
+    "page": 16,
+    "word": "Negate",
+    "definition": "to nullify or make ineffective; to deny the existence or truth of something.",
+    "uzbek_translation": "bekor qilmoq, yo'qqa chiqarmoq, inkor etmoq",
+    "russian_translation": "отрицать, сводить на нет, аннулировать"
+  },
+  {
+    "num": 252,
+    "page": 16,
+    "word": "Unveiled",
+    "definition": "revealed or disclosed for the first time.",
+    "uzbek_translation": "ilk bor namoyish etilgan, ochiqlangan",
+    "russian_translation": "обнародованный, открытый, представленный"
+  },
+  {
+    "num": 253,
+    "page": 16,
+    "word": "Similar",
+    "definition": "having a likeness or resemblance to something else.",
+    "uzbek_translation": "o'xshash, yaqin",
+    "russian_translation": "похожий, сходный, подобный"
+  },
+  {
+    "num": 254,
+    "page": 16,
+    "word": "Censure",
+    "definition": "to express strong disapproval or criticism.",
+    "uzbek_translation": "keskin qoralamoq, tanqid qilmoq",
+    "russian_translation": "порицать, осуждать; порицание"
+  },
+  {
+    "num": 255,
+    "page": 16,
+    "word": "Coerce",
+    "definition": "to force someone to do something against their will.",
+    "uzbek_translation": "majburlamoq, zo'rlik bilan ko'ndirmoq",
+    "russian_translation": "принуждать, заставлять силой"
+  },
+  {
+    "num": 256,
+    "page": 16,
+    "word": "Ensconce",
+    "definition": "to settle securely or comfortably.",
+    "uzbek_translation": "qulay va xavfsiz joylashmoq (o'rnashmoq)",
+    "russian_translation": "удобно устроиться, обосноваться"
+  },
+  {
+    "num": 257,
+    "page": 17,
+    "word": "Circumscribe",
+    "definition": "to limit or restrict something within bounds.",
+    "uzbek_translation": "chegaralamoq, cheklab qo'ymoq",
+    "russian_translation": "ограничивать, очерчивать пределы"
+  },
+  {
+    "num": 258,
+    "page": 17,
+    "word": "Castigate",
+    "definition": "to criticize or reprimand severely.",
+    "uzbek_translation": "qattiq koyimoq, keskin tanqid qilmoq",
+    "russian_translation": "бичевать, сурово критиковать, наказывать"
+  },
+  {
+    "num": 259,
+    "page": 17,
+    "word": "Benefactor",
+    "definition": "a person who gives help, especially financial aid.",
+    "uzbek_translation": "xayrixoh homiy, saxovatpesha inson",
+    "russian_translation": "благодетель, меценат, покровитель"
+  },
+  {
+    "num": 260,
+    "page": 17,
+    "word": "Framework",
+    "definition": "a basic structure underlying a system or concept.",
+    "uzbek_translation": "asos, tuzilma, tizim qolipi",
+    "russian_translation": "структура, основа, рамки, каркас"
+  },
+  {
+    "num": 261,
+    "page": 17,
+    "word": "Interpretation",
+    "definition": "the explanation or understanding of the meaning of something.",
+    "uzbek_translation": "talqin, tushuntirish, izoh",
+    "russian_translation": "интерпретация, толкование, трактовка"
+  },
+  {
+    "num": 262,
+    "page": 17,
+    "word": "Reflection",
+    "definition": "serious thought or consideration; also an image seen in a mirror or surface.",
+    "uzbek_translation": "mulohaza, chuqur o'y; aks (oynada)",
+    "russian_translation": "размышление, рефлексия; отражение"
+  },
+  {
+    "num": 263,
+    "page": 17,
+    "word": "Dispute",
+    "definition": "a disagreement or argument.",
+    "uzbek_translation": "bahs, munozara, tortishuv, nizo",
+    "russian_translation": "спор, диспут, разногласие"
+  },
+  {
+    "num": 264,
+    "page": 17,
+    "word": "Unprepossessing",
+    "definition": "not attractive or appealing at first sight.",
+    "uzbek_translation": "ko'rimsiz, e'tiborni tortmaydigan",
+    "russian_translation": "неприглядный, невзрачный"
+  },
+  {
+    "num": 265,
+    "page": 17,
+    "word": "Uncanny",
+    "definition": "strange or mysterious, especially in an unsettling way.",
+    "uzbek_translation": "g'ayritabiiy, sirli, hayratlanarli",
+    "russian_translation": "сверхъестественный, жуткий, поразительный"
+  },
+  {
+    "num": 266,
+    "page": 17,
+    "word": "Extensive",
+    "definition": "large in amount or area.",
+    "uzbek_translation": "keng ko'lamli, katta, keng qamrovli",
+    "russian_translation": "обширный, масштабный, пространный"
+  },
+  {
+    "num": 267,
+    "page": 17,
+    "word": "Complacent",
+    "definition": "self-satisfied and unconcerned, often to a fault.",
+    "uzbek_translation": "o'zidan mamnun, xotirjamlikka berilgan, beparvo",
+    "russian_translation": "самодовольный, благодушный, беспечный"
+  },
+  {
+    "num": 268,
+    "page": 17,
+    "word": "Weary",
+    "definition": "tired or worn out.",
+    "uzbek_translation": "charchagan, horigan, toliqqan",
+    "russian_translation": "усталый, утомлённый, изнурённый"
+  },
+  {
+    "num": 269,
+    "page": 17,
+    "word": "Erratic",
+    "definition": "unpredictable or irregular in behavior or movement.",
+    "uzbek_translation": "beqaror, o'zgaruvchan, tartibsiz",
+    "russian_translation": "неустойчивый, беспорядочный, непредсказуемый"
+  },
+  {
+    "num": 270,
+    "page": 17,
+    "word": "Impartial",
+    "definition": "fair and unbiased.",
+    "uzbek_translation": "xolis, adolatli, betaraf",
+    "russian_translation": "беспристрастный, справедливый, объективный"
+  },
+  {
+    "num": 271,
+    "page": 17,
+    "word": "Vigilance",
+    "definition": "careful watchfulness for danger or problems.",
+    "uzbek_translation": "hushyorlik, ogohlik, ziyraklik",
+    "russian_translation": "бдительность, настороженность"
+  },
+  {
+    "num": 272,
+    "page": 18,
+    "word": "Deliberation",
+    "definition": "careful consideration or discussion before making a decision.",
+    "uzbek_translation": "atroflicha mulohaza, muhokama, o'ylab ko'rish",
+    "russian_translation": "обдумывание, совещание, взвешенность"
+  },
+  {
+    "num": 273,
+    "page": 18,
+    "word": "Cynical",
+    "definition": "distrustful of others' motives; believing people act only out of selfishness.",
+    "uzbek_translation": "sinik, odamlarning samimiyatiga ishonmaydigan",
+    "russian_translation": "циничный, скептический"
+  },
+  {
+    "num": 274,
+    "page": 18,
+    "word": "Counterproductive",
+    "definition": "having the opposite effect of what is intended.",
+    "uzbek_translation": "teskari natija beradigan, zararli",
+    "russian_translation": "контрпродуктивный, дающий обратный эффект"
+  },
+  {
+    "num": 275,
+    "page": 18,
+    "word": "Implicit",
+    "definition": "implied though not directly expressed.",
+    "uzbek_translation": "yashirin, nazarda tutilgan, bilvosita ifodalangan",
+    "russian_translation": "неявный, подразумеваемый, скрытый"
+  },
+  {
+    "num": 276,
+    "page": 18,
+    "word": "Indisputable",
+    "definition": "unable to be challenged or denied.",
+    "uzbek_translation": "shubhasiz, bahssiz, inkor etib bo'lmas",
+    "russian_translation": "бесспорный, неоспоримый, несомненный"
+  },
+  {
+    "num": 277,
+    "page": 18,
+    "word": "Indistinct",
+    "definition": "not clear or sharply defined.",
+    "uzbek_translation": "noaniq, xira, bilinar-bilinmas",
+    "russian_translation": "неясный, смутный, неотчётливый"
+  },
+  {
+    "num": 278,
+    "page": 18,
+    "word": "Enigmatic",
+    "definition": "mysterious or difficult to understand.",
+    "uzbek_translation": "sirli, jumboqli, tushunish qiyin",
+    "russian_translation": "загадочный, таинственный, непостижимый"
+  },
+  {
+    "num": 279,
+    "page": 18,
+    "word": "Venerable",
+    "definition": "deserving respect because of age, wisdom, or character.",
+    "uzbek_translation": "mo''tabar, hurmatga sazovor, ulug'",
+    "russian_translation": "почтенный, уважаемый, маститый"
+  },
+  {
+    "num": 280,
+    "page": 18,
+    "word": "Multifarious",
+    "definition": "having many different parts or forms.",
+    "uzbek_translation": "xilma-xil, rang-barang, ko'p qirrali",
+    "russian_translation": "многообразный, разносторонний"
+  },
+  {
+    "num": 281,
+    "page": 18,
+    "word": "Inexplicable",
+    "definition": "unable to be explained or understood.",
+    "uzbek_translation": "tushuntirib bo'lmaydigan, izohsiz",
+    "russian_translation": "необъяснимый, непостижимый"
+  },
+  {
+    "num": 282,
+    "page": 18,
+    "word": "Enthralling",
+    "definition": "capturing and holding one's attention completely.",
+    "uzbek_translation": "maftunkor, o'ziga rom etadigan, juda qiziqarli",
+    "russian_translation": "увлекательный, захватывающий, чарующий"
+  },
+  {
+    "num": 283,
+    "page": 18,
+    "word": "Inarticulate",
+    "definition": "unable to express ideas clearly.",
+    "uzbek_translation": "fikrini aniq ifodalay olmaydigan, tili kalimaga kelmaydigan",
+    "russian_translation": "невнятный, косноязычный, нечленораздельный"
+  },
+  {
+    "num": 284,
+    "page": 18,
+    "word": "Menacing",
+    "definition": "threatening or suggesting danger.",
+    "uzbek_translation": "tahdidli, xavfli, qo'rqinchli",
+    "russian_translation": "угрожающий, грозный, зловещий"
+  },
+  {
+    "num": 285,
+    "page": 18,
+    "word": "Evasion",
+    "definition": "the act of avoiding something, especially by trickery.",
+    "uzbek_translation": "bo'yin tovlash, qochish, chap berish",
+    "russian_translation": "уклонение, увёртка, отговорка"
+  },
+  {
+    "num": 286,
+    "page": 19,
+    "word": "Resolute",
+    "definition": "determined and unwavering.",
+    "uzbek_translation": "qat'iyatli, dadil, sobitqadam",
+    "russian_translation": "решительный, твёрдый, непреклонный"
+  },
+  {
+    "num": 287,
+    "page": 19,
+    "word": "Misunderstood",
+    "definition": "wrongly interpreted or judged.",
+    "uzbek_translation": "noto'g'ri tushunilgan",
+    "russian_translation": "неправильно понятый"
+  },
+  {
+    "num": 288,
+    "page": 19,
+    "word": "Humiliate",
+    "definition": "to cause someone to feel ashamed or embarrassed.",
+    "uzbek_translation": "kamsitmoq, yerga urmoq, sharmanda qilmoq",
+    "russian_translation": "унижать, оскорблять, позорить"
+  },
+  {
+    "num": 289,
+    "page": 19,
+    "word": "Supersede",
+    "definition": "to replace something older or less effective.",
+    "uzbek_translation": "o'rnini bosmoq, eskisini almashtirmoq",
+    "russian_translation": "заменять, вытеснять, сменять"
+  },
+  {
+    "num": 290,
+    "page": 19,
+    "word": "Admission",
+    "definition": "the act of allowing entry or confessing something.",
+    "uzbek_translation": "qabul qilish (kirish); tan olish, iqror bo'lish",
+    "russian_translation": "допуск, приём; признание"
+  },
+  {
+    "num": 291,
+    "page": 19,
+    "word": "Ameliorate",
+    "definition": "to improve or make better.",
+    "uzbek_translation": "yaxshilamoq, yengillashtirmoq",
+    "russian_translation": "улучшать, смягчать, совершенствовать"
+  },
+  {
+    "num": 292,
+    "page": 19,
+    "word": "Reliant on",
+    "definition": "dependent on something or someone.",
+    "uzbek_translation": "bog'liq, tayanadigan, qaram",
+    "russian_translation": "зависящий от, полагающийся на"
+  },
+  {
+    "num": 293,
+    "page": 19,
+    "word": "Superior to",
+    "definition": "better than or above in quality or status.",
+    "uzbek_translation": "ustun, afzal, yuqoriroq",
+    "russian_translation": "превосходящий, лучшийчем"
+  },
+  {
+    "num": 294,
+    "page": 19,
+    "word": "Allergy",
+    "definition": "a harmful reaction by the immune system to a substance.",
+    "uzbek_translation": "allergiya, ta'sirchanlik",
+    "russian_translation": "аллергия"
+  },
+  {
+    "num": 295,
+    "page": 19,
+    "word": "Docket",
+    "definition": "a list or schedule of cases or events to be dealt with.",
+    "uzbek_translation": "ko'rib chiqiladigan ishlar ro'yxati, kun tartibi",
+    "russian_translation": "списокдел к слушанию, повесткадня"
+  },
+  {
+    "num": 296,
+    "page": 19,
+    "word": "Sensitivity",
+    "definition": "the quality of being easily affected or responsive.",
+    "uzbek_translation": "sezgirlik, ta'sirchanlik, noziklik",
+    "russian_translation": "чувствительность, восприимчивость"
+  },
+  {
+    "num": 297,
+    "page": 19,
+    "word": "Aversion",
+    "definition": "a strong dislike or opposition to something.",
+    "uzbek_translation": "nafrat, yoqtirmaslik, jirkanish",
+    "russian_translation": "отвращение, неприязнь, антипатия"
+  },
+  {
+    "num": 298,
+    "page": 19,
+    "word": "Complimented",
+    "definition": "praised or expressed approval of someone or something.",
+    "uzbek_translation": "maqtalgan, e'tirof etilgan",
+    "russian_translation": "удостоенный комплимента, похваленный"
+  },
+  {
+    "num": 299,
+    "page": 19,
+    "word": "Ineffectual",
+    "definition": "not producing the desired effect.",
+    "uzbek_translation": "samarasiz, foydasiz, natijasiz",
+    "russian_translation": "неэффективный, безрезультатный, тщетный"
+  },
+  {
+    "num": 300,
+    "page": 19,
+    "word": "Overshadow",
+    "definition": "to appear more important or noticeable than something else.",
+    "uzbek_translation": "soyasida qoldirmoq, ustun kelmoq",
+    "russian_translation": "затмевать, отодвигать на заднийплан"
+  },
+  {
+    "num": 301,
+    "page": 20,
+    "word": "Nonsensical",
+    "definition": "having no meaning; absurd or silly.",
+    "uzbek_translation": "bema'ni, mantiqsiz, safsata",
+    "russian_translation": "бессмысленный, абсурдный, нелепый"
+  },
+  {
+    "num": 302,
+    "page": 20,
+    "word": "Unsupported",
+    "definition": "lacking evidence or justification.",
+    "uzbek_translation": "isbotsiz, dalilsiz, asoslanmagan",
+    "russian_translation": "неподтверждённый, необоснованный"
+  },
+  {
+    "num": 303,
+    "page": 20,
+    "word": "Reckless",
+    "definition": "acting without care for consequences.",
+    "uzbek_translation": "ehtiyotsiz, o'ylamay ish qiladigan, bebosh",
+    "russian_translation": "безрассудный, опрометчивый, отчаянный"
+  },
+  {
+    "num": 304,
+    "page": 20,
+    "word": "Substantiate",
+    "definition": "to provide evidence to support a claim.",
+    "uzbek_translation": "dalillar bilan isbotlamoq, asoslamoq",
+    "russian_translation": "обосновывать, подтверждать фактами"
+  },
+  {
+    "num": 305,
+    "page": 20,
+    "word": "Entail",
+    "definition": "to involve or require as a necessary part.",
+    "uzbek_translation": "taqozo etmoq, o'z ichiga olmoq, talab qilmoq",
+    "russian_translation": "влечь за собой, требовать, предполагать"
+  },
+  {
+    "num": 306,
+    "page": 20,
+    "word": "Transpose",
+    "definition": "to change the position of two things.",
+    "uzbek_translation": "o'rnini almashtirmoq, ko'chirmoq",
+    "russian_translation": "переставлять, менять местами"
+  },
+  {
+    "num": 307,
+    "page": 20,
+    "word": "Contrivance of",
+    "definition": "a device or plan created to serve a purpose.",
+    "uzbek_translation": "hiyla, o'ylab topilgan reja yoki moslama",
+    "russian_translation": "ухищрение, выдумка, приспособление"
+  },
+  {
+    "num": 308,
+    "page": 20,
+    "word": "Adjunct to",
+    "definition": "something added to another thing but not essential.",
+    "uzbek_translation": "qo'shimcha, ilova, yordamchi qism",
+    "russian_translation": "дополнение, приложение к"
+  },
+  {
+    "num": 309,
+    "page": 20,
+    "word": "Proxies for",
+    "definition": "substitutes or stand-ins representing something else.",
+    "uzbek_translation": "vakillar, o'rinbosarlar, vositachi ko'rsatkichlar",
+    "russian_translation": "заместители, доверенныелица, прокси"
+  },
+  {
+    "num": 310,
+    "page": 20,
+    "word": "Aberration in",
+    "definition": "a deviation from what is normal or expected.",
+    "uzbek_translation": "me'yordan og'ish, g'ayriodatiy holat",
+    "russian_translation": "отклонение от нормы, аберрация"
+  },
+  {
+    "num": 311,
+    "page": 20,
+    "word": "Overhear",
+    "definition": "to accidentally hear something not intended for you.",
+    "uzbek_translation": "tasodifan eshitib qolmoq",
+    "russian_translation": "подслушать, нечаянно услышать"
+  },
+  {
+    "num": 312,
+    "page": 20,
+    "word": "Extort",
+    "definition": "to obtain something by force or threats.",
+    "uzbek_translation": "zo'rlik yoki tahdid bilan undirmoq (tovlamachilik)",
+    "russian_translation": "вымогать, вытягивать силой"
+  },
+  {
+    "num": 313,
+    "page": 20,
+    "word": "Impugn",
+    "definition": "to challenge or attack as false or questionable.",
+    "uzbek_translation": "shubha ostiga olmoq, qarshi chiqmoq",
+    "russian_translation": "оспаривать, ставитьпод сомнение"
+  },
+  {
+    "num": 314,
+    "page": 20,
+    "word": "Hamper",
+    "definition": "to hinder or obstruct progress.",
+    "uzbek_translation": "to'sqinlik qilmoq, xalaqit bermoq",
+    "russian_translation": "препятствовать, затруднять, стеснять"
+  },
+  {
+    "num": 315,
+    "page": 20,
+    "word": "Underscore",
+    "definition": "to emphasize or highlight something.",
+    "uzbek_translation": "alohida ta'kidlamoq, urg'u bermoq",
+    "russian_translation": "подчёркивать, выделять"
+  },
+  {
+    "num": 316,
+    "page": 21,
+    "word": "Superfluous",
+    "definition": "unnecessary or excessive.",
+    "uzbek_translation": "ortiqcha, keraksiz, hojati yo'q",
+    "russian_translation": "излишний, избыточный, ненужный"
+  },
+  {
+    "num": 317,
+    "page": 21,
+    "word": "Commonplace",
+    "definition": "ordinary or unremarkable.",
+    "uzbek_translation": "oddiy, kundalik, hamma joyda uchraydigan",
+    "russian_translation": "обычный, заурядный, банальный"
+  },
+  {
+    "num": 318,
+    "page": 21,
+    "word": "Subdue",
+    "definition": "to bring under control, often by force.",
+    "uzbek_translation": "bo'ysundirmoq, jilovlamoq, bosmoq",
+    "russian_translation": "подчинять, усмирять, подавлять"
+  },
+  {
+    "num": 319,
+    "page": 21,
+    "word": "Inversion",
+    "definition": "the reversal of the normal order of things.",
+    "uzbek_translation": "teskari tartib, o'rin almashish (inversiya)",
+    "russian_translation": "инверсия, перестановка, обратный порядок"
+  },
+  {
+    "num": 320,
+    "page": 21,
+    "word": "Retroactively",
+    "definition": "applying to a period in the past.",
+    "uzbek_translation": "o'tgan vaqtga nisbatan (orqaga qaytish kuchi bilan)",
+    "russian_translation": "задним числом, с обратной силой"
+  },
+  {
+    "num": 321,
+    "page": 21,
+    "word": "Ceremonially",
+    "definition": "relating to formal events or rituals.",
+    "uzbek_translation": "tantanali ravishda, marosimiy tarzda",
+    "russian_translation": "церемониально, торжественно"
+  },
+  {
+    "num": 322,
+    "page": 21,
+    "word": "Dissipate",
+    "definition": "to scatter or disappear gradually.",
+    "uzbek_translation": "tarqalib ketmoq, yo'qolmoq, sovurmoq",
+    "russian_translation": "рассеиваться, разгонять, растрачивать"
+  },
+  {
+    "num": 323,
+    "page": 21,
+    "word": "Terminate",
+    "definition": "to bring to an end.",
+    "uzbek_translation": "tugatmoq, yakunlamoq, bekor qilmoq",
+    "russian_translation": "прекращать, завершать, расторгать"
+  },
+  {
+    "num": 324,
+    "page": 21,
+    "word": "Recur",
+    "definition": "to happen again or repeatedly.",
+    "uzbek_translation": "qaytarilmoq, yana sodir bo'lmoq",
+    "russian_translation": "повторяться, возвращаться вновь"
+  },
+  {
+    "num": 325,
+    "page": 21,
+    "word": "Suppress",
+    "definition": "to put an end to or prevent something.",
+    "uzbek_translation": "bostirmoq, tiymoq, yashirmoq",
+    "russian_translation": "подавлять, сдерживать, скрывать"
+  },
+  {
+    "num": 326,
+    "page": 21,
+    "word": "Unflattering",
+    "definition": "making someone or something look bad.",
+    "uzbek_translation": "noqulay ko'rsatadigan, xunuk ko'rsatuvchi",
+    "russian_translation": "нелестный, выставляющий в дурном свете"
+  },
+  {
+    "num": 327,
+    "page": 21,
+    "word": "Imprecise",
+    "definition": "not exact or accurate.",
+    "uzbek_translation": "noaniq, taxminiy, xato",
+    "russian_translation": "неточный, приблизительный"
+  },
+  {
+    "num": 328,
+    "page": 21,
+    "word": "Impossible",
+    "definition": "not able to happen or be done.",
+    "uzbek_translation": "imkonsiz, iloji yo'q",
+    "russian_translation": "невозможный, невыполнимый"
+  },
+  {
+    "num": 329,
+    "page": 21,
+    "word": "Implausible",
+    "definition": "not believable or likely.",
+    "uzbek_translation": "ishonib bo'lmaydigan, haqiqatdan yiroq",
+    "russian_translation": "неправдоподобный, маловероятный"
+  },
+  {
+    "num": 330,
+    "page": 21,
+    "word": "Lean",
+    "definition": "thin or lacking excess fat; also to incline or depend.",
+    "uzbek_translation": "ozg'in, yog'siz; suyanmoq, egilmoq",
+    "russian_translation": "худой, постный; наклоняться, опираться"
+  },
+  {
+    "num": 331,
+    "page": 22,
+    "word": "Bypass",
+    "definition": "to go around or avoid something.",
+    "uzbek_translation": "chetlab o'tmoq, aylanib o'tmoq",
+    "russian_translation": "обходить, игнорировать, объезжать"
+  },
+  {
+    "num": 332,
+    "page": 22,
+    "word": "Surrender",
+    "definition": "to give up or yield control.",
+    "uzbek_translation": "taslim bo'lmoq, boy bermoq",
+    "russian_translation": "сдаваться, капитулировать, уступать"
+  },
+  {
+    "num": 333,
+    "page": 22,
+    "word": "Accidental",
+    "definition": "happening by chance, not planned.",
+    "uzbek_translation": "tasodifiy, kutilmagan",
+    "russian_translation": "случайный, непреднамеренный"
+  },
+  {
+    "num": 334,
+    "page": 22,
+    "word": "Expensive",
+    "definition": "costing a lot of money.",
+    "uzbek_translation": "qimmat, qimmatbaho",
+    "russian_translation": "дорогой, дорогостоящий"
+  },
+  {
+    "num": 335,
+    "page": 22,
+    "word": "Unmistakable",
+    "definition": "clearly recognizable or obvious.",
+    "uzbek_translation": "aniq-ravshan, adashtirib bo'lmaydigan",
+    "russian_translation": "безошибочный, явный, очевидный"
+  },
+  {
+    "num": 336,
+    "page": 22,
+    "word": "Idiosyncratic",
+    "definition": "peculiar to an individual; distinctive.",
+    "uzbek_translation": "faqat bir shaxsga xos, o'ziga xos g'alati",
+    "russian_translation": "своеобразный, специфический, индивидуальный"
+  },
+  {
+    "num": 337,
+    "page": 22,
+    "word": "Attribute",
+    "definition": "a quality or characteristic; also to credit something to a cause.",
+    "uzbek_translation": "xususiyat, belgi; sabab deb bilmoq (bog'lamoq)",
+    "russian_translation": "свойство, атрибут; приписывать"
+  },
+  {
+    "num": 338,
+    "page": 22,
+    "word": "Allude",
+    "definition": "to refer indirectly to something.",
+    "uzbek_translation": "ishora qilmoq, sha'ma qilmoq",
+    "russian_translation": "намекать, ссылаться вскользь"
+  },
+  {
+    "num": 339,
+    "page": 22,
+    "word": "Refer",
+    "definition": "to mention or direct attention to something.",
+    "uzbek_translation": "tilga olmoq, murojaat qilmoq, yo'naltirmoq",
+    "russian_translation": "ссылаться, упоминать, направлять"
+  },
+  {
+    "num": 340,
+    "page": 22,
+    "word": "Entrust",
+    "definition": "to give responsibility or care to someone.",
+    "uzbek_translation": "ishonib topshirmoq, zimmasiga yuklamoq",
+    "russian_translation": "вверять, поручать, доверять"
+  },
+  {
+    "num": 341,
+    "page": 22,
+    "word": "Inextricable",
+    "definition": "impossible to separate or escape from.",
+    "uzbek_translation": "ajralmas, chambarchas bog'liq; qutulib bo'lmas",
+    "russian_translation": "неразрывный, неразрешимый, запутанный"
+  },
+  {
+    "num": 342,
+    "page": 22,
+    "word": "Subvert",
+    "definition": "to undermine or overthrow.",
+    "uzbek_translation": "ag'darmoq, buzmoq, putur yetkazmoq",
+    "russian_translation": "ниспровергать, подрывать, разрушать"
+  },
+  {
+    "num": 343,
+    "page": 22,
+    "word": "Presaged by",
+    "definition": "indicated or warned of beforehand.",
+    "uzbek_translation": "oldindan bashorat qilingan, darak berilgan",
+    "russian_translation": "предвещаемый, предсказанный"
+  },
+  {
+    "num": 344,
+    "page": 22,
+    "word": "Incongruous with",
+    "definition": "not in harmony or fitting with.",
+    "uzbek_translation": "mos kelmaydigan, uyg'un bo'lmagan, nomuvofiq",
+    "russian_translation": "несовместимый, несоответствующий, нелепый"
+  },
+  {
+    "num": 345,
+    "page": 22,
+    "word": "Shelter",
+    "definition": "protection from danger or weather.",
+    "uzbek_translation": "boshpana, panoh; himoya qilmoq",
+    "russian_translation": "укрытие, приют, кров; защищать"
+  },
+  {
+    "num": 346,
+    "page": 23,
+    "word": "Held up",
+    "definition": "delayed or supported.",
+    "uzbek_translation": "ushlanib qolgan (kechikkan); qo'llab-quvvatlangan",
+    "russian_translation": "задержанный; поддержанный"
+  },
+  {
+    "num": 347,
+    "page": 23,
+    "word": "Replicate",
+    "definition": "to copy or reproduce exactly.",
+    "uzbek_translation": "aniq nusxa ko'chirmoq, takrorlamoq",
+    "russian_translation": "копировать, воспроизводить, повторять"
+  },
+  {
+    "num": 348,
+    "page": 23,
+    "word": "Begin",
+    "definition": "to start or commence.",
+    "uzbek_translation": "boshlamoq, kirishmoq",
+    "russian_translation": "начинать, приступать"
+  },
+  {
+    "num": 349,
+    "page": 23,
+    "word": "Breadth of",
+    "definition": "the wide range or extent of something.",
+    "uzbek_translation": "kenglik, ko'lam, qamrov",
+    "russian_translation": "широта, размах, диапазон"
+  },
+  {
+    "num": 350,
+    "page": 23,
+    "word": "Apathy toward",
+    "definition": "lack of interest or concern about something.",
+    "uzbek_translation": "befarqlik, loqaydlik, qiziqish yo'qligi",
+    "russian_translation": "апатия, безразличие, равнодушие к"
+  },
+  {
+    "num": 351,
+    "page": 23,
+    "word": "Confusion about",
+    "definition": "uncertainty or lack of understanding regarding something.",
+    "uzbek_translation": "chalkashlik, tushunmovchilik, gangish",
+    "russian_translation": "путаница, замешательство, неясность в"
+  },
+  {
+    "num": 352,
+    "page": 23,
+    "word": "Indoctrinate",
+    "definition": "to teach someone to accept a set of beliefs uncritically.",
+    "uzbek_translation": "g'oyani majburan singdirmoq, miyasiga quymoq",
+    "russian_translation": "внушать, идеологически обрабатывать"
+  },
+  {
+    "num": 353,
+    "page": 23,
+    "word": "Appease",
+    "definition": "to calm or satisfy, often by giving in to demands.",
+    "uzbek_translation": "tinchlantirmoq, yon berib hovuridan tushirmoq",
+    "russian_translation": "умиротворять, успокаивать, задабривать"
+  },
+  {
+    "num": 354,
+    "page": 23,
+    "word": "Confound",
+    "definition": "to confuse or perplex someone.",
+    "uzbek_translation": "dovdiratib qo'ymoq, lol qoldirmoq, chalkashtirmoq",
+    "russian_translation": "сбивать с толку, озадачивать, поражать"
+  },
+  {
+    "num": 355,
+    "page": 23,
+    "word": "Diffuse in",
+    "definition": "spread out or scattered within something.",
+    "uzbek_translation": "tarqalgan, yoyilgan, sochilgan",
+    "russian_translation": "рассеянный, распылённый, распространённый в"
+  },
+  {
+    "num": 356,
+    "page": 23,
+    "word": "Extraneous to",
+    "definition": "unrelated or irrelevant to a subject.",
+    "uzbek_translation": "aloqasiz, chetdan qo'shilgan, ortiqcha",
+    "russian_translation": "посторонний, не относящийся к делу"
+  },
+  {
+    "num": 357,
+    "page": 23,
+    "word": "Pernicious to",
+    "definition": "causing harm or damage, often in a subtle or gradual way.",
+    "uzbek_translation": "halokatli, o'ta zararli, zimdan yemiruvchi",
+    "russian_translation": "пагубный, гибельный, вредоносныйдля"
+  },
+  {
+    "num": 358,
+    "page": 23,
+    "word": "Insular in",
+    "definition": "isolated or narrow in outlook or experience.",
+    "uzbek_translation": "yopiq, tor doirada qolgan, dunyoqarashi tor",
+    "russian_translation": "замкнутый, ограниченный, обособленный"
+  },
+  {
+    "num": 359,
+    "page": 23,
+    "word": "Expound",
+    "definition": "to explain or present in detail.",
+    "uzbek_translation": "batafsil tushuntirmoq, sharhlab bermoq",
+    "russian_translation": "излагать, подробно разъяснять, толковать"
+  },
+  {
+    "num": 360,
+    "page": 24,
+    "word": "Protract",
+    "definition": "to prolong or extend in time.",
+    "uzbek_translation": "vaqtni cho'zmoq, uzaytirmoq",
+    "russian_translation": "затягивать, продлевать"
+  },
+  {
+    "num": 361,
+    "page": 24,
+    "word": "Permeate",
+    "definition": "to spread throughout or penetrate.",
+    "uzbek_translation": "singib ketmoq, butunlay qamrab olmoq",
+    "russian_translation": "проникать, пропитывать, пронизывать"
+  },
+  {
+    "num": 362,
+    "page": 24,
+    "word": "Elide",
+    "definition": "to omit or leave out, especially in speech or writing.",
+    "uzbek_translation": "tushirib qoldirmoq (nutq yoki yozuvda)",
+    "russian_translation": "опускать, пропускать ( звукили звено )"
+  },
+  {
+    "num": 363,
+    "page": 24,
+    "word": "Persist",
+    "definition": "to continue firmly or obstinately despite difficulty.",
+    "uzbek_translation": "qat'iyat bilan davom etmoq, saqlanib qolmoq",
+    "russian_translation": "упорствовать, продолжаться, сохраняться"
+  },
+  {
+    "num": 364,
+    "page": 24,
+    "word": "Dispassionate in",
+    "definition": "impartial, not influenced by strong emotion.",
+    "uzbek_translation": "xolis, hissiyotga berilmagan, sovuqqon",
+    "russian_translation": "беспристрастный, хладнокровный в"
+  },
+  {
+    "num": 365,
+    "page": 24,
+    "word": "Adept at",
+    "definition": "skilled or proficient in doing something.",
+    "uzbek_translation": "mohir, usta, tajribali",
+    "russian_translation": "искусный, сведущий, знающийтолк в"
+  },
+  {
+    "num": 366,
+    "page": 24,
+    "word": "Lighthearted about",
+    "definition": "cheerful and carefree regarding something.",
+    "uzbek_translation": "beg'am, xushchaqchaq, yengil qaraydigan",
+    "russian_translation": "беззаботный, весёлый, легкомысленный в"
+  },
+  {
+    "num": 367,
+    "page": 24,
+    "word": "Variable",
+    "definition": "likely to change; not consistent.",
+    "uzbek_translation": "o'zgaruvchan, beqaror; o'zgaruvchi miqdor",
+    "russian_translation": "переменный, изменчивый, непостоянный"
+  },
+  {
+    "num": 368,
+    "page": 24,
+    "word": "Contract",
+    "definition": "to reduce in size or enter into a formal agreement.",
+    "uzbek_translation": "qisqarmoq, toraymoq; shartnoma tuzmoq",
+    "russian_translation": "сжиматься, сокращаться; заключать договор"
+  },
+  {
+    "num": 369,
+    "page": 24,
+    "word": "Implement",
+    "definition": "to put into effect or carry out.",
+    "uzbek_translation": "amalga oshirmoq, joriy etmoq",
+    "russian_translation": "осуществлять, внедрять, выполнять"
+  },
+  {
+    "num": 370,
+    "page": 24,
+    "word": "Disseminate",
+    "definition": "to spread or distribute widely.",
+    "uzbek_translation": "keng tarqatmoq, yoymoq (axborot, g'oya)",
+    "russian_translation": "распространять, сеять ( знания, идеи )"
+  },
+  {
+    "num": 371,
+    "page": 24,
+    "word": "Circumvent",
+    "definition": "to find a way around an obstacle or rule.",
+    "uzbek_translation": "aylanib o'tmoq (qoida yoki to'siqni), aldamoq",
+    "russian_translation": "обходить ( закон, препятствие ), перехитрить"
+  },
+  {
+    "num": 372,
+    "page": 24,
+    "word": "Proponent",
+    "definition": "a person who advocates or supports a cause.",
+    "uzbek_translation": "tarafdor, himoyachi, targ'ibotchi",
+    "russian_translation": "сторонник, приверженец, защитник"
+  },
+  {
+    "num": 373,
+    "page": 24,
+    "word": "Assuage",
+    "definition": "to make an unpleasant feeling less intense.",
+    "uzbek_translation": "yumshatmoq, tinchlantirmoq, bosmoq",
+    "russian_translation": "смягчать, успокаивать, утолять"
+  },
+  {
+    "num": 374,
+    "page": 25,
+    "word": "Renew",
+    "definition": "to make something new again or restore.",
+    "uzbek_translation": "yangilamoq, qayta tiklamoq, uzaytirmoq",
+    "russian_translation": "обновлять, возобновлять, возрождать"
+  },
+  {
+    "num": 375,
+    "page": 25,
+    "word": "Convey",
+    "definition": "to communicate or make known.",
+    "uzbek_translation": "yetkazmoq, ifodalamoq, bildirmoq",
+    "russian_translation": "передавать, выражать, сообщать"
+  },
+  {
+    "num": 376,
+    "page": 25,
+    "word": "Amplify",
+    "definition": "to increase in strength or volume.",
+    "uzbek_translation": "kuchaytirmoq, kengaytirmoq",
+    "russian_translation": "усиливать, увеличивать, расширять"
+  },
+  {
+    "num": 377,
+    "page": 25,
+    "word": "Denounce",
+    "definition": "to publicly condemn or criticize.",
+    "uzbek_translation": "oshkora qoralamoq, fosh qilmoq",
+    "russian_translation": "осуждать, обличать, денонсировать"
+  },
+  {
+    "num": 378,
+    "page": 25,
+    "word": "Misconstrue",
+    "definition": "to interpret wrongly.",
+    "uzbek_translation": "noto'g'ri talqin qilmoq, xato tushunmoq",
+    "russian_translation": "неправильно истолковывать, неверно понимать"
+  },
+  {
+    "num": 379,
+    "page": 25,
+    "word": "Nullify",
+    "definition": "to make legally invalid or cancel out.",
+    "uzbek_translation": "bekor qilmoq, kuchini yo'qotmoq",
+    "russian_translation": "аннулировать, сводить на нет, отменять"
+  },
+  {
+    "num": 380,
+    "page": 25,
+    "word": "Denigrate",
+    "definition": "to criticize unfairly or belittle.",
+    "uzbek_translation": "kamsitmoq, qoralab obro'sini to'kmoq",
+    "russian_translation": "очернять, порочить, принижать"
+  },
+  {
+    "num": 381,
+    "page": 25,
+    "word": "Arcane",
+    "definition": "known or understood by few; mysterious.",
+    "uzbek_translation": "sirli, faqat ozchilikka ma'lum, yashirin",
+    "russian_translation": "тайный, сокровенный, загадочный"
+  },
+  {
+    "num": 382,
+    "page": 25,
+    "word": "Defunct",
+    "definition": "no longer existing or functioning.",
+    "uzbek_translation": "faoliyatini to'xtatgan, yo'q bo'lib ketgan",
+    "russian_translation": "недействующий, прекративший существование"
+  },
+  {
+    "num": 383,
+    "page": 25,
+    "word": "Ubiquitous",
+    "definition": "present everywhere at the same time.",
+    "uzbek_translation": "hamma joyda mavjud, har yerda uchraydigan",
+    "russian_translation": "вездесущий, повсеместный"
+  },
+  {
+    "num": 384,
+    "page": 25,
+    "word": "Disparage",
+    "definition": "to speak slightingly of; to belittle.",
+    "uzbek_translation": "yerga urmoq, kamsitmoq, pastga urmoq",
+    "russian_translation": "принижать, умалять, пренебрежительн о отзываться"
+  },
+  {
+    "num": 385,
+    "page": 25,
+    "word": "Compound",
+    "definition": "to make something worse by adding to it; also a mixture of elements.",
+    "uzbek_translation": "og'irlashtirmoq, chigallashtirmoq; birikma",
+    "russian_translation": "усугублять, осложнять; соединение, смесь"
+  },
+  {
+    "num": 386,
+    "page": 25,
+    "word": "Outstrip",
+    "definition": "to surpass or exceed.",
+    "uzbek_translation": "o'zib ketmoq, ortda qoldirmoq",
+    "russian_translation": "опережать, превосходить"
+  },
+  {
+    "num": 387,
+    "page": 25,
+    "word": "Stymie",
+    "definition": "to hinder or obstruct progress.",
+    "uzbek_translation": "to'sqinlik qilmoq, boshi berk ko'chaga kiritmoq",
+    "russian_translation": "препятствовать, ставить в тупик, мешать"
+  },
+  {
+    "num": 388,
+    "page": 26,
+    "word": "Contingent on",
+    "definition": "dependent on certain conditions or events.",
+    "uzbek_translation": "muayyan shartga bog'liq bo'lgan",
+    "russian_translation": "зависящий от, обусловленныйчем -либо"
+  },
+  {
+    "num": 389,
+    "page": 26,
+    "word": "Obligated to",
+    "definition": "required or compelled to do something.",
+    "uzbek_translation": "majbur bo'lgan, burchli, minnatdor",
+    "russian_translation": "обязанный, вынужденный сделатьчто -то"
+  },
+  {
+    "num": 390,
+    "page": 26,
+    "word": "Inhibited by",
+    "definition": "held back or restrained by something.",
+    "uzbek_translation": "to'xtatib qolingan, cheklangan, tortingan",
+    "russian_translation": "сдерживаемый, подавляемыйчем -либо"
+  },
+  {
+    "num": 391,
+    "page": 26,
+    "word": "Reserve for",
+    "definition": "to set aside for a particular purpose or person.",
+    "uzbek_translation": "olib qo'ymoq, band qilmoq, saqlab qo'ymoq",
+    "russian_translation": "резервировать, приберегатьдля"
+  },
+  {
+    "num": 392,
+    "page": 26,
+    "word": "Intangible",
+    "definition": "unable to be touched or physically measured; abstract.",
+    "uzbek_translation": "nomoddiy, qo'l bilan ushlab bo'lmaydigan, mavhum",
+    "russian_translation": "неосязаемый, нематериальный, неуловимый"
+  },
+  {
+    "num": 393,
+    "page": 26,
+    "word": "Repeatable",
+    "definition": "able to be done again.",
+    "uzbek_translation": "takrorlanadigan, qayta bajarib bo'ladigan",
+    "russian_translation": "повторяемый, воспроизводимый"
+  },
+  {
+    "num": 394,
+    "page": 26,
+    "word": "Explicable",
+    "definition": "able to be explained.",
+    "uzbek_translation": "tushuntirib bo'ladigan, izohlanadigan",
+    "russian_translation": "объяснимый, поддающийся объяснению"
+  },
+  {
+    "num": 395,
+    "page": 26,
+    "word": "Indulgently",
+    "definition": "showing tolerance or leniency.",
+    "uzbek_translation": "ko'ngilchanlik bilan, erkalatib, kechirimlilik bilan",
+    "russian_translation": "снисходительно, потворствуя, мягко"
+  },
+  {
+    "num": 396,
+    "page": 26,
+    "word": "Reverentially",
+    "definition": "with deep respect or awe.",
+    "uzbek_translation": "chuqur ehtirom bilan, ta'zim qilib",
+    "russian_translation": "благоговейно, с глубоким почтением"
+  },
+  {
+    "num": 397,
+    "page": 26,
+    "word": "Deference to",
+    "definition": "respectful submission or yielding to the judgment of another.",
+    "uzbek_translation": "hurmat yuzasidan yon berish, ehtirom",
+    "russian_translation": "почтение, уважение, уступчивость"
+  },
+  {
+    "num": 398,
+    "page": 26,
+    "word": "Collaboration with",
+    "definition": "working together with others.",
+    "uzbek_translation": "hamkorlik, birgalikda ishlash",
+    "russian_translation": "сотрудничество, совместная работа с"
+  },
+  {
+    "num": 399,
+    "page": 26,
+    "word": "Competition with",
+    "definition": "rivalry with others for the same goal or prize.",
+    "uzbek_translation": "raqobat, musobaqa, bellashuv",
+    "russian_translation": "конкуренция, соперничество с"
+  },
+  {
+    "num": 400,
+    "page": 26,
+    "word": "Brood on",
+    "definition": "to think deeply or worry persistently about something.",
+    "uzbek_translation": "g'amgin o'yga cho'mmoq, tinmay qayg'urmoq",
+    "russian_translation": "мрачно размышлять, тягостно думать о"
+  },
+  {
+    "num": 401,
+    "page": 26,
+    "word": "Insurmountable",
+    "definition": "impossible to overcome.",
+    "uzbek_translation": "yengib bo'lmas, oshib o'tib bo'lmaydigan",
+    "russian_translation": "непреодолимый, неодолимый"
+  },
+  {
+    "num": 402,
+    "page": 27,
+    "word": "Overreach",
+    "definition": "to go beyond one's limits or authority.",
+    "uzbek_translation": "haddidan oshmoq, vakolat doirasidan chiqmoq",
+    "russian_translation": "заходить слишком далеко, переоценитьсилы"
+  },
+  {
+    "num": 403,
+    "page": 27,
+    "word": "Eclipse",
+    "definition": "to overshadow or surpass.",
+    "uzbek_translation": "soyasida qoldirmoq, o'zib ketmoq; tutilish",
+    "russian_translation": "затмевать, превосходить; затмение"
+  },
+  {
+    "num": 404,
+    "page": 27,
+    "word": "Augment",
+    "definition": "to make larger or increase.",
+    "uzbek_translation": "ko'paytirmoq, kengaytirmoq, oshirmoq",
+    "russian_translation": "увеличивать, пополнять, усиливать"
+  },
+  {
+    "num": 405,
+    "page": 27,
+    "word": "Spurious",
+    "definition": "false or not genuine.",
+    "uzbek_translation": "soxta, qalbaki, yolg'on",
+    "russian_translation": "ложный, поддельный, фальшивый"
+  },
+  {
+    "num": 406,
+    "page": 27,
+    "word": "Scrupulous",
+    "definition": "very careful and precise; morally honest.",
+    "uzbek_translation": "vijdonli, halol; o'ta sinchkov va puxta",
+    "russian_translation": "щепетильный, добросовестный, скрупулёзный"
+  },
+  {
+    "num": 407,
+    "page": 27,
+    "word": "Palpable",
+    "definition": "able to be touched or felt; obvious.",
+    "uzbek_translation": "yaqqol seziladigan, aniq-ravshan",
+    "russian_translation": "ощутимый, осязаемый, явный"
+  },
+  {
+    "num": 408,
+    "page": 27,
+    "word": "Compulsory",
+    "definition": "required or mandatory.",
+    "uzbek_translation": "majburiy, shart bo'lgan",
+    "russian_translation": "обязательный, принудительный"
+  },
+  {
+    "num": 409,
+    "page": 27,
+    "word": "Tranquil",
+    "definition": "calm and peaceful.",
+    "uzbek_translation": "osuda, tinch, osoyishta",
+    "russian_translation": "спокойный, безмятежный, тихий"
+  },
+  {
+    "num": 410,
+    "page": 27,
+    "word": "Reprieve",
+    "definition": "a temporary relief from punishment or difficulty.",
+    "uzbek_translation": "vaqtinchalik yengillik, jazoni kechiktirish",
+    "russian_translation": "отсрочка ( наказания ), временная передышка"
+  },
+  {
+    "num": 411,
+    "page": 27,
+    "word": "Imply",
+    "definition": "to suggest without stating directly.",
+    "uzbek_translation": "sha'ma qilmoq, nazarda tutmoq, anglatmoq",
+    "russian_translation": "подразумевать, намекать, значить"
+  },
+  {
+    "num": 412,
+    "page": 27,
+    "word": "Inconclusive",
+    "definition": "not leading to a firm conclusion.",
+    "uzbek_translation": "yakuniy xulosaga olib kelmaydigan, noaniq",
+    "russian_translation": "неубедительный, неокончательный"
+  },
+  {
+    "num": 413,
+    "page": 27,
+    "word": "Coalesce",
+    "definition": "to come together to form one whole.",
+    "uzbek_translation": "birlashmoq, qo'shilib yaxlit bo'lmoq",
+    "russian_translation": "объединяться, сливаться, срастаться"
+  },
+  {
+    "num": 414,
+    "page": 27,
+    "word": "Enact",
+    "definition": "to make into law or put into action.",
+    "uzbek_translation": "qonun sifatida qabul qilmoq, amalga kiritmoq",
+    "russian_translation": "принимать закон, вводить в действие"
+  },
+  {
+    "num": 415,
+    "page": 27,
+    "word": "Haphazard",
+    "definition": "lacking order or planning; random.",
+    "uzbek_translation": "tartibsiz, tasodifiy, rejasiz",
+    "russian_translation": "бессистемный, случайный, беспорядочный"
+  },
+  {
+    "num": 416,
+    "page": 28,
+    "word": "Contentious",
+    "definition": "causing or likely to cause disagreement.",
+    "uzbek_translation": "bahsli, tortishuvli, janjalkash",
+    "russian_translation": "спорный, вызывающий разногласия, вздорный"
+  },
+  {
+    "num": 417,
+    "page": 28,
+    "word": "Arduous",
+    "definition": "requiring great effort; difficult.",
+    "uzbek_translation": "mashaqqatli, og'ir, juda qiyin",
+    "russian_translation": "трудный, тяжёлый, напряжённый"
+  },
+  {
+    "num": 418,
+    "page": 28,
+    "word": "Substitute",
+    "definition": "to replace one thing with another.",
+    "uzbek_translation": "o'rnini bosmoq, almashtirmoq; o'rinbosar",
+    "russian_translation": "заменять, замещать; заменитель"
+  },
+  {
+    "num": 419,
+    "page": 28,
+    "word": "Summation",
+    "definition": "a summary or conclusion.",
+    "uzbek_translation": "yakun, umumlashtirish, xulosa",
+    "russian_translation": "подведение итогов, суммирование, резюме"
+  },
+  {
+    "num": 420,
+    "page": 28,
+    "word": "Conjecture",
+    "definition": "an opinion or conclusion formed without complete evidence.",
+    "uzbek_translation": "taxmin, faraz, gumon",
+    "russian_translation": "предположение, догадка, домысел"
+  },
+  {
+    "num": 421,
+    "page": 28,
+    "word": "Exemplification",
+    "definition": "the act of illustrating by example.",
+    "uzbek_translation": "misol bilan ko'rsatish, namuna bo'lish",
+    "russian_translation": "иллюстрация примером, типичный пример"
+  },
+  {
+    "num": 422,
+    "page": 28,
+    "word": "Ambivalent",
+    "definition": "having mixed or contradictory feelings.",
+    "uzbek_translation": "ikkilangan, qarama-qarshi tuyg'ularga ega",
+    "russian_translation": "амбивалентный, двойственный, противоречивый"
+  },
+  {
+    "num": 423,
+    "page": 28,
+    "word": "Counterfactual",
+    "definition": "relating to what did not happen; contrary to facts.",
+    "uzbek_translation": "bo'lmagan voqeaga oid, faktga zid faraziy",
+    "russian_translation": "контрфактический, противоречащий фактам"
+  },
+  {
+    "num": 424,
+    "page": 28,
+    "word": "Analogical",
+    "definition": "based on analogy or comparison.",
+    "uzbek_translation": "o'xshatishga (analogiyaga) asoslangan, qiyosiy",
+    "russian_translation": "аналогический, основанный на аналогии"
+  },
+  {
+    "num": 425,
+    "page": 28,
+    "word": "Associative",
+    "definition": "connected in the mind by relation or experience.",
+    "uzbek_translation": "bog'lovchi, uyg'unlashgan, assotsiativ",
+    "russian_translation": "ассоциативный, связующий"
+  },
+  {
+    "num": 426,
+    "page": 28,
+    "word": "Efficacy",
+    "definition": "effectiveness in producing a desired result.",
+    "uzbek_translation": "samaradorlik, ta'sirchanlik, foydalilik",
+    "russian_translation": "эффективность, действенность, результативность"
+  },
+  {
+    "num": 427,
+    "page": 28,
+    "word": "Rubble",
+    "definition": "broken fragments of stone, brick, or concrete.",
+    "uzbek_translation": "vayrona bo'laklari, tosh-g'isht uyumi",
+    "russian_translation": "обломки, щебень, строительный мусор"
+  },
+  {
+    "num": 428,
+    "page": 28,
+    "word": "Precedent in",
+    "definition": "an earlier event or decision that serves as a guide.",
+    "uzbek_translation": "namuna bo'luvchi avvalgi holat (pretsedent)",
+    "russian_translation": "прецедент, предыдущий случай"
+  },
+  {
+    "num": 429,
+    "page": 28,
+    "word": "Sporadic",
+    "definition": "occurring irregularly or occasionally.",
+    "uzbek_translation": "onda-sonda uchraydigan, tartibsiz, uzuq-yuluq",
+    "russian_translation": "спорадический, единичный, нерегулярный"
+  },
+  {
+    "num": 430,
+    "page": 29,
+    "word": "Validate",
+    "definition": "to confirm or support the truth or value of something.",
+    "uzbek_translation": "tasdiqlamoq, haqiqiyligini isbotlamoq",
+    "russian_translation": "подтверждать, признавать действительным"
+  },
+  {
+    "num": 431,
+    "page": 29,
+    "word": "Presuppose",
+    "definition": "to assume beforehand.",
+    "uzbek_translation": "oldindan faraz qilmoq, taqozo etmoq",
+    "russian_translation": "предполагать заранее, иметь предпосылкой"
+  },
+  {
+    "num": 432,
+    "page": 29,
+    "word": "Desultory",
+    "definition": "lacking a plan or purpose; random.",
+    "uzbek_translation": "maqsadsiz, tartibsiz, yuzaki",
+    "russian_translation": "бессистемный, беспорядочный, отрывочный"
+  },
+  {
+    "num": 433,
+    "page": 29,
+    "word": "Notional",
+    "definition": "existing as an idea or concept, not reality.",
+    "uzbek_translation": "faraziy, nazariy, xayoliy",
+    "russian_translation": "умозрительный, гипотетический, условный"
+  },
+  {
+    "num": 434,
+    "page": 29,
+    "word": "Veritable",
+    "definition": "used to emphasize truth or accuracy.",
+    "uzbek_translation": "haqiqiy, chinakam, asl",
+    "russian_translation": "настоящий, подлинный, истинный"
+  },
+  {
+    "num": 435,
+    "page": 29,
+    "word": "Recalcitrant",
+    "definition": "stubbornly resisting authority or control.",
+    "uzbek_translation": "qaysar, bo'ysunmas, itoatsiz",
+    "russian_translation": "непокорный, строптивый, упрямый"
+  },
+  {
+    "num": 436,
+    "page": 29,
+    "word": "Earnest",
+    "definition": "serious and sincere.",
+    "uzbek_translation": "jiddiy, samimiy, astoydil",
+    "russian_translation": "серьёзный, искренний, ревностный"
+  },
+  {
+    "num": 437,
+    "page": 29,
+    "word": "Sanguine",
+    "definition": "optimistic or positive, especially in a difficult situation.",
+    "uzbek_translation": "optimistik, kelajakka umid bilan qaraydigan",
+    "russian_translation": "оптимистичный, жизнерадостный, уверенный"
+  },
+  {
+    "num": 438,
+    "page": 29,
+    "word": "Misanthropic",
+    "definition": "having a dislike or distrust of humankind.",
+    "uzbek_translation": "odamovi, insoniyatni yoqtirmaydigan",
+    "russian_translation": "мизантропический, человеконенавист нический"
+  },
+  {
+    "num": 439,
+    "page": 29,
+    "word": "Disengage",
+    "definition": "to detach or separate.",
+    "uzbek_translation": "ajratmoq, uzmoq, chetlashmoq",
+    "russian_translation": "отсоединять, освобождать, выходить из"
+  },
+  {
+    "num": 440,
+    "page": 29,
+    "word": "Exorbitant",
+    "definition": "unreasonably high (price or demand).",
+    "uzbek_translation": "haddan tashqari yuqori (narx), insofsizlarcha",
+    "russian_translation": "непомерный, чрезмерный, баснословный"
+  },
+  {
+    "num": 441,
+    "page": 29,
+    "word": "Demarcate from",
+    "definition": "to set the boundaries or limits of something.",
+    "uzbek_translation": "chegarasini belgilamoq, ajratib qo'ymoq",
+    "russian_translation": "разграничивать, проводить границу между"
+  },
+  {
+    "num": 442,
+    "page": 29,
+    "word": "Reconstitute as",
+    "definition": "to rebuild or restore something into a particular form.",
+    "uzbek_translation": "qayta tiklamoq, yangidan shakllantirmoq",
+    "russian_translation": "восстанавливать, реорганизовывать в"
+  },
+  {
+    "num": 443,
+    "page": 29,
+    "word": "Conflate with",
+    "definition": "to combine two or more things into one.",
+    "uzbek_translation": "birlashtirib yubormoq, qorishtirmoq",
+    "russian_translation": "объединять, смешивать, сливать воедино"
+  },
+  {
+    "num": 444,
+    "page": 30,
+    "word": "Discretion",
+    "definition": "the quality of behaving or speaking in a careful, prudent way.",
+    "uzbek_translation": "ehtiyotkorlik, mulohazakorlik; ixtiyor",
+    "russian_translation": "осмотрительность, благоразумие; усмотрение"
+  },
+  {
+    "num": 445,
+    "page": 30,
+    "word": "Ambiguity",
+    "definition": "the quality of being open to more than one interpretation.",
+    "uzbek_translation": "ikki ma'nolilik, noaniqlik, mavhumlik",
+    "russian_translation": "двусмысленность, неоднозначность, неясность"
+  },
+  {
+    "num": 446,
+    "page": 30,
+    "word": "Concealment",
+    "definition": "the act of hiding something.",
+    "uzbek_translation": "yashirish, berkitish, sir tutish",
+    "russian_translation": "сокрытие, утаивание, маскировка"
+  },
+  {
+    "num": 447,
+    "page": 30,
+    "word": "Subside",
+    "definition": "to become less intense or severe.",
+    "uzbek_translation": "pasaymoq, tinchimoq, bosilmoq",
+    "russian_translation": "утихать, спадать, ослабевать"
+  },
+  {
+    "num": 448,
+    "page": 30,
+    "word": "Rejuvenate",
+    "definition": "to make something look or feel younger or fresher.",
+    "uzbek_translation": "yoshartirmoq, yangilamoq, kuch bag'ishlamoq",
+    "russian_translation": "омолаживать, обновлять, оживлять"
+  },
+  {
+    "num": 449,
+    "page": 30,
+    "word": "Converge",
+    "definition": "to come together from different directions.",
+    "uzbek_translation": "bir nuqtada tutashmoq, yaqinlashmoq",
+    "russian_translation": "сходиться в одной точке, сближаться"
+  },
+  {
+    "num": 450,
+    "page": 30,
+    "word": "Resolve",
+    "definition": "to find a solution or make a firm decision.",
+    "uzbek_translation": "hal qilmoq, yechim topmoq; qat'iy qaror",
+    "russian_translation": "решать, разрешать; решимость, твёрдость"
+  },
+  {
+    "num": 451,
+    "page": 30,
+    "word": "Unattainable",
+    "definition": "impossible to achieve or reach.",
+    "uzbek_translation": "erishib bo'lmaydigan, yetib bo'lmas",
+    "russian_translation": "недостижимый, недосягаемый"
+  },
+  {
+    "num": 452,
+    "page": 30,
+    "word": "Equitable",
+    "definition": "fair and impartial.",
+    "uzbek_translation": "adolatli, xolis, teng huquqli",
+    "russian_translation": "справедливый, равноправный, беспристрастный"
+  },
+  {
+    "num": 453,
+    "page": 30,
+    "word": "Contemplate",
+    "definition": "to think about deeply or carefully.",
+    "uzbek_translation": "chuqur o'ylamoq, mulohaza qilmoq, niyat qilmoq",
+    "russian_translation": "созерцать, обдумывать, размышлять"
+  },
+  {
+    "num": 454,
+    "page": 30,
+    "word": "Solidify",
+    "definition": "to make firm or stronger.",
+    "uzbek_translation": "mustahkamlamoq, qotirmoq, kuchaytirmoq",
+    "russian_translation": "укреплять, твердеть, консолидировать"
+  },
+  {
+    "num": 455,
+    "page": 30,
+    "word": "Extricate",
+    "definition": "to free or remove from a difficult situation.",
+    "uzbek_translation": "qutqarmoq, qiyin vaziyatdan chiqarib olmoq",
+    "russian_translation": "выпутывать, высвобождать, выручать"
+  },
+  {
+    "num": 456,
+    "page": 30,
+    "word": "Hindsight",
+    "definition": "understanding of a situation after it has happened.",
+    "uzbek_translation": "voqea o'tgandan keyin tushunib yetish",
+    "russian_translation": "взгляд в прошлое, понимание задним числом"
+  },
+  {
+    "num": 457,
+    "page": 30,
+    "word": "Acclaim",
+    "definition": "enthusiastic and public praise.",
+    "uzbek_translation": "olqish, yuksak e'tirof, maqtov",
+    "russian_translation": "признание, похвала, одобрение, овация"
+  },
+  {
+    "num": 458,
+    "page": 31,
+    "word": "Default",
+    "definition": "failure to fulfill an obligation; standard or automatic option.",
+    "uzbek_translation": "majburiyatni bajarmaslik; standart holat",
+    "russian_translation": "невыполнение обязательств; по умолчанию"
+  },
+  {
+    "num": 459,
+    "page": 31,
+    "word": "Harbinger",
+    "definition": "a sign or warning of something to come.",
+    "uzbek_translation": "darakchi, xabarchi, belgi",
+    "russian_translation": "предвестник, вестник"
+  },
+  {
+    "num": 460,
+    "page": 31,
+    "word": "Exemplar",
+    "definition": "a perfect example or model.",
+    "uzbek_translation": "namuna, ibrat, ideal misol",
+    "russian_translation": "образец, примердля подражания, эталон"
+  },
+  {
+    "num": 461,
+    "page": 31,
+    "word": "Sanction",
+    "definition": "official permission or approval; or a penalty for disobedience.",
+    "uzbek_translation": "rasmiy ruxsat (tasdiq); jazo chorasi (sanksiya)",
+    "russian_translation": "санкция, одобрение; карательнаямера"
+  },
+  {
+    "num": 462,
+    "page": 31,
+    "word": "Incongruity",
+    "definition": "something that does not fit or is out of place.",
+    "uzbek_translation": "nomuvofiqlik, uyg'unmaslik, g'alatilik",
+    "russian_translation": "несоответствие, нелепость, несовместимость"
+  },
+  {
+    "num": 463,
+    "page": 31,
+    "word": "Circumspection",
+    "definition": "cautious observation or consideration before acting.",
+    "uzbek_translation": "ehtiyotkorlik, har tomonni o'ylab ish tutish",
+    "russian_translation": "осмотрительность, осторожность"
+  },
+  {
+    "num": 464,
+    "page": 31,
+    "word": "Attrition",
+    "definition": "gradual reduction or weakening.",
+    "uzbek_translation": "asta-sekin kamayish, yemirilish, holdan toyish",
+    "russian_translation": "истощение, постепенное сокращение, износ"
+  },
+  {
+    "num": 465,
+    "page": 31,
+    "word": "Prank",
+    "definition": "a practical joke or mischievous act.",
+    "uzbek_translation": "sho'xlik, hazil, qaltis o'yin",
+    "russian_translation": "шалость, выходка, розыгрыш, проказа"
+  },
+  {
+    "num": 466,
+    "page": 31,
+    "word": "Amass",
+    "definition": "to gather or collect a large amount.",
+    "uzbek_translation": "to'plamoq, yig'moq (katta miqdorda)",
+    "russian_translation": "накапливать, собирать, сколачивать"
+  },
+  {
+    "num": 467,
+    "page": 31,
+    "word": "Intercede",
+    "definition": "to intervene on behalf of someone.",
+    "uzbek_translation": "vositachilik qilmoq, yonini olib o'rtaga tushmoq",
+    "russian_translation": "ходатайствовать, заступаться, посредничать"
+  },
+  {
+    "num": 468,
+    "page": 31,
+    "word": "Appeal",
+    "definition": "a serious or urgent request; also a legal process to seek review.",
+    "uzbek_translation": "murojaat, iltijo; apellyatsiya; joziba",
+    "russian_translation": "призыв, обращение; апелляция; привлекательность"
+  },
+  {
+    "num": 469,
+    "page": 31,
+    "word": "Concur with",
+    "definition": "to agree with.",
+    "uzbek_translation": "fikriga qo'shilmoq, hamfikr bo'lmoq",
+    "russian_translation": "соглашаться с, совпадатьво мнении"
+  },
+  {
+    "num": 470,
+    "page": 31,
+    "word": "Evince",
+    "definition": "to show clearly or demonstrate.",
+    "uzbek_translation": "yaqqol ko'rsatmoq, namoyon etmoq",
+    "russian_translation": "проявлять, выказывать, свидетельствовать"
+  },
+  {
+    "num": 471,
+    "page": 31,
+    "word": "Accumulate",
+    "definition": "to gather or build up gradually.",
+    "uzbek_translation": "to'planmoq, yig'moq, jamg'armoq",
+    "russian_translation": "накапливать, собирать, аккумулировать"
+  },
+  {
+    "num": 472,
+    "page": 32,
+    "word": "Isolate",
+    "definition": "to separate from others.",
+    "uzbek_translation": "ajratib qo'ymoq, yakkalab qo'ymoq",
+    "russian_translation": "изолировать, отделять, обособлять"
+  },
+  {
+    "num": 473,
+    "page": 32,
+    "word": "Belie",
+    "definition": "to give a false impression or contradict.",
+    "uzbek_translation": "soxta taassurot uyg'otmoq, inkor etmoq",
+    "russian_translation": "противоречить, искажать, давать ложное представление"
+  },
+  {
+    "num": 474,
+    "page": 32,
+    "word": "Acquire",
+    "definition": "to obtain or gain possession of.",
+    "uzbek_translation": "qo'lga kiritmoq, egallamoq, orttirmoq",
+    "russian_translation": "приобретать, получать, овладевать"
+  },
+  {
+    "num": 475,
+    "page": 32,
+    "word": "Subtlety",
+    "definition": "the quality of being delicate or precise; a fine distinction.",
+    "uzbek_translation": "noziklik, nozik farq, ziyraklik",
+    "russian_translation": "тонкость, искусность, нюанс, хитрость"
+  },
+  {
+    "num": 476,
+    "page": 32,
+    "word": "Sophistication",
+    "definition": "complexity or refinement.",
+    "uzbek_translation": "murakkablik, mukammallik, nafislik",
+    "russian_translation": "утончённость, сложность, изощрённость"
+  },
+  {
+    "num": 477,
+    "page": 32,
+    "word": "Entice",
+    "definition": "to attract or tempt.",
+    "uzbek_translation": "o'ziga jalb qilmoq, qiziqtirib og'dirmoq",
+    "russian_translation": "соблазнять, заманивать, прельщать"
+  },
+  {
+    "num": 478,
+    "page": 32,
+    "word": "Envision",
+    "definition": "to imagine or picture in the mind.",
+    "uzbek_translation": "tasavvur qilmoq, kelajakni ko'ra bilmoq",
+    "russian_translation": "представлятьсебе, воображать, предвидеть"
+  },
+  {
+    "num": 479,
+    "page": 32,
+    "word": "Perceptible",
+    "definition": "able to be seen or noticed.",
+    "uzbek_translation": "sezilarli, payqasa bo'ladigan",
+    "russian_translation": "заметный, ощутимый, различимый"
+  },
+  {
+    "num": 480,
+    "page": 32,
+    "word": "Dwindling",
+    "definition": "gradually decreasing.",
+    "uzbek_translation": "asta-sekin kamayib (qisqarib) borayotgan",
+    "russian_translation": "сокращающийся, истощающийся, убывающий"
+  },
+  {
+    "num": 481,
+    "page": 32,
+    "word": "Permissible",
+    "definition": "allowed or permitted.",
+    "uzbek_translation": "ruxsat etilgan, joiz, mumkin bo'lgan",
+    "russian_translation": "допустимый, позволительный, разрешённый"
+  },
+  {
+    "num": 482,
+    "page": 32,
+    "word": "Infeasible",
+    "definition": "not possible to do easily or conveniently.",
+    "uzbek_translation": "amalga oshirib bo'lmaydigan, noqulay",
+    "russian_translation": "неосуществимый, невыполнимый, нецелесообразный"
+  },
+  {
+    "num": 483,
+    "page": 32,
+    "word": "Unfailingly",
+    "definition": "consistently and reliably.",
+    "uzbek_translation": "uzluksiz, doimo, xatosiz va ishonchli",
+    "russian_translation": "неизменно, безотказно, всегда"
+  },
+  {
+    "num": 484,
+    "page": 32,
+    "word": "Self-servingly",
+    "definition": "acting in one's own interest.",
+    "uzbek_translation": "faqat o'z manfaatini ko'zlab, xudbinlarcha",
+    "russian_translation": "корыстно, в собственных интересах"
+  },
+  {
+    "num": 485,
+    "page": 32,
+    "word": "Grudgingly",
+    "definition": "reluctantly or unwillingly.",
+    "uzbek_translation": "istar-istamas, og'rinib, zo'rg'a",
+    "russian_translation": "неохотно, с неохотой, сквозьзубы"
+  },
+  {
+    "num": 486,
+    "page": 33,
+    "word": "Disfavor",
+    "definition": "disapproval or dislike.",
+    "uzbek_translation": "yoqtirmaslik, norozilik, iltifotsizlik",
+    "russian_translation": "немилость, неодобрение, неприязнь"
+  },
+  {
+    "num": 487,
+    "page": 33,
+    "word": "Understate",
+    "definition": "to present something as less important than it is.",
+    "uzbek_translation": "ahamiyatini kamaytirib ko'rsatmoq",
+    "russian_translation": "преуменьшать, занижать"
+  },
+  {
+    "num": 488,
+    "page": 33,
+    "word": "Influence",
+    "definition": "the capacity to have an effect on someone or something.",
+    "uzbek_translation": "ta'sir, nufuz; ta'sir ko'rsatmoq",
+    "russian_translation": "влияние, воздействие; влиять"
+  },
+  {
+    "num": 489,
+    "page": 33,
+    "word": "Forestall",
+    "definition": "to prevent or delay something by taking action ahead of time.",
+    "uzbek_translation": "oldindan chora ko'rib to'xtatib qolmoq",
+    "russian_translation": "упреждать, предотвращать, предвосхищать"
+  },
+  {
+    "num": 490,
+    "page": 33,
+    "word": "Fraudulent",
+    "definition": "dishonest or deceitful.",
+    "uzbek_translation": "firibgarlikka asoslangan, qalbaki, soxta",
+    "russian_translation": "мошеннический, обманный, поддельный"
+  },
+  {
+    "num": 491,
+    "page": 33,
+    "word": "Authentic",
+    "definition": "genuine or real.",
+    "uzbek_translation": "haqiqiy, asl, ishonchli",
+    "russian_translation": "подлинный, аутентичный, достоверный"
+  },
+  {
+    "num": 492,
+    "page": 33,
+    "word": "Presumptuous",
+    "definition": "overstepping proper bounds; arrogant.",
+    "uzbek_translation": "surbet, haddidan oshgan, takabbur",
+    "russian_translation": "самонадеянный, нахальный, бесцеремонный"
+  },
+  {
+    "num": 493,
+    "page": 33,
+    "word": "Presumable",
+    "definition": "capable of being assumed or supposed.",
+    "uzbek_translation": "taxmin qilish mumkin bo'lgan, ehtimoliy",
+    "russian_translation": "предполагаемый, вероятный, возможный"
+  },
+  {
+    "num": 494,
+    "page": 33,
+    "word": "Bestow on",
+    "definition": "to give as a gift or honor.",
+    "uzbek_translation": "in'om etmoq, baxshida qilmoq, taqdim etmoq",
+    "russian_translation": "даровать, жаловать, награждать"
+  },
+  {
+    "num": 495,
+    "page": 33,
+    "word": "Wrought by",
+    "definition": "created or caused by.",
+    "uzbek_translation": "tomonidan yaratilgan, keltirib chiqarilgan",
+    "russian_translation": "вызванный, созданный, сотворённыйкем -то"
+  },
+  {
+    "num": 496,
+    "page": 33,
+    "word": "Allocate to",
+    "definition": "to distribute or assign resources or duties.",
+    "uzbek_translation": "taqsimlamoq, ajratmoq (mablag' yoki vazifa)",
+    "russian_translation": "распределять, выделять, ассигновать"
+  },
+  {
+    "num": 497,
+    "page": 33,
+    "word": "Immense",
+    "definition": "extremely large or great.",
+    "uzbek_translation": "ulkan, bepoyon, juda katta",
+    "russian_translation": "огромный, громадный, необъятный"
+  },
+  {
+    "num": 498,
+    "page": 33,
+    "word": "Embarrass",
+    "definition": "to cause someone to feel awkward or ashamed.",
+    "uzbek_translation": "uyaltirmoq, xijolatga qo'ymoq",
+    "russian_translation": "смущать, приводить в замешательство, стеснять"
+  },
+  {
+    "num": 499,
+    "page": 33,
+    "word": "Epitomize",
+    "definition": "to be a perfect example of something.",
+    "uzbek_translation": "yaqqol timsoli (namunasi) bo'lmoq",
+    "russian_translation": "олицетворять, воплощать в себе"
+  },
+  {
+    "num": 500,
+    "page": 34,
+    "word": "Exaggerate",
+    "definition": "to represent something as greater than it is.",
+    "uzbek_translation": "bo'rttirmoq, mubolag'a qilmoq, oshirib yubormoq",
+    "russian_translation": "преувеличивать, утрировать"
+  },
+  {
+    "num": 501,
+    "page": 34,
+    "word": "Opportune for",
+    "definition": "well-timed or favorable for something.",
+    "uzbek_translation": "ayni vaqtida bo'lgan, qulay, mos",
+    "russian_translation": "своевременный, благоприятный, удобныйдля"
+  },
+  {
+    "num": 502,
+    "page": 34,
+    "word": "Capitalize",
+    "definition": "to take advantage of an opportunity.",
+    "uzbek_translation": "imkoniyatdan unumli foydalanib qolmoq",
+    "russian_translation": "извлекать выгоду, воспользоваться"
+  },
+  {
+    "num": 503,
+    "page": 34,
+    "word": "Elicit",
+    "definition": "to draw out a response or reaction.",
+    "uzbek_translation": "uyg'otmoq, javob yoki munosabat olmoq",
+    "russian_translation": "вызывать ( реакцию ), вытягивать, извлекать"
+  },
+  {
+    "num": 504,
+    "page": 34,
+    "word": "Discredit",
+    "definition": "to harm the reputation of; to show as untrue.",
+    "uzbek_translation": "obro'sini to'kmoq; yolg'onligini fosh etmoq",
+    "russian_translation": "дискредитировать, подрывать доверие, опровергать"
+  },
+  {
+    "num": 505,
+    "page": 34,
+    "word": "Retrieve",
+    "definition": "to get something back.",
+    "uzbek_translation": "qaytarib olmoq, topib keltirmoq, tiklamoq",
+    "russian_translation": "возвращать, доставать обратно, извлекать"
+  },
+  {
+    "num": 506,
+    "page": 34,
+    "word": "Halting",
+    "definition": "hesitant or stopping frequently.",
+    "uzbek_translation": "tutilib-tutilib, to'xtab-to'xtab, ikkilanib",
+    "russian_translation": "запинающийся, прерывистый, неуверенный"
+  },
+  {
+    "num": 507,
+    "page": 34,
+    "word": "Hallmark",
+    "definition": "a distinguishing characteristic or feature.",
+    "uzbek_translation": "o'ziga xos belgi, ajralib turuvchi xususiyat",
+    "russian_translation": "отличительный признак, визитная карточка"
+  },
+  {
+    "num": 508,
+    "page": 34,
+    "word": "Integrate with",
+    "definition": "to combine or bring together.",
+    "uzbek_translation": "uyg'unlashtirmoq, birlashtirmoq, qo'shmoq",
+    "russian_translation": "интегрировать, объединять с, включать в"
+  },
+  {
+    "num": 509,
+    "page": 34,
+    "word": "Commend",
+    "definition": "to praise formally.",
+    "uzbek_translation": "rasman maqtamoq, olqishlamoq, tavsiya etmoq",
+    "russian_translation": "хвалить, одобрять, рекомендовать"
+  },
+  {
+    "num": 510,
+    "page": 34,
+    "word": "Preserve",
+    "definition": "to keep safe from harm or decay.",
+    "uzbek_translation": "saqlab qolmoq, asramoq, muhofaza qilmoq",
+    "russian_translation": "сохранять, оберегать, консервировать"
+  },
+  {
+    "num": 511,
+    "page": 34,
+    "word": "Rationalize",
+    "definition": "to justify or explain logically.",
+    "uzbek_translation": "mantiqan oqlashga urinmoq, asoslamoq",
+    "russian_translation": "рационализировать, логически оправдывать"
+  },
+  {
+    "num": 512,
+    "page": 34,
+    "word": "Perfunctory",
+    "definition": "done without enthusiasm or thoroughness.",
+    "uzbek_translation": "yuzaki, xo'jako'rsinga qilingan, hafsalasiz",
+    "russian_translation": "поверхностный, формальный, небрежный"
+  },
+  {
+    "num": 513,
+    "page": 34,
+    "word": "Utopian",
+    "definition": "idealistic and impractical.",
+    "uzbek_translation": "xayoliy, amalga oshmaydigan ideal (utopik)",
+    "russian_translation": "утопический, несбыточный, идеалистический"
+  },
+  {
+    "num": 514,
+    "page": 35,
+    "word": "Punitive",
+    "definition": "intended as punishment.",
+    "uzbek_translation": "jazolashga qaratilgan, jazolovchi",
+    "russian_translation": "карательный, штрафной"
+  },
+  {
+    "num": 515,
+    "page": 35,
+    "word": "Viable",
+    "definition": "capable of working successfully.",
+    "uzbek_translation": "yashovchan, amalga oshirish mumkin bo'lgan",
+    "russian_translation": "жизнеспособный, осуществимый, реальный"
+  },
+  {
+    "num": 516,
+    "page": 35,
+    "word": "Defer",
+    "definition": "to postpone or delay.",
+    "uzbek_translation": "keyinga qoldirmoq, kechiktirmoq",
+    "russian_translation": "откладывать, отсрочивать"
+  },
+  {
+    "num": 517,
+    "page": 35,
+    "word": "Renounce",
+    "definition": "to give up or reject formally.",
+    "uzbek_translation": "rasman voz kechmoq, rad etmoq",
+    "russian_translation": "отрекаться, отказываться официально"
+  },
+  {
+    "num": 518,
+    "page": 35,
+    "word": "Displace",
+    "definition": "to take the place of something or someone.",
+    "uzbek_translation": "o'rnini egallamoq, siqib chiqarmoq, ko'chirmoq",
+    "russian_translation": "вытеснять, смещать, перемещать"
+  },
+  {
+    "num": 519,
+    "page": 35,
+    "word": "Original",
+    "definition": "novel, fresh, or inventive.",
+    "uzbek_translation": "o'ziga xos, yangi, dastlabki, asl",
+    "russian_translation": "оригинальный, свежий, подлинный, исходный"
+  },
+  {
+    "num": 520,
+    "page": 35,
+    "word": "Ongoing",
+    "definition": "continuing; not finished.",
+    "uzbek_translation": "davom etayotgan, joriy, tugallanmagan",
+    "russian_translation": "продолжающийся, текущий, непрерывный"
+  },
+  {
+    "num": 521,
+    "page": 35,
+    "word": "Interchangeable",
+    "definition": "able to be exchanged or replaced.",
+    "uzbek_translation": "bir-birining o'rnini bosa oladigan, almashinadigan",
+    "russian_translation": "взаимозаменяемый, равнозначный"
+  },
+  {
+    "num": 522,
+    "page": 35,
+    "word": "Emblematic",
+    "definition": "serving as a symbol.",
+    "uzbek_translation": "ramziy, timsol bo'lib xizmat qiladigan",
+    "russian_translation": "символический, показательный, эмблематический"
+  },
+  {
+    "num": 523,
+    "page": 35,
+    "word": "Subordinate",
+    "definition": "lower in rank or position.",
+    "uzbek_translation": "bo'ysunuvchi, quyi darajali, ikkinchi darajali",
+    "russian_translation": "подчинённый, нижестоящий, второстепенный"
+  },
+  {
+    "num": 524,
+    "page": 35,
+    "word": "Ambiguous",
+    "definition": "unclear or having multiple meanings.",
+    "uzbek_translation": "ikki ma'noli, noaniq, mavhum",
+    "russian_translation": "двусмысленный, неоднозначный, неясный"
+  },
+  {
+    "num": 525,
+    "page": 35,
+    "word": "Inhibit",
+    "definition": "to hold back or restrain.",
+    "uzbek_translation": "to'xtatib turmoq, tiymoq, sekinlashtirmoq",
+    "russian_translation": "подавлять, сдерживать, препятствовать"
+  },
+  {
+    "num": 526,
+    "page": 35,
+    "word": "Catalyze",
+    "definition": "to cause or accelerate a reaction or change.",
+    "uzbek_translation": "tezlashtirmoq, turtki bermoq",
+    "russian_translation": "катализировать, ускорять процесс"
+  },
+  {
+    "num": 527,
+    "page": 35,
+    "word": "Evade",
+    "definition": "to escape or avoid.",
+    "uzbek_translation": "qochmoq, bo'yin tovlamoq, chap bermoq",
+    "russian_translation": "уклоняться, избегать, ускользать"
+  },
+  {
+    "num": 528,
+    "page": 35,
+    "word": "Support",
+    "definition": "to back up or hold up.",
+    "uzbek_translation": "qo'llab-quvvatlamoq, tasdiqlamoq; tayanch",
+    "russian_translation": "поддерживать, подкреплять; поддержка"
+  },
+  {
+    "num": 529,
+    "page": 36,
+    "word": "Omit",
+    "definition": "to leave out or exclude.",
+    "uzbek_translation": "tushirib qoldirmoq, kiritmaslik",
+    "russian_translation": "опускать, пропускать, не включать"
+  },
+  {
+    "num": 530,
+    "page": 36,
+    "word": "Static",
+    "definition": "lacking movement or change.",
+    "uzbek_translation": "harakatsiz, o'zgarmas, turg'un",
+    "russian_translation": "статичный, неподвижный, неизменный"
+  },
+  {
+    "num": 531,
+    "page": 36,
+    "word": "Enumerate",
+    "definition": "to list one by one.",
+    "uzbek_translation": "birma-bir sanab o'tmoq",
+    "russian_translation": "перечислять, подсчитывать по пунктам"
+  },
+  {
+    "num": 532,
+    "page": 36,
+    "word": "Abridge",
+    "definition": "to shorten a text without losing the sense.",
+    "uzbek_translation": "qisqartirmoq (mazmunni saqlagan holda)",
+    "russian_translation": "сокращать ( текст ), ограничивать"
+  },
+  {
+    "num": 533,
+    "page": 36,
+    "word": "Immoderate",
+    "definition": "excessive or extreme.",
+    "uzbek_translation": "me'yoridan ortiq, haddan tashqari, tiyiqsiz",
+    "russian_translation": "неумеренный, чрезмерный, крайний"
+  },
+  {
+    "num": 534,
+    "page": 36,
+    "word": "Realized",
+    "definition": "achieved or made real.",
+    "uzbek_translation": "amalga oshirilgan, ro'yobga chiqqan; anglangan",
+    "russian_translation": "реализованный, осуществлённый; осознанный"
+  },
+  {
+    "num": 535,
+    "page": 36,
+    "word": "Unappreciate",
+    "definition": "not grateful or undervalue.",
+    "uzbek_translation": "qadriga yetmaslik, noshukurlik qilmoq",
+    "russian_translation": "не ценить, недооценивать, быть неблагодарным"
+  },
+  {
+    "num": 536,
+    "page": 36,
+    "word": "Compress",
+    "definition": "to press or squeeze together.",
+    "uzbek_translation": "siqmoq, zichlamoq, qisqartirmoq",
+    "russian_translation": "сжимать, сдавливать, уплотнять"
+  },
+  {
+    "num": 537,
+    "page": 36,
+    "word": "Predicate",
+    "definition": "to base something on.",
+    "uzbek_translation": "asoslamoq, tayantirmoq",
+    "russian_translation": "основывать на, ставить в зависимость от"
+  },
+  {
+    "num": 538,
+    "page": 36,
+    "word": "Intermediate",
+    "definition": "in the middle or between two points.",
+    "uzbek_translation": "oraliq, o'rta darajadagi",
+    "russian_translation": "промежуточный, средний"
+  },
+  {
+    "num": 539,
+    "page": 36,
+    "word": "Overcome",
+    "definition": "to successfully deal with or defeat.",
+    "uzbek_translation": "yengib o'tmoq, bartaraf etmoq",
+    "russian_translation": "преодолевать, побеждать, справляться"
+  },
+  {
+    "num": 540,
+    "page": 36,
+    "word": "Compel",
+    "definition": "to force or drive.",
+    "uzbek_translation": "majburlamoq, undamoq",
+    "russian_translation": "принуждать, заставлять, вынуждать"
+  },
+  {
+    "num": 541,
+    "page": 36,
+    "word": "Impartiality",
+    "definition": "fairness; lack of bias.",
+    "uzbek_translation": "xolislik, betaraflik, adolatlilik",
+    "russian_translation": "беспристрастность, объективность, справедливость"
+  },
+  {
+    "num": 542,
+    "page": 36,
+    "word": "Substantial",
+    "definition": "of considerable importance or size.",
+    "uzbek_translation": "salmoqli, sezilarli, katta, muhim",
+    "russian_translation": "существенный, значительный, прочный"
+  },
+  {
+    "num": 543,
+    "page": 36,
+    "word": "Surpass",
+    "definition": "to go beyond or exceed.",
+    "uzbek_translation": "ustun kelmoq, o'zib ketmoq, oshib tushmoq",
+    "russian_translation": "превосходить, опережать, превышать"
+  },
+  {
+    "num": 544,
+    "page": 37,
+    "word": "Interrupt",
+    "definition": "to stop the continuous progress of something.",
+    "uzbek_translation": "to'xtatib qo'ymoq, bo'lmoq (gapni yoki jarayonni)",
+    "russian_translation": "прерывать, нарушатьход, перебивать"
+  },
+  {
+    "num": 545,
+    "page": 37,
+    "word": "Exceed",
+    "definition": "to go beyond a limit.",
+    "uzbek_translation": "chegaradan oshib ketmoq, ortiq bo'lmoq",
+    "russian_translation": "превышать, выходить за пределы"
+  },
+  {
+    "num": 546,
+    "page": 37,
+    "word": "Categorize",
+    "definition": "to place in a category or group.",
+    "uzbek_translation": "toifalarga ajratmoq, tasniflamoq",
+    "russian_translation": "классифицировать, распределять по категориям"
+  },
+  {
+    "num": 547,
+    "page": 37,
+    "word": "Encapsulate",
+    "definition": "to summarize or enclose in a capsule.",
+    "uzbek_translation": "qisqacha ifodalamoq, o'zida mujassam etmoq",
+    "russian_translation": "кратко выражатьсуть, заключать в оболочку"
+  },
+  {
+    "num": 548,
+    "page": 37,
+    "word": "Curtail",
+    "definition": "to reduce or cut short.",
+    "uzbek_translation": "qisqartirmoq, cheklamoq, kamaytirmoq",
+    "russian_translation": "сокращать, урезать, ограничивать"
+  },
+  {
+    "num": 549,
+    "page": 37,
+    "word": "Fortitude",
+    "definition": "courage in pain or adversity.",
+    "uzbek_translation": "matonat, sabr-bardosh, jasorat",
+    "russian_translation": "стойкость, присутствиедуха, мужество"
+  },
+  {
+    "num": 550,
+    "page": 37,
+    "word": "Perturbation",
+    "definition": "a disturbance or disruption.",
+    "uzbek_translation": "bezovtalik, izdan chiqish, tartibsizlik",
+    "russian_translation": "возмущение, тревога, нарушение порядка"
+  },
+  {
+    "num": 551,
+    "page": 37,
+    "word": "Nonchalance",
+    "definition": "casual lack of concern; indifference.",
+    "uzbek_translation": "beparvolik, sovuqqonlik, xotirjamlik",
+    "russian_translation": "беспечность, невозмутимость, безразличие"
+  },
+  {
+    "num": 552,
+    "page": 37,
+    "word": "Indolence",
+    "definition": "avoidance of activity or exertion; laziness.",
+    "uzbek_translation": "yalqovlik, dangasalik, harakatsizlik",
+    "russian_translation": "леность, праздность, бездеятельность"
+  },
+  {
+    "num": 553,
+    "page": 37,
+    "word": "Abatement",
+    "definition": "reduction or decrease.",
+    "uzbek_translation": "pasayish, kamayish, susayish",
+    "russian_translation": "ослабление, уменьшение, спад, прекращение"
+  },
+  {
+    "num": 554,
+    "page": 37,
+    "word": "Aggregation",
+    "definition": "a collection or gathering of things.",
+    "uzbek_translation": "to'plam, yig'indi, jamlanma",
+    "russian_translation": "совокупность, скопление, объединение"
+  },
+  {
+    "num": 555,
+    "page": 37,
+    "word": "Dearth",
+    "definition": "a scarcity or lack of something.",
+    "uzbek_translation": "tanqislik, yetishmovchilik, kamlik",
+    "russian_translation": "нехватка, дефицит, скудость"
+  },
+  {
+    "num": 556,
+    "page": 37,
+    "word": "Dissonance",
+    "definition": "lack of harmony or agreement; conflict.",
+    "uzbek_translation": "nomuvofiqlik, kelishmovchilik, ohangsizlik",
+    "russian_translation": "диссонанс, разлад, несоответствие"
+  },
+  {
+    "num": 557,
+    "page": 37,
+    "word": "Turnover",
+    "definition": "the rate at which employees leave and are replaced; also total sales.",
+    "uzbek_translation": "kadrlar almashinuvi; tovar aylanmasi (savdo hajmi)",
+    "russian_translation": "текучесть кадров; товарооборот, оборот"
+  },
+  {
+    "num": 558,
+    "page": 38,
+    "word": "Remove",
+    "definition": "to take away or eliminate.",
+    "uzbek_translation": "olib tashlamoq, bartaraf etmoq, yo'qotmoq",
+    "russian_translation": "удалять, убирать, устранять"
+  },
+  {
+    "num": 559,
+    "page": 38,
+    "word": "Rank",
+    "definition": "a position in a hierarchy; also can mean strong or offensive in smell or taste.",
+    "uzbek_translation": "martaba, daraja; qo'lansa, badbo'y (hid/ta'm)",
+    "russian_translation": "ранг, звание; протухший, зловонный, отъявленный"
+  },
+  {
+    "num": 560,
+    "page": 38,
+    "word": "Unfold",
+    "definition": "to open or reveal something gradually.",
+    "uzbek_translation": "yoyilmoq, asta-sekin namoyon bo'lmoq (ochilmoq)",
+    "russian_translation": "разворачиваться, раскрываться, развиваться"
+  },
+  {
+    "num": 561,
+    "page": 38,
+    "word": "Diminish",
+    "definition": "to make or become smaller or less.",
+    "uzbek_translation": "kamaymoq, pasaytirmoq, kichraytirmoq",
+    "russian_translation": "уменьшать ( ся ), ослабевать, умалять"
+  },
+  {
+    "num": 562,
+    "page": 38,
+    "word": "Increase",
+    "definition": "to become or make greater in size or amount.",
+    "uzbek_translation": "oshirmoq, ko'paymoq, o'smoq",
+    "russian_translation": "увеличивать ( ся ), возрастать, расти"
+  },
+  {
+    "num": 563,
+    "page": 38,
+    "word": "Vary",
+    "definition": "to change or alter.",
+    "uzbek_translation": "farq qilmoq, o'zgarmoq, turlicha bo'lmoq",
+    "russian_translation": "меняться, варьироваться, различаться"
+  },
+  {
+    "num": 564,
+    "page": 38,
+    "word": "Measure",
+    "definition": "to assess or determine the size, amount, or degree of something.",
+    "uzbek_translation": "o'lchamoq, baholamoq; chora-tadbir",
+    "russian_translation": "измерять, оценивать; мера, критерий"
+  },
+  {
+    "num": 565,
+    "page": 38,
+    "word": "Anomalous",
+    "definition": "deviating from what is standard or expected; abnormal.",
+    "uzbek_translation": "g'ayritabiiy, qoidadan tashqari, anomal",
+    "russian_translation": "аномальный, ненормальный, неправильный"
+  },
+  {
+    "num": 566,
+    "page": 38,
+    "word": "Coincidental",
+    "definition": "happening by chance without apparent cause.",
+    "uzbek_translation": "tasodifiy, bir vaqtga to'g'ri kelib qolgan",
+    "russian_translation": "случайный, совпадающий по времени"
+  },
+  {
+    "num": 567,
+    "page": 38,
+    "word": "Analyses",
+    "definition": "detailed examinations or studies of something.",
+    "uzbek_translation": "tahlillar, tadqiqotlar (analysis ko'pligi)",
+    "russian_translation": "анализы, детальные исследования"
+  },
+  {
+    "num": 568,
+    "page": 38,
+    "word": "Distort",
+    "definition": "to twist out of shape or misrepresent.",
+    "uzbek_translation": "buzib ko'rsatmoq, qiyshaytirmoq, soxtalashtirmoq",
+    "russian_translation": "искажать, извращать, коверкать"
+  },
+  {
+    "num": 569,
+    "page": 38,
+    "word": "Neglect",
+    "definition": "failure to care for properly.",
+    "uzbek_translation": "e'tiborsizlik, qarovsiz qoldirish; beparvo bo'lmoq",
+    "russian_translation": "пренебрежение, запущенность; пренебрегать"
+  },
+  {
+    "num": 570,
+    "page": 38,
+    "word": "Supplement",
+    "definition": "something added to complete or enhance.",
+    "uzbek_translation": "qo'shimcha, ilova; to'ldirmoq",
+    "russian_translation": "дополнение, добавка; дополнять"
+  },
+  {
+    "num": 571,
+    "page": 38,
+    "word": "Particular",
+    "definition": "specific or special.",
+    "uzbek_translation": "muayyan, alohida, o'ziga xos; injiq",
+    "russian_translation": "конкретный, особый, отдельный; привередливый"
+  },
+  {
+    "num": 572,
+    "page": 39,
+    "word": "Involve",
+    "definition": "to include or engage.",
+    "uzbek_translation": "o'z ichiga olmoq, jalb qilmoq, aloqador bo'lmoq",
+    "russian_translation": "включать в себя, вовлекать, затрагивать"
+  },
+  {
+    "num": 573,
+    "page": 39,
+    "word": "Expected",
+    "definition": "regarded as likely or probable.",
+    "uzbek_translation": "kutilgan, taxmin qilingan",
+    "russian_translation": "ожидаемый, предполагаемый"
+  },
+  {
+    "num": 574,
+    "page": 39,
+    "word": "Evident",
+    "definition": "clearly seen or understood.",
+    "uzbek_translation": "aniq, yaqqol, ravshan",
+    "russian_translation": "очевидный, явный, наглядный"
+  },
+  {
+    "num": 575,
+    "page": 39,
+    "word": "Induce",
+    "definition": "to cause or bring about.",
+    "uzbek_translation": "keltirib chiqarmoq, undamoq, sabab bo'lmoq",
+    "russian_translation": "вызывать, побуждать, склонять, индуцировать"
+  },
+  {
+    "num": 576,
+    "page": 39,
+    "word": "Material",
+    "definition": "important or relevant; also physical substance.",
+    "uzbek_translation": "muhim, ahamiyatli; moddiy ashyo, xomashyo",
+    "russian_translation": "существенный, важный; материал, вещество"
+  },
+  {
+    "num": 577,
+    "page": 39,
+    "word": "Decouple",
+    "definition": "to separate or disengage.",
+    "uzbek_translation": "ajratmoq, bog'liqlikni uzmoq",
+    "russian_translation": "разъединять, отделять, разрывать связь"
+  },
+  {
+    "num": 578,
+    "page": 39,
+    "word": "Mediate",
+    "definition": "to intervene to resolve a dispute.",
+    "uzbek_translation": "vositachilik qilmoq, yarashtirmoq",
+    "russian_translation": "посредничать, выступать посредником"
+  },
+  {
+    "num": 579,
+    "page": 39,
+    "word": "Perform",
+    "definition": "to carry out an action or task.",
+    "uzbek_translation": "bajarmoq, ijro etmoq, amalga oshirmoq",
+    "russian_translation": "выполнять, исполнять, осуществлять"
+  },
+  {
+    "num": 580,
+    "page": 39,
+    "word": "Prevent",
+    "definition": "to stop something from happening.",
+    "uzbek_translation": "oldini olmoq, yo'l qo'ymaslik",
+    "russian_translation": "предотвращать, препятствовать, не допускать"
+  },
+  {
+    "num": 581,
+    "page": 39,
+    "word": "Exploit",
+    "definition": "to make use of, often unfairly or selfishly.",
+    "uzbek_translation": "foydalanmoq (ko'pincha o'z manfaati yo'lida); jasorat",
+    "russian_translation": "эксплуатировать, использовать; подвиг"
+  },
+  {
+    "num": 582,
+    "page": 39,
+    "word": "Impede",
+    "definition": "to hinder or obstruct.",
+    "uzbek_translation": "to'sqinlik qilmoq, xalaqit bermoq, sekinlashtirmoq",
+    "russian_translation": "препятствовать, затруднять, задерживать"
+  },
+  {
+    "num": 583,
+    "page": 39,
+    "word": "Contribution",
+    "definition": "something given or added to help.",
+    "uzbek_translation": "hissa, ulush, yordam, xayriya",
+    "russian_translation": "вклад, содействие, пожертвование, взнос"
+  },
+  {
+    "num": 584,
+    "page": 39,
+    "word": "Perception",
+    "definition": "the way something is understood or interpreted.",
+    "uzbek_translation": "idrok, tushuncha, qarash, tasavvur",
+    "russian_translation": "восприятие, понимание, представление"
+  },
+  {
+    "num": 585,
+    "page": 39,
+    "word": "Application to",
+    "definition": "the act of putting something to use for a purpose.",
+    "uzbek_translation": "qo'llash, tatbiq etish; ariza, murojaat",
+    "russian_translation": "применение, приложение к; заявление"
+  },
+  {
+    "num": 586,
+    "page": 40,
+    "word": "Ignore",
+    "definition": "to pay no attention to.",
+    "uzbek_translation": "e'tibor bermaslik, ko'rmaslikka olmoq",
+    "russian_translation": "игнорировать, не обращать внимания"
+  },
+  {
+    "num": 587,
+    "page": 40,
+    "word": "Identify",
+    "definition": "to recognize or establish as being.",
+    "uzbek_translation": "aniqlamoq, tanimoq, aynanlashtirmoq",
+    "russian_translation": "идентифицировать, определять, опознавать"
+  },
+  {
+    "num": 588,
+    "page": 40,
+    "word": "Reveal",
+    "definition": "to make known or show.",
+    "uzbek_translation": "oshkor qilmoq, ochib bermoq, ko'rsatmoq",
+    "russian_translation": "раскрывать, выявлять, обнаруживать, показывать"
+  },
+  {
+    "num": 589,
+    "page": 40,
+    "word": "Remember",
+    "definition": "to recall or bring back to mind.",
+    "uzbek_translation": "eslamoq, yodda tutmoq",
+    "russian_translation": "помнить, вспоминать"
+  },
+  {
+    "num": 590,
+    "page": 40,
+    "word": "Appeal to",
+    "definition": "to attract or be relevant to.",
+    "uzbek_translation": "jalb qilmoq, yoqmoq; murojaat qilmoq",
+    "russian_translation": "привлекать, нравиться; взывать, обращаться к"
+  },
+  {
+    "num": 591,
+    "page": 40,
+    "word": "Elasticity",
+    "definition": "the ability to return to original shape after stretching; flexibility.",
+    "uzbek_translation": "egiluvchanlik, qayishqoqlik, moslashuvchanlik",
+    "russian_translation": "эластичность, упругость, гибкость"
+  },
+  {
+    "num": 592,
+    "page": 40,
+    "word": "Reciprocity",
+    "definition": "mutual exchange or cooperation.",
+    "uzbek_translation": "o'zaro manfaatdorlik, ikki tomonlama almashinuv",
+    "russian_translation": "взаимность, обоюдность, взаимообмен"
+  },
+  {
+    "num": 593,
+    "page": 40,
+    "word": "Cohesion",
+    "definition": "the act of sticking together or unity.",
+    "uzbek_translation": "jipslik, birlik, o'zaro bog'liqlik",
+    "russian_translation": "сплочённость, единство, связность, сцепление"
+  },
+  {
+    "num": 594,
+    "page": 40,
+    "word": "Affection",
+    "definition": "a feeling of fondness or love.",
+    "uzbek_translation": "mehr-muhabbat, samimiy tuyg'u, ko'ngil qo'yish",
+    "russian_translation": "привязанность, любовь, нежность, симпатия"
+  },
+  {
+    "num": 595,
+    "page": 40,
+    "word": "Warranted",
+    "definition": "justified or deserved.",
+    "uzbek_translation": "asosli, o'rinli, haqli, kafolatlangan",
+    "russian_translation": "оправданный, обоснованный, заслуженный"
+  },
+  {
+    "num": 596,
+    "page": 40,
+    "word": "Rigor",
+    "definition": "strictness, severity, or thoroughness.",
+    "uzbek_translation": "qat'iylik, puxtalik, qattiqqo'llik, aniqlik",
+    "russian_translation": "строгость, тщательность, суровость, точность"
+  },
+  {
+    "num": 597,
+    "page": 40,
+    "word": "Obscurity",
+    "definition": "the state of being unknown or unclear.",
+    "uzbek_translation": "noaniqlik, mavhumlik; noma'lumlik, unutilganlik",
+    "russian_translation": "неизвестность, безвестность; неясность"
+  },
+  {
+    "num": 598,
+    "page": 40,
+    "word": "Shallowness",
+    "definition": "lack of depth, either literal or figurative.",
+    "uzbek_translation": "sayozlik, yuzakilik",
+    "russian_translation": "поверхностность, мелководность, неглубокость"
+  },
+  {
+    "num": 599,
+    "page": 41,
+    "word": "Novelty",
+    "definition": "the quality of being new or unusual.",
+    "uzbek_translation": "yangilik, g'ayriodatiylik, yangi narsa",
+    "russian_translation": "новизна, новшество, новинка, диковинка"
+  },
+  {
+    "num": 600,
+    "page": 41,
+    "word": "Disliked",
+    "definition": "not liked or unfavored.",
+    "uzbek_translation": "yoqtirilmagan, xush ko'rilmagan",
+    "russian_translation": "нелюбимый, вызывающий неприязнь"
+  },
+  {
+    "num": 601,
+    "page": 41,
+    "word": "Confusing",
+    "definition": "causing bewilderment or lack of clarity.",
+    "uzbek_translation": "chalkash, tushunarsiz, chalg'ituvchi",
+    "russian_translation": "запутанный, сбивающий с толку, неясный"
+  },
+  {
+    "num": 602,
+    "page": 41,
+    "word": "Exciting",
+    "definition": "causing enthusiasm or eagerness.",
+    "uzbek_translation": "hayajonli, qiziqarli, zavqli",
+    "russian_translation": "захватывающий, волнующий, увлекательный"
+  },
+  {
+    "num": 603,
+    "page": 41,
+    "word": "Dynamic",
+    "definition": "characterized by constant change or activity.",
+    "uzbek_translation": "jo'shqin, faol, doimiy o'zgarish va harakatdagi",
+    "russian_translation": "динамичный, активный, энергичный"
+  },
+  {
+    "num": 604,
+    "page": 41,
+    "word": "Immutable",
+    "definition": "unchangeable over time.",
+    "uzbek_translation": "o'zgarmas, abadiy, qat'iy",
+    "russian_translation": "неизменный, непреложный, постоянный"
+  },
+  {
+    "num": 605,
+    "page": 41,
+    "word": "Unrivaled",
+    "definition": "having no equal; unmatched.",
+    "uzbek_translation": "tengsiz, beqiyos, raqobatchisi yo'q",
+    "russian_translation": "непревзойдённый, бесподобный, не имеющий равных"
+  },
+  {
+    "num": 606,
+    "page": 41,
+    "word": "Sustainable",
+    "definition": "able to be maintained over time without depletion.",
+    "uzbek_translation": "barqaror, uzoq muddat davom etadigan",
+    "russian_translation": "устойчивый, жизнеспособный, экологичный"
+  },
+  {
+    "num": 607,
+    "page": 41,
+    "word": "Authorize",
+    "definition": "to give official permission.",
+    "uzbek_translation": "rasman ruxsat bermoq, vakolat bermoq",
+    "russian_translation": "уполномочивать, разрешать, санкционировать"
+  },
+  {
+    "num": 608,
+    "page": 41,
+    "word": "Sarcastic",
+    "definition": "using irony to mock or convey contempt.",
+    "uzbek_translation": "kinoyali, zaharxandali, istehzoli",
+    "russian_translation": "саркастический, язвительный, едкий"
+  },
+  {
+    "num": 609,
+    "page": 41,
+    "word": "Visionary",
+    "definition": "having clear, original ideas about the future.",
+    "uzbek_translation": "uzoqni ko'ra biladigan, kelajakni o'ylaydigan",
+    "russian_translation": "дальновидный, провидческий; визионер"
+  },
+  {
+    "num": 610,
+    "page": 41,
+    "word": "Outdated",
+    "definition": "old-fashioned or obsolete.",
+    "uzbek_translation": "eskirgan, urfdan qolgan, zamondan ortda qolgan",
+    "russian_translation": "устаревший, старомодный, вышедший из употребления"
+  },
+  {
+    "num": 611,
+    "page": 41,
+    "word": "Varied",
+    "definition": "showing diversity or difference.",
+    "uzbek_translation": "xilma-xil, turli-tuman, rang-barang",
+    "russian_translation": "разнообразный, различный, разносторонний"
+  },
+  {
+    "num": 612,
+    "page": 41,
+    "word": "Forgotten",
+    "definition": "no longer remembered.",
+    "uzbek_translation": "unutilgan, esdan chiqqan",
+    "russian_translation": "забытый, позабытый"
+  },
+  {
+    "num": 613,
+    "page": 42,
+    "word": "Lonely",
+    "definition": "feeling sad because of being alone.",
+    "uzbek_translation": "yolg'iz, tanho, kimsasiz",
+    "russian_translation": "одинокий, уединённый, тоскующий"
+  },
+  {
+    "num": 614,
+    "page": 42,
+    "word": "Resolution",
+    "definition": "a firm decision or solution to a problem.",
+    "uzbek_translation": "qat'iy qaror; muammo yechimi, rezolyutsiya",
+    "russian_translation": "резолюция, твёрдое решение; разрешение ( проблемы )"
+  },
+  {
+    "num": 615,
+    "page": 42,
+    "word": "Justification",
+    "definition": "the reason or explanation for something.",
+    "uzbek_translation": "asos, dalil, oqlov, sabab",
+    "russian_translation": "оправдание, обоснование, разумное объяснение"
+  },
+  {
+    "num": 616,
+    "page": 42,
+    "word": "Negotiation",
+    "definition": "discussion aimed at reaching an agreement.",
+    "uzbek_translation": "muzokara, kelishuv muhokamasi",
+    "russian_translation": "переговоры, обсуждение условий"
+  },
+  {
+    "num": 617,
+    "page": 42,
+    "word": "Jointly",
+    "definition": "together with others.",
+    "uzbek_translation": "birgalikda, hamkorlikda, qo'shma tarzda",
+    "russian_translation": "совместно, сообща, вместе"
+  },
+  {
+    "num": 618,
+    "page": 42,
+    "word": "Reluctantly",
+    "definition": "unwillingly or hesitantly.",
+    "uzbek_translation": "istar-istamas, xohlamaygina, ikkilanib",
+    "russian_translation": "неохотно, с неохотой, противволи"
+  },
+  {
+    "num": 619,
+    "page": 42,
+    "word": "Peculiar",
+    "definition": "strange or unusual.",
+    "uzbek_translation": "g'alati, noodatiy; faqat bir narsaga xos",
+    "russian_translation": "странный, необычный; специфический, присущий"
+  },
+  {
+    "num": 620,
+    "page": 42,
+    "word": "Nostalgic",
+    "definition": "feeling sentimental longing for the past.",
+    "uzbek_translation": "o'tmishni qo'msaydigan, sog'inchli (nostaljik)",
+    "russian_translation": "ностальгический, тоскующий по прошлому"
+  },
+  {
+    "num": 621,
+    "page": 42,
+    "word": "Dispassionate",
+    "definition": "not influenced by strong emotion; impartial.",
+    "uzbek_translation": "xolis, sovuqqon, ehtiroslarga berilmagan",
+    "russian_translation": "беспристрастный, хладнокровный, бесстрастный"
+  },
+  {
+    "num": 622,
+    "page": 42,
+    "word": "Provocative",
+    "definition": "causing strong reaction or stimulating thought.",
+    "uzbek_translation": "bahs uyg'otadigan, fikrlashga undaydigan, ig'voli",
+    "russian_translation": "провокационный, вызывающий, будоражащий мысль"
+  },
+  {
+    "num": 623,
+    "page": 42,
+    "word": "Irrefutable",
+    "definition": "impossible to deny or disprove.",
+    "uzbek_translation": "rad etib bo'lmas, shubhasiz, inkor qilib bo'lmaydigan",
+    "russian_translation": "неопровержимый, бесспорный"
+  },
+  {
+    "num": 624,
+    "page": 42,
+    "word": "Pretentious",
+    "definition": "attempting to impress by affecting greater importance.",
+    "uzbek_translation": "manman, dabdababoz, o'zini katta oladigan",
+    "russian_translation": "претенциозный, напыщенный, вычурный"
+  },
+  {
+    "num": 625,
+    "page": 42,
+    "word": "Amalgamate",
+    "definition": "to combine or unite into one.",
+    "uzbek_translation": "birlashtirmoq, qo'shib yubormoq",
+    "russian_translation": "объединять ( ся ), сливать ( ся ), смешивать"
+  },
+  {
+    "num": 626,
+    "page": 43,
+    "word": "Promulgate",
+    "definition": "to officially announce or make known.",
+    "uzbek_translation": "rasman e'lon qilmoq, keng yoymoq",
+    "russian_translation": "обнародовать, провозглашать, распространять"
+  },
+  {
+    "num": 627,
+    "page": 43,
+    "word": "Consolidate",
+    "definition": "to combine into a more effective or coherent whole.",
+    "uzbek_translation": "mustahkamlamoq, birlashtirib yaxlit holga keltirmoq",
+    "russian_translation": "консолидировать, укреплять, объединять"
+  },
+  {
+    "num": 628,
+    "page": 43,
+    "word": "Defy",
+    "definition": "to openly resist or refuse to obey.",
+    "uzbek_translation": "ochiqchasiga bo'ysunmaslik, qarshi chiqmoq",
+    "russian_translation": "бросать вызов, открыто не повиноваться"
+  },
+  {
+    "num": 629,
+    "page": 43,
+    "word": "Foretell",
+    "definition": "to predict or forecast.",
+    "uzbek_translation": "oldindan aytib bermoq, bashorat qilmoq",
+    "russian_translation": "предсказывать, предвещать, пророчить"
+  },
+  {
+    "num": 630,
+    "page": 43,
+    "word": "Exhibit",
+    "definition": "to show or display.",
+    "uzbek_translation": "namoyish etmoq, ko'rsatmoq; eksponat, ko'rgazma",
+    "russian_translation": "выставлять напоказ, проявлять; экспонат"
+  },
+  {
+    "num": 631,
+    "page": 43,
+    "word": "Unfounded",
+    "definition": "not based on fact or evidence.",
+    "uzbek_translation": "asossiz, dalilsiz, puch",
+    "russian_translation": "необоснованный, беспочвенный, голословный"
+  },
+  {
+    "num": 632,
+    "page": 43,
+    "word": "Melodic",
+    "definition": "having a pleasant melody or tune.",
+    "uzbek_translation": "ohangdor, yoqimli kuyli, musiqiy",
+    "russian_translation": "мелодичный, певучий, благозвучный"
+  },
+  {
+    "num": 633,
+    "page": 43,
+    "word": "Unbolt",
+    "definition": "to open by removing bolts or fasteners.",
+    "uzbek_translation": "zulfinni (tambani) ochmoq",
+    "russian_translation": "отпирать засов, открывать, развинчивать"
+  },
+  {
+    "num": 634,
+    "page": 43,
+    "word": "Feasible",
+    "definition": "possible to do easily or conveniently.",
+    "uzbek_translation": "amalga oshirish mumkin bo'lgan, bajarilishi real",
+    "russian_translation": "осуществимый, выполнимый, реальный"
+  },
+  {
+    "num": 635,
+    "page": 43,
+    "word": "Decisiveness",
+    "definition": "the ability to make decisions quickly and firmly.",
+    "uzbek_translation": "qat'iyatlilik, tez va aniq qaror qabul qilish",
+    "russian_translation": "решительность, твёрдость в принятии решений"
+  },
+  {
+    "num": 636,
+    "page": 43,
+    "word": "Concentrate",
+    "definition": "to focus all attention or effort on something.",
+    "uzbek_translation": "diqqatni jamlamoq, bir joyga to'plamoq",
+    "russian_translation": "концентрировать ( ся ), сосредоточивать внимание"
+  },
+  {
+    "num": 637,
+    "page": 43,
+    "word": "Realize",
+    "definition": "to become fully aware of something; to achieve.",
+    "uzbek_translation": "anglab yetmoq, tushunmoq; amalga oshirmoq",
+    "russian_translation": "осознавать, понимать; осуществлять, реализовать"
+  },
+  {
+    "num": 638,
+    "page": 43,
+    "word": "Decry",
+    "definition": "to publicly denounce or criticize.",
+    "uzbek_translation": "ochiqdan-ochiq qoralamoq, tanqid qilmoq",
+    "russian_translation": "открыто осуждать, порицать, хулить"
+  },
+  {
+    "num": 639,
+    "page": 43,
+    "word": "Steward",
+    "definition": "a person who manages or looks after something.",
+    "uzbek_translation": "boshqaruvchi, mas'ul qo'riqchi, nazoratchi",
+    "russian_translation": "управляющий, распорядитель, хранитель"
+  },
+  {
+    "num": 640,
+    "page": 44,
+    "word": "Facetious",
+    "definition": "treating serious issues with inappropriate humor.",
+    "uzbek_translation": "noo'rin hazilkash, jiddiy narsaga yengil qaraydigan",
+    "russian_translation": "несерьёзный, шутливый ( некстати ), насмешливый"
+  },
+  {
+    "num": 641,
+    "page": 44,
+    "word": "Inertia",
+    "definition": "resistance to change in motion or condition.",
+    "uzbek_translation": "harakatsizlik, o'zgarishga qarshilik (inersiya)",
+    "russian_translation": "инерция, бездеятельность, косность"
+  },
+  {
+    "num": 642,
+    "page": 44,
+    "word": "Summarize",
+    "definition": "to give a brief statement of the main points.",
+    "uzbek_translation": "qisqacha xulosa qilmoq, umumlashtirmoq",
+    "russian_translation": "суммировать, резюмировать, подводитьитог"
+  },
+  {
+    "num": 643,
+    "page": 44,
+    "word": "Expediency",
+    "definition": "the quality of being convenient and practical despite possibly being improper.",
+    "uzbek_translation": "maqsadga muvofiqlik, foydalilik, amaliy qulaylik",
+    "russian_translation": "целесообразность, выгода, практичность"
+  },
+  {
+    "num": 644,
+    "page": 44,
+    "word": "Fecundity",
+    "definition": "fertility or ability to produce abundantly.",
+    "uzbek_translation": "sermahsullik, unumdorlik, serpushtlik",
+    "russian_translation": "плодовитость, плодородие, продуктивность"
+  },
+  {
+    "num": 645,
+    "page": 44,
+    "word": "Expedite",
+    "definition": "to speed up or facilitate.",
+    "uzbek_translation": "tezlashtirmoq, osonlashtirmoq",
+    "russian_translation": "ускорять, содействовать, быстро выполнять"
+  },
+  {
+    "num": 646,
+    "page": 44,
+    "word": "Apprentice",
+    "definition": "a person learning a trade from a skilled employer.",
+    "uzbek_translation": "shogird, hunar o'rganuvchi yosh mutaxassis",
+    "russian_translation": "ученик, подмастерье, стажёр"
+  },
+  {
+    "num": 647,
+    "page": 44,
+    "word": "Considerate",
+    "definition": "showing concern for others' feelings.",
+    "uzbek_translation": "e'tiborli, g'amxo'r, boshqalarni o'ylaydigan",
+    "russian_translation": "внимательный к другим, чуткий, тактичный"
+  },
+  {
+    "num": 648,
+    "page": 44,
+    "word": "Coordinate",
+    "definition": "to organize so parts work together effectively.",
+    "uzbek_translation": "muvofiqlashtirmoq, uyg'unlashtirmoq",
+    "russian_translation": "координировать, согласовывать"
+  },
+  {
+    "num": 649,
+    "page": 44,
+    "word": "Put down",
+    "definition": "to insult or belittle; also to write down.",
+    "uzbek_translation": "kamsitmoq, yerga urmoq; yozib qo'ymoq",
+    "russian_translation": "унижать, принижать; записывать"
+  }
+]
