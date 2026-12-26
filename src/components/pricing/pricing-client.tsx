@@ -119,7 +119,7 @@ const STUDENT_PLANS: StudentPlanTier[] = [
     subtitle: "Explore every exam track",
     priceUzs: "0 UZS",
     features: [
-      "First 5 Mock Tests free per exam track",
+      "10 Free Full SAT Mocks (#1–#5 on IELTS & Multilevel)",
       "Full SAT, IELTS & Multilevel Question Bank",
       "Mistake Bank & Saved Vocabulary flashcards",
       "2 free AI Writing / Speaking trials",

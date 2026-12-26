@@ -113,7 +113,8 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
           <Sparkles className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <p className="font-medium text-foreground">
-              Free Starter Plan — Mocks #1–#5 Free + {Math.max(0, 2 - access.ai_total_lifetime_used)}/2 Free AI Trials Left
+              Free Starter Plan — 10 Free SAT Mocks (#1–#5 IELTS/Multilevel) +{" "}
+              {Math.max(0, 2 - access.ai_total_lifetime_used)}/2 Free AI Trials Left
             </p>
             <p className="text-xs text-muted-foreground">
               Upgrade to Student Pro (79,000 UZS/mo) or enter your teacher&apos;s class code to unlock everything free.
@@ -339,8 +340,8 @@ export function ProGateCard({
         </div>
         <CardTitle className="text-2xl">Pro Mock Test Locked</CardTitle>
         <CardDescription>
-          <strong>{mockTitle}</strong> is part of the Pro exam bank. Mocks #1–#5 are free on every
-          exam track.
+          <strong>{mockTitle}</strong> is part of the Pro exam bank. First 10 Full SAT Mocks (#1–#5 on
+          IELTS &amp; Multilevel) are free.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -14,12 +14,22 @@ export function StartMockButton({
   isFree,
   hasFullAccess,
   resumeAttemptId,
+  forceNew,
+  label,
+  variant,
+  size = "default",
+  className,
 }: {
   mockExamId: string;
   mockTitle: string;
   isFree: boolean;
   hasFullAccess: boolean;
   resumeAttemptId?: string;
+  forceNew?: boolean;
+  label?: string;
+  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
+  size?: "default" | "sm" | "lg" | "icon";
+  className?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
@@ -32,13 +42,16 @@ export function StartMockButton({
       setUpgradeOpen(true);
       return;
     }
-    if (resumeAttemptId) {
+    if (resumeAttemptId && !forceNew) {
       router.push(`/mock-tests/${resumeAttemptId}`);
       return;
     }
     setLoading(true);
     try {
-      const res = await startMockAttemptAction(mockExamId);
+      const res = await startMockAttemptAction(
+        mockExamId,
+        forceNew ? { forceNew: true } : undefined,
+      );
       if (!res.ok) {
         if (res.error === "PRO_ACCESS_REQUIRED") {
           setUpgradeOpen(true);
@@ -58,24 +71,25 @@ export function StartMockButton({
       <Button
         onClick={handleClick}
         disabled={loading}
-        variant={isLocked ? "outline" : "default"}
-        className="gap-2"
+        variant={variant ?? (isLocked ? "outline" : "default")}
+        size={size}
+        className={className ? `gap-2 ${className}` : "gap-2"}
       >
         {isLocked ? (
           <Lock className="size-4 text-amber-500" />
-        ) : resumeAttemptId ? (
+        ) : resumeAttemptId && !forceNew ? (
+          <Play className="size-4" />
+        ) : forceNew ? (
           <RotateCcw className="size-4" />
         ) : (
           <Play className="size-4" />
         )}
         <span>
           {isLocked
-            ? "Unlock with Pro"
+            ? (label ?? "Unlock with Pro")
             : loading
               ? "Starting…"
-              : resumeAttemptId
-                ? "Resume Test"
-                : "Start Digital Test"}
+              : (label ?? (resumeAttemptId && !forceNew ? "Resume Test" : "Start Digital Test"))}
         </span>
       </Button>
       <UpgradeModal

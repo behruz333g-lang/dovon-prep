@@ -9,6 +9,7 @@ import type { Json, TablesInsert } from "@/types/database";
 
 export async function startMockAttemptAction(
   mockExamId: string,
+  options?: { forceNew?: boolean },
 ): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
@@ -41,7 +42,7 @@ export async function startMockAttemptAction(
     .limit(1)
     .maybeSingle();
 
-  if (existing) {
+  if (existing && !options?.forceNew) {
     return { ok: true, attemptId: existing.id };
   }
 
