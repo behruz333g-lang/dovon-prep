@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CheckCircle2, ArrowLeft, XCircle } from "lucide-react";
+import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -142,8 +143,22 @@ export function MockResultsView({
                 })}
               </div>
               <div className="rounded-lg border bg-background p-3 text-xs leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground">Explanation: </span>
-                <MathText text={item.question.explanation} />
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <span className="font-semibold text-foreground">Explanation: </span>
+                    <MathText text={item.question.explanation} />
+                  </div>
+                  <AskAiDrawer
+                    examType="sat"
+                    contextType="sat_question"
+                    contextId={item.question.id}
+                    questionPreview={item.question.question_text}
+                    isMathOrDesmos={item.question.section === "math"}
+                    selectedAnswer={item.selectedOption}
+                    knownExplanation={item.question.explanation}
+                    buttonSize="xs"
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>

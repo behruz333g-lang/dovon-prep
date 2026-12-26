@@ -34,6 +34,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_tutor_conversations: {
+        Row: {
+          context_id: string | null
+          context_type: string
+          created_at: string
+          exam_type: string
+          id: string
+          messages_json: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context_id?: string | null
+          context_type?: string
+          created_at?: string
+          exam_type: string
+          id?: string
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          context_id?: string | null
+          context_type?: string
+          created_at?: string
+          exam_type?: string
+          id?: string
+          messages_json?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage_logs: {
         Row: {
           created_at: string
@@ -387,6 +423,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      daily_study_plans: {
+        Row: {
+          bonus_xp_claimed: boolean
+          completed_count: number
+          created_at: string
+          exam_type: string
+          id: string
+          plan_date: string
+          tasks_json: Json
+          total_count: number
+          user_id: string
+        }
+        Insert: {
+          bonus_xp_claimed?: boolean
+          completed_count?: number
+          created_at?: string
+          exam_type: string
+          id?: string
+          plan_date?: string
+          tasks_json?: Json
+          total_count?: number
+          user_id?: string
+        }
+        Update: {
+          bonus_xp_claimed?: boolean
+          completed_count?: number
+          created_at?: string
+          exam_type?: string
+          id?: string
+          plan_date?: string
+          tasks_json?: Json
+          total_count?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       exam_questions: {
         Row: {
@@ -916,9 +988,12 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          ielts_exam_date: string | null
           last_active_date: string | null
+          multilevel_exam_date: string | null
           onboarding_completed_at: string | null
           role: string | null
+          sat_exam_date: string | null
           streak_days: number
           target_ielts_band: number
           target_multilevel_score: number
@@ -934,9 +1009,12 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          ielts_exam_date?: string | null
           last_active_date?: string | null
+          multilevel_exam_date?: string | null
           onboarding_completed_at?: string | null
           role?: string | null
+          sat_exam_date?: string | null
           streak_days?: number
           target_ielts_band?: number
           target_multilevel_score?: number
@@ -952,9 +1030,12 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          ielts_exam_date?: string | null
           last_active_date?: string | null
+          multilevel_exam_date?: string | null
           onboarding_completed_at?: string | null
           role?: string | null
+          sat_exam_date?: string | null
           streak_days?: number
           target_ielts_band?: number
           target_multilevel_score?: number
@@ -1574,6 +1655,10 @@ export type Database = {
         Args: { p_attempt_id: string }
         Returns: Database["public"]["Tables"]["multi_exam_attempts"]["Row"]
       }
+      complete_daily_study_task: {
+        Args: { p_exam_type: string; p_task_id: string }
+        Returns: Json
+      }
       complete_onboarding: {
         Args: {
           p_active_exam?: string
@@ -1612,6 +1697,10 @@ export type Database = {
       }
       get_student_access_status: {
         Args: { p_user_id?: string }
+        Returns: Json
+      }
+      get_student_weakness_profile: {
+        Args: { p_exam_type: string; p_user_id?: string }
         Returns: Json
       }
       join_class_by_code: { Args: { p_code: string }; Returns: string }

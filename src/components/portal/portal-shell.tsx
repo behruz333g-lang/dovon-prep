@@ -5,8 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  BookMarked,
   BookOpen,
   BookmarkCheck,
+  Bot,
+  Calculator,
   CheckSquare,
   ClipboardList,
   FileText,
@@ -20,9 +23,11 @@ import {
   Mic,
   PenTool,
   Presentation,
+  Printer,
   Radio,
   ShieldCheck,
   Sparkles,
+  Target,
   User,
   Users,
   X,
@@ -73,7 +78,7 @@ export function PortalShell({
     if (pathname.startsWith("/multilevel")) return "multilevel";
     if (
       pathname === "/dashboard" ||
-      pathname.startsWith("/practice") ||
+      (pathname.startsWith("/practice") && !pathname.startsWith("/practice/weakness-drill")) ||
       pathname.startsWith("/mock-tests") ||
       pathname.startsWith("/mistake-bank") ||
       pathname.startsWith("/articles") ||
@@ -113,6 +118,11 @@ export function PortalShell({
         { href: "/ielts/mock-tests", label: t.portal.nav.ieltsMocks, icon: Presentation },
         { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck },
         { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
+        { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target },
+        { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot },
+        { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked },
+        { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator },
+        { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer },
         { href: "/classes", label: t.portal.nav.classes, icon: Users },
         { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
       ];
@@ -127,18 +137,28 @@ export function PortalShell({
         { href: "/multilevel/mock-tests", label: t.portal.nav.multilevelMocks, icon: Presentation },
         { href: "/multilevel/vocabulary", label: t.portal.nav.multilevelVocabulary, icon: BookmarkCheck },
         { href: "/multilevel/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
+        { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target },
+        { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot },
+        { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked },
+        { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator },
+        { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer },
         { href: "/classes", label: t.portal.nav.classes, icon: Users },
         { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
       ];
     }
     return [
       { href: "/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true },
-      { href: "/practice", label: t.portal.nav.practice, icon: BookOpen },
+      { href: "/practice", label: t.portal.nav.practice, icon: BookOpen, matchExact: true },
+      { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target },
       { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation },
       { href: "/mistake-bank", label: t.portal.nav.mistakeBank, icon: AlertTriangle },
       { href: "/saved-words", label: t.portal.nav.savedWords, icon: BookmarkCheck },
       { href: "/lessons", label: t.portal.nav.lessons, icon: GraduationCap },
       { href: "/articles", label: t.portal.nav.articles, icon: FileText },
+      { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot },
+      { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked },
+      { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator },
+      { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer },
       { href: "/classes", label: t.portal.nav.classes, icon: Users },
       { href: "/live", label: t.portal.nav.liveJoin, icon: Radio },
     ];

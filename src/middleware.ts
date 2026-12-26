@@ -12,6 +12,10 @@ const STUDENT_PREFIXES = [
   "/classes",
   "/ielts",
   "/multilevel",
+  "/calculator",
+  "/ask-ai",
+  "/cheat-sheets",
+  "/reports",
 ];
 
 function matchesPrefix(pathname: string, prefix: string): boolean {

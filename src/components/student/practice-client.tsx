@@ -4,6 +4,7 @@ import * as React from "react";
 import { CheckCircle2, Filter, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { submitPracticeAnswerAction } from "@/app/practice/actions";
+import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -294,18 +295,30 @@ export function PracticeClient({ initialQuestions }: { initialQuestions: Practic
                   </Button>
                 ) : (
                   <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
-                    <div className="flex items-center gap-2 font-semibold">
-                      {feedback.isCorrect ? (
-                        <span className="inline-flex items-center gap-1.5 text-success">
-                          <CheckCircle2 className="size-4" />
-                          Correct!
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-destructive">
-                          <XCircle className="size-4" />
-                          Incorrect — Correct option is {feedback.correctOption}
-                        </span>
-                      )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 font-semibold">
+                        {feedback.isCorrect ? (
+                          <span className="inline-flex items-center gap-1.5 text-success">
+                            <CheckCircle2 className="size-4" />
+                            Correct!
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-destructive">
+                            <XCircle className="size-4" />
+                            Incorrect — Correct option is {feedback.correctOption}
+                          </span>
+                        )}
+                      </div>
+                      <AskAiDrawer
+                        examType="sat"
+                        contextType="sat_question"
+                        contextId={activeQuestion.id}
+                        questionPreview={activeQuestion.question_text}
+                        isMathOrDesmos={activeQuestion.section === "math"}
+                        selectedAnswer={selectedOpt}
+                        knownExplanation={feedback.explanation}
+                        buttonSize="xs"
+                      />
                     </div>
                     <div className="text-sm leading-relaxed text-muted-foreground">
                       <MathText text={feedback.explanation} />

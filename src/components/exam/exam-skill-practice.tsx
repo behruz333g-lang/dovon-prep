@@ -10,6 +10,7 @@ import {
   Pause,
   Play,
   PlusCircle,
+  RotateCcw,
   Square,
   Volume2,
   XCircle,
@@ -17,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { saveWordQuickAction } from "@/app/mock-tests/actions";
+import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +30,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  highlightTranscriptClues,
+  selectPreferredEnglishVoice,
+} from "@/lib/audio/tts-voice";
+import { useI18n } from "@/lib/i18n/provider";
 import type { SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +59,8 @@ export function ExamSkillPractice({
   questions: SafeExamQuestion[];
   answeredIds: string[];
 }) {
+  const { t } = useI18n();
+  const listeningCopy = t.portal.ecosystem.listening;
   const parts = React.useMemo(
     () => Array.from(new Set(questions.map((q) => q.part_number))).sort((a, b) => a - b),
     [questions],
@@ -101,6 +110,7 @@ export function ExamSkillPractice({
   React.useEffect(() => {
     setAnswerText("");
     setSelectionPopover(null);
+    setShowTranscript(false);
     startTimeRef.current = Date.now();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -117,21 +127,23 @@ export function ExamSkillPractice({
     };
   }, []);
 
-  function handlePlayTts() {
+  function startUtterance(rateOverride?: number) {
     if (!activeQuestion || typeof window === "undefined" || !("speechSynthesis" in window)) {
       toast.error("Browser text-to-speech is not supported here.");
       return;
     }
-    if (paused) {
-      window.speechSynthesis.resume();
-      setPaused(false);
-      setSpeaking(true);
-      return;
-    }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(activeQuestion.passage_or_transcript);
-    utter.lang = "en-GB";
-    utter.rate = speechRate;
+    const preferredVoice = selectPreferredEnglishVoice(
+      window.speechSynthesis.getVoices(),
+    );
+    if (preferredVoice) {
+      utter.voice = preferredVoice;
+      utter.lang = preferredVoice.lang;
+    } else {
+      utter.lang = "en-GB";
+    }
+    utter.rate = rateOverride ?? speechRate;
     utter.onend = () => {
       setSpeaking(false);
       setPaused(false);
@@ -143,6 +155,20 @@ export function ExamSkillPractice({
     window.speechSynthesis.speak(utter);
     setSpeaking(true);
     setPaused(false);
+  }
+
+  function handlePlayTts() {
+    if (paused) {
+      window.speechSynthesis.resume();
+      setPaused(false);
+      setSpeaking(true);
+      return;
+    }
+    startUtterance();
+  }
+
+  function handleRestartTts() {
+    startUtterance();
   }
 
   function handlePauseTts() {
@@ -369,57 +395,145 @@ export function ExamSkillPractice({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-xs font-semibold">
                             <Volume2 className="size-4 text-primary" />
-                            <span>Built-in Voice Audio Player (TTS)</span>
+                            <span>Smart Exam Audio Player</span>
                           </div>
-                          <select
-                            aria-label="Playback speed"
-                            value={speechRate}
-                            onChange={(e) => setSpeechRate(Number(e.target.value))}
-                            className="h-7 rounded border bg-background px-2 text-xs"
-                          >
-                            <option value={0.85}>0.85x</option>
-                            <option value={1}>1.0x</option>
-                            <option value={1.15}>1.15x</option>
-                          </select>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] text-muted-foreground">
+                              {listeningCopy.speedLabel}:
+                            </span>
+                            <select
+                              aria-label="Playback speed"
+                              value={speechRate}
+                              onChange={(e) => {
+                                const nextRate = Number(e.target.value);
+                                setSpeechRate(nextRate);
+                                if (speaking && !paused) {
+                                  startUtterance(nextRate);
+                                }
+                              }}
+                              className="h-7 rounded border bg-background px-2 text-xs font-mono"
+                            >
+                              <option value={0.85}>0.85x</option>
+                              <option value={1}>1.0x</option>
+                              <option value={1.15}>1.15x</option>
+                              <option value={1.25}>1.25x</option>
+                            </select>
+                          </div>
                         </div>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={handlePlayTts}
-                            className="gap-1.5"
-                          >
-                            <Play className="size-3.5" />
-                            <span>{speaking && !paused ? "Restart" : paused ? "Resume" : "Play Audio"}</span>
-                          </Button>
-                          {speaking && !paused && (
-                            <Button type="button" size="sm" variant="outline" onClick={handlePauseTts} className="gap-1.5">
+
+                        {/* Animated Waveform Indicator */}
+                        <div className="mt-3 flex h-8 items-center gap-1 rounded-lg border bg-background/80 px-3">
+                          {Array.from({ length: 24 }).map((_, idx) => (
+                            <span
+                              key={idx}
+                              style={{
+                                height:
+                                  speaking && !paused
+                                    ? `${8 + ((idx * 17) % 18)}px`
+                                    : "6px",
+                                animationDelay: `${idx * 60}ms`,
+                              }}
+                              className={cn(
+                                "w-1 flex-1 rounded-full transition-all",
+                                speaking && !paused
+                                  ? "animate-pulse bg-primary"
+                                  : "bg-muted-foreground/30",
+                              )}
+                            />
+                          ))}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {!speaking || paused ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={handlePlayTts}
+                              className="gap-1.5"
+                            >
+                              <Play className="size-3.5" />
+                              <span>{paused ? "Resume" : "Play Audio"}</span>
+                            </Button>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={handlePauseTts}
+                              className="gap-1.5"
+                            >
                               <Pause className="size-3.5" />
                               <span>Pause</span>
                             </Button>
                           )}
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={handleRestartTts}
+                            className="gap-1.5"
+                          >
+                            <RotateCcw className="size-3.5" />
+                            <span>{listeningCopy.restartAudio}</span>
+                          </Button>
                           {(speaking || paused) && (
-                            <Button type="button" size="sm" variant="ghost" onClick={handleStopTts} className="gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={handleStopTts}
+                              className="gap-1.5"
+                            >
                               <Square className="size-3.5" />
                               <span>Stop</span>
                             </Button>
                           )}
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setShowTranscript((v) => !v)}
-                            className="ml-auto gap-1.5"
-                          >
-                            {showTranscript ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                            <span>{showTranscript ? "Hide Transcript" : "Show Transcript"}</span>
-                          </Button>
+                          {activeResult && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => setShowTranscript((v) => !v)}
+                              className="ml-auto gap-1.5"
+                            >
+                              {showTranscript ? (
+                                <EyeOff className="size-3.5" />
+                              ) : (
+                                <Eye className="size-3.5" />
+                              )}
+                              <span>
+                                {showTranscript ? listeningCopy.hideClues : listeningCopy.showClues}
+                              </span>
+                            </Button>
+                          )}
                         </div>
                       </div>
 
-                      {showTranscript && (
-                        <div className="max-h-[45vh] overflow-y-auto rounded-xl border bg-background p-4 text-sm leading-relaxed whitespace-pre-line">
-                          {activeQuestion.passage_or_transcript}
+                      {activeResult && showTranscript && (
+                        <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-xl border bg-background p-4 text-sm leading-relaxed">
+                          <Badge variant="outline" className="mb-1 text-[10px] uppercase">
+                            {listeningCopy.evidenceBadge}
+                          </Badge>
+                          <p className="whitespace-pre-line">
+                            {highlightTranscriptClues(
+                              activeQuestion.passage_or_transcript,
+                              activeResult.correctAnswer,
+                              activeResult.explanation,
+                            ).map((seg, idx) =>
+                              seg.isClue ? (
+                                <mark
+                                  key={idx}
+                                  className="mr-1 rounded bg-emerald-500/20 px-1 py-0.5 font-medium text-foreground ring-1 ring-emerald-500/30"
+                                >
+                                  {seg.text}
+                                </mark>
+                              ) : (
+                                <span key={idx} className="mr-1">
+                                  {seg.text}
+                                </span>
+                              ),
+                            )}
+                          </p>
                         </div>
                       )}
                     </div>
@@ -506,21 +620,32 @@ export function ExamSkillPractice({
                       {submitting ? "Checking..." : "Check Answer"}
                     </Button>
                   ) : (
-                    <div className="rounded-xl border bg-muted/40 p-4 text-sm">
-                      <div className="mb-1.5 flex items-center gap-2 font-semibold">
-                        {activeResult.isCorrect ? (
-                          <>
-                            <CheckCircle2 className="size-4 text-success" />
-                            <span className="text-success">Correct!</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="size-4 text-destructive" />
-                            <span className="text-destructive">
-                              Incorrect — Answer: {activeResult.correctAnswer}
-                            </span>
-                          </>
-                        )}
+                    <div className="space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-semibold">
+                          {activeResult.isCorrect ? (
+                            <>
+                              <CheckCircle2 className="size-4 text-success" />
+                              <span className="text-success">Correct!</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="size-4 text-destructive" />
+                              <span className="text-destructive">
+                                Incorrect — Answer: {activeResult.correctAnswer}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <AskAiDrawer
+                          examType={examType}
+                          contextType="exam_question"
+                          contextId={activeQuestion.id}
+                          questionPreview={activeQuestion.question_text}
+                          selectedAnswer={answerText}
+                          knownExplanation={activeResult.explanation}
+                          buttonSize="xs"
+                        />
                       </div>
                       <p className="leading-relaxed text-muted-foreground">
                         {activeResult.explanation}

@@ -7,11 +7,14 @@ export interface StudentAccessStatus {
   expires_at: string | null;
   ai_writing_used_today: number;
   ai_speaking_used_today: number;
+  ai_ask_used_today: number;
   ai_total_lifetime_used: number;
   ai_writing_limit: number;
   ai_speaking_limit: number;
+  ai_ask_limit: number;
   ai_writing_remaining: number;
   ai_speaking_remaining: number;
+  ai_ask_remaining: number;
 }
 
 export const DEFAULT_FREE_ACCESS: StudentAccessStatus = {
@@ -21,11 +24,14 @@ export const DEFAULT_FREE_ACCESS: StudentAccessStatus = {
   expires_at: null,
   ai_writing_used_today: 0,
   ai_speaking_used_today: 0,
+  ai_ask_used_today: 0,
   ai_total_lifetime_used: 0,
   ai_writing_limit: 2,
   ai_speaking_limit: 2,
+  ai_ask_limit: 5,
   ai_writing_remaining: 2,
   ai_speaking_remaining: 2,
+  ai_ask_remaining: 5,
 };
 
 export function normalizeAccessStatus(raw: unknown): StudentAccessStatus {
@@ -42,10 +48,13 @@ export function normalizeAccessStatus(raw: unknown): StudentAccessStatus {
     expires_at: typeof obj.expires_at === "string" ? obj.expires_at : null,
     ai_writing_used_today: Number(obj.ai_writing_used_today ?? 0),
     ai_speaking_used_today: Number(obj.ai_speaking_used_today ?? 0),
+    ai_ask_used_today: Number(obj.ai_ask_used_today ?? 0),
     ai_total_lifetime_used: Number(obj.ai_total_lifetime_used ?? 0),
     ai_writing_limit: Number(obj.ai_writing_limit ?? 2),
     ai_speaking_limit: Number(obj.ai_speaking_limit ?? 2),
+    ai_ask_limit: Number(obj.ai_ask_limit ?? 5),
     ai_writing_remaining: Number(obj.ai_writing_remaining ?? 0),
     ai_speaking_remaining: Number(obj.ai_speaking_remaining ?? 0),
+    ai_ask_remaining: Number(obj.ai_ask_remaining ?? 0),
   };
 }

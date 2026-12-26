@@ -127,3 +127,30 @@
     cursor: pointer;
   }
 }
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+}

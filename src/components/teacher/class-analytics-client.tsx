@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, MonitorPlay, Trash2 } from "lucide-react";
+import { Download, MonitorPlay, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { removeStudentFromClassAction } from "@/app/teacher/actions";
 import {
@@ -266,6 +267,7 @@ export function ClassAnalyticsClient({
                       <TableHead>Raw</TableHead>
                       <TableHead>Avg Time/Q</TableHead>
                       <TableHead>Submitted At</TableHead>
+                      <TableHead className="text-right">Report</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -304,6 +306,14 @@ export function ClassAnalyticsClient({
                           {row.completedAt
                             ? new Date(row.completedAt).toLocaleString()
                             : "—"}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="xs" asChild className="gap-1">
+                            <Link href={`/teacher/classes/${classInfo.id}/student/${row.studentId}/report`}>
+                              <Printer className="size-3.5" />
+                              <span>PDF</span>
+                            </Link>
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -398,14 +408,22 @@ export function ClassAnalyticsClient({
                           @{st.username} · {st.xp} XP · {st.streakDays}d streak
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => void handleRemoveStudent(st.id)}
-                        aria-label="Remove student"
-                      >
-                        <Trash2 className="size-4 text-destructive" />
-                      </Button>
+                      <div className="flex items-center gap-1.5">
+                        <Button variant="outline" size="xs" asChild className="gap-1">
+                          <Link href={`/teacher/classes/${classInfo.id}/student/${st.id}/report`}>
+                            <Printer className="size-3.5" />
+                            <span>PDF Report</span>
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => void handleRemoveStudent(st.id)}
+                          aria-label="Remove student"
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                 </div>

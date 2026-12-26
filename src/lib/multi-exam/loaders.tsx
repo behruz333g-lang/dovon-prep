@@ -8,9 +8,12 @@ import {
   Flame,
   Headphones,
   PenTool,
+  Printer,
   Sparkles,
   Target,
 } from "lucide-react";
+import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
+import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { ExamDashboardCharts } from "@/components/exam/exam-dashboard-charts";
 import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
 import {
@@ -50,6 +53,7 @@ import {
   multilevelScoreToCefr,
   rawToMultilevelScore,
 } from "@/lib/scoring/multilevel-scoring";
+import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -167,6 +171,12 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
     { skill: "Speaking", score: sScore, accuracy: isIelts ? Math.round((sScore / 9) * 100) : Math.round((sScore / 75) * 100) },
   ];
 
+  const examDate = isIelts ? profile.ielts_exam_date : profile.multilevel_exam_date;
+  const daysLeft = examDate
+    ? Math.round((new Date(`${examDate}T00:00:00Z`).getTime() - Date.now()) / 86400000)
+    : null;
+  const todayPlan = await ensureTodayStudyPlan(user.id, examType, daysLeft);
+
   return (
     <PortalShell profile={profile}>
       <div className="space-y-6">
@@ -186,6 +196,14 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild className="gap-1.5">
+              <Link href="/reports/progress">
+                <Printer className="size-4" /> PDF Report
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/practice/weakness-drill">Weakness Drill</Link>
+            </Button>
+            <Button variant="outline" asChild className="gap-1.5">
               <Link href={`/${examType}/listening`}>
                 <Headphones className="size-4" /> Listening
               </Link>
@@ -202,6 +220,11 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
               </Link>
             </Button>
           </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ExamCountdownCard examType={examType} initialDate={examDate ?? null} />
+          <DailyStudyPlanCard examType={examType} initialPlan={todayPlan} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

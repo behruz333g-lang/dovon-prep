@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardList, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
+import { ArrowRight, ClipboardList, Flame, Printer, Sparkles, Target, TrendingUp } from "lucide-react";
+import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
+import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { PortalShell } from "@/components/portal/portal-shell";
 import {
   DashboardCharts,
@@ -11,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function StudentDashboardPage() {
@@ -101,6 +104,11 @@ export default async function StudentDashboardPage() {
     }),
   );
 
+  const satDaysLeft = profile.sat_exam_date
+    ? Math.round((new Date(`${profile.sat_exam_date}T00:00:00Z`).getTime() - Date.now()) / 86400000)
+    : null;
+  const todayPlan = await ensureTodayStudyPlan(user.id, "sat", satDaysLeft);
+
   return (
     <PortalShell profile={profile}>
       <div className="space-y-6">
@@ -113,7 +121,16 @@ export default async function StudentDashboardPage() {
               Track your digital test score, active class homework, and daily study streak.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" asChild className="gap-1.5">
+              <Link href="/reports/progress">
+                <Printer className="size-4" />
+                <span>PDF Report</span>
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/practice/weakness-drill">Weakness Drill</Link>
+            </Button>
             <Button variant="outline" asChild>
               <Link href="/practice">Practice Questions</Link>
             </Button>
@@ -121,6 +138,11 @@ export default async function StudentDashboardPage() {
               <Link href="/mock-tests">Launch Digital Test</Link>
             </Button>
           </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ExamCountdownCard examType="sat" initialDate={profile.sat_exam_date ?? null} />
+          <DailyStudyPlanCard examType="sat" initialPlan={todayPlan} />
         </div>
 
         {/* KPI Cards */}

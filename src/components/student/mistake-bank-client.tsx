@@ -7,6 +7,7 @@ import {
   submitPracticeAnswerAction,
   toggleMistakeMasteredAction,
 } from "@/app/practice/actions";
+import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,16 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
                         <Sparkles className="size-3.5" />
                         <span>{item.is_mastered ? "Unmark" : "Mastered"}</span>
                       </Button>
+                      <AskAiDrawer
+                        examType="sat"
+                        contextType="sat_question"
+                        contextId={item.question.id}
+                        questionPreview={item.question.question_text}
+                        isMathOrDesmos={item.question.section === "math"}
+                        selectedAnswer={selectedOpt}
+                        knownExplanation={feedback?.explanation ?? null}
+                        buttonSize="sm"
+                      />
                     </div>
                   </div>
                 </CardHeader>

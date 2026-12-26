@@ -17,11 +17,13 @@ import {
   saveMultiExamProgressAction,
   startMultiExamAttemptAction,
 } from "@/app/actions/multi-exam";
+import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { selectPreferredEnglishVoice } from "@/lib/audio/tts-voice";
 import type { FullExamQuestion, SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -116,6 +118,7 @@ export function MultiMockEngine({
   const [secondsLeft, setSecondsLeft] = React.useState(3600);
   const [submitting, setSubmitting] = React.useState(false);
   const [playingAudioId, setPlayingAudioId] = React.useState<string | null>(null);
+  const [speechRate, setSpeechRate] = React.useState(1.0);
 
   const activeList = section === "listening" ? listeningQuestions : readingQuestions;
 
@@ -137,7 +140,14 @@ export function MultiMockEngine({
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(q.passage_or_transcript);
-    utter.lang = "en-GB";
+    const preferredVoice = selectPreferredEnglishVoice(window.speechSynthesis.getVoices());
+    if (preferredVoice) {
+      utter.voice = preferredVoice;
+      utter.lang = preferredVoice.lang;
+    } else {
+      utter.lang = "en-GB";
+    }
+    utter.rate = speechRate;
     utter.onend = () => setPlayingAudioId(null);
     window.speechSynthesis.speak(utter);
     setPlayingAudioId(q.id);
@@ -241,6 +251,17 @@ export function MultiMockEngine({
                 </div>
                 {section === "listening" && (
                   <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Audio speed"
+                      value={speechRate}
+                      onChange={(e) => setSpeechRate(Number(e.target.value))}
+                      className="h-7 rounded border bg-background px-1.5 font-mono text-xs"
+                    >
+                      <option value={0.85}>0.85x</option>
+                      <option value={1}>1.0x</option>
+                      <option value={1.15}>1.15x</option>
+                      <option value={1.25}>1.25x</option>
+                    </select>
                     {playingAudioId === q.id ? (
                       <Button type="button" size="xs" variant="destructive" onClick={handleStopTts}>
                         <Square className="mr-1 size-3" /> Stop Audio
@@ -374,6 +395,17 @@ export function MultiMockResultsView({
               <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
                 {item.question.explanation}
               </p>
+              <div className="flex justify-end">
+                <AskAiDrawer
+                  examType={examType}
+                  contextType="exam_question"
+                  contextId={item.question.id}
+                  questionPreview={item.question.question_text}
+                  selectedAnswer={item.submittedAnswer}
+                  knownExplanation={item.question.explanation}
+                  buttonSize="xs"
+                />
+              </div>
             </CardContent>
           </Card>
         ))}
