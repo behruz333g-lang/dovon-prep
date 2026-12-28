@@ -472,7 +472,9 @@ export type Database = {
           id: string
           options_json: Json | null
           part_number: number
+          passage_group_id: string | null
           passage_or_transcript: string
+          passage_title: string | null
           question_text: string
           question_type: string
           skill: string
@@ -488,7 +490,9 @@ export type Database = {
           id?: string
           options_json?: Json | null
           part_number: number
+          passage_group_id?: string | null
           passage_or_transcript: string
+          passage_title?: string | null
           question_text: string
           question_type: string
           skill: string
@@ -504,7 +508,9 @@ export type Database = {
           id?: string
           options_json?: Json | null
           part_number?: number
+          passage_group_id?: string | null
           passage_or_transcript?: string
+          passage_title?: string | null
           question_text?: string
           question_type?: string
           skill?: string
@@ -1478,6 +1484,8 @@ export type Database = {
       vocabulary_bank: {
         Row: {
           antonyms: string[]
+          band_level: string | null
+          collocations: string[]
           context_sentence: string
           created_at: string
           definition: string
@@ -1488,11 +1496,15 @@ export type Database = {
           russian_translation: string | null
           source_tag: string
           synonyms: string[]
+          topic_unit: string | null
+          unit_number: number | null
           uzbek_translation: string
           word: string
         }
         Insert: {
           antonyms?: string[]
+          band_level?: string | null
+          collocations?: string[]
           context_sentence: string
           created_at?: string
           definition: string
@@ -1503,11 +1515,15 @@ export type Database = {
           russian_translation?: string | null
           source_tag?: string
           synonyms?: string[]
+          topic_unit?: string | null
+          unit_number?: number | null
           uzbek_translation: string
           word: string
         }
         Update: {
           antonyms?: string[]
+          band_level?: string | null
+          collocations?: string[]
           context_sentence?: string
           created_at?: string
           definition?: string
@@ -1518,6 +1534,8 @@ export type Database = {
           russian_translation?: string | null
           source_tag?: string
           synonyms?: string[]
+          topic_unit?: string | null
+          unit_number?: number | null
           uzbek_translation?: string
           word?: string
         }

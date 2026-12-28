@@ -16,16 +16,13 @@ import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card
 import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { ExamDashboardCharts } from "@/components/exam/exam-dashboard-charts";
 import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
+import { IeltsVocabHub } from "@/components/exam/ielts-vocab-hub";
+import { MultiMockCatalog } from "@/components/exam/multi-mock-catalog";
 import {
   MultiMockEngine,
   MultiMockResultsView,
-  StartMultiMockButton,
 } from "@/components/exam/multi-mock-engine";
-import {
-  AccessStatusBanner,
-  MockTierBadge,
-  ProGateCard,
-} from "@/components/paywall/upgrade-modal";
+import { ProGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { LessonsClient } from "@/components/student/lessons-client";
@@ -498,83 +495,34 @@ export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel
     getStudentAccess(user.id),
   ]);
 
-  const inProgressByMock = new Map(
-    (attempts ?? []).filter((a) => a.status === "in_progress").map((a) => [a.mock_id, a.id]),
-  );
-
   return (
     <PortalShell profile={profile}>
-      <div className="space-y-6">
-        <div>
-          <Badge variant="outline" className="mb-2 uppercase">
-            {examType === "ielts" ? "IELTS Academic Mock Exams" : "Multilevel CEFR Mock Exams"}
-          </Badge>
-          <h1 className="text-3xl font-semibold tracking-tight">Full Timed Mock Tests</h1>
-          <p className="mt-1 text-muted-foreground">
-            Simulate computer-delivered Listening and Reading modules with automated scoring and full explanations. Mocks #1–#5 are free for everyone.
-          </p>
-        </div>
-
-        <AccessStatusBanner access={access} />
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {(mocks ?? []).map((mk) => (
-            <Card key={mk.id} className="flex flex-col justify-between">
-              <CardHeader>
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <MockTierBadge isFree={mk.is_free} hasFullAccess={access.has_full_access} />
-                  <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-                    <Badge variant="secondary">
-                      Listening: {mk.listening_question_ids.length} Qs
-                    </Badge>
-                    <Badge variant="secondary">
-                      Reading: {mk.reading_question_ids.length} Qs
-                    </Badge>
-                  </div>
-                </div>
-                <CardTitle>{mk.title}</CardTitle>
-                <CardDescription>{mk.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-end gap-3 pt-0">
-                <StartMultiMockButton
-                  mockId={mk.id}
-                  mockTitle={mk.title}
-                  examType={examType}
-                  isFree={mk.is_free}
-                  hasFullAccess={access.has_full_access}
-                  hasInProgress={inProgressByMock.has(mk.id)}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {(attempts ?? []).filter((a) => a.status === "completed").length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Attempt History</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {(attempts ?? [])
-                .filter((a) => a.status === "completed")
-                .map((att) => (
-                  <Link
-                    key={att.id}
-                    href={`/${examType}/mock-tests/${att.id}`}
-                    className="flex items-center justify-between rounded-lg border p-3 text-sm hover:bg-muted/50"
-                  >
-                    <span>
-                      Completed {att.completed_at ? new Date(att.completed_at).toLocaleString() : ""}
-                    </span>
-                    <Badge>
-                      Overall {att.overall_score ?? "—"} ({att.cefr_level ?? "—"})
-                    </Badge>
-                  </Link>
-                ))}
-            </CardContent>
-          </Card>
-        )}
-      </div>
+      <MultiMockCatalog
+        examType={examType}
+        mocks={(mocks ?? []).map((mk) => ({
+          id: mk.id,
+          title: mk.title,
+          description: mk.description,
+          sort_order: mk.sort_order,
+          is_free: mk.is_free,
+          listeningCount: mk.listening_question_ids.length,
+          readingCount: mk.reading_question_ids.length,
+          writingCount: mk.writing_prompt_ids.length,
+          speakingCount: mk.speaking_prompt_ids.length,
+        }))}
+        attempts={(attempts ?? []).map((a) => ({
+          id: a.id,
+          mock_id: a.mock_id,
+          status: a.status,
+          listening_score: a.listening_score,
+          reading_score: a.reading_score,
+          overall_score: a.overall_score,
+          cefr_level: a.cefr_level,
+          started_at: a.started_at,
+          completed_at: a.completed_at,
+        }))}
+        access={access}
+      />
     </PortalShell>
   );
 }
@@ -699,6 +647,40 @@ export async function renderExamVocabularyPage(examType: "ielts" | "multilevel")
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
+  if (examType === "ielts") {
+    const [{ data: entries }, { data: progress }] = await Promise.all([
+      supabase
+        .from("vocabulary_bank")
+        .select("*")
+        .eq("exam_type", "ielts")
+        .order("unit_number", { ascending: true })
+        .order("word", { ascending: true }),
+      supabase
+        .from("user_vocab_progress")
+        .select("vocab_id,status,times_reviewed")
+        .eq("user_id", user.id),
+    ]);
+
+    const initialProgress: Record<
+      string,
+      { status: "new" | "learning" | "mastered"; times_reviewed: number }
+    > = {};
+    for (const p of progress ?? []) {
+      if (p.status === "new" || p.status === "learning" || p.status === "mastered") {
+        initialProgress[p.vocab_id] = {
+          status: p.status,
+          times_reviewed: p.times_reviewed,
+        };
+      }
+    }
+
+    return (
+      <PortalShell profile={profile}>
+        <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
+      </PortalShell>
+    );
+  }
+
   const { data: words } = await supabase
     .from("saved_words")
     .select("*")
@@ -709,7 +691,7 @@ export async function renderExamVocabularyPage(examType: "ielts" | "multilevel")
     <PortalShell profile={profile}>
       <div className="space-y-4">
         <Badge variant="outline" className="uppercase">
-          {examType === "ielts" ? "IELTS Band 7–9 Vocabulary" : "Multilevel B2–C1 Vocabulary"}
+          Multilevel B2–C1 Vocabulary
         </Badge>
         <SavedWordsClient initialWords={words ?? []} />
       </div>

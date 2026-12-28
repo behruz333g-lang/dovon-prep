@@ -117,7 +117,7 @@ export const portalEn = {
     proUnlockedBadge: "PRO UNLOCKED",
     b2bUnlockedBadge: "CLASS PRO",
     upgradeModalTitle: "Unlock Full Pro Mock Tests & Daily AI",
-    upgradeModalDesc: "10 Full SAT Mocks (#1–#5 on IELTS & Multilevel) are free for everyone. Unlock all Pro mocks and 5 daily AI evaluations per skill.",
+    upgradeModalDesc: "10 Full SAT & 10 Full IELTS Mocks (#1–#5 on Multilevel) are free for everyone. Unlock all 30 Pro mocks and 5 daily AI evaluations per skill.",
     unlockProCta: "Unlock with Student Pro (79,000 UZS/mo)",
     enterClassCodeCta: "Have a Teacher's Class Code? Enter it for Free Full Access",
     aiQuotaToday: "AI Credits: {remaining}/{limit} left today",

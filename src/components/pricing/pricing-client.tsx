@@ -119,8 +119,8 @@ const STUDENT_PLANS: StudentPlanTier[] = [
     subtitle: "Explore every exam track",
     priceUzs: "0 UZS",
     features: [
-      "10 Free Full Digital SAT Mocks (#1–#10) + IELTS/Multilevel #1–#5",
-      "2,100+ Official-Style SAT Questions & 1,190+ Vocab Words",
+      "10 Free Full SAT Mocks (#1–#10) + 10 Free Full IELTS Mocks (#1–#10)",
+      "2,100+ SAT & 1,200+ IELTS L/R Questions + 800 Thematic IELTS Words",
       "Mistake Bank, Score Calculator, Cheat-Sheets & 5/day Ask AI",
       "2 free AI Writing / Speaking trials",
     ],
@@ -132,9 +132,9 @@ const STUDENT_PLANS: StudentPlanTier[] = [
     priceUzs: "79,000 UZS",
     popular: true,
     features: [
-      "All 30 Full Digital SAT Mocks (10 Free + 20 Pro) unlocked",
+      "All 30 Full SAT & 30 Full IELTS Mocks (10 Free + 20 Pro) unlocked",
       "5 AI Writing + 5 AI Speaking + 25 Ask AI evaluations per day",
-      "2,100+ Official-Style SAT Questions & Weakness Drills",
+      "1,200+ IELTS L/R Questions, 60 Writing/Speaking & 800+ Academic Vocab (20 Units)",
       "Parent-ready PDF Progress Reports & full analytics",
     ],
   },
@@ -144,7 +144,7 @@ const STUDENT_PLANS: StudentPlanTier[] = [
     subtitle: "SAT + IELTS + Multilevel",
     priceUzs: "119,000 UZS",
     features: [
-      "All 3 exam tracks & all 30 Full SAT + Pro Mocks unlocked",
+      "All 3 exam tracks & all 30 Full SAT + 30 Full IELTS Pro Mocks unlocked",
       "5 AI Writing + 5 AI Speaking + 25 Ask AI per day",
       "Audio pronunciation & grammar corrections",
       "Priority Telegram support",
