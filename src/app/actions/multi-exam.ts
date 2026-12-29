@@ -199,7 +199,7 @@ export async function saveMultiExamProgressAction(
   const supabase = await createClient();
   await supabase
     .from("multi_exam_attempts")
-    .update({ progress_json: progress })
+    .update({ progress_json: progress ?? {} })
     .eq("id", attemptId)
     .eq("user_id", user.id)
     .eq("status", "in_progress");

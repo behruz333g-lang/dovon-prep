@@ -7,33 +7,67 @@ export type Json =
   | Json[]
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
+      adaptive_study_roadmaps: {
+        Row: {
+          completed_item_ids: string[]
+          created_at: string
+          exam_date: string
+          exam_type: string
+          focus_areas: NonNullable<Json>
+          id: string
+          minutes_per_day: number
+          roadmap_json: NonNullable<Json>
+          study_days_per_week: number
+          target_score: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_item_ids?: string[]
+          created_at?: string
+          exam_date: string
+          exam_type: string
+          focus_areas?: NonNullable<Json>
+          id?: string
+          minutes_per_day?: number
+          roadmap_json?: NonNullable<Json>
+          study_days_per_week?: number
+          target_score: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed_item_ids?: string[]
+          created_at?: string
+          exam_date?: string
+          exam_type?: string
+          focus_areas?: NonNullable<Json>
+          id?: string
+          minutes_per_day?: number
+          roadmap_json?: NonNullable<Json>
+          study_days_per_week?: number
+          target_score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "adaptive_study_roadmaps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_tutor_conversations: {
         Row: {
           context_id: string | null
@@ -41,18 +75,19 @@ export type Database = {
           created_at: string
           exam_type: string
           id: string
-          messages_json: Json
+          messages_json: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           context_id?: string | null
           context_type?: string
           created_at?: string
           exam_type: string
           id?: string
-          messages_json?: Json
+          messages_json?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -63,12 +98,20 @@ export type Database = {
           created_at?: string
           exam_type?: string
           id?: string
-          messages_json?: Json
+          messages_json?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ai_tutor_conversations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ai_usage_logs: {
         Row: {
@@ -79,6 +122,7 @@ export type Database = {
           usage_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_type: string
@@ -95,7 +139,15 @@ export type Database = {
           usage_date?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       article_annotations: {
         Row: {
@@ -109,6 +161,7 @@ export type Database = {
           start_offset: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           article_id: string
           color?: string
@@ -158,6 +211,7 @@ export type Database = {
           reading_time_min: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           content_markdown: string
@@ -190,6 +244,7 @@ export type Database = {
           total_count: number | null
           total_time_sec: number
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           completed_at?: string | null
@@ -244,6 +299,7 @@ export type Database = {
           title: string
           writing_prompt_id: string | null
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -280,6 +336,20 @@ export type Database = {
             referencedRelation: "classes"
             referencedColumns: ["id", "teacher_id"]
           },
+          {
+            foreignKeyName: "assignments_speaking_prompt_id_fkey"
+            columns: ["speaking_prompt_id"]
+            isOneToOne: false
+            referencedRelation: "speaking_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_writing_prompt_id_fkey"
+            columns: ["writing_prompt_id"]
+            isOneToOne: false
+            referencedRelation: "writing_prompts"
+            referencedColumns: ["id"]
+          },
         ]
       }
       class_members: {
@@ -289,6 +359,7 @@ export type Database = {
           joined_at: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           id?: string
@@ -330,6 +401,7 @@ export type Database = {
           shared_exam_question_id: string | null
           shared_question_id: string | null
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           content?: string
@@ -375,6 +447,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "class_messages_shared_exam_question_id_fkey"
+            columns: ["shared_exam_question_id"]
+            isOneToOne: false
+            referencedRelation: "exam_questions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "class_messages_shared_question_id_fkey"
             columns: ["shared_question_id"]
             isOneToOne: false
@@ -394,6 +473,7 @@ export type Database = {
           name: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -424,6 +504,152 @@ export type Database = {
           },
         ]
       }
+      contest_entries: {
+        Row: {
+          accuracy_pct: number
+          answers_json: NonNullable<Json>
+          contest_id: string
+          correct_count: number
+          id: string
+          score_points: number
+          started_at: string
+          status: string
+          submitted_at: string | null
+          time_spent_sec: number
+          total_questions: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_pct?: number
+          answers_json?: NonNullable<Json>
+          contest_id: string
+          correct_count?: number
+          id?: string
+          score_points?: number
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          time_spent_sec?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Update: {
+          accuracy_pct?: number
+          answers_json?: NonNullable<Json>
+          contest_id?: string
+          correct_count?: number
+          id?: string
+          score_points?: number
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          time_spent_sec?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_entries_contest_id_fkey"
+            columns: ["contest_id"]
+            isOneToOne: false
+            referencedRelation: "contests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contest_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contests: {
+        Row: {
+          contest_type: string
+          created_at: string
+          description: string
+          duration_minutes: number
+          ends_at: string
+          exam_type: string
+          id: string
+          is_featured: boolean
+          question_ids: string[]
+          question_source: string
+          starts_at: string
+          title: string
+          xp_reward_first: number
+          xp_reward_participation: number
+        }
+        ComputedFields: never
+        Insert: {
+          contest_type: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          ends_at: string
+          exam_type: string
+          id?: string
+          is_featured?: boolean
+          question_ids?: string[]
+          question_source: string
+          starts_at: string
+          title: string
+          xp_reward_first?: number
+          xp_reward_participation?: number
+        }
+        Update: {
+          contest_type?: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          ends_at?: string
+          exam_type?: string
+          id?: string
+          is_featured?: boolean
+          question_ids?: string[]
+          question_source?: string
+          starts_at?: string
+          title?: string
+          xp_reward_first?: number
+          xp_reward_participation?: number
+        }
+        Relationships: []
+      }
+      daily_study_activity: {
+        Row: {
+          activity_date: string
+          exam_type: string
+          questions_answered: number
+          seconds_spent: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_date?: string
+          exam_type: string
+          questions_answered?: number
+          seconds_spent?: number
+          user_id?: string
+        }
+        Update: {
+          activity_date?: string
+          exam_type?: string
+          questions_answered?: number
+          seconds_spent?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_study_activity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_study_plans: {
         Row: {
           bonus_xp_claimed: boolean
@@ -432,10 +658,11 @@ export type Database = {
           exam_type: string
           id: string
           plan_date: string
-          tasks_json: Json
+          tasks_json: NonNullable<Json>
           total_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bonus_xp_claimed?: boolean
           completed_count?: number
@@ -443,7 +670,7 @@ export type Database = {
           exam_type: string
           id?: string
           plan_date?: string
-          tasks_json?: Json
+          tasks_json?: NonNullable<Json>
           total_count?: number
           user_id?: string
         }
@@ -454,11 +681,19 @@ export type Database = {
           exam_type?: string
           id?: string
           plan_date?: string
-          tasks_json?: Json
+          tasks_json?: NonNullable<Json>
           total_count?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "daily_study_plans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       exam_questions: {
         Row: {
@@ -480,6 +715,7 @@ export type Database = {
           skill: string
           visual_map_json: Json | null
         }
+        ComputedFields: never
         Insert: {
           audio_url?: string | null
           correct_answer: string
@@ -518,7 +754,15 @@ export type Database = {
           skill?: string
           visual_map_json?: Json | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "exam_questions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       exam_user_answers: {
         Row: {
@@ -532,6 +776,7 @@ export type Database = {
           time_spent_sec: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id?: string | null
           created_at?: string
@@ -554,7 +799,96 @@ export type Database = {
           time_spent_sec?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "exam_user_answers_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_user_answers_exam_question_id_fkey"
+            columns: ["exam_question_id"]
+            isOneToOne: false
+            referencedRelation: "exam_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_user_answers_multi_exam_attempt_id_fkey"
+            columns: ["multi_exam_attempt_id"]
+            isOneToOne: false
+            referencedRelation: "multi_exam_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_user_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feynman_sessions: {
+        Row: {
+          accuracy_score: number | null
+          clarity_score: number | null
+          created_at: string
+          exam_type: string
+          gaps_json: Json | null
+          id: string
+          mastery_score: number | null
+          messages_json: NonNullable<Json>
+          source_question_id: string | null
+          status: string
+          topic_title: string
+          updated_at: string
+          user_id: string
+          xp_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_score?: number | null
+          clarity_score?: number | null
+          created_at?: string
+          exam_type: string
+          gaps_json?: Json | null
+          id?: string
+          mastery_score?: number | null
+          messages_json?: NonNullable<Json>
+          source_question_id?: string | null
+          status?: string
+          topic_title: string
+          updated_at?: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Update: {
+          accuracy_score?: number | null
+          clarity_score?: number | null
+          created_at?: string
+          exam_type?: string
+          gaps_json?: Json | null
+          id?: string
+          mastery_score?: number | null
+          messages_json?: NonNullable<Json>
+          source_question_id?: string | null
+          status?: string
+          topic_title?: string
+          updated_at?: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feynman_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lesson_progress: {
         Row: {
@@ -563,6 +897,7 @@ export type Database = {
           lesson_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           id?: string
@@ -602,6 +937,7 @@ export type Database = {
           section: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           content_markdown: string
           domain: string
@@ -636,6 +972,7 @@ export type Database = {
           streak: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           guest_token_hash?: string | null
           id?: string
@@ -694,6 +1031,7 @@ export type Database = {
           seconds_per_question: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           created_at?: string
@@ -748,6 +1086,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_mastered?: boolean
@@ -791,7 +1130,7 @@ export type Database = {
           mock_exam_id: string
           module_deadline: string | null
           module_started_at: string
-          progress_json: Json
+          progress_json: NonNullable<Json>
           rw_route: string | null
           rw_score: number | null
           started_at: string
@@ -799,6 +1138,7 @@ export type Database = {
           total_score: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           current_module?: string
@@ -808,7 +1148,7 @@ export type Database = {
           mock_exam_id: string
           module_deadline?: string | null
           module_started_at?: string
-          progress_json?: Json
+          progress_json?: NonNullable<Json>
           rw_route?: string | null
           rw_score?: number | null
           started_at?: string
@@ -825,7 +1165,7 @@ export type Database = {
           mock_exam_id?: string
           module_deadline?: string | null
           module_started_at?: string
-          progress_json?: Json
+          progress_json?: NonNullable<Json>
           rw_route?: string | null
           rw_score?: number | null
           started_at?: string
@@ -865,6 +1205,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -904,7 +1245,7 @@ export type Database = {
           listening_score: number | null
           mock_id: string
           overall_score: number | null
-          progress_json: Json
+          progress_json: NonNullable<Json>
           reading_score: number | null
           speaking_score: number | null
           started_at: string
@@ -912,6 +1253,7 @@ export type Database = {
           user_id: string
           writing_score: number | null
         }
+        ComputedFields: never
         Insert: {
           cefr_level?: string | null
           completed_at?: string | null
@@ -920,7 +1262,7 @@ export type Database = {
           listening_score?: number | null
           mock_id: string
           overall_score?: number | null
-          progress_json?: Json
+          progress_json?: NonNullable<Json>
           reading_score?: number | null
           speaking_score?: number | null
           started_at?: string
@@ -936,7 +1278,7 @@ export type Database = {
           listening_score?: number | null
           mock_id?: string
           overall_score?: number | null
-          progress_json?: Json
+          progress_json?: NonNullable<Json>
           reading_score?: number | null
           speaking_score?: number | null
           started_at?: string
@@ -944,7 +1286,22 @@ export type Database = {
           user_id?: string
           writing_score?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "multi_exam_attempts_mock_id_fkey"
+            columns: ["mock_id"]
+            isOneToOne: false
+            referencedRelation: "multi_exam_mocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "multi_exam_attempts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       multi_exam_mocks: {
         Row: {
@@ -960,6 +1317,7 @@ export type Database = {
           title: string
           writing_prompt_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -1010,6 +1368,7 @@ export type Database = {
           username: string | null
           xp: number
         }
+        ComputedFields: never
         Insert: {
           active_exam?: string
           avatar_url?: string | null
@@ -1054,6 +1413,54 @@ export type Database = {
         }
         Relationships: []
       }
+      qotd_attempts: {
+        Row: {
+          created_at: string
+          exam_type: string
+          id: string
+          is_correct: boolean
+          qotd_date: string
+          question_id: string
+          selected_answer: string
+          slot: string
+          user_id: string
+          xp_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_type: string
+          id?: string
+          is_correct?: boolean
+          qotd_date?: string
+          question_id: string
+          selected_answer?: string
+          slot: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Update: {
+          created_at?: string
+          exam_type?: string
+          id?: string
+          is_correct?: boolean
+          qotd_date?: string
+          question_id?: string
+          selected_answer?: string
+          slot?: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qotd_attempts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       questions: {
         Row: {
           correct_option: string
@@ -1063,12 +1470,13 @@ export type Database = {
           explanation: string
           id: string
           is_math: boolean
-          options_json: Json
+          options_json: NonNullable<Json>
           passage: string | null
           question_text: string
           section: string
           skill: string | null
         }
+        ComputedFields: never
         Insert: {
           correct_option: string
           created_by?: string | null
@@ -1077,7 +1485,7 @@ export type Database = {
           explanation: string
           id?: string
           is_math?: boolean
-          options_json: Json
+          options_json: NonNullable<Json>
           passage?: string | null
           question_text: string
           section: string
@@ -1091,7 +1499,7 @@ export type Database = {
           explanation?: string
           id?: string
           is_math?: boolean
-          options_json?: Json
+          options_json?: NonNullable<Json>
           passage?: string | null
           question_text?: string
           section?: string
@@ -1118,6 +1526,7 @@ export type Database = {
           user_id: string
           word: string
         }
+        ComputedFields: never
         Insert: {
           context_sentence?: string | null
           created_at?: string
@@ -1165,6 +1574,7 @@ export type Database = {
           teacher_score: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_cefr_level?: string | null
           ai_feedback_json?: Json | null
@@ -1197,6 +1607,71 @@ export type Database = {
           teacher_score?: number | null
           user_id?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "speaking_attempts_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "speaking_attempts_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "speaking_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "speaking_attempts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      speaking_prompts: {
+        Row: {
+          created_at: string
+          cue_card_bullets_json: NonNullable<Json>
+          exam_type: string
+          follow_up_questions_json: NonNullable<Json>
+          id: string
+          part_data_json: Json | null
+          part_label: string
+          prep_sec: number
+          sample_answer: string
+          speak_sec: number
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          cue_card_bullets_json?: NonNullable<Json>
+          exam_type: string
+          follow_up_questions_json?: NonNullable<Json>
+          id?: string
+          part_data_json?: Json | null
+          part_label: string
+          prep_sec?: number
+          sample_answer: string
+          speak_sec?: number
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          cue_card_bullets_json?: NonNullable<Json>
+          exam_type?: string
+          follow_up_questions_json?: NonNullable<Json>
+          id?: string
+          part_data_json?: Json | null
+          part_label?: string
+          prep_sec?: number
+          sample_answer?: string
+          speak_sec?: number
+          topic?: string
+        }
         Relationships: []
       }
       student_subscription_requests: {
@@ -1210,6 +1685,7 @@ export type Database = {
           student_id: string
           telegram_username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1230,7 +1706,15 @@ export type Database = {
           student_id?: string
           telegram_username?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "student_subscription_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       student_subscriptions: {
         Row: {
@@ -1241,6 +1725,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string | null
           id?: string
@@ -1257,49 +1742,15 @@ export type Database = {
           student_id?: string
           updated_at?: string
         }
-        Relationships: []
-      }
-      speaking_prompts: {
-        Row: {
-          created_at: string
-          cue_card_bullets_json: Json
-          exam_type: string
-          follow_up_questions_json: Json
-          id: string
-          part_data_json: Json | null
-          part_label: string
-          prep_sec: number
-          sample_answer: string
-          speak_sec: number
-          topic: string
-        }
-        Insert: {
-          created_at?: string
-          cue_card_bullets_json?: Json
-          exam_type: string
-          follow_up_questions_json?: Json
-          id?: string
-          part_data_json?: Json | null
-          part_label: string
-          prep_sec?: number
-          sample_answer: string
-          speak_sec?: number
-          topic: string
-        }
-        Update: {
-          created_at?: string
-          cue_card_bullets_json?: Json
-          exam_type?: string
-          follow_up_questions_json?: Json
-          id?: string
-          part_data_json?: Json | null
-          part_label?: string
-          prep_sec?: number
-          sample_answer?: string
-          speak_sec?: number
-          topic?: string
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "student_subscriptions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscription_requests: {
         Row: {
@@ -1312,6 +1763,7 @@ export type Database = {
           teacher_id: string
           telegram_username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1352,6 +1804,7 @@ export type Database = {
           teacher_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           id?: string
@@ -1393,6 +1846,7 @@ export type Database = {
           time_spent_sec: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id?: string | null
           created_at?: string
@@ -1456,6 +1910,7 @@ export type Database = {
           user_id: string
           vocab_id: string
         }
+        ComputedFields: never
         Insert: {
           last_reviewed_at?: string | null
           status?: string
@@ -1508,6 +1963,7 @@ export type Database = {
           uzbek_translation: string
           word: string
         }
+        ComputedFields: never
         Insert: {
           antonyms?: string[]
           band_level?: string | null
@@ -1557,19 +2013,20 @@ export type Database = {
           id: string
           min_words: number
           prompt_text: string
-          rubric_json: Json
+          rubric_json: NonNullable<Json>
           sample_answer: string
           task_type: string
           title: string
           visual_data_json: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_type: string
           id?: string
           min_words: number
           prompt_text: string
-          rubric_json?: Json
+          rubric_json?: NonNullable<Json>
           sample_answer: string
           task_type: string
           title: string
@@ -1581,7 +2038,7 @@ export type Database = {
           id?: string
           min_words?: number
           prompt_text?: string
-          rubric_json?: Json
+          rubric_json?: NonNullable<Json>
           sample_answer?: string
           task_type?: string
           title?: string
@@ -1607,6 +2064,7 @@ export type Database = {
           user_id: string
           word_count: number
         }
+        ComputedFields: never
         Insert: {
           ai_cefr_level?: string | null
           ai_feedback_json?: Json | null
@@ -1641,7 +2099,29 @@ export type Database = {
           user_id?: string
           word_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "writing_submissions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "writing_submissions_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "writing_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "writing_submissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1659,7 +2139,7 @@ export type Database = {
           mock_exam_id: string
           module_deadline: string | null
           module_started_at: string
-          progress_json: Json
+          progress_json: NonNullable<Json>
           rw_route: string | null
           rw_score: number | null
           started_at: string
@@ -1678,41 +2158,163 @@ export type Database = {
         Args: { p_exam_type: string; p_feature: string }
         Returns: Json
       }
-      complete_multi_exam_attempt: {
-        Args: { p_attempt_id: string }
-        Returns: Database["public"]["Tables"]["multi_exam_attempts"]["Row"]
-      }
       complete_daily_study_task: {
         Args: { p_exam_type: string; p_task_id: string }
         Returns: Json
       }
-      complete_onboarding: {
-        Args: {
-          p_active_exam?: string
-          p_bio?: string
-          p_country?: string
-          p_full_name: string
-          p_role: string
-          p_target_ielts_band?: number
-          p_target_multilevel_score?: number
-          p_target_score?: number
-          p_username: string
+      complete_multi_exam_attempt: {
+        Args: { p_attempt_id: string }
+        Returns: {
+          cefr_level: string | null
+          completed_at: string | null
+          exam_type: string
+          id: string
+          listening_score: number | null
+          mock_id: string
+          overall_score: number | null
+          progress_json: NonNullable<Json>
+          reading_score: number | null
+          speaking_score: number | null
+          started_at: string
+          status: string
+          user_id: string
+          writing_score: number | null
         }
-        Returns: Database["public"]["Tables"]["profiles"]["Row"]
         SetofOptions: {
           from: "*"
-          to: "profiles"
+          to: "multi_exam_attempts"
           isOneToOne: true
           isSetofReturn: false
         }
       }
+      complete_onboarding:
+        | {
+            Args: {
+              p_bio?: string
+              p_country?: string
+              p_full_name: string
+              p_role: string
+              p_target_score?: number
+              p_username: string
+            }
+            Returns: {
+              active_exam: string
+              avatar_url: string | null
+              bio: string
+              country: string | null
+              created_at: string
+              full_name: string
+              id: string
+              ielts_exam_date: string | null
+              last_active_date: string | null
+              multilevel_exam_date: string | null
+              onboarding_completed_at: string | null
+              role: string | null
+              sat_exam_date: string | null
+              streak_days: number
+              target_ielts_band: number
+              target_multilevel_score: number
+              target_score: number | null
+              username: string | null
+              xp: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "profiles"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: {
+              p_active_exam?: string
+              p_bio?: string
+              p_country?: string
+              p_full_name: string
+              p_role: string
+              p_target_ielts_band?: number
+              p_target_multilevel_score?: number
+              p_target_score?: number
+              p_username: string
+            }
+            Returns: {
+              active_exam: string
+              avatar_url: string | null
+              bio: string
+              country: string | null
+              created_at: string
+              full_name: string
+              id: string
+              ielts_exam_date: string | null
+              last_active_date: string | null
+              multilevel_exam_date: string | null
+              onboarding_completed_at: string | null
+              role: string | null
+              sat_exam_date: string | null
+              streak_days: number
+              target_ielts_band: number
+              target_multilevel_score: number
+              target_score: number | null
+              username: string | null
+              xp: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "profiles"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
       get_class_exam_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
-        Returns: Database["public"]["Tables"]["exam_questions"]["Row"][]
+        Returns: {
+          audio_url: string | null
+          correct_answer: string
+          created_at: string
+          created_by: string | null
+          difficulty: string
+          exam_type: string
+          explanation: string
+          id: string
+          options_json: Json | null
+          part_number: number
+          passage_group_id: string | null
+          passage_or_transcript: string
+          passage_title: string | null
+          question_text: string
+          question_type: string
+          skill: string
+          visual_map_json: Json | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "exam_questions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_class_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
-        Returns: Database["public"]["Tables"]["questions"]["Row"][]
+        Returns: {
+          correct_option: string
+          created_by: string | null
+          difficulty: string
+          domain: string
+          explanation: string
+          id: string
+          is_math: boolean
+          options_json: NonNullable<Json>
+          passage: string | null
+          question_text: string
+          section: string
+          skill: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "questions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_completed_mock_review: {
         Args: { p_attempt_id: string }
@@ -1722,12 +2324,31 @@ export type Database = {
         Args: { p_attempt_id: string }
         Returns: Json
       }
-      get_student_access_status: {
-        Args: { p_user_id?: string }
+      get_contest_rankings: {
+        Args: { p_contest_id?: string; p_exam_type?: string; p_limit?: number }
+        Returns: Json
+      }
+      get_global_leaderboards: {
+        Args: {
+          p_exam_type: string
+          p_metric: string
+          p_period: string
+          p_scope?: string
+        }
+        Returns: Json
+      }
+      get_question_of_the_day: { Args: { p_exam_type: string }; Returns: Json }
+      get_student_access_status: { Args: { p_user_id?: string }; Returns: Json }
+      get_student_deep_analytics: {
+        Args: { p_exam_type: string }
         Returns: Json
       }
       get_student_weakness_profile: {
         Args: { p_exam_type: string; p_user_id?: string }
+        Returns: Json
+      }
+      get_study_calendar: {
+        Args: { p_exam_type?: string; p_month: number; p_year: number }
         Returns: Json
       }
       join_class_by_code: { Args: { p_code: string }; Returns: string }
@@ -1740,6 +2361,10 @@ export type Database = {
         Returns: undefined
       }
       live_results: { Args: { p_session_id: string }; Returns: Json }
+      log_study_heartbeat: {
+        Args: { p_exam_type: string; p_seconds: number }
+        Returns: Json
+      }
       record_vocab_quiz_completion: {
         Args: { p_correct_count: number }
         Returns: Json
@@ -1752,10 +2377,7 @@ export type Database = {
         Args: { p_attempt_id: string; p_progress: Json }
         Returns: undefined
       }
-      set_active_exam: {
-        Args: { p_exam: string }
-        Returns: undefined
-      }
+      set_active_exam: { Args: { p_exam: string }; Returns: undefined }
       submit_assignment: {
         Args: { p_assignment_id: string }
         Returns: {
@@ -1776,9 +2398,33 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      submit_contest_entry: {
+        Args: {
+          p_answers: Json
+          p_contest_id: string
+          p_time_spent_sec: number
+        }
+        Returns: Json
+      }
       submit_exam_assignment: {
         Args: { p_assignment_id: string }
-        Returns: Database["public"]["Tables"]["assignment_submissions"]["Row"]
+        Returns: {
+          assignment_id: string
+          completed_at: string | null
+          correct_count: number | null
+          id: string
+          score_percent: number | null
+          status: string
+          student_id: string
+          total_count: number | null
+          total_time_sec: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assignment_submissions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       submit_exam_practice_answer: {
         Args: {
@@ -1800,6 +2446,15 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_qotd_answer: {
+        Args: {
+          p_answer: string
+          p_exam_type: string
+          p_question_id: string
+          p_slot: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1818,12 +2473,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1847,11 +2502,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1872,11 +2527,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1897,11 +2552,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1914,11 +2569,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1928,11 +2583,7 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },
 } as const
-

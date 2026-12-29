@@ -45,6 +45,12 @@ export const portalUz: Widen<typeof portalEn> = {
     cheatSheets: "Formulalar va Shablonlar",
     weaknessDrill: "Zaif mavzular mashqi",
     progressReport: "Natija hisoboti",
+    studyPlan: "O‘quv rejasi",
+    analytics: "Natijalar va Tahlil",
+    learnByTeaching: "O‘rgatib o‘rganish",
+    contests: "Musobaqalar",
+    contestRankings: "Musobaqa reytingi",
+    leaderboards: "Liderlar jadvali",
   },
   header: {
     signIn: "Kirish",

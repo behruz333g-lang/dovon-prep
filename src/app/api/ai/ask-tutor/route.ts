@@ -366,7 +366,7 @@ export async function POST(request: Request) {
       await supabase
         .from("ai_tutor_conversations")
         .update({
-          messages_json: updatedMessages as unknown as Json,
+          messages_json: updatedMessages as unknown as NonNullable<Json>,
           updated_at: nowIso,
         })
         .eq("id", conversationId)
@@ -380,7 +380,7 @@ export async function POST(request: Request) {
           context_type: input.contextType,
           context_id: input.contextId ?? null,
           title,
-          messages_json: updatedMessages as unknown as Json,
+          messages_json: updatedMessages as unknown as NonNullable<Json>,
           updated_at: nowIso,
         })
         .select("id")

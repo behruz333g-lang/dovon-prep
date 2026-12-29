@@ -12,8 +12,13 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
+import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
 import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
 import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
+import { GreetingBanner } from "@/components/dashboard/greeting-banner";
+import { QotdCard } from "@/components/dashboard/qotd-card";
+import { StudyCalendarCard } from "@/components/dashboard/study-calendar-card";
+import { getDashboardEngagementBundle } from "@/lib/dashboard/engagement-data";
 import { ExamDashboardCharts } from "@/components/exam/exam-dashboard-charts";
 import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
 import { IeltsVocabHub } from "@/components/exam/ielts-vocab-hub";
@@ -172,26 +177,35 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
   const daysLeft = examDate
     ? Math.round((new Date(`${examDate}T00:00:00Z`).getTime() - Date.now()) / 86400000)
     : null;
-  const todayPlan = await ensureTodayStudyPlan(user.id, examType, daysLeft);
+  const [todayPlan, engagement] = await Promise.all([
+    ensureTodayStudyPlan(user.id, examType, daysLeft),
+    getDashboardEngagementBundle(user.id, examType),
+  ]);
 
   return (
     <PortalShell profile={profile}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge variant="outline" className="mb-2 uppercase">
-              {isIelts ? "IELTS Academic Portal" : "Uzbekistan Multilevel (CEFR) Portal"}
-            </Badge>
-            <h1 className="text-3xl font-semibold tracking-tight">
-              Welcome back, {profile.full_name || profile.username || "Student"}
-            </h1>
-            <p className="mt-1 text-muted-foreground">
-              {isIelts
-                ? "Track your 4-skill Band progress across Listening, Reading, Writing, and Speaking."
-                : "Track your 0–75 CEFR score and B1 / B2 / C1 readiness across all 4 skills."}
-            </p>
+        <GreetingBanner
+          fullName={profile.full_name || profile.username || "Student"}
+          examType={examType}
+        />
+
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <QotdCard examType={examType} initialData={engagement.qotd} />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="lg:col-span-4">
+            <StudyCalendarCard examType={examType} initialData={engagement.calendar} />
+          </div>
+        </div>
+
+        <AdaptivePlanBanner
+          examType={examType}
+          hasRoadmap={engagement.hasRoadmap}
+          progressPct={engagement.roadmapProgressPct}
+        />
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
             <Button variant="outline" asChild className="gap-1.5">
               <Link href="/reports/progress">
                 <Printer className="size-4" /> PDF Report
@@ -216,7 +230,6 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
-          </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">

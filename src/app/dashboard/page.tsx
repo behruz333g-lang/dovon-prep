@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardList, Flame, Printer, Sparkles, Target, TrendingUp } from "lucide-react";
+import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
 import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
 import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
+import { GreetingBanner } from "@/components/dashboard/greeting-banner";
+import { QotdCard } from "@/components/dashboard/qotd-card";
+import { StudyCalendarCard } from "@/components/dashboard/study-calendar-card";
 import { PortalShell } from "@/components/portal/portal-shell";
+import { getDashboardEngagementBundle } from "@/lib/dashboard/engagement-data";
 import {
   DashboardCharts,
   type DomainAccuracyPoint,
@@ -107,37 +112,50 @@ export default async function StudentDashboardPage() {
   const satDaysLeft = profile.sat_exam_date
     ? Math.round((new Date(`${profile.sat_exam_date}T00:00:00Z`).getTime() - Date.now()) / 86400000)
     : null;
-  const todayPlan = await ensureTodayStudyPlan(user.id, "sat", satDaysLeft);
+  const [todayPlan, engagement] = await Promise.all([
+    ensureTodayStudyPlan(user.id, "sat", satDaysLeft),
+    getDashboardEngagementBundle(user.id, "sat"),
+  ]);
 
   return (
     <PortalShell profile={profile}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">
-              Welcome back, {profile.full_name || profile.username}
-            </h1>
-            <p className="mt-1 text-muted-foreground">
-              Track your digital test score, active class homework, and daily study streak.
-            </p>
+        <GreetingBanner
+          fullName={profile.full_name || profile.username || "Student"}
+          examType="sat"
+        />
+
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <QotdCard examType="sat" initialData={engagement.qotd} />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" asChild className="gap-1.5">
-              <Link href="/reports/progress">
-                <Printer className="size-4" />
-                <span>PDF Report</span>
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/practice/weakness-drill">Weakness Drill</Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/practice">Practice Questions</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/mock-tests">Launch Digital Test</Link>
-            </Button>
+          <div className="lg:col-span-4">
+            <StudyCalendarCard examType="sat" initialData={engagement.calendar} />
           </div>
+        </div>
+
+        <AdaptivePlanBanner
+          examType="sat"
+          hasRoadmap={engagement.hasRoadmap}
+          progressPct={engagement.roadmapProgressPct}
+        />
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button variant="outline" asChild className="gap-1.5">
+            <Link href="/reports/progress">
+              <Printer className="size-4" />
+              <span>PDF Report</span>
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/practice/weakness-drill">Weakness Drill</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/practice">Practice Questions</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/mock-tests">Launch Digital Test</Link>
+          </Button>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">

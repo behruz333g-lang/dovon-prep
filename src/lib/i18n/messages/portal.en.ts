@@ -42,6 +42,12 @@ export const portalEn = {
     cheatSheets: "Cheat-Sheets",
     weaknessDrill: "Weakness Drill",
     progressReport: "Progress Report",
+    studyPlan: "Study Plan",
+    analytics: "Analytics & Results",
+    learnByTeaching: "Learn by Teaching",
+    contests: "Contests & Challenges",
+    contestRankings: "Contests Rankings",
+    leaderboards: "Leaderboards",
   },
   header: {
     signIn: "Sign in",

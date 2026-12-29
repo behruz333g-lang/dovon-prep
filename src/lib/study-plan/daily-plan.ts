@@ -213,7 +213,7 @@ export async function ensureTodayStudyPlan(
         user_id: userId,
         exam_type: examType,
         plan_date: today,
-        tasks_json: tasks as unknown as Json,
+        tasks_json: tasks as unknown as NonNullable<Json>,
         completed_count: 0,
         total_count: tasks.length,
       },

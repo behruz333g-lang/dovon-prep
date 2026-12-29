@@ -1,0 +1,165 @@
+"use client";
+
+import * as React from "react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n/provider";
+import type { ExamTrack } from "@/lib/questions";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+export interface StudyCalendarData {
+  today_seconds: number;
+  month_seconds: number;
+  active_dates: string[];
+  daily_breakdown: { date: string; seconds: number }[];
+}
+
+function formatDuration(secs: number): string {
+  const mins = Math.floor(secs / 60);
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
+
+const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+export function StudyCalendarCard({
+  examType,
+  initialData,
+}: {
+  examType: ExamTrack;
+  initialData: StudyCalendarData;
+}) {
+  const { locale } = useI18n();
+  const now = React.useMemo(() => new Date(), []);
+  const [year, setYear] = React.useState(now.getFullYear());
+  const [month, setMonth] = React.useState(now.getMonth() + 1); // 1..12
+  const [cal, setCal] = React.useState<StudyCalendarData>(initialData);
+
+  async function loadMonth(nextYear: number, nextMonth: number) {
+    setYear(nextYear);
+    setMonth(nextMonth);
+    const supabase = createClient();
+    const { data } = await supabase.rpc("get_study_calendar", {
+      p_year: nextYear,
+      p_month: nextMonth,
+      p_exam_type: examType,
+    });
+    if (data && typeof data === "object") {
+      setCal(data as unknown as StudyCalendarData);
+    }
+  }
+
+  function handlePrev() {
+    if (month === 1) void loadMonth(year - 1, 12);
+    else void loadMonth(year, month - 1);
+  }
+
+  function handleNext() {
+    if (month === 12) void loadMonth(year + 1, 1);
+    else void loadMonth(year, month + 1);
+  }
+
+  const firstDayOfMonth = new Date(year, month - 1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  const secondsByDate = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const d of cal.daily_breakdown ?? []) {
+      map.set(d.date, d.seconds);
+    }
+    return map;
+  }, [cal.daily_breakdown]);
+
+  const monthTitle = new Date(year, month - 1, 1).toLocaleDateString(
+    locale === "uz" ? "uz-UZ" : "en-US",
+    { month: "long", year: "numeric" },
+  );
+
+  return (
+    <Card className="h-full">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Clock className="size-4 text-blue-600" />
+            {locale === "uz" ? "O‘qish faolligi" : "Study Time"}
+          </CardTitle>
+          <div className="flex items-center gap-1">
+            <Button type="button" variant="ghost" size="icon-xs" onClick={handlePrev} aria-label="Previous month">
+              <ChevronLeft className="size-3.5" />
+            </Button>
+            <span className="min-w-[105px] text-center text-xs font-medium">{monthTitle}</span>
+            <Button type="button" variant="ghost" size="icon-xs" onClick={handleNext} aria-label="Next month">
+              <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/40 p-3">
+          <div>
+            <p className="text-[11px] font-medium uppercase text-muted-foreground">
+              {locale === "uz" ? "Bugun" : "Today"}
+            </p>
+            <p className="mt-0.5 text-xl font-bold">{formatDuration(cal.today_seconds)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase text-muted-foreground">
+              {locale === "uz" ? "Shu oy" : "This Month"}
+            </p>
+            <p className="mt-0.5 text-xl font-bold text-blue-600">
+              {formatDuration(cal.month_seconds)}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-1.5 grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-muted-foreground">
+            {WEEKDAYS.map((wd) => (
+              <span key={wd}>{wd}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs">
+            {Array.from({ length: firstDayOfMonth }).map((_, idx) => (
+              <span key={`empty-${idx}`} />
+            ))}
+            {Array.from({ length: daysInMonth }).map((_, idx) => {
+              const day = idx + 1;
+              const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+              const secs = secondsByDate.get(iso) ?? 0;
+              const isToday = iso === todayStr;
+              const isActive = secs > 0;
+              const mins = Math.round(secs / 60);
+              return (
+                <div
+                  key={iso}
+                  title={isActive ? `${iso}: ${mins} min studied` : iso}
+                  className={cn(
+                    "mx-auto flex size-7 items-center justify-center rounded-full font-mono text-[11px] transition",
+                    isToday && "bg-foreground font-bold text-background ring-2 ring-blue-500/40",
+                    !isToday && isActive && "bg-blue-600 font-semibold text-white",
+                    !isToday && !isActive && "text-muted-foreground hover:bg-muted",
+                  )}
+                >
+                  {day}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <CalendarIcon className="size-3" />
+            {cal.active_dates.length} {locale === "uz" ? "faol kun" : "active days"}
+          </span>
+          <span>60s active heartbeat</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
