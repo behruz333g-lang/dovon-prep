@@ -184,20 +184,20 @@ export function LeaderboardsClient({
               key={e.user_id}
               className={
                 idx === 0
-                  ? "border-amber-500/40 bg-amber-500/5"
+                  ? "border-[#DFC99B] bg-[#F6EFE0]"
                   : idx === 1
-                    ? "border-slate-400/40 bg-slate-500/5"
-                    : "border-orange-500/40 bg-orange-500/5"
+                    ? "border-[#8A94A6]/40 bg-[#E8EDF4]/60"
+                    : "border-[#A66D4F]/35 bg-[#FBF3E4]/70"
               }
             >
               <CardContent className="flex items-center gap-3 py-5">
                 <Medal
                   className={
                     idx === 0
-                      ? "size-8 text-amber-500"
+                      ? "size-8 text-[#B89352]"
                       : idx === 1
-                        ? "size-8 text-slate-400"
-                        : "size-8 text-orange-500"
+                        ? "size-8 text-[#8A94A6]"
+                        : "size-8 text-[#A66D4F]"
                   }
                 />
                 <div className="min-w-0 flex-1">

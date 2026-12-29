@@ -324,7 +324,7 @@ export const portalEn = {
       evidenceBadge: "Answer Evidence",
     },
     report: {
-      title: "Dovon Prep Progress Report",
+      title: "Orbis Academic Report",
       downloadPdf: "Download PDF Report",
       generatedOn: "Generated on {date}",
       studentLabel: "Student",

@@ -327,7 +327,7 @@ export const portalUz: Widen<typeof portalEn> = {
       evidenceBadge: "Javob dalili",
     },
     report: {
-      title: "Dovon Prep Natijalar Hisoboti",
+      title: "Orbis Akademik Hisoboti",
       downloadPdf: "PDF Hisobotni yuklash",
       generatedOn: "Yaratilgan sana: {date}",
       studentLabel: "O‘quvchi",

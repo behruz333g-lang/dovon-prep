@@ -512,7 +512,7 @@ export function StudyPlanClient({
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="flex items-center gap-2 text-lg">
-                      <Compass className="size-4 text-blue-600" />
+                      <Compass className="size-4 text-[#B89352]" />
                       Week {wk.weekNumber}
                     </CardTitle>
                     <Badge variant="secondary">{wk.phaseName}</Badge>
@@ -532,7 +532,7 @@ export function StudyPlanClient({
                               key={task.id}
                               className={cn(
                                 "flex items-start justify-between gap-2 rounded-lg border bg-background p-2.5 text-xs transition",
-                                done && "border-emerald-500/40 bg-emerald-500/5",
+                                done && "border-[#1E6049]/40 bg-[#E9F4EF]/60",
                               )}
                             >
                               <div className="flex items-start gap-2">

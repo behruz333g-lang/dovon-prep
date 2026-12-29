@@ -81,45 +81,47 @@ export function StudyCalendarCard({
   );
 
   return (
-    <Card className="h-full">
+    <Card className="orbis-card h-full">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="size-4 text-blue-600" />
+          <CardTitle className="orbis-serif flex items-center gap-2 text-base font-semibold uppercase tracking-[0.04em] text-[#0F213B]">
+            <Clock className="size-4 text-[#B89352]" />
             {locale === "uz" ? "O‘qish faolligi" : "Study Time"}
           </CardTitle>
           <div className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="icon-xs" onClick={handlePrev} aria-label="Previous month">
-              <ChevronLeft className="size-3.5" />
+              <ChevronLeft className="size-3.5 text-[#4C5768]" />
             </Button>
-            <span className="min-w-[105px] text-center text-xs font-medium">{monthTitle}</span>
+            <span className="min-w-[105px] text-center text-xs font-semibold text-[#0F213B]">{monthTitle}</span>
             <Button type="button" variant="ghost" size="icon-xs" onClick={handleNext} aria-label="Next month">
-              <ChevronRight className="size-3.5" />
+              <ChevronRight className="size-3.5 text-[#4C5768]" />
             </Button>
           </div>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 rounded-xl border bg-muted/40 p-3">
+        <div className="grid grid-cols-2 gap-3 border-b border-[#E5DEC9] pb-3.5">
           <div>
-            <p className="text-[11px] font-medium uppercase text-muted-foreground">
-              {locale === "uz" ? "Bugun" : "Today"}
+            <p className="text-2xl font-bold text-[#0F213B] orbis-serif">
+              {formatDuration(cal.today_seconds)}
             </p>
-            <p className="mt-0.5 text-xl font-bold">{formatDuration(cal.today_seconds)}</p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7C8492]">
+              {locale === "uz" ? "Bugun o‘qildi" : "Study Time Today"}
+            </p>
           </div>
           <div>
-            <p className="text-[11px] font-medium uppercase text-muted-foreground">
-              {locale === "uz" ? "Shu oy" : "This Month"}
-            </p>
-            <p className="mt-0.5 text-xl font-bold text-blue-600">
+            <p className="text-2xl font-bold text-[#0F213B] orbis-serif">
               {formatDuration(cal.month_seconds)}
+            </p>
+            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7C8492]">
+              {locale === "uz" ? "Shu oy" : "This Month"}
             </p>
           </div>
         </div>
 
         <div>
-          <div className="mb-1.5 grid grid-cols-7 text-center text-[10px] font-semibold uppercase text-muted-foreground">
+          <div className="mb-1.5 grid grid-cols-7 text-center text-[10px] font-semibold uppercase tracking-wider text-[#7C8492]">
             {WEEKDAYS.map((wd) => (
               <span key={wd}>{wd}</span>
             ))}
@@ -141,9 +143,12 @@ export function StudyCalendarCard({
                   title={isActive ? `${iso}: ${mins} min studied` : iso}
                   className={cn(
                     "mx-auto flex size-7 items-center justify-center rounded-full font-mono text-[11px] transition",
-                    isToday && "bg-foreground font-bold text-background ring-2 ring-blue-500/40",
-                    !isToday && isActive && "bg-blue-600 font-semibold text-white",
-                    !isToday && !isActive && "text-muted-foreground hover:bg-muted",
+                    isToday &&
+                      "bg-[#0F213B] font-bold text-[#FAF6EE] ring-2 ring-[#B89352]",
+                    !isToday &&
+                      isActive &&
+                      "bg-[#0F213B] font-semibold text-[#FAF6EE] ring-1 ring-[#B89352]/60",
+                    !isToday && !isActive && "text-[#4C5768] hover:bg-[#EBE4D6]",
                   )}
                 >
                   {day}
@@ -152,9 +157,9 @@ export function StudyCalendarCard({
             })}
           </div>
         </div>
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between text-[11px] text-[#7C8492]">
           <span className="flex items-center gap-1">
-            <CalendarIcon className="size-3" />
+            <CalendarIcon className="size-3 text-[#B89352]" />
             {cal.active_dates.length} {locale === "uz" ? "faol kun" : "active days"}
           </span>
           <span>60s active heartbeat</span>

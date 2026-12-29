@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/table";
 import { useI18n } from "@/lib/i18n/provider";
 import type { StudentProgressReportData } from "@/lib/reports/progress-report-data";
+import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
 
 export function ProgressReportClient({
   report,
@@ -57,24 +58,31 @@ export function ProgressReportClient({
       </div>
 
       {/* Report Header */}
-      <Card className="print-card">
+      <Card className="print-card overflow-hidden border-[#E5DEC9]">
+        <div className="h-2 w-full bg-[#0F213B]" />
+        <div className="h-0.5 w-full bg-[#B89352]" />
         <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
           <div className="space-y-2">
             <Logo />
-            <h1 className="text-2xl font-bold tracking-tight">{rp.title}</h1>
+            <h1 className="orbis-serif text-2xl font-bold tracking-wide text-[#0F213B] uppercase">
+              {rp.title}
+            </h1>
             <p className="text-xs text-muted-foreground">
               {rp.generatedOn.replace("{date}", generatedDate)}
               {report.className ? ` · ${report.className}` : ""}
             </p>
           </div>
           <div className="space-y-1 text-right">
-            <p className="text-sm font-semibold">
+            <p className="text-sm font-semibold text-[#0F213B]">
               {rp.studentLabel}: {report.studentName}
             </p>
             {report.username && (
               <p className="text-xs text-muted-foreground">@{report.username}</p>
             )}
-            <Badge variant="outline" className="uppercase">
+            <Badge
+              variant="outline"
+              className="border-[#DFC99B] bg-[#F6EFE0] font-semibold uppercase text-[#0F213B]"
+            >
               {rp.examTrackLabel}: {report.examType}
             </Badge>
           </div>
@@ -134,16 +142,22 @@ export function ProgressReportClient({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={report.scoreTrend}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                  <YAxis tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                      borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                      borderRadius: "0.75rem",
+                    }}
+                  />
                   <Line
                     type="monotone"
                     dataKey="score"
-                    stroke="var(--color-primary)"
+                    stroke={ORBIS_CHART_COLORS.navy}
                     strokeWidth={2.5}
-                    dot={{ r: 4 }}
+                    dot={{ r: 4, fill: ORBIS_CHART_COLORS.gold }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -163,11 +177,17 @@ export function ProgressReportClient({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={report.domainAccuracy}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="accuracy" fill="var(--color-primary)" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: ORBIS_CHART_COLORS.axis }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                      borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                      borderRadius: "0.75rem",
+                    }}
+                  />
+                  <Bar dataKey="accuracy" fill={ORBIS_CHART_COLORS.navy} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

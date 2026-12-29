@@ -319,7 +319,7 @@ export function WritingStudioClient({
                                     key={key}
                                     type="monotone"
                                     dataKey={key}
-                                    stroke={i === 0 ? "#1b5e4a" : "#d97706"}
+                                    stroke={i === 0 ? "#0F213B" : "#B89352"}
                                     strokeWidth={2}
                                   />
                                 ))}
@@ -334,7 +334,7 @@ export function WritingStudioClient({
                                   <Bar
                                     key={key}
                                     dataKey={key}
-                                    fill={i === 0 ? "#1b5e4a" : "#d97706"}
+                                    fill={i === 0 ? "#0F213B" : "#B89352"}
                                     radius={[4, 4, 0, 0]}
                                   />
                                 ))}

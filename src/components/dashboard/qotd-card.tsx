@@ -152,69 +152,85 @@ export function QotdCard({
 
   return (
     <>
-      <Card className="h-full">
-        <CardHeader className="pb-3">
+      <Card className="orbis-card h-full">
+        <CardHeader className="border-b border-[#E5DEC9]/70 pb-3.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Sparkles className="size-4 text-blue-600" />
+              <CardTitle className="orbis-serif flex items-center gap-2 text-lg font-semibold uppercase tracking-[0.04em] text-[#0F213B]">
+                <Sparkles className="size-4 text-[#B89352]" />
                 {locale === "uz" ? "Kun savollari" : "Question of the Day"}
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="mt-0.5 text-xs text-[#4C5768]">
                 {locale === "uz"
                   ? "Har kuni 2 ta savol yeching va +15 XP oling"
                   : "Solve today's 2 daily challenges for +15 XP each"}
               </CardDescription>
             </div>
-            <Badge variant="outline" className="font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-[#DFC99B] bg-[#F6EFE0] font-mono text-[11px] font-semibold text-[#0F213B]"
+            >
               {data?.qotd_date ?? ""}
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          {slots.map(({ slot, q, att }) => (
+        <CardContent className="grid gap-6 pt-5 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-[#E5DEC9]">
+          {slots.map(({ slot, q, att }, idx) => (
             <div
               key={slot}
-              className="flex flex-col justify-between rounded-xl border bg-muted/30 p-4"
+              className={cn(
+                "flex flex-col justify-between",
+                idx === 0 ? "sm:pr-6" : "sm:pl-6",
+              )}
             >
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="secondary">{getSlotTitle(examType, slot)}</Badge>
+                  <span className="text-sm font-semibold text-[#0F213B]">
+                    {getSlotTitle(examType, slot)}
+                  </span>
                   {att ? (
                     <Badge
                       className={cn(
-                        "gap-1 text-[11px]",
+                        "gap-1 text-[11px] font-medium",
                         att.is_correct
-                          ? "bg-emerald-600 text-white hover:bg-emerald-600"
-                          : "bg-amber-600 text-white hover:bg-amber-600",
+                          ? "border border-[#1E6049]/30 bg-[#E9F4EF] text-[#1E6049] hover:bg-[#E9F4EF]"
+                          : "border border-[#A66D1F]/30 bg-[#FBF3E4] text-[#A66D1F] hover:bg-[#FBF3E4]",
                       )}
                     >
                       <CheckCircle2 className="size-3" />
                       {att.is_correct ? "Solved ✓" : "Attempted"}
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-[11px] capitalize">
+                    <Badge
+                      variant="outline"
+                      className="border-[#E5DEC9] bg-[#F5F1E8]/60 text-[10px] capitalize text-[#4C5768]"
+                    >
                       {q?.difficulty ?? "medium"}
                     </Badge>
                   )}
                 </div>
 
                 {q ? (
-                  <div className="line-clamp-3 text-sm leading-relaxed text-foreground">
+                  <div className="line-clamp-4 text-sm leading-relaxed text-[#141D2B]">
                     <MathText text={q.question_text} />
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No question available today.</p>
+                  <p className="text-sm text-[#7C8492]">No question available today.</p>
                 )}
               </div>
 
               <Button
                 type="button"
                 size="sm"
-                variant={att ? "outline" : "default"}
+                variant="outline"
                 disabled={!q}
                 onClick={() => openSlot(slot)}
-                className="mt-4 w-full"
+                className={cn(
+                  "mt-5 w-fit rounded-lg px-5 text-xs font-semibold transition-colors",
+                  att
+                    ? "border-[#D4C9AF] bg-[#F5F1E8] text-[#0F213B] hover:bg-[#EBE4D6]"
+                    : "border-[#0F213B] bg-transparent text-[#0F213B] hover:bg-[#0F213B] hover:text-[#FFFDF9]",
+                )}
               >
                 {att ? (locale === "uz" ? "Yechimni ko‘rish" : "View Solution") : locale === "uz" ? "Javob berish" : "Answer"}
               </Button>
@@ -268,10 +284,10 @@ export function QotdCard({
                           onClick={() => setAnswer(opt.key)}
                           className={cn(
                             "flex w-full items-start gap-2.5 rounded-xl border p-3 text-left text-sm transition",
-                            !activeAttempt && picked && "border-primary bg-secondary/70",
-                            !activeAttempt && !picked && "hover:bg-muted/50",
-                            activeAttempt && isCorrectOpt && "border-emerald-500 bg-emerald-500/10",
-                            activeAttempt && picked && !activeAttempt.is_correct && "border-destructive bg-destructive/10",
+                            !activeAttempt && picked && "border-[#0F213B] bg-[#E8EDF4]/70",
+                            !activeAttempt && !picked && "border-[#E5DEC9] bg-[#FFFDF9] hover:bg-[#F5F1E8]",
+                            activeAttempt && isCorrectOpt && "border-[#1E6049] bg-[#E9F4EF]",
+                            activeAttempt && picked && !activeAttempt.is_correct && "border-[#9E2F36] bg-[#FBECEE]",
                           )}
                         >
                           {opt.key !== opt.label && (
@@ -308,13 +324,13 @@ export function QotdCard({
                       <div className="flex items-center gap-2 font-semibold">
                         {activeAttempt.is_correct ? (
                           <>
-                            <CheckCircle2 className="size-4 text-emerald-600" />
-                            <span className="text-emerald-600">Correct!</span>
+                            <CheckCircle2 className="size-4 text-[#1E6049]" />
+                            <span className="text-[#1E6049]">Correct!</span>
                           </>
                         ) : (
                           <>
-                            <XCircle className="size-4 text-destructive" />
-                            <span className="text-destructive">
+                            <XCircle className="size-4 text-[#9E2F36]" />
+                            <span className="text-[#9E2F36]">
                               Incorrect {activeAttempt.correct_answer ? `— Answer: ${activeAttempt.correct_answer}` : ""}
                             </span>
                           </>

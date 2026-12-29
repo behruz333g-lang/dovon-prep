@@ -347,7 +347,7 @@ export function LearnByTeachingClient({
             <CardHeader className="border-b pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="size-5 text-blue-600" />
+                  <GraduationCap className="size-5 text-[#0F213B]" />
                   <div>
                     <CardTitle className="text-base">{topic}</CardTitle>
                     <CardDescription className="text-xs">
@@ -374,7 +374,7 @@ export function LearnByTeachingClient({
             <CardContent className="space-y-4 pt-4">
               <div className="max-h-[42vh] space-y-3 overflow-y-auto pr-1">
                 <div className="flex gap-2.5 rounded-xl border bg-muted/40 p-3 text-sm">
-                  <Bot className="mt-0.5 size-4 shrink-0 text-blue-600" />
+                  <Bot className="mt-0.5 size-4 shrink-0 text-[#B89352]" />
                   <p>
                     {language === "uz"
                       ? `Salom! Men Azizman. "${topic}" mavzusini birinchi marta o‘rganayotgan o‘quvchidek sodda qilib tushuntirib bera olasizmi?`

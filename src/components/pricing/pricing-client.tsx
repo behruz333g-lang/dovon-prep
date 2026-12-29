@@ -253,19 +253,29 @@ export function PricingClient({
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex flex-col justify-between",
-                  plan.popular && "border-primary ring-2 ring-primary/20",
+                  "flex flex-col justify-between transition-shadow",
+                  plan.popular
+                    ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
+                    : "border-[#E5DEC9] bg-[#FFFDF9]",
                 )}
               >
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">{plan.name}</CardTitle>
-                    {plan.popular && <Badge>Popular</Badge>}
+                    <CardTitle className={cn("text-xl", plan.popular && "text-[#FAF6EE]")}>
+                      {plan.name}
+                    </CardTitle>
+                    {plan.popular && (
+                      <Badge className="bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#B89352]">
+                        Popular
+                      </Badge>
+                    )}
                   </div>
-                  <CardDescription>{plan.subtitle}</CardDescription>
+                  <CardDescription className={plan.popular ? "text-[#DFC99B]/85" : undefined}>
+                    {plan.subtitle}
+                  </CardDescription>
                   <div className="pt-3">
                     <p className="font-mono text-2xl font-bold">{plan.priceUzs}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className={cn("text-xs", plan.popular ? "text-[#DFC99B]/75" : "text-muted-foreground")}>
                       {plan.id === "free" ? "Forever free" : "/ month"}
                     </p>
                   </div>
@@ -274,7 +284,12 @@ export function PricingClient({
                   <ul className="space-y-2 text-sm">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <Check
+                          className={cn(
+                            "mt-0.5 size-4 shrink-0",
+                            plan.popular ? "text-[#DFC99B]" : "text-primary",
+                          )}
+                        />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -289,7 +304,10 @@ export function PricingClient({
                     </Button>
                   ) : viewerRole === "student" ? (
                     <Button
-                      className="w-full gap-1.5"
+                      className={cn(
+                        "w-full gap-1.5",
+                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                      )}
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => setSelectedStudentPlan(plan.id as StudentPaidPlan)}
                     >
@@ -300,7 +318,10 @@ export function PricingClient({
                     </Button>
                   ) : (
                     <Button
-                      className="w-full"
+                      className={cn(
+                        "w-full",
+                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                      )}
                       variant={plan.popular ? "default" : "outline"}
                       asChild
                     >
@@ -333,19 +354,29 @@ export function PricingClient({
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex flex-col justify-between",
-                  plan.popular && "border-primary ring-2 ring-primary/20",
+                  "flex flex-col justify-between transition-shadow",
+                  plan.popular
+                    ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
+                    : "border-[#E5DEC9] bg-[#FFFDF9]",
                 )}
               >
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">{plan.name}</CardTitle>
-                    {plan.popular && <Badge>Popular</Badge>}
+                    <CardTitle className={cn("text-xl", plan.popular && "text-[#FAF6EE]")}>
+                      {plan.name}
+                    </CardTitle>
+                    {plan.popular && (
+                      <Badge className="bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#B89352]">
+                        Popular
+                      </Badge>
+                    )}
                   </div>
-                  <CardDescription>{plan.seats} active student seats</CardDescription>
+                  <CardDescription className={plan.popular ? "text-[#DFC99B]/85" : undefined}>
+                    {plan.seats} active student seats
+                  </CardDescription>
                   <div className="pt-3">
                     <p className="font-mono text-2xl font-bold">{plan.priceUzs}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className={cn("text-xs", plan.popular ? "text-[#DFC99B]/75" : "text-muted-foreground")}>
                       / month · {plan.perStudent}
                     </p>
                   </div>
@@ -354,7 +385,12 @@ export function PricingClient({
                   <ul className="space-y-2 text-sm">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <Check
+                          className={cn(
+                            "mt-0.5 size-4 shrink-0",
+                            plan.popular ? "text-[#DFC99B]" : "text-primary",
+                          )}
+                        />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -363,7 +399,10 @@ export function PricingClient({
                 <CardFooter>
                   {viewerRole === "teacher" ? (
                     <Button
-                      className="w-full"
+                      className={cn(
+                        "w-full",
+                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                      )}
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => setSelectedTeacherPlan(plan.id)}
                     >
@@ -371,7 +410,10 @@ export function PricingClient({
                     </Button>
                   ) : (
                     <Button
-                      className="w-full"
+                      className={cn(
+                        "w-full",
+                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                      )}
                       variant={plan.popular ? "default" : "outline"}
                       asChild
                     >

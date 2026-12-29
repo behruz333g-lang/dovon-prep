@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
 
 export interface ScoreTrendPoint {
   label: string;
@@ -48,32 +49,38 @@ export function DashboardCharts({
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={scoreTrend} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                <YAxis domain={[400, 1600]} tick={{ fontSize: 12 }} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} />
+                <YAxis domain={[400, 1600]} tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                    borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                    borderRadius: "0.75rem",
+                  }}
+                />
                 <Line
                   type="monotone"
                   dataKey="total"
                   name="Total"
-                  stroke="var(--chart-1)"
+                  stroke={ORBIS_CHART_COLORS.navy}
                   strokeWidth={2.5}
-                  dot={{ r: 4 }}
+                  dot={{ r: 4, fill: ORBIS_CHART_COLORS.navy }}
                 />
                 <Line
                   type="monotone"
                   dataKey="rw"
                   name="R&W"
-                  stroke="var(--chart-2)"
-                  strokeWidth={1.5}
+                  stroke={ORBIS_CHART_COLORS.gold}
+                  strokeWidth={1.75}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="math"
                   name="Math"
-                  stroke="var(--chart-3)"
-                  strokeWidth={1.5}
+                  stroke={ORBIS_CHART_COLORS.slateBlue}
+                  strokeWidth={1.75}
                   dot={false}
                 />
               </LineChart>
@@ -99,16 +106,23 @@ export function DashboardCharts({
                 layout="vertical"
                 margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 12 }} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} unit="%" />
                 <YAxis
                   dataKey="domain"
                   type="category"
                   width={135}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }}
                 />
-                <Tooltip formatter={(v) => [`${v}%`, "Accuracy"]} />
-                <Bar dataKey="accuracy" fill="var(--chart-1)" radius={[0, 4, 4, 0]} />
+                <Tooltip
+                  formatter={(v) => [`${v}%`, "Accuracy"]}
+                  contentStyle={{
+                    backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                    borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                    borderRadius: "0.75rem",
+                  }}
+                />
+                <Bar dataKey="accuracy" fill={ORBIS_CHART_COLORS.navy} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

@@ -12,6 +12,7 @@ import {
   Bot,
   Calculator,
   CheckSquare,
+  ChevronRight,
   ClipboardList,
   Compass,
   Crown,
@@ -258,12 +259,12 @@ export function PortalShell({
       {profile.role === "student" && (
         <div className="space-y-2">
           <ExamSwitcher activeExam={activeExam} />
-          <div className="flex items-center justify-between rounded-xl border bg-background px-3 py-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <Flame className="size-4 text-summit" />
+          <div className="flex items-center justify-between rounded-xl border border-[#E5DEC9] bg-[#FFFDF9] px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#141D2B]">
+              <Flame className="size-4 text-[#B89352]" />
               <span className="font-mono font-semibold">{profile.streak_days}</span>
             </span>
-            <span className="font-mono font-semibold text-summit-foreground">
+            <span className="font-mono font-semibold text-[#0F213B]">
               {profile.xp} XP
             </span>
           </div>
@@ -287,7 +288,7 @@ export function PortalShell({
           return (
             <React.Fragment key={item.href}>
               {showGroupHeader && groupLabel && (
-                <p className="mt-2.5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                <p className="mt-2.5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8492]">
                   {groupLabel}
                 </p>
               )}
@@ -297,8 +298,8 @@ export function PortalShell({
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "border-l-2 border-[#B89352] bg-[#E5DEC9]/75 font-semibold text-[#0F213B]"
+                    : "text-[#4C5768] hover:bg-[#E5DEC9]/40 hover:text-[#0F213B]",
                 )}
               >
                 <Icon className="size-4 shrink-0" />
@@ -311,8 +312,8 @@ export function PortalShell({
 
       {profile.role === "student" && accessState && (
         accessState.hasFullAccess ? (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-            <Crown className="size-4 shrink-0" />
+          <div className="flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-3 py-2 text-xs font-semibold text-[#0F213B]">
+            <Crown className="size-4 shrink-0 text-[#B89352]" />
             <span>
               {accessState.source === "b2b_class" ? "Class Full Access" : "Pro Active"}
             </span>
@@ -321,42 +322,56 @@ export function PortalShell({
           <Link
             href="/pricing"
             onClick={() => setMobileOpen(false)}
-            className="block rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-3 text-white shadow-sm transition hover:opacity-95"
+            className="flex items-center justify-between gap-2 rounded-xl border border-[#B89352]/35 bg-[#0F213B] p-3 text-[#FAF6EE] shadow-sm transition hover:bg-[#183052]"
           >
-            <div className="flex items-center gap-1.5 text-xs font-bold">
-              <Crown className="size-3.5" />
-              <span>Upgrade to Pro</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
+                <Crown className="size-3.5 text-[#DFC99B]" />
+                <span>Upgrade to Pro</span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#DFC99B]/85">
+                Unlock 60 Pro Mocks + AI Studio
+              </p>
             </div>
-            <p className="mt-0.5 text-[11px] text-blue-100">
-              Unlock 60 Pro Mocks + Daily AI
-            </p>
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#B89352] text-[#0F213B]">
+              <ChevronRight className="size-3.5 stroke-[2.5]" />
+            </span>
           </Link>
         )
       )}
 
-      <div className="border-t pt-3">
+      <div className="border-t border-[#E5DEC9] pt-3">
         {profile.username && (
           <Link
             href={`/profile/${profile.username}`}
             onClick={() => setMobileOpen(false)}
-            className="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted"
+            className="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#E5DEC9]/50"
           >
-            <Avatar className="size-8">
+            <Avatar className="size-8 border border-[#D4C9AF]">
               {profile.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
               ) : null}
-              <AvatarFallback>{initials}</AvatarFallback>
+              <AvatarFallback className="bg-[#EBE4D6] text-xs font-semibold text-[#0F213B]">
+                {initials}
+              </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{profile.full_name || profile.username}</p>
-              <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
+              <p className="truncate text-sm font-medium text-[#141D2B]">
+                {profile.full_name || profile.username}
+              </p>
+              <p className="truncate text-xs text-[#7C8492]">@{profile.username}</p>
             </div>
-            <User className="size-3.5 text-muted-foreground" />
+            <User className="size-3.5 text-[#7C8492]" />
           </Link>
         )}
         <div className="flex items-center justify-between gap-2">
           <LocaleToggle />
-          <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-1.5 text-muted-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleSignOut}
+            className="gap-1.5 text-[#4C5768] hover:bg-[#E5DEC9]/50 hover:text-[#0F213B]"
+          >
             <LogOut className="size-3.5" />
             <span>{t.auth.signOut}</span>
           </Button>
@@ -366,39 +381,40 @@ export function PortalShell({
   );
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="orbis-paper-bg flex min-h-dvh text-[#141D2B]">
       <StudyTimeTracker activeExam={activeExam} enabled={profile.role === "student"} />
-      <aside className="hidden w-64 shrink-0 border-r bg-card lg:block">
+      <aside className="relative z-10 hidden w-64 shrink-0 border-r border-[#E5DEC9] bg-[#EFE9DC] lg:block">
         <div className="sticky top-0 h-dvh">{sidebarContent}</div>
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-foreground/25 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0F213B]/30 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] border-r bg-card shadow-xl">
+          <aside className="relative z-10 w-72 max-w-[85vw] border-r border-[#E5DEC9] bg-[#EFE9DC]/95 shadow-xl backdrop-blur-md">
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#EFE9DC]/90 px-4 py-3 backdrop-blur-md lg:hidden">
           <Button
             variant="outline"
             size="icon-sm"
             onClick={() => setMobileOpen(true)}
             aria-label={t.portal.header.menu}
+            className="border-[#D4C9AF] bg-[#FFFDF9]"
           >
-            <Menu className="size-4" />
+            <Menu className="size-4 text-[#0F213B]" />
           </Button>
           {profile.role === "student" ? (
             <ExamSwitcher activeExam={activeExam} compact />
           ) : (
             <Link href={homeHref}>
-              <Logo />
+              <Logo compact />
             </Link>
           )}
           <LocaleToggle />

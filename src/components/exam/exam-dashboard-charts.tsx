@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
 
 export function ExamDashboardCharts({
   examType,
@@ -39,16 +40,22 @@ export function ExamDashboardCharts({
         <CardContent className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={skillPoints}>
-              <PolarGrid />
-              <PolarAngleAxis dataKey="skill" tick={{ fontSize: 12 }} />
+              <PolarGrid stroke={ORBIS_CHART_COLORS.grid} />
+              <PolarAngleAxis dataKey="skill" tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} />
               <Radar
                 name={examType === "ielts" ? "Band" : "Score"}
                 dataKey="score"
-                stroke="#1b5e4a"
-                fill="#1b5e4a"
+                stroke={ORBIS_CHART_COLORS.navy}
+                fill={ORBIS_CHART_COLORS.gold}
                 fillOpacity={0.35}
               />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                  borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                  borderRadius: "0.75rem",
+                }}
+              />
             </RadarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -62,11 +69,17 @@ export function ExamDashboardCharts({
         <CardContent className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={skillPoints.filter((s) => s.skill === "Listening" || s.skill === "Reading")}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="skill" tick={{ fontSize: 12 }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-              <Tooltip />
-              <Bar dataKey="accuracy" fill="#1b5e4a" radius={[6, 6, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+              <XAxis dataKey="skill" tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: ORBIS_CHART_COLORS.axis }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                  borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                  borderRadius: "0.75rem",
+                }}
+              />
+              <Bar dataKey="accuracy" fill={ORBIS_CHART_COLORS.navy} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

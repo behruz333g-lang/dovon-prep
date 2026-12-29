@@ -166,12 +166,12 @@ export function MockCatalogClient({
     return (
       <Card
         key={exam.id}
-        className={`flex flex-col justify-between transition-all hover:border-primary/40 hover:shadow-md ${
+        className={`flex flex-col justify-between transition-all hover:border-[#B89352]/60 hover:shadow-md ${
           inProg
-            ? "border-blue-500/40 bg-card"
+            ? "border-[#B89352]/60 bg-[#FFFDF9]"
             : comp
-              ? "border-emerald-500/30 bg-card"
-              : ""
+              ? "border-[#1E6049]/35 bg-[#FFFDF9]"
+              : "bg-[#FFFDF9]"
         }`}
       >
         <CardHeader className="space-y-3 pb-3">
@@ -194,16 +194,16 @@ export function MockCatalogClient({
             {inProg && moduleStep !== null ? (
               <Badge
                 variant="secondary"
-                className="gap-1 border border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300"
+                className="gap-1 border border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]"
               >
-                <Clock className="size-3" />
+                <Clock className="size-3 text-[#B89352]" />
                 <span>{c.moduleProgress.replace("{current}", String(moduleStep))}</span>
               </Badge>
             ) : null}
             {comp && comp.total_score !== null ? (
               <Badge
                 variant="secondary"
-                className="gap-1 border border-emerald-500/30 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
+                className="gap-1 border border-[#1E6049]/30 bg-[#E9F4EF] font-semibold text-[#1E6049]"
               >
                 <CheckCircle2 className="size-3" />
                 <span>{c.scoreLabel.replace("{score}", String(comp.total_score))}</span>

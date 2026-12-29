@@ -15,7 +15,7 @@ export const BILLING_CONFIG = {
   paymentCardHolder:
     process.env.NEXT_PUBLIC_PAYMENT_CARD_HOLDER?.trim() ||
     process.env.NEXT_PUBLIC_PAYMENT_HOLDER?.trim() ||
-    "Dovon Prep Education",
+    "Orbis Education",
   paymentInstructions:
     process.env.NEXT_PUBLIC_PAYMENT_INSTRUCTIONS?.trim() ||
     "Send your receipt screenshot to our support Telegram after transfer. Paid seats are activated within 15 minutes.",
@@ -28,6 +28,6 @@ export function buildTelegramReceiptUrl(params: {
 }): string {
   const base = BILLING_CONFIG.supportTelegramUrl;
   const userPart = params.telegramHandle?.trim() ? ` (${params.telegramHandle.trim()})` : "";
-  const text = `Assalomu alaykum! Dovon Prep ${params.planLabel} (${params.amountUzs}) uchun to'lov chekini yuboryapman.${userPart}`;
+  const text = `Assalomu alaykum! Orbis ${params.planLabel} (${params.amountUzs}) uchun to'lov chekini yuboryapman.${userPart}`;
   return `${base}?text=${encodeURIComponent(text)}`;
 }

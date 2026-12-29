@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ExamTrack } from "@/lib/questions";
+import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
 
 export interface DeepAnalyticsPayload {
   total_answered: number;
@@ -119,7 +120,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Target className="size-3.5 text-blue-600" />
+              <Target className="size-3.5 text-[#0F213B]" />
               Best / Latest Score
             </CardDescription>
             <CardTitle className="font-mono text-2xl">
@@ -134,7 +135,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Activity className="size-3.5 text-emerald-600" />
+              <Activity className="size-3.5 text-[#1E6049]" />
               Overall Accuracy
             </CardDescription>
             <CardTitle className="font-mono text-2xl">{data.overall_accuracy}%</CardTitle>
@@ -147,7 +148,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Clock className="size-3.5 text-indigo-600" />
+              <Clock className="size-3.5 text-[#B89352]" />
               Total Study Time
             </CardDescription>
             <CardTitle className="font-mono text-2xl">{formatHours(data.total_study_sec)}</CardTitle>
@@ -183,7 +184,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <TrendingUp className="size-4 text-blue-600" />
+              <TrendingUp className="size-4 text-[#B89352]" />
               Score Progression
             </CardTitle>
             <CardDescription>Completed mocks vs. target ({target})</CardDescription>
@@ -196,12 +197,24 @@ export function AnalyticsHubClient({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={mockChartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <ReferenceLine y={target} stroke="#10b981" strokeDasharray="4 4" />
-                  <Area type="monotone" dataKey="score" stroke="#2563eb" fill="#2563eb" fillOpacity={0.18} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                  <YAxis tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                      borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                      borderRadius: "0.75rem",
+                    }}
+                  />
+                  <ReferenceLine y={target} stroke={ORBIS_CHART_COLORS.gold} strokeDasharray="4 4" />
+                  <Area
+                    type="monotone"
+                    dataKey="score"
+                    stroke={ORBIS_CHART_COLORS.navy}
+                    fill={ORBIS_CHART_COLORS.navy}
+                    fillOpacity={0.14}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -216,11 +229,17 @@ export function AnalyticsHubClient({
           <CardContent className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.study_30d}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} interval={4} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="minutes" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: ORBIS_CHART_COLORS.axis }} interval={4} />
+                <YAxis tick={{ fontSize: 11, fill: ORBIS_CHART_COLORS.axis }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: ORBIS_CHART_COLORS.tooltipBg,
+                    borderColor: ORBIS_CHART_COLORS.tooltipBorder,
+                    borderRadius: "0.75rem",
+                  }}
+                />
+                <Bar dataKey="minutes" fill={ORBIS_CHART_COLORS.navy} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -240,10 +259,10 @@ export function AnalyticsHubClient({
               data.domains.map((d) => {
                 const color =
                   d.accuracy_pct >= 80
-                    ? "bg-emerald-500"
+                    ? "bg-[#1E6049]"
                     : d.accuracy_pct >= 55
-                      ? "bg-amber-500"
-                      : "bg-rose-500";
+                      ? "bg-[#A66D1F]"
+                      : "bg-[#9E2F36]";
                 return (
                   <div key={d.domain} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -293,10 +312,10 @@ export function AnalyticsHubClient({
                         key={entry.difficulty}
                         fill={
                           entry.accuracy_pct >= 80
-                            ? "#10b981"
+                            ? ORBIS_CHART_COLORS.emerald
                             : entry.accuracy_pct >= 55
-                              ? "#f59e0b"
-                              : "#ef4444"
+                              ? ORBIS_CHART_COLORS.ochre
+                              : ORBIS_CHART_COLORS.crimson
                         }
                       />
                     ))}

@@ -321,7 +321,7 @@ export async function POST(request: Request) {
         : "The student has already attempted/reviewed this question. Give a clear explanation of why the correct approach works and why distractors fail.";
 
     const systemPrompt = [
-      `You are Dovon Prep's expert ${input.examType.toUpperCase()} AI Tutor.`,
+      `You are Orbis AI, an expert ${input.examType.toUpperCase()} Tutor.`,
       langDirective,
       "Format math formulas cleanly using KaTeX delimiters ($...$ inline or $$...$$ display).",
       "Keep explanations concise, structured, and high-yield.",

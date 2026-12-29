@@ -18,33 +18,42 @@ export function AdaptivePlanBanner({
     examType === "sat" ? "Digital SAT" : examType === "ielts" ? "IELTS Academic" : "Multilevel CEFR";
 
   return (
-    <Card className="border-blue-500/30 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent">
+    <Card className="orbis-card">
       <CardContent className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="border-blue-500/40 text-[10px] uppercase text-blue-600 dark:text-blue-400">
+            <Badge
+              variant="outline"
+              className="border-[#DFC99B] bg-[#F6EFE0] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C5F2A]"
+            >
               Personalized Curriculum
             </Badge>
             {hasRoadmap && typeof progressPct === "number" && (
-              <Badge variant="secondary" className="font-mono text-[10px]">
+              <Badge
+                variant="secondary"
+                className="border border-[#E5DEC9] bg-[#EFE9DC] font-mono text-[10px] text-[#0F213B]"
+              >
                 {progressPct}% Completed
               </Badge>
             )}
           </div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Compass className="size-4 text-blue-600" />
+          <h2 className="orbis-serif flex items-center gap-2 text-lg font-semibold text-[#0F213B]">
+            <Compass className="size-4 text-[#B89352]" />
             {hasRoadmap
               ? `Your Adaptive ${examLabel} Study Roadmap`
               : `Build Your Adaptive ${examLabel} Study Plan`}
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-[#4C5768]">
             {hasRoadmap
               ? "Stay on schedule with your personalized day-by-day weak-domain & mock roadmap."
               : "Generate a tailored week-by-week roadmap based on your exam date, target score, and weakest domains."}
           </p>
         </div>
 
-        <Button asChild className="shrink-0 gap-1.5">
+        <Button
+          asChild
+          className="shrink-0 gap-1.5 rounded-xl bg-[#0F213B] px-5 text-[#FFFDF9] hover:bg-[#183052]"
+        >
           <Link href="/study-plan">
             <span>{hasRoadmap ? "Continue My Plan" : "Build My Plan"}</span>
             <ArrowRight className="size-4" />
