@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,9 +7,12 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   let supabaseConnected = false;
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("mock_exams").select("id").limit(1);
-    supabaseConnected = !error;
+    const { url, anonKey } = getSupabasePublicEnv();
+    const res = await fetch(`${url.replace(/\/+$/, "")}/auth/v1/health`, {
+      headers: { apikey: anonKey },
+      cache: "no-store",
+    });
+    supabaseConnected = res.ok;
   } catch {
     supabaseConnected = false;
   }
