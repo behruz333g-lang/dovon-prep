@@ -34,7 +34,7 @@ export const SAFE_QUESTION_COLUMNS =
  * Answer keys (`correct_answer`, `explanation`) are hidden from direct SELECTs.
  */
 export const SAFE_EXAM_QUESTION_COLUMNS =
-  "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,created_by,created_at" as const;
+  "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,visual_map_json,created_by,created_at" as const;
 
 export type OptionKey = "A" | "B" | "C" | "D";
 
@@ -57,17 +57,25 @@ export interface FullQuestion extends SafeQuestion {
   explanation: string;
 }
 
+export interface VisualMapData {
+  title: string;
+  entrance: string;
+  landmarks: string[];
+  zones: { label: string; position: string; hint?: string }[];
+}
+
 export interface SafeExamQuestion {
   id: string;
   exam_type: "ielts" | "multilevel";
   skill: "listening" | "reading";
   part_number: number;
-  question_type: "mcq" | "tfng" | "gap_fill" | "matching";
+  question_type: "mcq" | "tfng" | "tfni" | "gap_fill" | "matching";
   passage_or_transcript: string;
   audio_url: string | null;
   question_text: string;
   options_json: Record<string, string> | null;
   difficulty: "easy" | "medium" | "hard";
+  visual_map_json: VisualMapData | null;
 }
 
 export interface FullExamQuestion extends SafeExamQuestion {
@@ -137,17 +145,28 @@ export function normalizeSafeExamQuestion(
     | "question_text"
     | "options_json"
     | "difficulty"
+    | "visual_map_json"
   >,
 ): SafeExamQuestion {
   const optsRaw = row.options_json;
   let options: Record<string, string> | null = null;
-  if (optsRaw && typeof optsRaw === "object" && !Array.isArray(optsRaw)) {
+  if (Array.isArray(optsRaw)) {
+    const out: Record<string, string> = {};
+    for (const v of optsRaw) {
+      if (typeof v === "string" && v.trim()) out[v] = v;
+    }
+    options = Object.keys(out).length > 0 ? out : null;
+  } else if (optsRaw && typeof optsRaw === "object") {
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(optsRaw as Record<string, unknown>)) {
       if (typeof v === "string") out[k] = v;
     }
     options = Object.keys(out).length > 0 ? out : null;
   }
+
+  const rawMap = row.visual_map_json as VisualMapData | null;
+  const visualMap =
+    rawMap && typeof rawMap === "object" && Array.isArray(rawMap.zones) ? rawMap : null;
 
   return {
     id: row.id,
@@ -156,6 +175,7 @@ export function normalizeSafeExamQuestion(
     part_number: row.part_number,
     question_type:
       row.question_type === "tfng" ||
+      row.question_type === "tfni" ||
       row.question_type === "gap_fill" ||
       row.question_type === "matching"
         ? row.question_type
@@ -168,6 +188,7 @@ export function normalizeSafeExamQuestion(
       row.difficulty === "easy" || row.difficulty === "hard"
         ? row.difficulty
         : "medium",
+    visual_map_json: visualMap,
   };
 }
 

@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { saveWordQuickAction } from "@/app/mock-tests/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -509,6 +510,10 @@ export function ExamSkillPractice({
                         </div>
                       </div>
 
+                      {activeQuestion.visual_map_json && (
+                        <VisualMapCard map={activeQuestion.visual_map_json} />
+                      )}
+
                       {activeResult && showTranscript && (
                         <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-xl border bg-background p-4 text-sm leading-relaxed">
                           <Badge variant="outline" className="mb-1 text-[10px] uppercase">
@@ -603,7 +608,9 @@ export function ExamSkillPractice({
                                 "border-destructive bg-destructive/10",
                             )}
                           >
-                            <span className="font-mono font-semibold">{key}.</span>
+                            {key !== label && (
+                              <span className="font-mono font-semibold">{key}.</span>
+                            )}
                             <span>{label}</span>
                           </button>
                         );

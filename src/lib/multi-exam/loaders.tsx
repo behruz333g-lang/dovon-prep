@@ -18,6 +18,7 @@ import { ExamDashboardCharts } from "@/components/exam/exam-dashboard-charts";
 import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
 import { IeltsVocabHub } from "@/components/exam/ielts-vocab-hub";
 import { MultiMockCatalog } from "@/components/exam/multi-mock-catalog";
+import { MultilevelVocabHub } from "@/components/exam/multilevel-vocab-hub";
 import {
   MultiMockEngine,
   MultiMockResultsView,
@@ -26,7 +27,6 @@ import { ProGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { LessonsClient } from "@/components/student/lessons-client";
-import { SavedWordsClient } from "@/components/student/saved-words-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -647,54 +647,39 @@ export async function renderExamVocabularyPage(examType: "ielts" | "multilevel")
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  if (examType === "ielts") {
-    const [{ data: entries }, { data: progress }] = await Promise.all([
-      supabase
-        .from("vocabulary_bank")
-        .select("*")
-        .eq("exam_type", "ielts")
-        .order("unit_number", { ascending: true })
-        .order("word", { ascending: true }),
-      supabase
-        .from("user_vocab_progress")
-        .select("vocab_id,status,times_reviewed")
-        .eq("user_id", user.id),
-    ]);
+  const [{ data: entries }, { data: progress }] = await Promise.all([
+    supabase
+      .from("vocabulary_bank")
+      .select("*")
+      .eq("exam_type", examType)
+      .order("unit_number", { ascending: true })
+      .order("word", { ascending: true }),
+    supabase
+      .from("user_vocab_progress")
+      .select("vocab_id,status,times_reviewed")
+      .eq("user_id", user.id),
+  ]);
 
-    const initialProgress: Record<
-      string,
-      { status: "new" | "learning" | "mastered"; times_reviewed: number }
-    > = {};
-    for (const p of progress ?? []) {
-      if (p.status === "new" || p.status === "learning" || p.status === "mastered") {
-        initialProgress[p.vocab_id] = {
-          status: p.status,
-          times_reviewed: p.times_reviewed,
-        };
-      }
+  const initialProgress: Record<
+    string,
+    { status: "new" | "learning" | "mastered"; times_reviewed: number }
+  > = {};
+  for (const p of progress ?? []) {
+    if (p.status === "new" || p.status === "learning" || p.status === "mastered") {
+      initialProgress[p.vocab_id] = {
+        status: p.status,
+        times_reviewed: p.times_reviewed,
+      };
     }
-
-    return (
-      <PortalShell profile={profile}>
-        <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
-      </PortalShell>
-    );
   }
-
-  const { data: words } = await supabase
-    .from("saved_words")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
 
   return (
     <PortalShell profile={profile}>
-      <div className="space-y-4">
-        <Badge variant="outline" className="uppercase">
-          Multilevel B2–C1 Vocabulary
-        </Badge>
-        <SavedWordsClient initialWords={words ?? []} />
-      </div>
+      {examType === "ielts" ? (
+        <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
+      ) : (
+        <MultilevelVocabHub entries={entries ?? []} initialProgress={initialProgress} />
+      )}
     </PortalShell>
   );
 }

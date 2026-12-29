@@ -478,6 +478,7 @@ export type Database = {
           question_text: string
           question_type: string
           skill: string
+          visual_map_json: Json | null
         }
         Insert: {
           audio_url?: string | null
@@ -496,6 +497,7 @@ export type Database = {
           question_text: string
           question_type: string
           skill: string
+          visual_map_json?: Json | null
         }
         Update: {
           audio_url?: string | null
@@ -514,6 +516,7 @@ export type Database = {
           question_text?: string
           question_type?: string
           skill?: string
+          visual_map_json?: Json | null
         }
         Relationships: []
       }
@@ -1263,6 +1266,7 @@ export type Database = {
           exam_type: string
           follow_up_questions_json: Json
           id: string
+          part_data_json: Json | null
           part_label: string
           prep_sec: number
           sample_answer: string
@@ -1275,6 +1279,7 @@ export type Database = {
           exam_type: string
           follow_up_questions_json?: Json
           id?: string
+          part_data_json?: Json | null
           part_label: string
           prep_sec?: number
           sample_answer: string
@@ -1287,6 +1292,7 @@ export type Database = {
           exam_type?: string
           follow_up_questions_json?: Json
           id?: string
+          part_data_json?: Json | null
           part_label?: string
           prep_sec?: number
           sample_answer?: string
@@ -1485,6 +1491,7 @@ export type Database = {
         Row: {
           antonyms: string[]
           band_level: string | null
+          cefr_level: string | null
           collocations: string[]
           context_sentence: string
           created_at: string
@@ -1504,6 +1511,7 @@ export type Database = {
         Insert: {
           antonyms?: string[]
           band_level?: string | null
+          cefr_level?: string | null
           collocations?: string[]
           context_sentence: string
           created_at?: string
@@ -1523,6 +1531,7 @@ export type Database = {
         Update: {
           antonyms?: string[]
           band_level?: string | null
+          cefr_level?: string | null
           collocations?: string[]
           context_sentence?: string
           created_at?: string

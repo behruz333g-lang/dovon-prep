@@ -113,9 +113,9 @@ export function MultiMockCatalog({
     mocks.length > 0 ? Math.round((counts.completed / mocks.length) * 100) : 0;
 
   const tabs: { key: FilterTab; label: string; count: number }[] = [
-    { key: "all", label: isIelts ? "All Papers" : "All Mocks", count: counts.all },
-    { key: "free", label: isIelts ? "Free (#1–#10)" : "Free", count: counts.free },
-    { key: "pro", label: isIelts ? "Pro (#11–#30)" : "Pro", count: counts.pro },
+    { key: "all", label: "All Papers", count: counts.all },
+    { key: "free", label: "Free (#1–#10)", count: counts.free },
+    { key: "pro", label: "Pro (#11–#30)", count: counts.pro },
     { key: "new", label: "New Tests", count: counts.new },
     { key: "in_progress", label: "In Progress", count: counts.in_progress },
     { key: "completed", label: "Completed", count: counts.completed },
@@ -129,12 +129,12 @@ export function MultiMockCatalog({
             {isIelts ? "IELTS Academic Mock Exams" : "Multilevel CEFR Mock Exams"}
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">
-            {isIelts ? "30 Full-Length IELTS Academic Mocks" : "Full Timed Mock Tests"}
+            {isIelts ? "30 Full-Length IELTS Academic Mocks" : "30 Full-Length Multilevel (CEFR) Mocks"}
           </h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">
             {isIelts
               ? "30 computer-delivered IELTS Academic papers (#1–#10 Free, #11–#30 Pro) with 40 Listening + 40 Reading questions, Writing Task 1 & 2, Speaking Parts 1–3, and instant Band 1.0–9.0 scoring."
-              : "Simulate computer-delivered Listening and Reading modules with automated scoring and full explanations."}
+              : "30 official BBA/DTM Multilevel CEFR papers (#1–#10 Free, #11–#30 Pro) with 35 Listening (Parts 1–6) + 35 Reading (Parts 1–5), Writing (1.1, 1.2 & 2), Speaking (4 Parts), and 0–75 B1–C1 scoring."}
           </p>
         </div>
 

@@ -120,7 +120,7 @@ export const portalUz: Widen<typeof portalEn> = {
     proUnlockedBadge: "PRO OCHIQ",
     b2bUnlockedBadge: "SINF PRO",
     upgradeModalTitle: "Barcha Pro Mock testlar va kunlik AI ni oching",
-    upgradeModalDesc: "10 ta to‘liq SAT va 10 ta to‘liq IELTS Mock (Multilevelda #1–#5) barcha uchun bepul. Barcha 30 ta Pro mocklar va kuniga 5 ta AI tekshiruvni oching.",
+    upgradeModalDesc: "30 ta to‘liq Mock (SAT, IELTS va Multilevelda #1–#10) barcha uchun bepul. Barcha 90 ta Pro mocklar va kuniga 5 ta AI tekshiruvni oching.",
     unlockProCta: "Student Pro bilan ochish (79,000 so‘m/oy)",
     enterClassCodeCta: "O‘qituvchi sinf kodi bormi? Bepul to‘liq kirish uchun kiriting",
     aiQuotaToday: "AI limiti: bugun {remaining}/{limit} ta qoldi",

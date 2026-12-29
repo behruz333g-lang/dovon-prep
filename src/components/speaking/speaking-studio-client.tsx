@@ -278,6 +278,18 @@ export function SpeakingStudioClient({
   const followUps = Array.isArray(activePrompt?.follow_up_questions_json)
     ? (activePrompt.follow_up_questions_json as string[])
     : [];
+  const partData = (activePrompt?.part_data_json ?? null) as {
+    part1_2?: {
+      picture_a?: { title: string; setting: string; details: string[] };
+      picture_b?: { title: string; setting: string; details: string[] };
+      comparison_prompt?: string;
+    };
+    part3?: {
+      thesis?: string;
+      for_points?: string[];
+      against_points?: string[];
+    };
+  } | null;
 
   return (
     <div className="space-y-6">
@@ -370,6 +382,70 @@ export function SpeakingStudioClient({
                           </li>
                         ))}
                       </ul>
+                    </div>
+                  )}
+
+                  {partData?.part1_2?.picture_a && partData.part1_2.picture_b && (
+                    <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
+                      <p className="text-xs font-semibold uppercase text-muted-foreground">
+                        Part 1.2 · Picture Comparison
+                      </p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {[
+                          { label: "Picture A", pic: partData.part1_2.picture_a },
+                          { label: "Picture B", pic: partData.part1_2.picture_b },
+                        ].map(({ label, pic }) => (
+                          <div key={label} className="rounded-lg border bg-background p-3 text-xs">
+                            <Badge variant="secondary" className="mb-1.5 text-[10px]">
+                              {label} · {pic.setting}
+                            </Badge>
+                            <p className="font-semibold text-foreground">{pic.title}</p>
+                            <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                              {pic.details.map((d, idx) => (
+                                <li key={idx}>• {d}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                      {partData.part1_2.comparison_prompt && (
+                        <p className="text-xs font-medium text-foreground">
+                          {partData.part1_2.comparison_prompt}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {partData?.part3?.for_points && partData.part3.against_points && (
+                    <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
+                      <p className="text-xs font-semibold uppercase text-muted-foreground">
+                        Part 3 · Pros &amp; Cons Discussion
+                      </p>
+                      {partData.part3.thesis && (
+                        <p className="text-sm font-medium">{partData.part3.thesis}</p>
+                      )}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
+                          <p className="mb-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
+                            FOR
+                          </p>
+                          <ul className="space-y-1 text-muted-foreground">
+                            {partData.part3.for_points.map((pt, idx) => (
+                              <li key={idx}>+ {pt}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-xs">
+                          <p className="mb-1.5 font-semibold text-rose-700 dark:text-rose-300">
+                            AGAINST
+                          </p>
+                          <ul className="space-y-1 text-muted-foreground">
+                            {partData.part3.against_points.map((pt, idx) => (
+                              <li key={idx}>− {pt}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
                   )}
 

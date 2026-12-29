@@ -18,6 +18,7 @@ import {
   startMultiExamAttemptAction,
 } from "@/app/actions/multi-exam";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -281,6 +282,9 @@ export function MultiMockEngine({
                   {q.passage_or_transcript}
                 </div>
               )}
+              {section === "listening" && q.visual_map_json && (
+                <VisualMapCard map={q.visual_map_json} />
+              )}
               <p className="font-medium">{q.question_text}</p>
               {q.question_type === "gap_fill" || !q.options_json ? (
                 <Input
@@ -302,7 +306,7 @@ export function MultiMockEngine({
                           : "hover:bg-muted/50",
                       )}
                     >
-                      <span className="font-mono font-semibold">{k}.</span>
+                      {k !== label && <span className="font-mono font-semibold">{k}.</span>}
                       <span>{label}</span>
                     </button>
                   ))}
