@@ -2154,6 +2154,32 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      resume_sat_break: {
+        Args: { p_attempt_id: string }
+        Returns: {
+          completed_at: string | null
+          current_module: string
+          id: string
+          math_route: string | null
+          math_score: number | null
+          mock_exam_id: string
+          module_deadline: string | null
+          module_started_at: string
+          progress_json: NonNullable<Json>
+          rw_route: string | null
+          rw_score: number | null
+          started_at: string
+          status: string
+          total_score: number | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mock_attempts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       check_and_log_ai_usage: {
         Args: { p_exam_type: string; p_feature: string }
         Returns: Json

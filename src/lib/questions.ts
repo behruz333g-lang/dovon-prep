@@ -34,7 +34,7 @@ export const SAFE_QUESTION_COLUMNS =
  * Answer keys (`correct_answer`, `explanation`) are hidden from direct SELECTs.
  */
 export const SAFE_EXAM_QUESTION_COLUMNS =
-  "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,visual_map_json,created_by,created_at" as const;
+  "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,visual_map_json,passage_group_id,passage_title,created_by,created_at" as const;
 
 export type OptionKey = "A" | "B" | "C" | "D";
 
@@ -76,6 +76,8 @@ export interface SafeExamQuestion {
   options_json: Record<string, string> | null;
   difficulty: "easy" | "medium" | "hard";
   visual_map_json: VisualMapData | null;
+  passage_group_id?: string | null;
+  passage_title?: string | null;
 }
 
 export interface FullExamQuestion extends SafeExamQuestion {
@@ -146,6 +148,8 @@ export function normalizeSafeExamQuestion(
     | "options_json"
     | "difficulty"
     | "visual_map_json"
+    | "passage_group_id"
+    | "passage_title"
   >,
 ): SafeExamQuestion {
   const optsRaw = row.options_json;
@@ -189,6 +193,8 @@ export function normalizeSafeExamQuestion(
         ? row.difficulty
         : "medium",
     visual_map_json: visualMap,
+    passage_group_id: row.passage_group_id,
+    passage_title: row.passage_title,
   };
 }
 

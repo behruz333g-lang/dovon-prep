@@ -164,6 +164,21 @@ export async function advanceMockModuleAction(
   return { ok: true, completed: data.status === "completed" };
 }
 
+export async function resumeSatBreakAction(
+  attemptId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("resume_sat_break", {
+    p_attempt_id: attemptId,
+  });
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  revalidatePath(`/mock-tests/${attemptId}`);
+  return { ok: true };
+}
+
 export async function submitAssignmentAnswersAction(
   assignmentId: string,
   answers: ScopedAnswerInput[],

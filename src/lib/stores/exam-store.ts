@@ -21,11 +21,14 @@ export interface PersistedModuleProgress {
   notes: Record<string, string>;
   highlights: Record<string, PassageHighlight[]>;
   currentIndex: number;
+  onBreak?: boolean;
+  breakDeadline?: string;
 }
 
 interface ExamStoreState extends PersistedModuleProgress {
   timerHidden: boolean;
   highlighterEnabled: boolean;
+  abcMode: boolean;
   activeHighlightColor: HighlightColor;
   hydrate: (data: Partial<PersistedModuleProgress>) => void;
   setAnswer: (questionId: string, option: OptionKey) => void;
@@ -36,7 +39,9 @@ interface ExamStoreState extends PersistedModuleProgress {
   removeHighlight: (questionId: string, highlightId: string) => void;
   setCurrentIndex: (index: number) => void;
   toggleTimerHidden: () => void;
+  setTimerHidden: (hidden: boolean) => void;
   toggleHighlighterEnabled: () => void;
+  toggleAbcMode: () => void;
   setActiveHighlightColor: (color: HighlightColor) => void;
   reset: () => void;
 }
@@ -54,6 +59,7 @@ export const useExamStore = create<ExamStoreState>((set) => ({
   ...initialProgress,
   timerHidden: false,
   highlighterEnabled: true,
+  abcMode: false,
   activeHighlightColor: "yellow",
   hydrate: (data) =>
     set({
@@ -63,6 +69,8 @@ export const useExamStore = create<ExamStoreState>((set) => ({
       notes: data.notes ?? {},
       highlights: data.highlights ?? {},
       currentIndex: typeof data.currentIndex === "number" ? data.currentIndex : 0,
+      onBreak: data.onBreak,
+      breakDeadline: data.breakDeadline,
     }),
   setAnswer: (questionId, option) =>
     set((s) => ({
@@ -104,7 +112,9 @@ export const useExamStore = create<ExamStoreState>((set) => ({
     })),
   setCurrentIndex: (index) => set({ currentIndex: index }),
   toggleTimerHidden: () => set((s) => ({ timerHidden: !s.timerHidden })),
+  setTimerHidden: (hidden) => set({ timerHidden: hidden }),
   toggleHighlighterEnabled: () => set((s) => ({ highlighterEnabled: !s.highlighterEnabled })),
+  toggleAbcMode: () => set((s) => ({ abcMode: !s.abcMode })),
   setActiveHighlightColor: (color) => set({ activeHighlightColor: color }),
-  reset: () => set({ ...initialProgress }),
+  reset: () => set({ ...initialProgress, abcMode: false, timerHidden: false }),
 }));

@@ -24,8 +24,9 @@ import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
 import { IeltsVocabHub } from "@/components/exam/ielts-vocab-hub";
 import { MultiMockCatalog } from "@/components/exam/multi-mock-catalog";
 import { MultilevelVocabHub } from "@/components/exam/multilevel-vocab-hub";
+import { IeltsCbtSimulator } from "@/components/exam/ielts-cbt/ielts-cbt-simulator";
+import { MultilevelCbtSimulator } from "@/components/exam/multilevel-cbt/multilevel-cbt-simulator";
 import {
-  MultiMockEngine,
   MultiMockResultsView,
 } from "@/components/exam/multi-mock-engine";
 import { ProGateCard } from "@/components/paywall/upgrade-modal";
@@ -623,13 +624,23 @@ export async function renderMultiMockAttemptPage(
   }
 
   const allIds = [...mock.listening_question_ids, ...mock.reading_question_ids];
-  const { data: rawQs } =
+  const writingIds = mock.writing_prompt_ids ?? [];
+  const speakingIds = mock.speaking_prompt_ids ?? [];
+
+  const [{ data: rawQs }, { data: rawWritings }, { data: rawSpeakings }] = await Promise.all([
     allIds.length > 0
-      ? await supabase
+      ? supabase
           .from("exam_questions")
           .select(SAFE_EXAM_QUESTION_COLUMNS)
           .in("id", allIds)
-      : { data: [] };
+      : Promise.resolve({ data: [] as Tables<"exam_questions">[] }),
+    writingIds.length > 0
+      ? supabase.from("writing_prompts").select("*").in("id", writingIds)
+      : Promise.resolve({ data: [] as Tables<"writing_prompts">[] }),
+    speakingIds.length > 0
+      ? supabase.from("speaking_prompts").select("*").in("id", speakingIds)
+      : Promise.resolve({ data: [] as Tables<"speaking_prompts">[] }),
+  ]);
 
   const qMap = new Map((rawQs ?? []).map((q) => [q.id, normalizeSafeExamQuestion(q)]));
   const listeningQs = mock.listening_question_ids
@@ -639,20 +650,53 @@ export async function renderMultiMockAttemptPage(
     .map((id) => qMap.get(id))
     .filter((q): q is NonNullable<typeof q> => Boolean(q));
 
-  const savedAnswers =
-    ((attempt.progress_json as { answers?: Record<string, string> } | null)?.answers) ?? {};
+  const wMap = new Map((rawWritings ?? []).map((w) => [w.id, w]));
+  const writingPrompts = writingIds
+    .map((id) => wMap.get(id))
+    .filter((w): w is Tables<"writing_prompts"> => Boolean(w));
 
-  return (
-    <PortalShell profile={profile}>
-      <MultiMockEngine
+  const sMap = new Map((rawSpeakings ?? []).map((s) => [s.id, s]));
+  const speakingPrompts = speakingIds
+    .map((id) => sMap.get(id))
+    .filter((s): s is Tables<"speaking_prompts"> => Boolean(s));
+
+  const savedProgress = (attempt.progress_json as {
+    answers?: Record<string, string>;
+    writingTexts?: Record<string, string>;
+  } | null) ?? {};
+  const savedAnswers = savedProgress.answers ?? {};
+  const savedWritingTexts = savedProgress.writingTexts ?? {};
+
+  if (examType === "ielts") {
+    return (
+      <IeltsCbtSimulator
         attemptId={attempt.id}
-        examType={examType}
+        userId={user.id}
+        candidateName={profile.full_name || profile.username || "Candidate"}
         title={mock.title}
         listeningQuestions={listeningQs}
         readingQuestions={readingQs}
+        writingPrompts={writingPrompts}
+        speakingPrompts={speakingPrompts}
         initialAnswers={savedAnswers}
+        initialWritingTexts={savedWritingTexts}
       />
-    </PortalShell>
+    );
+  }
+
+  return (
+    <MultilevelCbtSimulator
+      attemptId={attempt.id}
+      userId={user.id}
+      candidateName={profile.full_name || profile.username || "Candidate"}
+      title={mock.title}
+      listeningQuestions={listeningQs}
+      readingQuestions={readingQs}
+      writingPrompts={writingPrompts}
+      speakingPrompts={speakingPrompts}
+      initialAnswers={savedAnswers}
+      initialWritingTexts={savedWritingTexts}
+    />
   );
 }
 
