@@ -5,6 +5,9 @@ import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questio
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const askSchema = z.object({
   examType: z.enum(["sat", "ielts", "multilevel"]),
   message: z.string().trim().min(1).max(3000),

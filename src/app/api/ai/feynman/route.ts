@@ -4,6 +4,9 @@ import { getSessionContext } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const feynmanSchema = z.object({
   action: z.enum(["turn", "grade"]),
   examType: z.enum(["sat", "ielts", "multilevel"]),

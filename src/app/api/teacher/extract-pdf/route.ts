@@ -3,6 +3,7 @@ import { PDFParse } from "pdf-parse";
 import { getSessionContext } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 

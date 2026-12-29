@@ -15,5 +15,10 @@ export function getSupabasePublicEnv(): { url: string; anonKey: string } {
 
 /** Absolute origin of the deployed site, used for metadata and auth redirects. */
 export function getSiteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  if (process.env.VERCEL_URL?.trim()) {
+    return `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//, "")}`;
+  }
+  return "http://localhost:3000";
 }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Crown, GraduationCap, Sparkles, Users } from "lucide-react";
+import { Check, Copy, Crown, GraduationCap, Send, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   requestActivationAction,
@@ -30,7 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { BILLING_CONFIG } from "@/lib/config/billing";
+import { BILLING_CONFIG, buildTelegramReceiptUrl } from "@/lib/config/billing";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -403,25 +403,50 @@ export function PricingClient({
               Share your Telegram handle and phone number. Our team activates paid access manually after payment confirmation.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5 rounded-lg border bg-muted/40 p-3 text-xs">
+          <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-muted-foreground">Payment Card:</span>
-              <span className="font-mono font-semibold">
-                {BILLING_CONFIG.paymentCardNumber} · {BILLING_CONFIG.paymentCardHolder}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-semibold">
+                  {BILLING_CONFIG.paymentCardNumber} · {BILLING_CONFIG.paymentCardHolder}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-6 gap-1 px-2 text-[11px]"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(BILLING_CONFIG.paymentCardNumber);
+                    toast.success("Card number copied! / Karta raqami nusxalandi!");
+                  }}
+                >
+                  <Copy className="size-3" />
+                  <span>Copy</span>
+                </Button>
+              </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-muted-foreground">Support Telegram:</span>
               <a
-                href={BILLING_CONFIG.supportTelegramUrl}
+                href={buildTelegramReceiptUrl({
+                  planLabel: activeModalPlan?.replaceAll("_", " ") ?? "Pro",
+                  amountUzs:
+                    selectedStudentPlan === "student_all_access"
+                      ? "119,000 UZS"
+                      : selectedStudentPlan === "student_pro"
+                        ? "79,000 UZS"
+                        : TEACHER_PLANS.find((p) => p.id === selectedTeacherPlan)?.priceUzs ?? "Paid Plan",
+                  telegramHandle: telegram,
+                })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary underline underline-offset-2"
+                className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2"
               >
-                {BILLING_CONFIG.supportTelegram}
+                <Send className="size-3" />
+                <span>Send Receipt on Telegram ({BILLING_CONFIG.supportTelegram})</span>
               </a>
             </div>
-            <p className="pt-1 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
+            <p className="pt-0.5 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">

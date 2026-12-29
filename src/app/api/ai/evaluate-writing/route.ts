@@ -5,6 +5,9 @@ import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const bodySchema = z.object({
   submissionId: z.string().uuid("Valid submissionId is required"),
 });

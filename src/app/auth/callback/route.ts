@@ -1,8 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getSiteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+
+function resolveRedirectOrigin(request: NextRequest, fallbackOrigin: string): string {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+  const siteUrl = getSiteUrl();
+  if (siteUrl && !siteUrl.includes("localhost")) {
+    return siteUrl;
+  }
+  return fallbackOrigin;
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
+  const redirectOrigin = resolveRedirectOrigin(request, origin);
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next");
   const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
@@ -22,7 +37,7 @@ export async function GET(request: NextRequest) {
           .maybeSingle();
 
         if (!profile?.onboarding_completed_at || !profile?.role) {
-          return NextResponse.redirect(`${origin}/onboarding`);
+          return NextResponse.redirect(`${redirectOrigin}/onboarding`);
         }
 
         const roleHome =
@@ -31,10 +46,10 @@ export async function GET(request: NextRequest) {
             : profile.role === "admin"
               ? "/admin"
               : "/dashboard";
-        return NextResponse.redirect(`${origin}${safeNext ?? roleHome}`);
+        return NextResponse.redirect(`${redirectOrigin}${safeNext ?? roleHome}`);
       }
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=oauth`);
+  return NextResponse.redirect(`${redirectOrigin}/login?error=oauth`);
 }

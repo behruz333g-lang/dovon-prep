@@ -5,6 +5,9 @@ import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // 4 MB
 const ALLOWED_AUDIO_MIMES = new Set([
   "audio/webm",
@@ -220,7 +223,10 @@ export async function POST(request: Request) {
       if (audioEntry instanceof File && audioEntry.size > 0) {
         if (audioEntry.size > MAX_AUDIO_BYTES) {
           return NextResponse.json(
-            { error: "Audio recording exceeds 4 MB limit." },
+            {
+              error:
+                "Audio recording exceeds 4 MB limit. / Audio yozuv hajmi 4 MB dan oshmasligi kerak.",
+            },
             { status: 400 },
           );
         }
