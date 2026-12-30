@@ -63,7 +63,8 @@ export interface EnrolledClassItem {
 const MULTILEVEL_PRESETS: { label: string; score: number }[] = [
   { label: "B1 (45)", score: 45 },
   { label: "B2 (58)", score: 58 },
-  { label: "C1 (68)", score: 68 },
+  { label: "C1 (65)", score: 65 },
+  { label: "C1+ (72)", score: 72 },
 ];
 
 export function SettingsHubClient({
@@ -530,7 +531,17 @@ export function SettingsHubClient({
                             className="orbis-mono rounded-lg border-[#CBD5E1]"
                           />
                           <Select
-                            value={String(targetMultilevel)}
+                            value={
+                              MULTILEVEL_PRESETS.some((p) => p.score === targetMultilevel)
+                                ? String(targetMultilevel)
+                                : targetMultilevel >= 70
+                                  ? "72"
+                                  : targetMultilevel >= 65
+                                    ? "65"
+                                    : targetMultilevel >= 51
+                                      ? "58"
+                                      : "45"
+                            }
                             onValueChange={(v) => setTargetMultilevel(Number(v))}
                           >
                             <SelectTrigger className="w-28 rounded-lg border-[#CBD5E1]">

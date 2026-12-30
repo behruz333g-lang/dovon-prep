@@ -173,9 +173,9 @@ export function StructuredMarkdown({
           }
 
           return (
-            <p key={key} className="text-[#0A1220]">
+            <div key={key} className="text-[#0A1220]">
               {renderInlineRich(block)}
-            </p>
+            </div>
           );
         });
       })}

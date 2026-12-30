@@ -50,7 +50,7 @@ export async function generateGeminiContent(input: {
             contents: input.contents,
             generationConfig: {
               temperature: input.temperature ?? 0.3,
-              ...(input.maxOutputTokens ? { maxOutputTokens: input.maxOutputTokens } : {}),
+              maxOutputTokens: Math.max(input.maxOutputTokens ?? 4096, 4096),
               ...(input.jsonMode ? { responseMimeType: "application/json" } : {}),
             },
           }),
