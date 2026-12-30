@@ -437,15 +437,15 @@ export function PortalShell({
   }
 
   return (
-    <div className="orbis-paper-bg flex min-h-dvh text-[#141D2B]">
+    <div className="orbis-paper-bg flex min-h-dvh w-full overflow-x-clip text-[#141D2B]">
       <StudyTimeTracker activeExam={activeExam} enabled={profile.role === "student"} />
       <aside
         className={cn(
-          "relative z-10 hidden shrink-0 border-r border-[#E5DEC9] bg-[#EFE9DC] transition-all duration-200 lg:block",
-          collapsed ? "w-[72px]" : "w-64",
+          "relative z-30 hidden shrink-0 border-r border-[#E5DEC9] bg-[#EFE9DC] transition-all duration-200 lg:block",
+          collapsed ? "w-[72px]" : "w-[248px]",
         )}
       >
-        <div className="sticky top-0 h-dvh overflow-hidden">{renderSidebarBody(false)}</div>
+        <div className="sticky top-0 flex h-dvh flex-col overflow-hidden">{renderSidebarBody(false)}</div>
       </aside>
 
       {mobileOpen && (
@@ -460,7 +460,7 @@ export function PortalShell({
         </div>
       )}
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#EFE9DC]/90 px-4 py-3 backdrop-blur-md lg:hidden">
           <Button
             variant="outline"
@@ -480,7 +480,7 @@ export function PortalShell({
           )}
           <LocaleToggle />
         </header>
-        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

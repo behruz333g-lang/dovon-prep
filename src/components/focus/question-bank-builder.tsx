@@ -229,7 +229,7 @@ export function QuestionBankBuilder({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] flex-col justify-between gap-8 pb-24">
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col justify-between gap-6">
       <div className="space-y-8">
         {/* Centered Header & Mode Pill */}
         <div className="flex flex-col items-center gap-4 text-center">
@@ -274,7 +274,7 @@ export function QuestionBankBuilder({
         {/* 2-Column Main Builder */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Column: SELECT DOMAINS */}
-          <div className="space-y-4 lg:col-span-6">
+          <div className="min-w-0 space-y-4 lg:col-span-6">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4C5768]">
                 SELECT DOMAINS
@@ -538,8 +538,8 @@ export function QuestionBankBuilder({
       </div>
 
       {/* Sticky Bottom Launch Bar */}
-      <div className="fixed right-0 bottom-0 left-0 z-20 border-t border-[#E5DEC9] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur-sm sm:px-8 lg:left-64">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[#E5DEC9] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-[#4C5768]">Volume:</span>

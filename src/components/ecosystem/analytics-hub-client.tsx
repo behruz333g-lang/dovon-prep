@@ -181,7 +181,7 @@ export function AnalyticsHubClient({
 
       {/* Charts Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <TrendingUp className="size-4 text-[#B89352]" />
@@ -189,7 +189,7 @@ export function AnalyticsHubClient({
             </CardTitle>
             <CardDescription>Completed mocks vs. target ({target})</CardDescription>
           </CardHeader>
-          <CardContent className="h-64">
+          <CardContent className="h-[280px] w-full min-w-0 sm:h-[300px]">
             {mockChartData.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 Complete a mock exam to see your score curve.
@@ -221,12 +221,12 @@ export function AnalyticsHubClient({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-lg">30-Day Study Consistency</CardTitle>
             <CardDescription>Daily active minutes studied</CardDescription>
           </CardHeader>
-          <CardContent className="h-64">
+          <CardContent className="h-[280px] w-full min-w-0 sm:h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.study_30d}>
                 <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />
@@ -245,7 +245,7 @@ export function AnalyticsHubClient({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-lg">Domain &amp; Skill Mastery</CardTitle>
             <CardDescription>Click any domain to launch a targeted weakness drill</CardDescription>
@@ -289,12 +289,12 @@ export function AnalyticsHubClient({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-lg">Difficulty Breakdown</CardTitle>
             <CardDescription>Accuracy across Easy, Medium, and Hard items</CardDescription>
           </CardHeader>
-          <CardContent className="h-64">
+          <CardContent className="h-[280px] w-full min-w-0 sm:h-[300px]">
             {data.difficulties.length === 0 ? (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 No question attempts recorded yet.
@@ -338,34 +338,34 @@ export function AnalyticsHubClient({
               No completed mocks for {exam.toUpperCase()} yet.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto rounded-xl border border-[#E5DEC9]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b text-xs uppercase text-muted-foreground">
-                    <th className="py-2 pr-4">Exam</th>
-                    <th className="py-2 pr-4">Date</th>
-                    <th className="py-2 pr-4">{exam === "sat" ? "R&W" : "Listening"}</th>
-                    <th className="py-2 pr-4">{exam === "sat" ? "Math" : "Reading"}</th>
-                    <th className="py-2 pr-4">Overall</th>
-                    <th className="py-2 text-right">Action</th>
+                  <tr className="border-b border-[#E5DEC9] bg-[#EFE9DC]/50 text-xs uppercase text-muted-foreground">
+                    <th className="px-4 py-3">Exam</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Date</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{exam === "sat" ? "R&W" : "Listening"}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">{exam === "sat" ? "Math" : "Reading"}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Overall</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[...data.mocks].reverse().map((m) => (
-                    <tr key={m.id} className="border-b last:border-0">
-                      <td className="py-2.5 pr-4 font-medium">{m.title}</td>
-                      <td className="py-2.5 pr-4 text-xs text-muted-foreground">
+                    <tr key={m.id} className="border-b border-[#E5DEC9]/70 last:border-0">
+                      <td className="px-4 py-3 font-medium">{m.title}</td>
+                      <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
                         {new Date(m.completed_at).toLocaleDateString()}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono">{m.section_1_score ?? "—"}</td>
-                      <td className="py-2.5 pr-4 font-mono">{m.section_2_score ?? "—"}</td>
-                      <td className="py-2.5 pr-4">
+                      <td className="px-4 py-3 font-mono whitespace-nowrap">{m.section_1_score ?? "—"}</td>
+                      <td className="px-4 py-3 font-mono whitespace-nowrap">{m.section_2_score ?? "—"}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <Badge variant="secondary" className="font-mono">
                           {m.overall_score ?? "—"}
                           {m.cefr_level ? ` (${m.cefr_level})` : ""}
                         </Badge>
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Button asChild size="xs" variant="outline">
                           <Link href={exam === "sat" ? `/mock-tests/${m.id}` : `/${exam}/mock-tests/${m.id}`}>
                             Review

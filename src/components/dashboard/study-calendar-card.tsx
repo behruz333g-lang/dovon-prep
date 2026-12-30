@@ -81,7 +81,7 @@ export function StudyCalendarCard({
   );
 
   return (
-    <Card className="orbis-card h-full">
+    <Card className="orbis-card flex h-full flex-col justify-between">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="orbis-serif flex items-center gap-2 text-base font-semibold uppercase tracking-[0.04em] text-[#0F213B]">
@@ -100,7 +100,7 @@ export function StudyCalendarCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="flex flex-1 flex-col justify-between space-y-4">
         <div className="grid grid-cols-2 gap-3 border-b border-[#E5DEC9] pb-3.5">
           <div>
             <p className="text-2xl font-bold text-[#0F213B] orbis-serif">
@@ -126,7 +126,7 @@ export function StudyCalendarCard({
               <span key={wd}>{wd}</span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs">
+          <div className="grid grid-cols-7 place-items-center gap-1 text-center text-xs">
             {Array.from({ length: firstDayOfMonth }).map((_, idx) => (
               <span key={`empty-${idx}`} />
             ))}
@@ -142,7 +142,7 @@ export function StudyCalendarCard({
                   key={iso}
                   title={isActive ? `${iso}: ${mins} min studied` : iso}
                   className={cn(
-                    "mx-auto flex size-7 items-center justify-center rounded-full font-mono text-[11px] transition",
+                    "flex size-8 items-center justify-center rounded-full font-mono text-[11px] transition",
                     isToday &&
                       "bg-[#0F213B] font-bold text-[#FAF6EE] ring-2 ring-[#B89352]",
                     !isToday &&

@@ -279,9 +279,9 @@ export function WritingStudioClient({
           </div>
 
           {activePrompt && (
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
               {/* Left: Prompt, Chart & Checklist */}
-              <div className="space-y-4 lg:col-span-5">
+              <div className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-5">
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
@@ -306,7 +306,7 @@ export function WritingStudioClient({
                             {visual.title}
                           </p>
                         )}
-                        <div className="h-52 w-full">
+                        <div className="h-[220px] w-full min-w-0">
                           <ResponsiveContainer width="100%" height="100%">
                             {visual.chartType === "line" ? (
                               <LineChart data={visual.data}>
@@ -395,7 +395,7 @@ export function WritingStudioClient({
               </div>
 
               {/* Right: Essay Editor & AI Evaluation */}
-              <div className="space-y-4 lg:col-span-7">
+              <div className="min-w-0 space-y-4 lg:col-span-7">
                 <Card>
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between gap-2">

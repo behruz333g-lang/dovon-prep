@@ -500,7 +500,7 @@ export function TestEngine({
   );
 
   return (
-    <div className="flex h-dvh flex-col bg-[#FFFDF9] text-[#141D2B]">
+    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFDF9] text-[#141D2B]">
       {/* Authentic Bluebook Top Chrome Bar */}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5DEC9] bg-[#F5F1E8] px-4 py-2.5 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">

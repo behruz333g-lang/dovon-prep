@@ -22,7 +22,7 @@ export function DesmosModal({
       const dy = e.clientY - dragging.current.startY;
       setPos({
         x: Math.max(8, Math.min(window.innerWidth - 360, dragging.current.origX + dx)),
-        y: Math.max(8, Math.min(window.innerHeight - 200, dragging.current.origY + dy)),
+        y: Math.max(8, Math.min(window.innerHeight - 260, dragging.current.origY + dy)),
       });
     }
     function onUp() {
@@ -42,10 +42,10 @@ export function DesmosModal({
     <div
       style={
         expanded
-          ? { inset: "24px" }
-          : { left: `${pos.x}px`, top: `${pos.y}px`, width: "min(560px, calc(100vw - 24px))", height: "min(520px, calc(100vh - 100px))" }
+          ? { inset: "24px 24px 76px 24px" }
+          : { left: `${pos.x}px`, top: `${pos.y}px`, width: "min(560px, calc(100vw - 24px))", height: "min(500px, calc(100dvh - 136px))" }
       }
-      className="fixed z-50 flex flex-col overflow-hidden rounded-xl border bg-card shadow-2xl"
+      className="fixed z-50 flex max-h-[85dvh] max-w-[92vw] flex-col overflow-hidden rounded-xl border bg-card shadow-2xl"
     >
       <div
         onMouseDown={(e) => {

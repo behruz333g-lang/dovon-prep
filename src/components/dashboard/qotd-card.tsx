@@ -152,7 +152,7 @@ export function QotdCard({
 
   return (
     <>
-      <Card className="orbis-card h-full">
+      <Card className="orbis-card flex h-full flex-col">
         <CardHeader className="border-b border-[#E5DEC9]/70 pb-3.5">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -174,13 +174,13 @@ export function QotdCard({
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-6 pt-5 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-[#E5DEC9]">
+        <CardContent className="grid flex-1 grid-cols-1 divide-y divide-[#E5DEC9] pt-5 md:grid-cols-2 md:divide-x md:divide-y-0">
           {slots.map(({ slot, q, att }, idx) => (
             <div
               key={slot}
               className={cn(
-                "flex flex-col justify-between",
-                idx === 0 ? "sm:pr-6" : "sm:pl-6",
+                "flex h-full flex-col justify-between py-4 first:pt-0 last:pb-0 md:py-0",
+                idx === 0 ? "md:pr-6" : "md:pl-6",
               )}
             >
               <div className="space-y-2.5">

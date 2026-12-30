@@ -178,11 +178,11 @@ export function ResultsOverviewClient({
             <div
               key={row.sectionLabel}
               className={cn(
-                "flex flex-col gap-6 md:flex-row md:items-center",
+                "grid grid-cols-1 items-center gap-6 lg:grid-cols-[200px_1fr]",
                 rIdx === 1 && "border-t border-[#E5DEC9]/70 pt-6",
               )}
             >
-              <div className="flex min-w-44 items-center gap-4">
+              <div className="flex items-center gap-4">
                 <DonutRing
                   pct={row.ringPct}
                   color={row.color}
@@ -198,7 +198,7 @@ export function ResultsOverviewClient({
                 </div>
               </div>
 
-              <div className="grid flex-1 grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+              <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
                 {row.domains.map((dom) => (
                   <div key={dom.label} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
@@ -264,9 +264,9 @@ export function ResultsOverviewClient({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredMocks.map((card) => (
-              <Card key={card.attemptId} className="orbis-card flex flex-col justify-between">
+              <Card key={card.attemptId} className="orbis-card flex h-full flex-col justify-between">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7C8492]">

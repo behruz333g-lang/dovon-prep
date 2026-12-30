@@ -380,11 +380,11 @@ export function MultilevelVocabHub({
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
             {activePool.map((item) => {
               const st = progressMap[item.id]?.status ?? "new";
               return (
-                <Card key={item.id}>
+                <Card key={item.id} className="flex h-full flex-col justify-between">
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>

@@ -152,9 +152,9 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
 
         {/* TAB 1: SAT MATH & TOP 20 DESMOS HACKS */}
         <TabsContent value="sat-math" className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
             {filteredFormulas.map((f) => (
-              <Card key={f.id}>
+              <Card key={f.id} className="flex h-full flex-col justify-between">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="outline">{f.category}</Badge>

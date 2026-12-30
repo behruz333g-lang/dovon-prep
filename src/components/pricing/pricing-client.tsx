@@ -248,12 +248,12 @@ export function PricingClient({
             </div>
           )}
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
             {STUDENT_PLANS.map((plan) => (
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex flex-col justify-between transition-shadow",
+                  "flex h-full flex-col justify-between transition-shadow",
                   plan.popular
                     ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
                     : "border-[#E5DEC9] bg-[#FFFDF9]",
@@ -349,12 +349,12 @@ export function PricingClient({
             </Badge>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
             {TEACHER_PLANS.map((plan) => (
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex flex-col justify-between transition-shadow",
+                  "flex h-full flex-col justify-between transition-shadow",
                   plan.popular
                     ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
                     : "border-[#E5DEC9] bg-[#FFFDF9]",

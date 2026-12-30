@@ -36,12 +36,12 @@ export function DashboardCharts({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-lg">Score Trend</CardTitle>
           <CardDescription>Digital test total scores over time (400–1600)</CardDescription>
         </CardHeader>
-        <CardContent className="h-64">
+        <CardContent className="h-[280px] w-full min-w-0">
           {scoreTrend.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               Complete a digital test to view your score trend.
@@ -89,12 +89,12 @@ export function DashboardCharts({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-lg">Domain Accuracy</CardTitle>
           <CardDescription>Percentage correct across answered SAT domains</CardDescription>
         </CardHeader>
-        <CardContent className="h-64">
+        <CardContent className="h-[280px] w-full min-w-0">
           {domainAccuracy.length === 0 ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               Answer practice questions to see domain accuracy.

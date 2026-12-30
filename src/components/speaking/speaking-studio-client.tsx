@@ -342,8 +342,8 @@ export function SpeakingStudioClient({
           </div>
 
           {activePrompt && (
-            <div className="grid gap-6 lg:grid-cols-12">
-              <Card className="lg:col-span-6">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              <Card className="min-w-0 lg:sticky lg:top-6 lg:col-span-6">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <Badge>{activePrompt.part_label}</Badge>

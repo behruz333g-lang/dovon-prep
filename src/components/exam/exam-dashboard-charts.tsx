@@ -26,7 +26,7 @@ export function ExamDashboardCharts({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-base">
             {examType === "ielts" ? "4-Skill Band Profile" : "4-Skill CEFR Radar (0–75)"}
@@ -37,7 +37,7 @@ export function ExamDashboardCharts({
               : "Estimated points across Listening, Reading, Writing, and Speaking"}
           </CardDescription>
         </CardHeader>
-        <CardContent className="h-64">
+        <CardContent className="h-[280px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={skillPoints}>
               <PolarGrid stroke={ORBIS_CHART_COLORS.grid} />
@@ -61,12 +61,12 @@ export function ExamDashboardCharts({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-base">Objective Skill Accuracy (%)</CardTitle>
           <CardDescription>Listening and Reading accuracy from completed practice</CardDescription>
         </CardHeader>
-        <CardContent className="h-64">
+        <CardContent className="h-[280px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={skillPoints.filter((s) => s.skill === "Listening" || s.skill === "Reading")}>
               <CartesianGrid strokeDasharray="3 3" stroke={ORBIS_CHART_COLORS.grid} />

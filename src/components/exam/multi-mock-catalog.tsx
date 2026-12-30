@@ -184,14 +184,14 @@ export function MultiMockCatalog({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((mk) => {
             const inProg = inProgressByMock.get(mk.id);
             const comp = completedByMock.get(mk.id);
             const locked = !mk.is_free && !access.has_full_access;
 
             return (
-              <Card key={mk.id} className="flex flex-col justify-between">
+              <Card key={mk.id} className="flex h-full flex-col justify-between">
                 <CardHeader className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <MockTierBadge isFree={mk.is_free} hasFullAccess={access.has_full_access} />

@@ -568,7 +568,7 @@ export function IeltsCbtSimulator({
   }
 
   return (
-    <div className={cn("flex h-dvh flex-col", themeClasses)}>
+    <div className={cn("fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden", themeClasses)}>
       {/* IDP CD-IELTS Top Header Bar */}
       <header
         className={cn(

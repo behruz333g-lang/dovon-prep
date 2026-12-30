@@ -124,12 +124,12 @@ export function ContestsHubClient({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
           {activeList.map((c) => {
             const endsDate = new Date(c.ends_at);
             const startsDate = new Date(c.starts_at);
             return (
-              <Card key={c.id} className="flex flex-col justify-between">
+              <Card key={c.id} className="flex h-full flex-col justify-between">
                 <CardHeader className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="outline" className="uppercase">

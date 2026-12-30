@@ -255,9 +255,9 @@ export function LearnByTeachingClient({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left: Concept Selector */}
-        <div className="space-y-4 lg:col-span-4">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-4">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">1. Choose Topic to Teach</CardTitle>

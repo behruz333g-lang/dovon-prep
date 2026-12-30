@@ -171,37 +171,37 @@ export function ContestRankingsClient({
               No submitted contest entries yet for this selection. Enter a live contest to claim #1!
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto rounded-xl border border-[#E5DEC9]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b text-xs uppercase text-muted-foreground">
-                    <th className="py-2 pr-4">Rank</th>
-                    <th className="py-2 pr-4">Contender</th>
-                    <th className="py-2 pr-4">Country</th>
-                    <th className="py-2 pr-4">Contests</th>
-                    <th className="py-2 pr-4">Accuracy</th>
-                    <th className="py-2 text-right">Points</th>
+                  <tr className="border-b border-[#E5DEC9] bg-[#EFE9DC]/50 text-xs uppercase text-muted-foreground">
+                    <th className="px-4 py-3 whitespace-nowrap">Rank</th>
+                    <th className="px-4 py-3">Contender</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Country</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Contests</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Accuracy</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Points</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.user_id} className="border-b last:border-0">
-                      <td className="py-2.5 pr-4 font-mono font-bold">#{r.rank}</td>
-                      <td className="py-2.5 pr-4">
+                    <tr key={r.user_id} className="border-b border-[#E5DEC9]/70 last:border-0">
+                      <td className="px-4 py-3 font-mono font-bold whitespace-nowrap">#{r.rank}</td>
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <Avatar className="size-7">
+                          <Avatar className="size-7 shrink-0">
                             <AvatarImage src={r.avatar_url ?? undefined} />
                             <AvatarFallback>{r.display_name.slice(0, 2).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <span className="font-medium">{r.display_name}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 pr-4 text-xs text-muted-foreground">
+                      <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
                         {r.country ?? "Uzbekistan"}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono">{r.contests_played}</td>
-                      <td className="py-2.5 pr-4 font-mono">{r.accuracy_pct}%</td>
-                      <td className="py-2.5 text-right">
+                      <td className="px-4 py-3 font-mono whitespace-nowrap">{r.contests_played}</td>
+                      <td className="px-4 py-3 font-mono whitespace-nowrap">{r.accuracy_pct}%</td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Badge variant="secondary" className="font-mono">
                           {r.score_points} pts
                         </Badge>

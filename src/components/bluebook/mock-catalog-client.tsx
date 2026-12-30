@@ -166,7 +166,7 @@ export function MockCatalogClient({
     return (
       <Card
         key={exam.id}
-        className={`flex flex-col justify-between transition-all hover:border-[#B89352]/60 hover:shadow-md ${
+        className={`flex h-full flex-col justify-between transition-all hover:border-[#B89352]/60 hover:shadow-md ${
           inProg
             ? "border-[#B89352]/60 bg-[#FFFDF9]"
             : comp
@@ -381,7 +381,7 @@ export function MockCatalogClient({
             <h2 className="text-lg font-semibold tracking-tight text-emerald-700 dark:text-emerald-300">
               {c.freeSectionTitle}
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {freeGroup.map(renderExamCard)}
             </div>
           </section>
@@ -390,13 +390,13 @@ export function MockCatalogClient({
             <h2 className="text-lg font-semibold tracking-tight">
               {c.proSectionTitle}
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {proGroup.map(renderExamCard)}
             </div>
           </section>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredExams.map(renderExamCard)}
         </div>
       )}

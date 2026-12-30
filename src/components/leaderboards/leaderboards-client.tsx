@@ -228,15 +228,15 @@ export function LeaderboardsClient({
               No entries found for this filter.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto rounded-xl border border-[#E5DEC9]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b text-xs uppercase text-muted-foreground">
-                    <th className="py-2 pr-4">Rank</th>
-                    <th className="py-2 pr-4">Student</th>
-                    <th className="py-2 pr-4">Country</th>
-                    <th className="py-2 pr-4">Streak</th>
-                    <th className="py-2 text-right">Score / Metric</th>
+                  <tr className="border-b border-[#E5DEC9] bg-[#EFE9DC]/50 text-xs uppercase text-muted-foreground">
+                    <th className="px-4 py-3 whitespace-nowrap">Rank</th>
+                    <th className="px-4 py-3">Student</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Country</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Streak</th>
+                    <th className="px-4 py-3 text-right whitespace-nowrap">Score / Metric</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -245,25 +245,25 @@ export function LeaderboardsClient({
                       key={e.user_id}
                       className={
                         data.me?.user_id === e.user_id
-                          ? "border-b bg-primary/5 font-medium last:border-0"
-                          : "border-b last:border-0"
+                          ? "border-b border-[#E5DEC9]/70 bg-primary/5 font-medium last:border-0"
+                          : "border-b border-[#E5DEC9]/70 last:border-0"
                       }
                     >
-                      <td className="py-2.5 pr-4 font-mono font-bold">#{e.rank}</td>
-                      <td className="py-2.5 pr-4">
+                      <td className="px-4 py-3 font-mono font-bold whitespace-nowrap">#{e.rank}</td>
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <Avatar className="size-7">
+                          <Avatar className="size-7 shrink-0">
                             <AvatarImage src={e.avatar_url ?? undefined} />
                             <AvatarFallback>{e.display_name.slice(0, 2).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <span>{e.display_name}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 pr-4 text-xs text-muted-foreground">
+                      <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
                         {e.country ?? "Uzbekistan"}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono text-xs">{e.streak_days}d</td>
-                      <td className="py-2.5 text-right">
+                      <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">{e.streak_days}d</td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Badge variant="secondary" className="font-mono">
                           {formatMetric(metric, e.metric_value)}
                         </Badge>
@@ -279,7 +279,7 @@ export function LeaderboardsClient({
 
       {/* Pinned Current Rank Card */}
       {data.me && (
-        <div className="sticky bottom-4 z-10 rounded-xl border border-primary/30 bg-card/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-4 z-20 rounded-xl border border-[#DFC99B] bg-[#FFFDF9]/95 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-3">
               <Badge className="font-mono">Your Rank #{data.me.rank}</Badge>

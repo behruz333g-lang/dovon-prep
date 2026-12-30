@@ -367,9 +367,9 @@ export function FocusQuestionSolver({
   const attemptsTotal = attemptCounts[q.id] ?? 0;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-[#F5F1E8] text-[#141D2B]">
+    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#F5F1E8] text-[#141D2B]">
       {/* Zone 1: Compact Floating Top Utility Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E5DEC9] bg-[#FFFDF9] px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#FFFDF9] px-3 sm:px-6">
         {/* Left Group */}
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
@@ -538,13 +538,13 @@ export function FocusQuestionSolver({
       <div className="min-h-0 flex-1 overflow-hidden">
         <div
           className={cn(
-            "mx-auto grid h-full w-full max-w-[1440px] gap-6 p-4 sm:p-6",
+            "mx-auto grid h-full w-full max-w-[1440px] min-w-0 gap-5 p-4 sm:p-6",
             hasContextCard ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1",
           )}
         >
           {/* Left Context Card */}
           {hasContextCard && (
-            <div className="min-h-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs">
+            <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs">
               <div className="mb-4 flex items-center justify-between border-b border-[#E5DEC9]/80 pb-2.5">
                 <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7C5F2A]">
                   {q.isListening
@@ -622,7 +622,7 @@ export function FocusQuestionSolver({
           {/* Right Question & Choices Card */}
           <div
             className={cn(
-              "min-h-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs",
+              "h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs",
               !hasContextCard && "mx-auto w-full max-w-3xl",
             )}
           >

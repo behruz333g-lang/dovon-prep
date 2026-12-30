@@ -29,7 +29,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main className="flex-1">
         {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-10 pb-16 lg:grid-cols-12 lg:pt-16">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-16">
           <div className="lg:col-span-7">
             <Badge variant="secondary" className="gap-1.5 px-3 py-1">
               <Sparkles className="size-3.5 text-summit" />
@@ -97,7 +97,7 @@ export default async function HomePage() {
 
         {/* Pillars */}
         <section className="bg-card">
-          <ol className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
+          <ol className="mx-auto grid max-w-[1200px] gap-10 px-4 py-16 sm:px-6 md:grid-cols-3 lg:px-8">
             {pillars.map(({ icon: Icon, title, body }, index) => (
               <li key={title} className="flex flex-col gap-3">
                 <div className="flex items-center gap-3 text-primary">
@@ -112,7 +112,7 @@ export default async function HomePage() {
         </section>
 
         {/* UZS Pricing Teaser */}
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight">
@@ -129,9 +129,9 @@ export default async function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {uzsPreview.map((tier) => (
-              <Card key={tier.name}>
+              <Card key={tier.name} className="flex h-full flex-col justify-between">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg">{tier.name}</CardTitle>
                   <CardDescription>

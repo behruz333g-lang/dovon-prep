@@ -125,11 +125,11 @@ export default async function StudentDashboardPage() {
           examType="sat"
         />
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-8">
             <QotdCard examType="sat" initialData={engagement.qotd} />
           </div>
-          <div className="lg:col-span-4">
+          <div className="min-w-0 xl:col-span-4">
             <StudyCalendarCard examType="sat" initialData={engagement.calendar} />
           </div>
         </div>

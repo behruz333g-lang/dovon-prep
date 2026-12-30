@@ -130,11 +130,11 @@ export function ProgressReportClient({
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="print-card">
+        <Card className="print-card min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{rp.scoreTrend}</CardTitle>
           </CardHeader>
-          <CardContent className="h-60">
+          <CardContent className="h-[260px] w-full min-w-0">
             {report.scoreTrend.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">
                 {t.portal.common.noData}
@@ -165,11 +165,11 @@ export function ProgressReportClient({
           </CardContent>
         </Card>
 
-        <Card className="print-card">
+        <Card className="print-card min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{rp.domainAccuracy}</CardTitle>
           </CardHeader>
-          <CardContent className="h-60">
+          <CardContent className="h-[260px] w-full min-w-0">
             {report.domainAccuracy.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">
                 {t.portal.common.noData}
