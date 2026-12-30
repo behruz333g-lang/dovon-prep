@@ -9,7 +9,9 @@ export const portalEn = {
   nav: {
     dashboard: "Dashboard",
     practice: "Practice",
-    mockTests: "Digital Tests",
+    mockTests: "Mock Exams",
+    results: "Results",
+    questionBank: "Question Bank",
     mistakeBank: "Mistake Bank",
     savedWords: "Saved Words",
     lessons: "Lessons",

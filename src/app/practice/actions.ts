@@ -2,8 +2,62 @@
 
 import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import type { OptionKey } from "@/lib/questions";
+import type { ExamTrack, OptionKey } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
+
+export async function toggleQuestionBookmarkAction(input: {
+  examType: ExamTrack;
+  questionId: string;
+  bookmarked: boolean;
+}): Promise<{ ok: boolean; error?: string }> {
+  const { user } = await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+
+  if (input.bookmarked) {
+    const { error } = await supabase.from("question_bookmarks").upsert(
+      {
+        user_id: user.id,
+        exam_type: input.examType,
+        question_id: input.questionId,
+      },
+      { onConflict: "user_id,exam_type,question_id" },
+    );
+    if (error) return { ok: false, error: error.message };
+  } else {
+    const { error } = await supabase
+      .from("question_bookmarks")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("exam_type", input.examType)
+      .eq("question_id", input.questionId);
+    if (error) return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/practice");
+  revalidatePath("/question-bank");
+  return { ok: true };
+}
+
+export async function submitQuestionReportAction(input: {
+  examType: ExamTrack;
+  questionId: string;
+  reason: "wrong_answer" | "typo" | "formatting" | "missing_image" | "other";
+  details: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const { user } = await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("question_reports").insert({
+    user_id: user.id,
+    exam_type: input.examType,
+    question_id: input.questionId,
+    reason: input.reason,
+    details: input.details.trim().slice(0, 2000),
+  });
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
 
 export async function submitPracticeAnswerAction(input: {
   questionId: string;

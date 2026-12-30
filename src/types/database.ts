@@ -113,6 +113,85 @@ export type Database = {
           },
         ]
       }
+      ai_tutor_messages: {
+        Row: {
+          content: string
+          created_at: string
+          has_image: boolean
+          id: string
+          mode: string
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          has_image?: boolean
+          id?: string
+          mode?: string
+          role: string
+          thread_id: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          has_image?: boolean
+          id?: string
+          mode?: string
+          role?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_tutor_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ai_tutor_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_tutor_threads: {
+        Row: {
+          created_at: string
+          exam_type: string
+          id: string
+          preview_text: string
+          source_label: string | null
+          source_question_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_type?: string
+          id?: string
+          preview_text?: string
+          source_label?: string | null
+          source_question_id?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exam_type?: string
+          id?: string
+          preview_text?: string
+          source_label?: string | null
+          source_question_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage_logs: {
         Row: {
           created_at: string
@@ -1514,6 +1593,65 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      question_bookmarks: {
+        Row: {
+          created_at: string
+          exam_type: string
+          id: string
+          question_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_type: string
+          id?: string
+          question_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          exam_type?: string
+          id?: string
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      question_reports: {
+        Row: {
+          created_at: string
+          details: string
+          exam_type: string
+          id: string
+          question_id: string
+          reason: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string
+          exam_type: string
+          id?: string
+          question_id: string
+          reason: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          exam_type?: string
+          id?: string
+          question_id?: string
+          reason?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       saved_words: {
         Row: {

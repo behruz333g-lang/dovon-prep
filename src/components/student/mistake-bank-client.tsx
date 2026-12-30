@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Play, RotateCcw, Sparkles, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import {
   submitPracticeAnswerAction,
   toggleMistakeMasteredAction,
 } from "@/app/practice/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
   const [items, setItems] = React.useState(initialItems);
   const [showMastered, setShowMastered] = React.useState(false);
   const [retryingId, setRetryingId] = React.useState<string | null>(null);
+  const [focusStartIdx, setFocusStartIdx] = React.useState<number | null>(null);
   const [selectedOpt, setSelectedOpt] = React.useState<OptionKey | null>(null);
   const [feedback, setFeedback] = React.useState<{
     isCorrect: boolean;
@@ -35,6 +37,38 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
   } | null>(null);
 
   const visible = items.filter((item) => (showMastered ? item.is_mastered : !item.is_mastered));
+
+  const focusQuestions = React.useMemo<FocusQuestion[]>(
+    () =>
+      visible.map((m) => ({
+        id: m.question.id,
+        source: "sat",
+        examType: "sat",
+        domain: m.question.domain,
+        skill: m.question.skill,
+        difficulty: m.question.difficulty,
+        isMath: m.question.is_math,
+        passage: m.question.passage,
+        questionText: m.question.question_text,
+        options: Object.entries(m.question.options_json).map(([key, label]) => ({
+          key,
+          label,
+        })),
+        priorAttempts: m.times_missed,
+      })),
+    [visible],
+  );
+
+  if (focusStartIdx !== null && focusQuestions.length > 0) {
+    return (
+      <FocusQuestionSolver
+        title="Mistake Bank Focus Review"
+        questions={focusQuestions}
+        initialIndex={focusStartIdx}
+        onExit={() => setFocusStartIdx(null)}
+      />
+    );
+  }
 
   async function handleToggleMastered(id: string, nextValue: boolean) {
     const res = await toggleMistakeMasteredAction(id, nextValue);
@@ -78,7 +112,18 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
             Every missed question is collected automatically. Retry and mark mastered when confident.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {visible.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setFocusStartIdx(0)}
+              className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+            >
+              <Play className="size-3.5" />
+              <span>Focus Mode ({visible.length})</span>
+            </Button>
+          )}
           <Button
             variant={!showMastered ? "default" : "outline"}
             size="sm"

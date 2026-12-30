@@ -4,6 +4,7 @@ import * as React from "react";
 import { Bot, Loader2, Send, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { MathText } from "@/components/math/math-text";
+import { StructuredMarkdown } from "@/components/shared/structured-markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/provider";
@@ -45,15 +46,14 @@ export function AskAiDrawer({
     locale === "uz" ? "uz" : "en",
   );
   const [messages, setMessages] = React.useState<DrawerMessage[]>([]);
-  const [conversationId, setConversationId] = React.useState<string | null>(null);
+  const [threadId, setThreadId] = React.useState<string | null>(null);
   const [input, setInput] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [remaining, setRemaining] = React.useState<number | null>(null);
 
-  // Reset conversation when switching to a different question
   React.useEffect(() => {
     setMessages([]);
-    setConversationId(null);
+    setThreadId(null);
   }, [contextId]);
 
   async function sendPrompt(promptText: string, overrideLang?: "uz" | "en") {
@@ -75,18 +75,19 @@ export function AskAiDrawer({
           examType,
           message: trimmed,
           language: lang,
+          mode: "standard",
           contextType,
           contextId,
           selectedAnswer,
           knownExplanation,
-          conversationId,
+          threadId,
         }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
-        conversationId?: string | null;
+        threadId?: string | null;
         reply?: string;
-        remaining?: number;
+        remainingQuota?: number;
         error?: string;
       };
 
@@ -95,16 +96,13 @@ export function AskAiDrawer({
         return;
       }
 
-      if (data.conversationId) {
-        setConversationId(data.conversationId);
+      if (data.threadId) {
+        setThreadId(data.threadId);
       }
-      if (typeof data.remaining === "number") {
-        setRemaining(data.remaining);
+      if (typeof data.remainingQuota === "number") {
+        setRemaining(data.remainingQuota);
       }
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.reply! },
-      ]);
+      setMessages((prev) => [...prev, { role: "assistant", content: data.reply! }]);
     } catch {
       toast.error("Network error calling Ask AI.");
     } finally {
@@ -146,36 +144,33 @@ export function AskAiDrawer({
         variant={buttonVariant}
         size={buttonSize}
         onClick={() => setOpen(true)}
-        className="gap-1.5 border-primary/30 text-primary hover:bg-primary/10"
+        className="gap-1.5 border-[#DFC99B] bg-[#F6EFE0]/60 text-[#0F213B] hover:bg-[#F6EFE0]"
       >
-        <Sparkles className="size-3.5" />
+        <Sparkles className="size-3.5 text-[#B89352]" />
         <span>{aiCopy.drawerOpen}</span>
       </Button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="fixed inset-0 bg-foreground/30 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0F213B]/35 backdrop-blur-xs"
             onClick={() => setOpen(false)}
           />
-          <div className="relative z-10 flex h-dvh w-full max-w-lg flex-col border-l bg-card shadow-2xl">
-            {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+          <div className="relative z-10 flex h-dvh w-full max-w-lg flex-col border-l border-[#E5DEC9] bg-[#FFFDF9] text-[#141D2B] shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#F5F1E8] px-4 py-3">
               <div className="flex items-center gap-2">
-                <Bot className="size-5 text-primary" />
+                <Bot className="size-5 text-[#0F213B]" />
                 <div>
-                  <p className="text-sm font-semibold">{aiCopy.drawerTitle}</p>
+                  <p className="text-sm font-semibold text-[#0F213B]">{aiCopy.drawerTitle}</p>
                   {remaining !== null && (
-                    <p className="text-[11px] text-muted-foreground">
-                      {aiCopy.remainingQuota
-                        .replace("{remaining}", String(remaining))
-                        .replace("{limit}", "25 / 5")}
+                    <p className="text-[11px] text-[#4C5768]">
+                      Remaining today: <strong className="font-mono">{remaining}</strong> · Synced to AI Tutor
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="flex rounded-lg border bg-muted/40 p-0.5 text-xs">
+                <div className="flex rounded-lg border border-[#D4C9AF] bg-white p-0.5 text-xs">
                   {(["uz", "en"] as const).map((langOpt) => (
                     <button
                       key={langOpt}
@@ -184,8 +179,8 @@ export function AskAiDrawer({
                       className={cn(
                         "rounded px-2 py-0.5 font-semibold uppercase transition-colors",
                         replyLang === langOpt
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground",
+                          ? "bg-[#0F213B] text-[#FAF6EE]"
+                          : "text-[#4C5768]",
                       )}
                     >
                       {langOpt}
@@ -204,9 +199,8 @@ export function AskAiDrawer({
               </div>
             </div>
 
-            {/* Question context snippet + smart chips */}
-            <div className="space-y-3 border-b bg-muted/25 px-4 py-3">
-              <div className="line-clamp-3 rounded-lg border bg-background p-2.5 text-xs text-muted-foreground">
+            <div className="space-y-3 border-b border-[#E5DEC9] bg-[#F5F1E8]/50 px-4 py-3">
+              <div className="line-clamp-3 rounded-xl border border-[#E5DEC9] bg-white p-2.5 text-xs text-[#4C5768]">
                 <MathText text={questionPreview} />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -216,7 +210,7 @@ export function AskAiDrawer({
                     type="button"
                     disabled={loading}
                     onClick={() => void sendPrompt(chip.prompt, chip.lang)}
-                    className="rounded-full border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-50"
+                    className="rounded-full border border-[#D4C9AF] bg-white px-2.5 py-1 text-xs font-medium text-[#0F213B] transition hover:border-[#0F213B] hover:bg-[#F6EFE0] disabled:opacity-50"
                   >
                     {chip.label}
                   </button>
@@ -224,11 +218,10 @@ export function AskAiDrawer({
               </div>
             </div>
 
-            {/* Chat body */}
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
               {messages.length === 0 ? (
-                <div className="py-10 text-center text-xs text-muted-foreground">
-                  <Sparkles className="mx-auto mb-2 size-7 text-primary/60" />
+                <div className="py-10 text-center text-xs text-[#7C8492]">
+                  <Sparkles className="mx-auto mb-2 size-7 text-[#B89352]" />
                   <p>{aiCopy.subtitle}</p>
                 </div>
               ) : (
@@ -236,16 +229,14 @@ export function AskAiDrawer({
                   <div
                     key={idx}
                     className={cn(
-                      "rounded-xl px-3.5 py-2.5 text-sm leading-relaxed",
+                      "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                       m.role === "user"
-                        ? "ml-8 bg-primary text-primary-foreground"
-                        : "mr-4 border bg-muted/40 text-foreground",
+                        ? "ml-8 bg-[#EFE9DC] text-[#141D2B]"
+                        : "mr-2 border border-[#E5DEC9] bg-white text-[#141D2B]",
                     )}
                   >
                     {m.role === "assistant" ? (
-                      <div className="space-y-1 whitespace-pre-wrap">
-                        <MathText text={m.content} />
-                      </div>
+                      <StructuredMarkdown content={m.content} className="text-sm leading-relaxed" />
                     ) : (
                       <p className="whitespace-pre-wrap">{m.content}</p>
                     )}
@@ -253,28 +244,33 @@ export function AskAiDrawer({
                 ))
               )}
               {loading && (
-                <div className="mr-8 flex items-center gap-2 rounded-xl border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
-                  <Loader2 className="size-3.5 animate-spin text-primary" />
+                <div className="mr-8 flex items-center gap-2 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/60 px-3.5 py-2.5 text-xs text-[#4C5768]">
+                  <Loader2 className="size-3.5 animate-spin text-[#0F213B]" />
                   <span>{aiCopy.thinking}</span>
                 </div>
               )}
             </div>
 
-            {/* Input */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void sendPrompt(input);
               }}
-              className="flex items-center gap-2 border-t p-3"
+              className="flex items-center gap-2 border-t border-[#E5DEC9] bg-[#FFFDF9] p-3"
             >
               <Input
                 value={input}
                 disabled={loading}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={aiCopy.inputPlaceholder}
+                className="border-[#D4C9AF] bg-white"
               />
-              <Button type="submit" size="sm" disabled={loading || !input.trim()}>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={loading || !input.trim()}
+                className="bg-[#0F213B] text-[#FAF6EE]"
+              >
                 <Send className="size-4" />
               </Button>
             </form>

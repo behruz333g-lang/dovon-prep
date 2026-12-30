@@ -1,16 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Circle, GraduationCap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { toggleLessonProgressAction } from "@/app/lessons/actions";
-import { MathText } from "@/components/math/math-text";
+import { StructuredMarkdown } from "@/components/shared/structured-markdown";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { Tables } from "@/types/database";
-import { cn } from "@/lib/utils";
 
 export function LessonsClient({
   lessons,
@@ -22,9 +21,9 @@ export function LessonsClient({
   const [completedIds, setCompletedIds] = React.useState<Set<string>>(
     () => new Set(initialCompletedIds),
   );
-  const [activeId, setActiveId] = React.useState<string>(lessons[0]?.id ?? "");
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
 
-  const activeLesson = lessons.find((l) => l.id === activeId) ?? lessons[0];
+  const activeLesson = selectedId ? lessons.find((l) => l.id === selectedId) ?? null : null;
   const progressPct =
     lessons.length > 0 ? Math.round((completedIds.size / lessons.length) * 100) : 0;
 
@@ -44,18 +43,77 @@ export function LessonsClient({
     toast.success(next ? "Lesson marked as completed!" : "Lesson marked incomplete.");
   }
 
+  if (activeLesson) {
+    const isDone = completedIds.has(activeLesson.id);
+    return (
+      <div className="space-y-6">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-[#E5DEC9] bg-[#F5F1E8]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedId(null)}
+              className="gap-1.5 border-[#D4C9AF] bg-[#FFFDF9]"
+            >
+              <ArrowLeft className="size-4" />
+              <span>All Lessons</span>
+            </Button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                {activeLesson.domain}
+              </Badge>
+              <Button
+                variant={isDone ? "secondary" : "default"}
+                size="sm"
+                onClick={() => void handleToggle(activeLesson.id)}
+                className="gap-1.5"
+              >
+                <CheckCircle2 className="size-4" />
+                <span>{isDone ? "Completed" : "Mark Complete"}</span>
+              </Button>
+            </div>
+          </div>
+          <Progress value={progressPct} className="mt-2.5 h-1" />
+        </div>
+
+        <Card className="orbis-card mx-auto max-w-[78ch]">
+          <CardHeader className="border-b border-[#E5DEC9]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#7C5F2A]">
+              <GraduationCap className="size-4 text-[#B89352]" />
+              <span>
+                {activeLesson.exam_type.toUpperCase()} · {activeLesson.domain}
+              </span>
+            </div>
+            <CardTitle className="orbis-serif mt-2 text-2xl font-semibold text-[#0F213B] sm:text-3xl">
+              {activeLesson.title}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="mx-auto max-w-[72ch]">
+              <StructuredMarkdown content={activeLesson.content_markdown} />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Strategy Lessons</h1>
-          <p className="mt-1 text-muted-foreground">
-            Focused Reading & Writing and Math guides with completion tracking.
+          <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B]">
+            Strategy Lessons
+          </h1>
+          <p className="mt-1 text-sm text-[#4C5768]">
+            Structured step-by-step guides with interactive completion tracking.
           </p>
         </div>
-        <div className="w-56 space-y-1">
-          <div className="flex justify-between text-xs font-medium">
-            <span>Progress</span>
+        <div className="w-56 space-y-1.5">
+          <div className="flex justify-between text-xs font-medium text-[#0F213B]">
+            <span>Course Progress</span>
             <span className="font-mono">
               {completedIds.size}/{lessons.length} ({progressPct}%)
             </span>
@@ -65,166 +123,56 @@ export function LessonsClient({
       </div>
 
       {lessons.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+        <Card className="orbis-card">
+          <CardContent className="py-12 text-center text-sm text-[#7C8492]">
             No lessons available yet.
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-2 lg:col-span-4">
-            {lessons.map((lesson) => {
-              const done = completedIds.has(lesson.id);
-              return (
-                <button
-                  key={lesson.id}
-                  type="button"
-                  onClick={() => setActiveId(lesson.id)}
-                  className={cn(
-                    "flex w-full items-start gap-3 rounded-xl border bg-card p-3.5 text-left transition-colors",
-                    activeLesson?.id === lesson.id
-                      ? "border-primary bg-secondary/60"
-                      : "hover:bg-muted/50",
-                  )}
-                >
-                  {done ? (
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-                  ) : (
-                    <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <Badge variant="outline" className="text-[10px]">
-                        {lesson.section === "math" ? "Math" : "R&W"}
-                      </Badge>
-                      <span className="truncate text-xs text-muted-foreground">{lesson.domain}</span>
-                    </div>
-                    <p className="mt-1 text-sm font-medium">{lesson.title}</p>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {lessons.map((lesson) => {
+            const done = completedIds.has(lesson.id);
+            const summary = lesson.content_markdown
+              .replace(/[#>*_`|-]/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+            return (
+              <Card
+                key={lesson.id}
+                className="orbis-card flex h-full flex-col justify-between transition hover:border-[#B89352]"
+              >
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[10px] text-[#0F213B]">
+                      {lesson.section === "math" ? "Math" : lesson.domain}
+                    </Badge>
+                    {done ? (
+                      <CheckCircle2 className="size-4 shrink-0 text-[#1E6049]" />
+                    ) : (
+                      <Circle className="size-4 shrink-0 text-[#7C8492]" />
+                    )}
                   </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {activeLesson && (
-            <Card className="lg:col-span-8">
-              <CardHeader className="border-b">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <GraduationCap className="size-4 text-primary" />
-                      <span>{activeLesson.domain}</span>
-                    </div>
-                    <CardTitle className="mt-1 text-2xl">{activeLesson.title}</CardTitle>
-                  </div>
+                  <CardTitle className="orbis-serif mt-2 line-clamp-2 text-lg font-semibold text-[#0F213B]">
+                    {lesson.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-0">
+                  <p className="line-clamp-3 text-xs leading-relaxed text-[#4C5768]">{summary}</p>
                   <Button
-                    variant={completedIds.has(activeLesson.id) ? "secondary" : "default"}
+                    type="button"
                     size="sm"
-                    onClick={() => void handleToggle(activeLesson.id)}
-                    className="gap-1.5"
+                    variant={done ? "outline" : "default"}
+                    onClick={() => setSelectedId(lesson.id)}
+                    className={done ? "w-full border-[#D4C9AF]" : "w-full bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"}
                   >
-                    <CheckCircle2 className="size-4" />
-                    <span>
-                      {completedIds.has(activeLesson.id) ? "Completed" : "Mark Complete"}
-                    </span>
+                    {done ? "Review Lesson" : "Open Lesson"}
                   </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <LessonMarkdown content={activeLesson.content_markdown} />
-              </CardContent>
-            </Card>
-          )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
-  );
-}
-
-function renderInlineMarkdown(text: string): React.ReactNode[] {
-  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
-  return tokens.map((tok, i) => {
-    if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
-      return (
-        <strong key={i} className="font-semibold text-foreground">
-          <MathText text={tok.slice(2, -2)} />
-        </strong>
-      );
-    }
-    if (tok.startsWith("*") && tok.endsWith("*") && tok.length > 2) {
-      return (
-        <em key={i} className="italic">
-          <MathText text={tok.slice(1, -1)} />
-        </em>
-      );
-    }
-    return <MathText key={i} text={tok} />;
-  });
-}
-
-function LessonMarkdown({ content }: { content: string }) {
-  const blocks = content.split(/\n{2,}/);
-  return (
-    <article className="space-y-4 text-sm leading-relaxed">
-      {blocks.map((rawBlock, idx) => {
-        const block = rawBlock.trim();
-        if (!block) return null;
-        if (block === "---" || block === "***") {
-          return <hr key={idx} className="border-border/80" />;
-        }
-        if (block.startsWith("### ")) {
-          return (
-            <h3 key={idx} className="pt-2 text-lg font-semibold">
-              {renderInlineMarkdown(block.slice(4))}
-            </h3>
-          );
-        }
-        if (block.startsWith("## ")) {
-          return (
-            <h2 key={idx} className="pt-2 text-xl font-semibold">
-              {renderInlineMarkdown(block.slice(3))}
-            </h2>
-          );
-        }
-        if (block.startsWith("> ")) {
-          const quoteText = block
-            .split("\n")
-            .map((line) => line.replace(/^>\s?/, ""))
-            .join("\n");
-          return (
-            <blockquote
-              key={idx}
-              className="rounded-r-lg border-l-4 border-primary/50 bg-muted/50 px-4 py-2.5 text-foreground/90 italic"
-            >
-              {renderInlineMarkdown(quoteText)}
-            </blockquote>
-          );
-        }
-        const lines = block.split("\n");
-        if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
-          return (
-            <ul key={idx} className="list-disc space-y-1.5 pl-5 text-foreground/90">
-              {lines.map((l, li) => (
-                <li key={li}>{renderInlineMarkdown(l.trim().replace(/^[-*]\s+/, ""))}</li>
-              ))}
-            </ul>
-          );
-        }
-        if (lines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
-          return (
-            <ol key={idx} className="list-decimal space-y-1.5 pl-5 text-foreground/90">
-              {lines.map((l, li) => (
-                <li key={li}>{renderInlineMarkdown(l.trim().replace(/^\d+\.\s+/, ""))}</li>
-              ))}
-            </ol>
-          );
-        }
-        return (
-          <p key={idx} className="text-foreground/90">
-            {renderInlineMarkdown(block)}
-          </p>
-        );
-      })}
-    </article>
   );
 }

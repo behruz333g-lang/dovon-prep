@@ -12,7 +12,9 @@ export const portalUz: Widen<typeof portalEn> = {
   nav: {
     dashboard: "Boshqaruv paneli",
     practice: "Mashqlar",
-    mockTests: "Raqamli testlar",
+    mockTests: "Mock Imtihonlar",
+    results: "Natijalar",
+    questionBank: "Savollar banki",
     mistakeBank: "Xatolar daftari",
     savedWords: "Saqlangan so‘zlar",
     lessons: "Darslar",

@@ -1,0 +1,600 @@
+"use client";
+
+import * as React from "react";
+import { Check, ChevronDown, ChevronRight, Play, SlidersHorizontal, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import {
+  FocusQuestionSolver,
+  type FocusQuestion,
+} from "@/components/focus/focus-question-solver";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { ExamTrack } from "@/lib/questions";
+import { cn } from "@/lib/utils";
+
+export interface QuestionBankItem extends FocusQuestion {
+  sectionKey: string; // e.g., 'reading_writing' | 'math' | 'reading' | 'listening'
+  subLabel: string; // e.g., skill or 'Part 1'
+  solvedState: "unsolved" | "correct" | "missed";
+  inMock: boolean;
+  inMistakeBank: boolean;
+}
+
+export function QuestionBankBuilder({
+  examType,
+  title,
+  items,
+  bookmarkedIds,
+  defaultSectionKey,
+}: {
+  examType: ExamTrack;
+  title: string;
+  items: QuestionBankItem[];
+  bookmarkedIds: string[];
+  defaultSectionKey?: string;
+}) {
+  const sections = React.useMemo(() => {
+    if (examType === "sat") {
+      return [
+        { key: "reading_writing", label: "Reading & Writing" },
+        { key: "math", label: "Math" },
+      ];
+    }
+    return [
+      { key: "reading", label: "Reading" },
+      { key: "listening", label: "Listening" },
+    ];
+  }, [examType]);
+
+  const [sourceTab, setSourceTab] = React.useState<"bank" | "curated">("bank");
+  const [activeSection, setActiveSection] = React.useState<string>(
+    defaultSectionKey ?? sections[0].key,
+  );
+  const [selectedDomains, setSelectedDomains] = React.useState<Set<string>>(() => new Set());
+  const [selectedSkills, setSelectedSkills] = React.useState<Set<string>>(() => new Set());
+  const [expandedDomains, setExpandedDomains] = React.useState<Set<string>>(() => new Set());
+
+  // Right column: Advanced Filters
+  const [mockInclusion, setMockInclusion] = React.useState<"include" | "exclude">("include");
+  const [difficulties, setDifficulties] = React.useState<Set<"easy" | "medium" | "hard">>(
+    () => new Set(["easy", "medium", "hard"]),
+  );
+  const [bandSlider, setBandSlider] = React.useState<number>(7);
+  const [solvedFilter, setSolvedFilter] = React.useState<
+    "all" | "unsolved" | "solved" | "incorrect"
+  >("all");
+  const [bookmarkFilter, setBookmarkFilter] = React.useState<"all" | "marked" | "unmarked">("all");
+  const [redoFilter, setRedoFilter] = React.useState<"all" | "mistake_bank">("all");
+
+  // Launch bar
+  const [volume, setVolume] = React.useState<"10" | "20" | "30" | "40" | "50" | "all">("20");
+  const [mode, setMode] = React.useState<"untimed" | "timed">("untimed");
+
+  // Session state
+  const [localItems, setLocalItems] = React.useState(items);
+  const [activeSessionQs, setActiveSessionQs] = React.useState<FocusQuestion[] | null>(null);
+  const bookmarkSet = React.useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
+
+  const sectionItems = React.useMemo(
+    () => localItems.filter((q) => q.sectionKey === activeSection),
+    [localItems, activeSection],
+  );
+
+  // Domain -> subSkills grouping
+  const domainTree = React.useMemo(() => {
+    const map = new Map<string, { count: number; skills: Map<string, number> }>();
+    for (const q of sectionItems) {
+      let entry = map.get(q.domain);
+      if (!entry) {
+        entry = { count: 0, skills: new Map() };
+        map.set(q.domain, entry);
+      }
+      entry.count++;
+      const sk = q.subLabel || "General";
+      entry.skills.set(sk, (entry.skills.get(sk) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).map(([domain, val]) => ({
+      domain,
+      count: val.count,
+      skills: Array.from(val.skills.entries()).map(([skill, cnt]) => ({ skill, cnt })),
+    }));
+  }, [sectionItems]);
+
+  // Filtered matching pool
+  const filteredPool = React.useMemo(() => {
+    return sectionItems.filter((q) => {
+      if (sourceTab === "curated" && q.difficulty === "easy") return false;
+      if (selectedDomains.size > 0 && !selectedDomains.has(q.domain)) return false;
+      if (selectedSkills.size > 0 && !selectedSkills.has(q.subLabel)) return false;
+      if (mockInclusion === "exclude" && q.inMock) return false;
+      if (!difficulties.has(q.difficulty)) return false;
+      if (bandSlider <= 2 && q.difficulty === "hard") return false;
+      if (bandSlider <= 1 && q.difficulty === "medium") return false;
+      if (solvedFilter === "unsolved" && q.solvedState !== "unsolved") return false;
+      if (solvedFilter === "solved" && q.solvedState === "unsolved") return false;
+      if (solvedFilter === "incorrect" && q.solvedState !== "missed") return false;
+      if (bookmarkFilter === "marked" && !bookmarkSet.has(q.id)) return false;
+      if (bookmarkFilter === "unmarked" && bookmarkSet.has(q.id)) return false;
+      if (redoFilter === "mistake_bank" && !q.inMistakeBank) return false;
+      return true;
+    });
+  }, [
+    sectionItems,
+    sourceTab,
+    selectedDomains,
+    selectedSkills,
+    mockInclusion,
+    difficulties,
+    bandSlider,
+    solvedFilter,
+    bookmarkFilter,
+    bookmarkSet,
+    redoFilter,
+  ]);
+
+  function toggleDomain(domain: string) {
+    setSelectedDomains((prev) => {
+      const next = new Set(prev);
+      if (next.has(domain)) next.delete(domain);
+      else next.add(domain);
+      return next;
+    });
+  }
+
+  function toggleSkill(skill: string) {
+    setSelectedSkills((prev) => {
+      const next = new Set(prev);
+      if (next.has(skill)) next.delete(skill);
+      else next.add(skill);
+      return next;
+    });
+  }
+
+  function toggleExpand(domain: string) {
+    setExpandedDomains((prev) => {
+      const next = new Set(prev);
+      if (next.has(domain)) next.delete(domain);
+      else next.add(domain);
+      return next;
+    });
+  }
+
+  function toggleDifficulty(d: "easy" | "medium" | "hard") {
+    setDifficulties((prev) => {
+      const next = new Set(prev);
+      if (next.has(d)) {
+        if (next.size > 1) next.delete(d);
+      } else {
+        next.add(d);
+      }
+      return next;
+    });
+  }
+
+  function handleLaunch() {
+    if (filteredPool.length === 0) {
+      toast.error("No questions match your current filters.");
+      return;
+    }
+    const count = volume === "all" ? filteredPool.length : Math.min(Number(volume), filteredPool.length);
+    setActiveSessionQs(filteredPool.slice(0, count));
+  }
+
+  const sliderLabel =
+    examType === "sat"
+      ? `Max Complexity Tier: ${bandSlider} / 7`
+      : examType === "ielts"
+        ? `Target Band Ceiling: ${(4.5 + bandSlider * 0.65).toFixed(1)}`
+        : bandSlider <= 2
+          ? "Target CEFR: B1 Foundation"
+          : bandSlider <= 5
+            ? "Target CEFR: B2 Upper-Intermediate"
+            : "Target CEFR: C1 Mastery";
+
+  const launchCount =
+    volume === "all" ? filteredPool.length : Math.min(Number(volume), filteredPool.length);
+
+  if (activeSessionQs) {
+    return (
+      <FocusQuestionSolver
+        title={title}
+        questions={activeSessionQs}
+        initialBookmarkedIds={bookmarkedIds}
+        timedSeconds={mode === "timed" ? activeSessionQs.length * 75 : null}
+        onExit={() => setActiveSessionQs(null)}
+        onQuestionSolved={(qid, isCorrect) => {
+          setLocalItems((prev) =>
+            prev.map((it) =>
+              it.id === qid
+                ? {
+                    ...it,
+                    solvedState: isCorrect ? "correct" : "missed",
+                    priorAttempts: (it.priorAttempts ?? 0) + 1,
+                    inMistakeBank: !isCorrect || it.inMistakeBank,
+                  }
+                : it,
+            ),
+          );
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="flex min-h-[calc(100vh-5rem)] flex-col justify-between gap-8 pb-24">
+      <div className="space-y-8">
+        {/* Centered Header & Mode Pill */}
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div>
+            <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B]">
+              {title}
+            </h1>
+            <p className="mt-1 text-sm text-[#4C5768]">
+              Build a custom distraction-free practice set tailored to your exact domains and goals.
+            </p>
+          </div>
+
+          <div className="inline-flex rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+            <button
+              type="button"
+              onClick={() => setSourceTab("bank")}
+              className={cn(
+                "rounded-full px-5 py-1.5 text-xs font-semibold transition",
+                sourceTab === "bank"
+                  ? "bg-[#0F213B] text-[#FAF6EE] shadow-xs"
+                  : "text-[#4C5768] hover:text-[#0F213B]",
+              )}
+            >
+              Question Bank
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceTab("curated")}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-xs font-semibold transition",
+                sourceTab === "curated"
+                  ? "bg-[#0F213B] text-[#FAF6EE] shadow-xs"
+                  : "text-[#4C5768] hover:text-[#0F213B]",
+              )}
+            >
+              <Sparkles className="size-3 text-[#B89352]" />
+              <span>Orbis Curated (Med/Hard)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 2-Column Main Builder */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left Column: SELECT DOMAINS */}
+          <div className="space-y-4 lg:col-span-6">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4C5768]">
+                SELECT DOMAINS
+              </span>
+              <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] font-mono text-xs text-[#0F213B]">
+                {filteredPool.length.toLocaleString()} questions
+              </Badge>
+            </div>
+
+            {/* Section Segmented Switcher */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+              {sections.map((sec) => (
+                <button
+                  key={sec.key}
+                  type="button"
+                  onClick={() => {
+                    setActiveSection(sec.key);
+                    setSelectedDomains(new Set());
+                    setSelectedSkills(new Set());
+                  }}
+                  className={cn(
+                    "rounded-lg py-2 text-xs font-semibold transition",
+                    activeSection === sec.key
+                      ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
+                      : "text-[#4C5768] hover:text-[#0F213B]",
+                  )}
+                >
+                  {sec.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Expandable Domain Accordions */}
+            <div className="space-y-2.5">
+              {domainTree.map(({ domain, count, skills }) => {
+                const isSelected = selectedDomains.has(domain);
+                const isExpanded = expandedDomains.has(domain);
+                return (
+                  <div
+                    key={domain}
+                    className={cn(
+                      "rounded-2xl border bg-[#FFFDF9] transition",
+                      isSelected ? "border-[#0F213B] ring-1 ring-[#0F213B]/15" : "border-[#E5DEC9]",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleDomain(domain)}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
+                        <span
+                          className={cn(
+                            "flex size-5 shrink-0 items-center justify-center rounded-full border transition",
+                            isSelected
+                              ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
+                              : "border-[#D4C9AF] bg-white",
+                          )}
+                        >
+                          {isSelected && <Check className="size-3" />}
+                        </span>
+                        <span className="truncate text-sm font-semibold text-[#0F213B]">
+                          {domain}
+                        </span>
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-[#7C8492]">{count}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleExpand(domain)}
+                          aria-label={`Expand ${domain}`}
+                          className="rounded-md p-1 text-[#4C5768] hover:bg-[#F5F1E8]"
+                        >
+                          {isExpanded ? (
+                            <ChevronDown className="size-4" />
+                          ) : (
+                            <ChevronRight className="size-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="flex flex-wrap gap-2 border-t border-[#E5DEC9]/70 px-4 py-3">
+                        {skills.map(({ skill, cnt }) => {
+                          const skSel = selectedSkills.has(skill);
+                          return (
+                            <button
+                              key={skill}
+                              type="button"
+                              onClick={() => toggleSkill(skill)}
+                              className={cn(
+                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
+                                skSel
+                                  ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
+                                  : "border-[#E5DEC9] bg-[#F5F1E8]/60 text-[#4C5768] hover:border-[#B89352]",
+                              )}
+                            >
+                              <span>{skill}</span>
+                              <span className="font-mono text-[10px] opacity-75">({cnt})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: ADVANCED FILTER */}
+          <div className="space-y-4 lg:col-span-6">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="size-3.5 text-[#B89352]" />
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4C5768]">
+                ADVANCED FILTER
+              </span>
+            </div>
+
+            <div className="space-y-5 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6">
+              {/* Mock Inclusion */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-[#0F213B]">
+                  Questions also in full mock tests
+                </Label>
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setMockInclusion("include")}
+                    className={cn(
+                      "rounded-lg py-1.5 text-xs font-semibold transition",
+                      mockInclusion === "include"
+                        ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
+                        : "text-[#4C5768]",
+                    )}
+                  >
+                    Include
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMockInclusion("exclude")}
+                    className={cn(
+                      "rounded-lg py-1.5 text-xs font-semibold transition",
+                      mockInclusion === "exclude"
+                        ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
+                        : "text-[#4C5768]",
+                    )}
+                  >
+                    Exclude
+                  </button>
+                </div>
+              </div>
+
+              {/* Difficulty Multi-Select Pills */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-[#0F213B]">Difficulty</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["easy", "medium", "hard"] as const).map((diff) => {
+                    const active = difficulties.has(diff);
+                    return (
+                      <button
+                        key={diff}
+                        type="button"
+                        onClick={() => toggleDifficulty(diff)}
+                        className={cn(
+                          "rounded-xl border py-2 text-xs font-semibold capitalize transition",
+                          active
+                            ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
+                            : "border-[#E5DEC9] bg-white text-[#4C5768] hover:bg-[#F5F1E8]",
+                        )}
+                      >
+                        {diff}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Score Band / Skill Range Slider */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <Label className="font-semibold text-[#0F213B]">Skill / Score Band</Label>
+                  <span className="font-mono font-semibold text-[#7C5F2A]">{sliderLabel}</span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={7}
+                  value={bandSlider}
+                  onChange={(e) => setBandSlider(Number(e.target.value))}
+                  className="w-full accent-[#0F213B]"
+                />
+              </div>
+
+              {/* 3 Compact Dropdowns */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#0F213B]">Solved</Label>
+                  <Select
+                    value={solvedFilter}
+                    onValueChange={(v) =>
+                      setSolvedFilter(v as "all" | "unsolved" | "solved" | "incorrect")
+                    }
+                  >
+                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Questions</SelectItem>
+                      <SelectItem value="unsolved">Unsolved Only</SelectItem>
+                      <SelectItem value="solved">Solved Only</SelectItem>
+                      <SelectItem value="incorrect">Incorrect Only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#0F213B]">
+                    Marked for Review
+                  </Label>
+                  <Select
+                    value={bookmarkFilter}
+                    onValueChange={(v) =>
+                      setBookmarkFilter(v as "all" | "marked" | "unmarked")
+                    }
+                  >
+                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="marked">Marked Only</SelectItem>
+                      <SelectItem value="unmarked">Unmarked Only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className="text-xs font-semibold text-[#0F213B]">
+                    Redo List / Mistake Bank
+                  </Label>
+                  <Select
+                    value={redoFilter}
+                    onValueChange={(v) => setRedoFilter(v as "all" | "mistake_bank")}
+                  >
+                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Include Entire Pool</SelectItem>
+                      <SelectItem value="mistake_bank">In Mistake Bank Only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Bottom Launch Bar */}
+      <div className="fixed right-0 bottom-0 left-0 z-20 border-t border-[#E5DEC9] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur-sm sm:px-8 lg:left-64">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#4C5768]">Volume:</span>
+              <div className="flex items-center gap-1 rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5">
+                {(["10", "20", "30", "40", "50", "all"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setVolume(v)}
+                    className={cn(
+                      "rounded-full px-2.5 py-1 font-mono text-xs font-semibold transition",
+                      volume === v
+                        ? "bg-[#0F213B] text-[#FAF6EE]"
+                        : "text-[#4C5768] hover:text-[#0F213B]",
+                    )}
+                  >
+                    {v === "all" ? "All" : v}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#4C5768]">Mode:</span>
+              <div className="flex rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5">
+                {(["untimed", "timed"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMode(m)}
+                    className={cn(
+                      "rounded-full px-3 py-1 text-xs font-semibold capitalize transition",
+                      mode === m
+                        ? "bg-[#0F213B] text-[#FAF6EE]"
+                        : "text-[#4C5768] hover:text-[#0F213B]",
+                    )}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            disabled={launchCount === 0}
+            onClick={handleLaunch}
+            className="gap-2 rounded-full bg-[#0F213B] px-6 text-xs font-semibold text-[#FAF6EE] hover:bg-[#183052]"
+          >
+            <Play className="size-3.5" />
+            <span>Start Practice Session ({launchCount})</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

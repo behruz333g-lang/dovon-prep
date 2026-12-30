@@ -20,6 +20,7 @@ import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { saveWordQuickAction } from "@/app/mock-tests/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
+import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -91,6 +92,29 @@ export function ExamSkillPractice({
   const [paused, setPaused] = React.useState(false);
   const [speechRate, setSpeechRate] = React.useState(1.0);
   const [showTranscript, setShowTranscript] = React.useState(false);
+  const [focusOpen, setFocusOpen] = React.useState(false);
+
+  const focusQuestions = React.useMemo<FocusQuestion[]>(
+    () =>
+      filtered.map((q) => ({
+        id: q.id,
+        source: "exam",
+        examType,
+        domain: `${skill === "listening" ? "Listening" : "Reading"} Part ${q.part_number}`,
+        skill: q.question_type.toUpperCase(),
+        difficulty: q.difficulty,
+        isListening: skill === "listening",
+        partNumber: q.part_number,
+        questionType: q.question_type,
+        passage: q.passage_or_transcript,
+        questionText: q.question_text,
+        options: q.options_json
+          ? Object.entries(q.options_json).map(([key, label]) => ({ key, label }))
+          : [],
+        visualMap: q.visual_map_json,
+      })),
+    [filtered, examType, skill],
+  );
 
   // Reading highlight & Save word state
   const passageRef = React.useRef<HTMLDivElement>(null);
@@ -310,8 +334,31 @@ export function ExamSkillPractice({
               </SelectContent>
             </Select>
           </div>
+          {focusQuestions.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setFocusOpen(true)}
+              className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+            >
+              <Play className="size-3.5" />
+              <span>Focus Mode ({focusQuestions.length})</span>
+            </Button>
+          )}
         </div>
       </div>
+
+      {focusOpen && focusQuestions.length > 0 && (
+        <FocusQuestionSolver
+          title={title}
+          questions={focusQuestions}
+          initialIndex={Math.max(0, filtered.findIndex((q) => q.id === activeQuestion?.id))}
+          onExit={() => setFocusOpen(false)}
+          onQuestionSolved={(qid) => {
+            setDoneSet((prev) => new Set(prev).add(qid));
+          }}
+        />
+      )}
 
       {filtered.length === 0 ? (
         <Card>

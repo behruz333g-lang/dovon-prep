@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  Award,
   BarChart3,
   BookMarked,
   BookOpen,
@@ -16,6 +17,7 @@ import {
   ClipboardList,
   Compass,
   Crown,
+  Database,
   FileText,
   FileUp,
   Flame,
@@ -26,6 +28,8 @@ import {
   Medal,
   Menu,
   Mic,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenTool,
   Presentation,
   Printer,
@@ -81,10 +85,32 @@ export function PortalShell({
   const router = useRouter();
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
   const [accessState, setAccessState] = React.useState<{
     hasFullAccess: boolean;
     source: string;
   } | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("orbis_sidebar_collapsed");
+      if (saved === "1") setCollapsed(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("orbis_sidebar_collapsed", next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }
 
   React.useEffect(() => {
     if (profile.role !== "student") return;
@@ -138,6 +164,25 @@ export function PortalShell({
         { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
       ];
     }
+
+    const commonTail: NavItem[] = [
+      { href: "/study-plan", label: t.portal.nav.studyPlan, icon: Compass, group: "core" },
+      { href: "/results", label: t.portal.nav.results, icon: Award, group: "core" },
+      { href: "/analytics", label: t.portal.nav.analytics, icon: BarChart3, group: "core" },
+      { href: "/question-bank", label: t.portal.nav.questionBank, icon: Database, group: "core" },
+      { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot, group: "ai" },
+      { href: "/learn-by-teaching", label: t.portal.nav.learnByTeaching, icon: Sparkles, group: "ai" },
+      { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target, group: "ai" },
+      { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked, group: "ai" },
+      { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator, group: "ai" },
+      { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer, group: "ai" },
+      { href: "/contests", label: t.portal.nav.contests, icon: Swords, matchExact: true, group: "compete" },
+      { href: "/contests/rankings", label: t.portal.nav.contestRankings, icon: Trophy, group: "compete" },
+      { href: "/leaderboards", label: t.portal.nav.leaderboards, icon: Medal, group: "compete" },
+      { href: "/classes", label: t.portal.nav.classes, icon: Users, group: "compete" },
+      { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
+    ];
+
     if (activeExam === "ielts") {
       return [
         { href: "/ielts/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
@@ -147,22 +192,11 @@ export function PortalShell({
         { href: "/ielts/writing", label: t.portal.nav.ieltsWriting, icon: PenTool, group: "core" },
         { href: "/ielts/speaking", label: t.portal.nav.ieltsSpeaking, icon: Mic, group: "core" },
         { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck, group: "core" },
-        { href: "/study-plan", label: t.portal.nav.studyPlan, icon: Compass, group: "core" },
-        { href: "/analytics", label: t.portal.nav.analytics, icon: BarChart3, group: "core" },
         { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot, group: "ai" },
-        { href: "/learn-by-teaching", label: t.portal.nav.learnByTeaching, icon: Sparkles, group: "ai" },
-        { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target, group: "ai" },
-        { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked, group: "ai" },
-        { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator, group: "ai" },
-        { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer, group: "ai" },
-        { href: "/contests", label: t.portal.nav.contests, icon: Swords, matchExact: true, group: "compete" },
-        { href: "/contests/rankings", label: t.portal.nav.contestRankings, icon: Trophy, group: "compete" },
-        { href: "/leaderboards", label: t.portal.nav.leaderboards, icon: Medal, group: "compete" },
-        { href: "/classes", label: t.portal.nav.classes, icon: Users, group: "compete" },
-        { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
+        ...commonTail,
       ];
     }
+
     if (activeExam === "multilevel") {
       return [
         { href: "/multilevel/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
@@ -172,43 +206,20 @@ export function PortalShell({
         { href: "/multilevel/writing", label: t.portal.nav.multilevelWriting, icon: PenTool, group: "core" },
         { href: "/multilevel/speaking", label: t.portal.nav.multilevelSpeaking, icon: Mic, group: "core" },
         { href: "/multilevel/vocabulary", label: t.portal.nav.multilevelVocabulary, icon: BookmarkCheck, group: "core" },
-        { href: "/study-plan", label: t.portal.nav.studyPlan, icon: Compass, group: "core" },
-        { href: "/analytics", label: t.portal.nav.analytics, icon: BarChart3, group: "core" },
         { href: "/multilevel/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot, group: "ai" },
-        { href: "/learn-by-teaching", label: t.portal.nav.learnByTeaching, icon: Sparkles, group: "ai" },
-        { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target, group: "ai" },
-        { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked, group: "ai" },
-        { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator, group: "ai" },
-        { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer, group: "ai" },
-        { href: "/contests", label: t.portal.nav.contests, icon: Swords, matchExact: true, group: "compete" },
-        { href: "/contests/rankings", label: t.portal.nav.contestRankings, icon: Trophy, group: "compete" },
-        { href: "/leaderboards", label: t.portal.nav.leaderboards, icon: Medal, group: "compete" },
-        { href: "/classes", label: t.portal.nav.classes, icon: Users, group: "compete" },
-        { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
+        ...commonTail,
       ];
     }
+
     return [
       { href: "/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
-      { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation, group: "core" },
       { href: "/practice", label: t.portal.nav.practice, icon: BookOpen, matchExact: true, group: "core" },
-      { href: "/study-plan", label: t.portal.nav.studyPlan, icon: Compass, group: "core" },
-      { href: "/analytics", label: t.portal.nav.analytics, icon: BarChart3, group: "core" },
+      { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation, group: "core" },
       { href: "/saved-words", label: t.portal.nav.savedWords, icon: BookmarkCheck, group: "core" },
       { href: "/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
       { href: "/articles", label: t.portal.nav.articles, icon: FileText, group: "ai" },
-      { href: "/ask-ai", label: t.portal.nav.askAi, icon: Bot, group: "ai" },
-      { href: "/learn-by-teaching", label: t.portal.nav.learnByTeaching, icon: Sparkles, group: "ai" },
-      { href: "/practice/weakness-drill", label: t.portal.nav.weaknessDrill, icon: Target, group: "ai" },
       { href: "/mistake-bank", label: t.portal.nav.mistakeBank, icon: AlertTriangle, group: "ai" },
-      { href: "/cheat-sheets", label: t.portal.nav.cheatSheets, icon: BookMarked, group: "ai" },
-      { href: "/calculator", label: t.portal.nav.calculator, icon: Calculator, group: "ai" },
-      { href: "/reports/progress", label: t.portal.nav.progressReport, icon: Printer, group: "ai" },
-      { href: "/contests", label: t.portal.nav.contests, icon: Swords, matchExact: true, group: "compete" },
-      { href: "/contests/rankings", label: t.portal.nav.contestRankings, icon: Trophy, group: "compete" },
-      { href: "/leaderboards", label: t.portal.nav.leaderboards, icon: Medal, group: "compete" },
-      { href: "/classes", label: t.portal.nav.classes, icon: Users, group: "compete" },
-      { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
+      ...commonTail,
     ];
   }, [activeExam, profile.role, t]);
 
@@ -239,152 +250,202 @@ export function PortalShell({
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col gap-4 p-4">
-      <div className="flex items-center justify-between px-1">
-        <Link href={homeHref}>
-          <Logo />
-        </Link>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-label={t.portal.common.close}
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
-
-      {profile.role === "student" && (
-        <div className="space-y-2">
-          <ExamSwitcher activeExam={activeExam} />
-          <div className="flex items-center justify-between rounded-xl border border-[#E5DEC9] bg-[#FFFDF9] px-3 py-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#141D2B]">
-              <Flame className="size-4 text-[#B89352]" />
-              <span className="font-mono font-semibold">{profile.streak_days}</span>
-            </span>
-            <span className="font-mono font-semibold text-[#0F213B]">
-              {profile.xp} XP
-            </span>
-          </div>
+  function renderSidebarBody(isMobileDrawer: boolean) {
+    const isCompact = !isMobileDrawer && collapsed;
+    return (
+      <div className={cn("flex h-full flex-col gap-3", isCompact ? "p-2.5" : "p-4")}>
+        <div className={cn("flex items-center px-1", isCompact ? "justify-center" : "justify-between")}>
+          <Link href={homeHref} onClick={() => setMobileOpen(false)}>
+            <Logo compact={isCompact} />
+          </Link>
+          {!isMobileDrawer && !isCompact && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={toggleCollapsed}
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+              className="text-[#4C5768] hover:bg-[#E5DEC9]/60 hover:text-[#0F213B]"
+            >
+              <PanelLeftClose className="size-4" />
+            </Button>
+          )}
+          {isMobileDrawer && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setMobileOpen(false)}
+              aria-label={t.portal.common.close}
+            >
+              <X className="size-4" />
+            </Button>
+          )}
         </div>
-      )}
 
-      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
-        {navItems.map((item, idx) => {
-          const Icon = item.icon;
-          const active = isActive(item);
-          const prevGroup = idx > 0 ? navItems[idx - 1].group : undefined;
-          const showGroupHeader = item.group && item.group !== prevGroup;
-          const groupLabel =
-            item.group === "core"
-              ? "Core Study"
-              : item.group === "ai"
-                ? "AI & Mastery"
-                : item.group === "compete"
-                  ? "Compete & Social"
-                  : null;
-          return (
-            <React.Fragment key={item.href}>
-              {showGroupHeader && groupLabel && (
-                <p className="mt-2.5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8492]">
-                  {groupLabel}
-                </p>
-              )}
-              <Link
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "border-l-2 border-[#B89352] bg-[#E5DEC9]/75 font-semibold text-[#0F213B]"
-                    : "text-[#4C5768] hover:bg-[#E5DEC9]/40 hover:text-[#0F213B]",
-                )}
-              >
-                <Icon className="size-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            </React.Fragment>
-          );
-        })}
-      </nav>
-
-      {profile.role === "student" && accessState && (
-        accessState.hasFullAccess ? (
-          <div className="flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-3 py-2 text-xs font-semibold text-[#0F213B]">
-            <Crown className="size-4 shrink-0 text-[#B89352]" />
-            <span>
-              {accessState.source === "b2b_class" ? "Class Full Access" : "Pro Active"}
-            </span>
-          </div>
-        ) : (
-          <Link
-            href="/pricing"
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-between gap-2 rounded-xl border border-[#B89352]/35 bg-[#0F213B] p-3 text-[#FAF6EE] shadow-sm transition hover:bg-[#183052]"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <Crown className="size-3.5 text-[#DFC99B]" />
-                <span>Upgrade to Pro</span>
-              </div>
-              <p className="mt-0.5 text-[11px] text-[#DFC99B]/85">
-                Unlock 60 Pro Mocks + AI Studio
-              </p>
-            </div>
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#B89352] text-[#0F213B]">
-              <ChevronRight className="size-3.5 stroke-[2.5]" />
-            </span>
-          </Link>
-        )
-      )}
-
-      <div className="border-t border-[#E5DEC9] pt-3">
-        {profile.username && (
-          <Link
-            href={`/profile/${profile.username}`}
-            onClick={() => setMobileOpen(false)}
-            className="mb-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#E5DEC9]/50"
-          >
-            <Avatar className="size-8 border border-[#D4C9AF]">
-              {profile.avatar_url ? (
-                <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
-              ) : null}
-              <AvatarFallback className="bg-[#EBE4D6] text-xs font-semibold text-[#0F213B]">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#141D2B]">
-                {profile.full_name || profile.username}
-              </p>
-              <p className="truncate text-xs text-[#7C8492]">@{profile.username}</p>
-            </div>
-            <User className="size-3.5 text-[#7C8492]" />
-          </Link>
-        )}
-        <div className="flex items-center justify-between gap-2">
-          <LocaleToggle />
+        {!isMobileDrawer && isCompact && (
           <Button
+            type="button"
             variant="ghost"
-            size="sm"
-            onClick={handleSignOut}
-            className="gap-1.5 text-[#4C5768] hover:bg-[#E5DEC9]/50 hover:text-[#0F213B]"
+            size="icon-xs"
+            onClick={toggleCollapsed}
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            className="mx-auto text-[#4C5768] hover:bg-[#E5DEC9]/60 hover:text-[#0F213B]"
           >
-            <LogOut className="size-3.5" />
-            <span>{t.auth.signOut}</span>
+            <PanelLeftOpen className="size-4" />
           </Button>
+        )}
+
+        {profile.role === "student" && !isCompact && (
+          <div className="shrink-0 space-y-2">
+            <ExamSwitcher activeExam={activeExam} />
+            <div className="flex items-center justify-between rounded-xl border border-[#E5DEC9] bg-[#FFFDF9] px-3 py-1.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#141D2B]">
+                <Flame className="size-4 text-[#B89352]" />
+                <span className="font-mono font-semibold">{profile.streak_days}</span>
+              </span>
+              <span className="font-mono font-semibold text-[#0F213B]">
+                {profile.xp} XP
+              </span>
+            </div>
+          </div>
+        )}
+
+        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pr-0.5">
+          {navItems.map((item, idx) => {
+            const Icon = item.icon;
+            const active = isActive(item);
+            const prevGroup = idx > 0 ? navItems[idx - 1].group : undefined;
+            const showGroupHeader = !isCompact && item.group && item.group !== prevGroup;
+            const groupLabel =
+              item.group === "core"
+                ? "Core Study"
+                : item.group === "ai"
+                  ? "AI & Mastery"
+                  : item.group === "compete"
+                    ? "Compete & Social"
+                    : null;
+            return (
+              <React.Fragment key={item.href}>
+                {showGroupHeader && groupLabel && (
+                  <p className="mt-2.5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8492]">
+                    {groupLabel}
+                  </p>
+                )}
+                <Link
+                  href={item.href}
+                  title={isCompact ? item.label : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex items-center rounded-lg py-1.5 text-sm font-medium transition-colors",
+                    isCompact ? "justify-center px-2" : "gap-2.5 px-3",
+                    active
+                      ? "border-l-2 border-[#B89352] bg-[#E5DEC9]/75 font-semibold text-[#0F213B]"
+                      : "text-[#4C5768] hover:bg-[#E5DEC9]/40 hover:text-[#0F213B]",
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  {!isCompact && <span className="truncate">{item.label}</span>}
+                </Link>
+              </React.Fragment>
+            );
+          })}
+        </nav>
+
+        {profile.role === "student" && accessState && !isCompact && (
+          <div className="shrink-0">
+            {accessState.hasFullAccess ? (
+              <div className="flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-3 py-2 text-xs font-semibold text-[#0F213B]">
+                <Crown className="size-4 shrink-0 text-[#B89352]" />
+                <span className="truncate">
+                  {accessState.source === "b2b_class" ? "Class Full Access" : "Pro Active"}
+                </span>
+              </div>
+            ) : (
+              <Link
+                href="/pricing"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#B89352]/35 bg-[#0F213B] p-2.5 text-[#FAF6EE] shadow-sm transition hover:bg-[#183052]"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    <Crown className="size-3.5 text-[#DFC99B]" />
+                    <span>Upgrade to Pro</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[#DFC99B]/85">
+                    Unlock 60 Pro Mocks + AI
+                  </p>
+                </div>
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#B89352] text-[#0F213B]">
+                  <ChevronRight className="size-3.5 stroke-[2.5]" />
+                </span>
+              </Link>
+            )}
+          </div>
+        )}
+
+        <div className="shrink-0 border-t border-[#E5DEC9] pt-2.5">
+          {profile.username && (
+            <Link
+              href={`/profile/${profile.username}`}
+              title={isCompact ? profile.full_name || profile.username : undefined}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "mb-2 flex items-center rounded-lg py-1.5 transition-colors hover:bg-[#E5DEC9]/50",
+                isCompact ? "justify-center px-1" : "gap-2.5 px-2",
+              )}
+            >
+              <Avatar className="size-8 shrink-0 border border-[#D4C9AF]">
+                {profile.avatar_url ? (
+                  <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
+                ) : null}
+                <AvatarFallback className="bg-[#EBE4D6] text-xs font-semibold text-[#0F213B]">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              {!isCompact && (
+                <>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-[#141D2B]">
+                      {profile.full_name || profile.username}
+                    </p>
+                    <p className="truncate text-xs text-[#7C8492]">@{profile.username}</p>
+                  </div>
+                  <User className="size-3.5 shrink-0 text-[#7C8492]" />
+                </>
+              )}
+            </Link>
+          )}
+          {!isCompact && (
+            <div className="flex items-center justify-between gap-2">
+              <LocaleToggle />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="gap-1.5 text-[#4C5768] hover:bg-[#E5DEC9]/50 hover:text-[#0F213B]"
+              >
+                <LogOut className="size-3.5" />
+                <span>{t.auth.signOut}</span>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="orbis-paper-bg flex min-h-dvh text-[#141D2B]">
       <StudyTimeTracker activeExam={activeExam} enabled={profile.role === "student"} />
-      <aside className="relative z-10 hidden w-64 shrink-0 border-r border-[#E5DEC9] bg-[#EFE9DC] lg:block">
-        <div className="sticky top-0 h-dvh">{sidebarContent}</div>
+      <aside
+        className={cn(
+          "relative z-10 hidden shrink-0 border-r border-[#E5DEC9] bg-[#EFE9DC] transition-all duration-200 lg:block",
+          collapsed ? "w-[72px]" : "w-64",
+        )}
+      >
+        <div className="sticky top-0 h-dvh overflow-hidden">{renderSidebarBody(false)}</div>
       </aside>
 
       {mobileOpen && (
@@ -394,12 +455,12 @@ export function PortalShell({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 w-72 max-w-[85vw] border-r border-[#E5DEC9] bg-[#EFE9DC]/95 shadow-xl backdrop-blur-md">
-            {sidebarContent}
+            {renderSidebarBody(true)}
           </aside>
         </div>
       )}
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#EFE9DC]/90 px-4 py-3 backdrop-blur-md lg:hidden">
           <Button
             variant="outline"
@@ -419,7 +480,7 @@ export function PortalShell({
           )}
           <LocaleToggle />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

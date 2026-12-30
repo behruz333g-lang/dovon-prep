@@ -1,72 +1,189 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { getSessionContext } from "@/lib/auth/session";
 import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/types/database";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+const MAX_IMAGE_BASE64_CHARS = 4_200_000; // ~3 MB binary base64
+
 const askSchema = z.object({
-  examType: z.enum(["sat", "ielts", "multilevel"]),
-  message: z.string().trim().min(1).max(3000),
-  language: z.enum(["uz", "en"]).default("en"),
+  examType: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  message: z.string().trim().max(3000).default(""),
+  language: z.enum(["uz", "en"]).optional(),
+  mode: z.enum(["standard", "deep", "socratic"]).default("standard"),
+  quickAction: z
+    .enum(["how_am_i_doing", "marked_questions", "teach_skill", "vocab_check"])
+    .nullable()
+    .optional(),
   contextType: z
     .enum(["general", "sat_question", "exam_question", "writing"])
     .default("general"),
   contextId: z.string().uuid().nullable().optional(),
   selectedAnswer: z.string().max(500).nullable().optional(),
   knownExplanation: z.string().max(4000).nullable().optional(),
+  threadId: z.string().uuid().nullable().optional(),
   conversationId: z.string().uuid().nullable().optional(),
+  imageBase64: z.string().max(MAX_IMAGE_BASE64_CHARS).nullable().optional(),
+  imageMimeType: z
+    .enum(["image/png", "image/jpeg", "image/webp"])
+    .nullable()
+    .optional(),
 });
 
-export interface TutorMessage {
+export interface TutorThreadMessage {
+  id?: string;
   role: "user" | "assistant";
   content: string;
-  createdAt: string;
+  mode?: "standard" | "deep" | "socratic";
+  has_image?: boolean;
+  created_at: string;
 }
 
-function parseMessages(raw: Json | null | undefined): TutorMessage[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const rec = item as Record<string, unknown>;
-      if (
-        (rec.role === "user" || rec.role === "assistant") &&
-        typeof rec.content === "string"
-      ) {
-        return {
-          role: rec.role,
-          content: rec.content,
-          createdAt:
-            typeof rec.createdAt === "string"
-              ? rec.createdAt
-              : new Date().toISOString(),
-        };
+const QUICK_ACTION_PROMPTS: Record<
+  "how_am_i_doing" | "marked_questions" | "teach_skill" | "vocab_check",
+  { en: string; uz: string; title: string }
+> = {
+  how_am_i_doing: {
+    en: "How am I doing overall? Summarize my recent mock scores, weakest areas, and study consistency.",
+    uz: "Natijalarim qanday? So'nggi mock ballarim, eng zaif mavzularim va o'qish faolligimni tahlil qilib ber.",
+    title: "Progress Review",
+  },
+  marked_questions: {
+    en: "Show my marked and missed questions so we can solve them step-by-step.",
+    uz: "Belgilagan va xato qilgan savollarimni chiqarib ber, birga yechaylik.",
+    title: "Marked Questions",
+  },
+  teach_skill: {
+    en: "Teach me my #1 weakest skill with a 3-step micro-lesson and 1 practice check question.",
+    uz: "Eng zaif mavzuyimni 3 bosqichli qisqa dars va 1 ta mashq savol bilan o'rgat.",
+    title: "Targeted Micro-Lesson",
+  },
+  vocab_check: {
+    en: "Quiz me on 5 high-impact vocabulary words for my active exam.",
+    uz: "Imtihonim uchun eng muhim 5 ta lug'at so'zidan tezkor test o'tkaz.",
+    title: "Vocabulary Check",
+  },
+};
+
+function detectLanguage(
+  explicit: "uz" | "en" | undefined,
+  text: string,
+): "uz" | "en" {
+  if (explicit) return explicit;
+  const lower = text.toLowerCase();
+  if (
+    /[o‘g‘]|nima|qanday|tushuntir|savol|javob|mashq|kerak|uchun|mening|hisob|ball|yordam/.test(
+      lower,
+    )
+  ) {
+    return "uz";
+  }
+  return "en";
+}
+
+async function buildStudentContextSnapshot(
+  userId: string,
+  examType: "sat" | "ielts" | "multilevel",
+  quickAction: string | null | undefined,
+): Promise<string> {
+  const supabase = await createClient();
+  const blocks: string[] = [];
+
+  if (quickAction === "how_am_i_doing" || quickAction === "teach_skill") {
+    const [{ data: analytics }, { data: weakness }] = await Promise.all([
+      supabase.rpc("get_student_deep_analytics", { p_exam_type: examType }),
+      supabase.rpc("get_student_weakness_profile", {
+        p_exam_type: examType,
+        p_user_id: userId,
+      }),
+    ]);
+
+    if (analytics && typeof analytics === "object") {
+      blocks.push(`STUDENT DEEP ANALYTICS (${examType.toUpperCase()}): ${JSON.stringify(analytics).slice(0, 1500)}`);
+    }
+    if (weakness && typeof weakness === "object") {
+      blocks.push(`WEAKNESS PROFILE: ${JSON.stringify(weakness).slice(0, 1200)}`);
+    }
+  }
+
+  if (quickAction === "marked_questions") {
+    const { data: bms } = await supabase
+      .from("question_bookmarks")
+      .select("question_id, exam_type, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    const qIds = (bms ?? []).map((b) => b.question_id);
+    if (qIds.length > 0) {
+      if (examType === "sat") {
+        const { data: qs } = await supabase
+          .from("questions")
+          .select("id, domain, skill, difficulty, question_text")
+          .in("id", qIds);
+        blocks.push(`MARKED SAT QUESTIONS: ${JSON.stringify(qs ?? []).slice(0, 1600)}`);
+      } else {
+        const { data: eqs } = await supabase
+          .from("exam_questions")
+          .select("id, exam_type, skill, part_number, question_text")
+          .in("id", qIds);
+        blocks.push(`MARKED EXAM QUESTIONS: ${JSON.stringify(eqs ?? []).slice(0, 1600)}`);
       }
-      return null;
-    })
-    .filter((m): m is TutorMessage => m !== null);
+    } else {
+      const { data: mistakes } = await supabase
+        .from("mistake_bank")
+        .select("question_id, times_missed, questions(domain, skill, question_text)")
+        .eq("user_id", userId)
+        .eq("is_mastered", false)
+        .limit(5);
+      blocks.push(`MISTAKE BANK QUESTIONS: ${JSON.stringify(mistakes ?? []).slice(0, 1600)}`);
+    }
+  }
+
+  if (quickAction === "vocab_check") {
+    const { data: words } = await supabase
+      .from("vocabulary_bank")
+      .select("word, part_of_speech, definition, uzbek_translation, context_sentence")
+      .eq("exam_type", examType)
+      .limit(5);
+    blocks.push(`VOCABULARY DECK SAMPLE (${examType.toUpperCase()}): ${JSON.stringify(words ?? []).slice(0, 1600)}`);
+  }
+
+  return blocks.join("\n\n");
 }
 
-async function callGeminiTutor(
-  systemPrompt: string,
-  history: TutorMessage[],
-  latestPrompt: string,
-): Promise<string | null> {
+async function callGeminiMultimodal(input: {
+  systemPrompt: string;
+  history: TutorThreadMessage[];
+  latestPrompt: string;
+  imageBase64?: string | null;
+  imageMimeType?: string | null;
+}): Promise<string | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
 
+  const latestParts: Record<string, unknown>[] = [{ text: input.latestPrompt }];
+  if (input.imageBase64 && input.imageMimeType) {
+    latestParts.push({
+      inline_data: {
+        mime_type: input.imageMimeType,
+        data: input.imageBase64,
+      },
+    });
+  }
+
   const contents = [
-    ...history.slice(-8).map((m) => ({
+    ...input.history.slice(-10).map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     })),
     {
       role: "user",
-      parts: [{ text: latestPrompt }],
+      parts: latestParts,
     },
   ];
 
@@ -76,11 +193,11 @@ async function callGeminiTutor(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
+        system_instruction: { parts: [{ text: input.systemPrompt }] },
         contents,
         generationConfig: {
           temperature: 0.35,
-          maxOutputTokens: 1200,
+          maxOutputTokens: 1600,
         },
       }),
     },
@@ -90,63 +207,129 @@ async function callGeminiTutor(
   const data = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  return text || null;
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
 }
 
-function buildFallbackTutorReply(input: {
+function buildFallbackReply(input: {
   examType: "sat" | "ielts" | "multilevel";
   language: "uz" | "en";
   message: string;
-  questionSummary: string | null;
-  selectedAnswer: string | null;
+  quickAction?: string | null;
+  studentSnapshot: string;
   verifiedExplanation: string | null;
 }): string {
   const isUz = input.language === "uz";
-  const lower = input.message.toLowerCase();
-
   if (input.verifiedExplanation) {
-    if (isUz) {
-      return [
-        "**Bosqichma-bosqich tahlil:**",
-        input.selectedAnswer
-          ? `Siz tanlagan javob: **${input.selectedAnswer}**.`
-          : "",
-        input.verifiedExplanation,
-        lower.includes("desmos") || lower.includes("tez")
-          ? "\n**Tez yechish / Desmos maslahati:** Tenglamalarni Desmos’da alohida $y = \\text{LHS}$ va $y = \\text{RHS}$ qilib chizing va kesishish nuqtasini tekshiring; teng kuchli ifodalarda esa ikkala funksiyani grafikda ustma-ust tushishini solishtiring."
-          : "\n**Keyingi qadam:** Xato qilgan chalg‘ituvchi variant nega matn yoki tenglama shartiga mos kelmaganini belgilab oling va `/cheat-sheets` bo‘limidagi qoidani takrorlang.",
-      ]
-        .filter(Boolean)
-        .join("\n\n");
-    }
-    return [
-      "**Step-by-Step Breakdown:**",
-      input.selectedAnswer ? `Your selected choice: **${input.selectedAnswer}**.` : "",
-      input.verifiedExplanation,
-      lower.includes("desmos") || lower.includes("shortcut")
-        ? "\n**Speed / Desmos Tip:** Graph left-hand and right-hand expressions separately in Desmos ($y = \\text{LHS}$, $y = \\text{RHS}$) to verify intersection points directly without algebraic sign slips."
-        : "\n**Takeaway:** Pinpoint the exact constraint or text clue that rules out your distractor, and review the matching rule in Cheat-Sheets.",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-  }
-
-  if (input.examType === "sat") {
     return isUz
-      ? "SAT savolida avval asosiy shartni (yoki matn bog‘lovchisini) ajratib oling:\n1. Matematika bo‘lsa, noma’lum qiymat $x$ emas, balki $2x + 1$ kabi ifoda so‘ralayotganini tekshiring va Desmos’dan foydalaning.\n2. Reading & Writing bo‘lsa, grammatika chegaralari (`;`, `:`, `—`) yoki ohangni tekshiring.\n\n*(GEMINI_API_KEY ulansa, jonli AI repetitor to‘liq shaxsiy misollar ham yaratib beradi.)*"
-      : "For Digital SAT items, isolate the target constraint first:\n1. In Math, check whether the question asks for $x$ or an expression like $2x + 1$, and verify with Desmos sliders or regression.\n2. In Reading & Writing, verify sentence boundaries (`;`, `:`, `—`) and tone match before choosing.\n\n*(Configure `GEMINI_API_KEY` in environment variables for full generative Socratic tutoring.)*";
+      ? `**Bosqichma-bosqich tahlil:**\n\n${input.verifiedExplanation}`
+      : `**Step-by-Step Breakdown:**\n\n${input.verifiedExplanation}`;
   }
-
-  if (input.examType === "ielts") {
+  if (input.quickAction === "how_am_i_doing") {
     return isUz
-      ? "IELTS Academic uchun asosiy strategiya:\n- **Reading (TFNG):** Matnda aniq ma’no bo‘lsa *True*, teskari fakt bo‘lsa *False*, umuman aytilmagan bo‘lsa *Not Given*.\n- **Writing:** Task 1 da aniq Overview yozing; Task 2 da har bir tana xatboshida 1 ta asosiy g‘oya + dalil/misol bering.\n- **Speaking:** Javobni P-E-E (Point → Explain → Example) formulasi bilan 3–4 gapga kengaytiring."
-      : "Core IELTS Academic strategy:\n- **Reading (TFNG):** Confirm whether the passage directly agrees (*True*), contradicts (*False*), or omits the comparison (*Not Given*).\n- **Writing:** Include a clear trend Overview in Task 1 and one developed idea + specific example per body paragraph in Task 2.\n- **Speaking:** Extend answers using Point → Explain → Example (P-E-E).";
+      ? `Sizning ${input.examType.toUpperCase()} ko'rsatkichlaringiz tizimda saqlanmoqda. Eng zaif mavzularingizni **Weakness Drill** va **Results** sahifasida ko'rib chiqib, kunlik 20 ta savol bilan ballingizni tez oshirishingiz mumkin.`
+      : `Your ${input.examType.toUpperCase()} performance history is tracked live. Focus on your lowest-accuracy domains in **Results** and **Weakness Drill**, aiming for 20 focused questions per day.`;
   }
-
   return isUz
-    ? "Multilevel (CEFR) tayyorgarlik bo‘yicha maslahat:\n- **Writing Task 1.1:** 50–70 so‘z, norasmiy uslub va barcha punktlarga javob.\n- **Task 1.2:** 120–150 so‘z, rasmiy murojaat (*Dear Sir or Madam* → *Yours faithfully*).\n- **Task 2:** 180–200 so‘z, kirish + 2 ta asosli xatboshi + xulosa."
-    : "Multilevel (CEFR) focus tips:\n- **Writing Task 1.1:** 50–70 words, friendly informal register covering every prompt bullet.\n- **Task 1.2:** 120–150 words, formal tone matching salutation and sign-off.\n- **Task 2:** 180–200 words with a balanced thesis and two supported body paragraphs.";
+    ? `**Orbis AI (${input.examType.toUpperCase()}) ko'rsatmasi:**\n\nSavolingiz qabul qilindi: *"${input.message}"*. Asosiy shart va kalit so'zlarni ajratib olib bosqichma-bosqich tekshiring.`
+    : `**Orbis AI (${input.examType.toUpperCase()} Coach):**\n\nLet's break down *"${input.message}"* step by step. Isolate the key constraint first, eliminate distractors systematically, and verify your logic.`;
+}
+
+export async function GET(request: Request) {
+  try {
+    const { user, profile } = await getSessionContext();
+    if (!user || user.isAnonymous || !profile?.role) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const threadId = searchParams.get("threadId");
+    const supabase = await createClient();
+
+    const [{ data: threads }, access, { data: bookmarks }] = await Promise.all([
+      supabase
+        .from("ai_tutor_threads")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(40),
+      getStudentAccess(user.id),
+      supabase
+        .from("question_bookmarks")
+        .select("question_id, exam_type")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(8),
+    ]);
+
+    let messages: TutorThreadMessage[] = [];
+    if (threadId) {
+      const { data: msgRows } = await supabase
+        .from("ai_tutor_messages")
+        .select("id, role, content, mode, has_image, created_at")
+        .eq("thread_id", threadId)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true });
+      messages = (msgRows ?? []).map((m) => ({
+        id: m.id,
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: m.content,
+        mode:
+          m.mode === "deep" || m.mode === "socratic" ? m.mode : "standard",
+        has_image: m.has_image,
+        created_at: m.created_at,
+      }));
+    }
+
+    const satIds = (bookmarks ?? []).filter((b) => b.exam_type === "sat").map((b) => b.question_id);
+    const examIds = (bookmarks ?? []).filter((b) => b.exam_type !== "sat").map((b) => b.question_id);
+
+    const [{ data: satBms }, { data: examBms }] = await Promise.all([
+      satIds.length > 0
+        ? supabase.from("questions").select("id, domain, question_text").in("id", satIds)
+        : Promise.resolve({ data: [] as { id: string; domain: string; question_text: string }[] }),
+      examIds.length > 0
+        ? supabase.from("exam_questions").select("id, exam_type, skill, part_number, question_text").in("id", examIds)
+        : Promise.resolve({
+            data: [] as { id: string; exam_type: string; skill: string; part_number: number; question_text: string }[],
+          }),
+    ]);
+
+    const markedQuestions = [
+      ...(satBms ?? []).map((q) => ({
+        id: q.id,
+        examType: "sat" as const,
+        contextType: "sat_question" as const,
+        label: `SAT · ${q.domain}`,
+        preview: q.question_text.slice(0, 120),
+      })),
+      ...(examBms ?? []).map((q) => ({
+        id: q.id,
+        examType: (q.exam_type === "multilevel" ? "multilevel" : "ielts") as "ielts" | "multilevel",
+        contextType: "exam_question" as const,
+        label: `${q.exam_type.toUpperCase()} · ${q.skill} P${q.part_number}`,
+        preview: q.question_text.slice(0, 120),
+      })),
+    ];
+
+    const maxQuota = Math.max(1, access.ai_ask_limit);
+    const remainingQuota = Math.max(0, access.ai_ask_remaining);
+    const quotaPct = Math.round((remainingQuota / maxQuota) * 100);
+
+    return NextResponse.json({
+      ok: true,
+      threads: threads ?? [],
+      messages,
+      remainingQuota,
+      maxQuota,
+      quotaPct,
+      markedQuestions,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Could not load tutor state" },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -156,8 +339,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const rawBody = await request.json();
-    const parsed = askSchema.safeParse(rawBody);
+    const parsed = askSchema.safeParse(await request.json());
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid request" },
@@ -168,79 +350,72 @@ export async function POST(request: Request) {
     const input = parsed.data;
     const supabase = await createClient();
 
-    // Check & log daily Ask AI quota atomically
-    const { data: quotaRaw, error: quotaErr } = await supabase.rpc(
-      "check_and_log_ai_usage",
-      {
-        p_feature: "ask_ai",
-        p_exam_type: input.examType,
-      },
-    );
-
+    // Quota check via server RPC
+    const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
+      p_feature: "ask_ai",
+      p_exam_type: input.examType,
+    });
     if (quotaErr) {
       return NextResponse.json({ error: quotaErr.message }, { status: 500 });
     }
 
     const quota = (quotaRaw ?? {}) as {
       allowed?: boolean;
-      reason?: string | null;
+      reason?: string;
       remaining?: number;
-      has_full_access?: boolean;
+      limit?: number;
     };
-
     if (!quota.allowed) {
-      const limitNum = quota.has_full_access ? 25 : 5;
       return NextResponse.json(
         {
           error:
             quota.reason === "upgrade_required"
-              ? "You have reached your 5 free Ask AI questions for today. Upgrade to Student Pro or join a teacher class for 25/day."
-              : `Daily Ask AI limit (${limitNum}/day) reached for today. Resets at midnight Tashkent time.`,
+              ? "Free trial AI limit reached. Upgrade to Student Pro for 25/day."
+              : "Daily Ask AI limit reached. Resets at midnight Tashkent time.",
           reason: quota.reason ?? "limit_reached",
-          remaining: 0,
+          upgradeRequired: quota.reason === "upgrade_required",
+          remainingQuota: 0,
+          quotaPct: 0,
         },
         { status: 429 },
       );
     }
 
-    // Fetch context safely server-side without leaking unattempted answer keys
+    const lang = detectLanguage(input.language, input.message);
+    const effectiveMessage =
+      input.message.trim() ||
+      (input.quickAction
+        ? QUICK_ACTION_PROMPTS[input.quickAction][lang]
+        : "Help me review my active exam.");
+
+    // Context lookup for specific questions
     let contextBlock = "";
-    let verifiedExplanation: string | null = null;
+    let sourceLabel: string | null = null;
     let hasAnsweredContext = false;
+    let verifiedExplanation: string | null = null;
 
     if (input.contextId && input.contextType === "sat_question") {
-      const [{ data: qRow }, { data: ansRow }, { data: mbRow }] =
-        await Promise.all([
-          supabase
-            .from("questions")
-            .select(SAFE_QUESTION_COLUMNS)
-            .eq("id", input.contextId)
-            .maybeSingle(),
-          supabase
-            .from("user_answers")
-            .select("selected_option,is_correct")
-            .eq("user_id", user.id)
-            .eq("question_id", input.contextId)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          supabase
-            .from("mistake_bank")
-            .select("id")
-            .eq("user_id", user.id)
-            .eq("question_id", input.contextId)
-            .maybeSingle(),
-        ]);
-
-      hasAnsweredContext = Boolean(ansRow || mbRow);
+      const [{ data: qRow }, { data: ansRow }] = await Promise.all([
+        supabase.from("questions").select(SAFE_QUESTION_COLUMNS).eq("id", input.contextId).maybeSingle(),
+        supabase
+          .from("user_answers")
+          .select("selected_option,is_correct")
+          .eq("user_id", user.id)
+          .eq("question_id", input.contextId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      hasAnsweredContext = Boolean(ansRow);
       if (qRow) {
+        sourceLabel = `SAT · ${qRow.skill ?? qRow.domain}`;
         contextBlock = [
-          `Section: ${qRow.section} | Domain: ${qRow.domain} | Difficulty: ${qRow.difficulty}`,
+          `SAT ${qRow.section.toUpperCase()} | Domain: ${qRow.domain} | Skill: ${qRow.skill ?? ""}`,
           qRow.passage ? `Passage: ${qRow.passage}` : "",
           `Question: ${qRow.question_text}`,
           `Options: ${JSON.stringify(qRow.options_json)}`,
           ansRow?.selected_option
-            ? `Student's recorded answer: ${ansRow.selected_option} (correct=${ansRow.is_correct})`
+            ? `Student recorded answer: ${ansRow.selected_option} (correct=${ansRow.is_correct})`
             : input.selectedAnswer
               ? `Student selected: ${input.selectedAnswer}`
               : "",
@@ -248,9 +423,7 @@ export async function POST(request: Request) {
           .filter(Boolean)
           .join("\n");
       }
-      if (hasAnsweredContext && input.knownExplanation) {
-        verifiedExplanation = input.knownExplanation;
-      }
+      if (hasAnsweredContext && input.knownExplanation) verifiedExplanation = input.knownExplanation;
     } else if (input.contextId && input.contextType === "exam_question") {
       const [{ data: eqRow }, { data: ansRow }] = await Promise.all([
         supabase
@@ -267,136 +440,190 @@ export async function POST(request: Request) {
           .limit(1)
           .maybeSingle(),
       ]);
-
       hasAnsweredContext = Boolean(ansRow);
       if (eqRow) {
+        sourceLabel = `${eqRow.exam_type.toUpperCase()} · ${eqRow.skill} P${eqRow.part_number}`;
         contextBlock = [
-          `Exam: ${eqRow.exam_type.toUpperCase()} | Skill: ${eqRow.skill} | Part ${eqRow.part_number} | Type: ${eqRow.question_type}`,
-          `Passage/Transcript excerpt: ${eqRow.passage_or_transcript.slice(0, 1800)}`,
+          `Exam: ${eqRow.exam_type.toUpperCase()} | Skill: ${eqRow.skill} | Part ${eqRow.part_number}`,
+          `Passage/Transcript: ${eqRow.passage_or_transcript.slice(0, 1800)}`,
           `Question: ${eqRow.question_text}`,
-          eqRow.options_json
-            ? `Options: ${JSON.stringify(eqRow.options_json)}`
-            : "",
-          ansRow?.submitted_answer
-            ? `Student submitted: ${ansRow.submitted_answer} (correct=${ansRow.is_correct})`
-            : input.selectedAnswer
-              ? `Student selected: ${input.selectedAnswer}`
-              : "",
+          eqRow.options_json ? `Options: ${JSON.stringify(eqRow.options_json)}` : "",
         ]
           .filter(Boolean)
           .join("\n");
       }
-      if (hasAnsweredContext && input.knownExplanation) {
-        verifiedExplanation = input.knownExplanation;
-      }
+      if (hasAnsweredContext && input.knownExplanation) verifiedExplanation = input.knownExplanation;
     }
 
-    // Load existing conversation if continuing one
-    let existingMessages: TutorMessage[] = [];
-    let conversationId = input.conversationId ?? null;
+    const studentSnapshot = await buildStudentContextSnapshot(
+      user.id,
+      input.examType,
+      input.quickAction,
+    );
 
-    if (conversationId) {
-      const { data: conv } = await supabase
-        .from("ai_tutor_conversations")
-        .select("id, messages_json")
-        .eq("id", conversationId)
+    // Load or verify existing threadId
+    let activeThreadId = input.threadId ?? input.conversationId ?? null;
+    let history: TutorThreadMessage[] = [];
+    let threadTitle = "";
+
+    if (activeThreadId) {
+      const { data: th } = await supabase
+        .from("ai_tutor_threads")
+        .select("id, title")
+        .eq("id", activeThreadId)
         .eq("user_id", user.id)
         .maybeSingle();
 
-      if (conv) {
-        existingMessages = parseMessages(conv.messages_json);
+      if (th) {
+        threadTitle = th.title;
+        const { data: msgRows } = await supabase
+          .from("ai_tutor_messages")
+          .select("id, role, content, mode, has_image, created_at")
+          .eq("thread_id", activeThreadId)
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: true });
+        history = (msgRows ?? []).map((m) => ({
+          id: m.id,
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: m.content,
+          created_at: m.created_at,
+        }));
       } else {
-        conversationId = null;
+        activeThreadId = null;
       }
     }
 
+    const modeDirective =
+      input.mode === "socratic"
+        ? "SOCRATIC MODE: Do NOT reveal the final answer right away. Ask 1–2 guiding questions and give small incremental hints so the student discovers the solution."
+        : input.mode === "deep"
+          ? "DEEP MODE: Give a thorough conceptual breakdown, distractor/trap-answer analysis, and Desmos or exam-day shortcuts."
+          : "STANDARD MODE: Clear, direct, well-structured step-by-step explanation.";
+
     const langDirective =
-      input.language === "uz"
-        ? "Reply in clear, natural Uzbek (Latin script). Keep SAT/IELTS/Multilevel terms and math formulas exact."
-        : "Reply in clear, encouraging English.";
+      lang === "uz"
+        ? "Reply in natural, accurate Uzbek (Latin script). Keep SAT/IELTS/Multilevel terms and KaTeX math formulas exact."
+        : "Reply in crisp, encouraging Academic English.";
 
     const answerGuard =
-      input.contextId && !hasAnsweredContext
-        ? "The student has NOT submitted an answer for this question yet. Use Socratic hints only — DO NOT state the final answer key letter."
-        : "The student has already attempted/reviewed this question. Give a clear explanation of why the correct approach works and why distractors fail.";
+      input.contextId && !hasAnsweredContext && input.mode !== "deep"
+        ? "The student has NOT submitted this question yet — guide them step-by-step without flatly giving away the final key."
+        : "";
 
     const systemPrompt = [
-      `You are Orbis AI, an expert ${input.examType.toUpperCase()} Tutor.`,
+      `You are Orbis AI, the premier ${input.examType.toUpperCase()} Tutor on Orbis.`,
+      modeDirective,
       langDirective,
-      "Format math formulas cleanly using KaTeX delimiters ($...$ inline or $$...$$ display).",
-      "Keep explanations concise, structured, and high-yield.",
       answerGuard,
+      "Format math cleanly using KaTeX delimiters ($...$ inline, $$...$$ display) and markdown headings/bullets.",
+      studentSnapshot ? `\n--- LIVE STUDENT PERFORMANCE CONTEXT ---\n${studentSnapshot}` : "",
       contextBlock ? `\n--- QUESTION CONTEXT ---\n${contextBlock}` : "",
-      verifiedExplanation
-        ? `\n--- VERIFIED EXPLANATION ---\n${verifiedExplanation}`
-        : "",
+      verifiedExplanation ? `\n--- VERIFIED EXPLANATION ---\n${verifiedExplanation}` : "",
     ]
       .filter(Boolean)
       .join("\n");
 
-    let reply = await callGeminiTutor(
+    let reply = await callGeminiMultimodal({
       systemPrompt,
-      existingMessages,
-      input.message,
-    );
-    let evaluatorMode: "gemini" | "coach" = "gemini";
+      history,
+      latestPrompt: effectiveMessage,
+      imageBase64: input.imageBase64,
+      imageMimeType: input.imageMimeType,
+    });
+    const evaluatorMode: "gemini" | "coach" = reply ? "gemini" : "coach";
 
     if (!reply) {
-      evaluatorMode = "coach";
-      reply = buildFallbackTutorReply({
+      reply = buildFallbackReply({
         examType: input.examType,
-        language: input.language,
-        message: input.message,
-        questionSummary: contextBlock || null,
-        selectedAnswer: input.selectedAnswer ?? null,
+        language: lang,
+        message: effectiveMessage,
+        quickAction: input.quickAction,
+        studentSnapshot,
         verifiedExplanation,
       });
     }
 
     const nowIso = new Date().toISOString();
-    const updatedMessages: TutorMessage[] = [
-      ...existingMessages,
-      { role: "user", content: input.message, createdAt: nowIso },
-      { role: "assistant", content: reply, createdAt: nowIso },
-    ];
+    const generatedTitle =
+      sourceLabel ??
+      (input.quickAction
+        ? QUICK_ACTION_PROMPTS[input.quickAction].title
+        : effectiveMessage.length > 48
+          ? `${effectiveMessage.slice(0, 48)}…`
+          : effectiveMessage);
 
-    const title =
-      input.message.length > 56
-        ? `${input.message.slice(0, 56)}…`
-        : input.message;
+    const previewText = reply.replace(/[#*_`$]/g, "").replace(/\s+/g, " ").trim().slice(0, 140);
 
-    if (conversationId) {
-      await supabase
-        .from("ai_tutor_conversations")
-        .update({
-          messages_json: updatedMessages as unknown as NonNullable<Json>,
-          updated_at: nowIso,
-        })
-        .eq("id", conversationId)
-        .eq("user_id", user.id);
-    } else {
-      const { data: inserted } = await supabase
-        .from("ai_tutor_conversations")
+    if (!activeThreadId) {
+      const { data: created, error: createErr } = await supabase
+        .from("ai_tutor_threads")
         .insert({
           user_id: user.id,
           exam_type: input.examType,
-          context_type: input.contextType,
-          context_id: input.contextId ?? null,
-          title,
-          messages_json: updatedMessages as unknown as NonNullable<Json>,
+          title: generatedTitle,
+          preview_text: previewText,
+          source_question_id: input.contextId ?? null,
+          source_label: sourceLabel,
           updated_at: nowIso,
         })
-        .select("id")
+        .select("id, title")
         .single();
-      conversationId = inserted?.id ?? null;
+      if (createErr || !created) {
+        return NextResponse.json({ error: createErr?.message ?? "Failed to create thread" }, { status: 500 });
+      }
+      activeThreadId = created.id;
+      threadTitle = created.title;
+    } else {
+      await supabase
+        .from("ai_tutor_threads")
+        .update({ preview_text: previewText, updated_at: nowIso })
+        .eq("id", activeThreadId)
+        .eq("user_id", user.id);
     }
+
+    const hasImage = Boolean(input.imageBase64);
+    await supabase.from("ai_tutor_messages").insert([
+      {
+        thread_id: activeThreadId,
+        user_id: user.id,
+        role: "user",
+        content: effectiveMessage,
+        mode: input.mode,
+        has_image: hasImage,
+      },
+      {
+        thread_id: activeThreadId,
+        user_id: user.id,
+        role: "assistant",
+        content: reply,
+        mode: input.mode,
+        has_image: false,
+      },
+    ]);
+
+    const access = await getStudentAccess(user.id);
+    const maxQuota = Math.max(1, access.ai_ask_limit);
+    const remainingQuota = Math.max(0, Number(quota.remaining ?? access.ai_ask_remaining));
+    const quotaPct = Math.round((remainingQuota / maxQuota) * 100);
+
+    const updatedMessages: TutorThreadMessage[] = [
+      ...history,
+      { role: "user", content: effectiveMessage, mode: input.mode, has_image: hasImage, created_at: nowIso },
+      { role: "assistant", content: reply, mode: input.mode, has_image: false, created_at: nowIso },
+    ];
 
     return NextResponse.json({
       ok: true,
-      conversationId,
+      threadId: activeThreadId,
+      conversationId: activeThreadId,
+      threadTitle,
+      sourceLabel,
       reply,
       messages: updatedMessages,
-      remaining: Number(quota.remaining ?? 0),
+      remainingQuota,
+      maxQuota,
+      quotaPct,
+      remaining: remainingQuota,
       evaluatorMode,
     });
   } catch (err) {

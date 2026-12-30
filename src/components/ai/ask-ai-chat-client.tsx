@@ -1,135 +1,247 @@
 "use client";
 
 import * as React from "react";
-import { Bot, Loader2, MessageSquarePlus, Send, Sparkles, Trash2 } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowUp,
+  Bookmark,
+  BookOpen,
+  ChevronDown,
+  Copy,
+  History,
+  ImagePlus,
+  Languages,
+  Loader2,
+  Plus,
+  SquarePen,
+  Trash2,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
-import { MathText } from "@/components/math/math-text";
-import { Badge } from "@/components/ui/badge";
+import { StructuredMarkdown } from "@/components/shared/structured-markdown";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n/provider";
 import { isExamTrack, type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import type { Json } from "@/types/database";
+import type { Tables } from "@/types/database";
 
-interface ChatMessage {
+type TutorMode = "standard" | "deep" | "socratic";
+type QuickAction = "how_am_i_doing" | "marked_questions" | "teach_skill" | "vocab_check";
+
+interface ThreadMessage {
+  id?: string;
   role: "user" | "assistant";
   content: string;
-  createdAt?: string;
+  mode?: TutorMode;
+  has_image?: boolean;
+  imagePreview?: string;
+  created_at: string;
 }
 
-export interface ConversationRow {
+export interface MarkedQuestionRef {
   id: string;
-  exam_type: string;
-  title: string;
-  messages_json: Json;
-  updated_at: string;
+  examType: ExamTrack;
+  contextType: "sat_question" | "exam_question";
+  label: string;
+  preview: string;
 }
 
-const STARTER_PROMPTS: Record<ExamTrack, string[]> = {
-  sat: [
-    "Explain Digital SAT transition traps (However vs. Moreover vs. Consequently).",
-    "How do I solve systems with parameter k having no solution in Desmos?",
-    "Give me a 1500+ strategy for SAT Command of Evidence quantitative tables.",
-  ],
-  ielts: [
-    "Explain IELTS True / False / Not Given strategy with clear examples.",
-    "Give me a Band 8.0+ structure for IELTS Writing Task 1 Overview.",
-    "How can I boost IELTS Speaking Part 3 Fluency & Coherence?",
-  ],
-  multilevel: [
-    "Multilevel Writing Task 1.2 formal letter strukturasini tushuntirib ber.",
-    "Multilevel Reading Part 4 va Part 5 da vaqtni qanday tejash mumkin?",
-    "Speaking Part 1.2 ikkita rasmni solishtirish uchun eng yaxshi frazalar bering.",
-  ],
-};
-
-function parseChatMessages(raw: Json): ChatMessage[] {
-  if (!Array.isArray(raw)) return [];
-  const result: ChatMessage[] = [];
-  for (const m of raw) {
-    if (!m || typeof m !== "object") continue;
-    const rec = m as Record<string, unknown>;
-    if (
-      (rec.role === "user" || rec.role === "assistant") &&
-      typeof rec.content === "string"
-    ) {
-      result.push({
-        role: rec.role,
-        content: rec.content,
-        createdAt: typeof rec.createdAt === "string" ? rec.createdAt : undefined,
-      });
-    }
-  }
-  return result;
+function getDateBucket(iso: string): "Today" | "Yesterday" | "Older" {
+  const d = new Date(iso);
+  const now = new Date();
+  const diffDays = Math.floor(
+    (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) /
+      86_400_000,
+  );
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return "Older";
 }
 
-interface AskAiChatClientProps {
-  activeExam: string | null | undefined;
-  initialRemaining: number;
-  initialLimit: number;
-  initialConversations: ConversationRow[];
+function QuotaRing({ pct }: { pct: number }) {
+  const clamped = Math.min(100, Math.max(0, pct));
+  const r = 7;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (clamped / 100) * circ;
+  const strokeColor =
+    clamped > 40 ? "#0F213B" : clamped > 15 ? "#B89352" : "#9E2F36";
+
+  return (
+    <svg viewBox="0 0 20 20" className="size-4 -rotate-90">
+      <circle cx="10" cy="10" r={r} fill="none" stroke="#E5DEC9" strokeWidth="2.4" />
+      <circle
+        cx="10"
+        cy="10"
+        r={r}
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+      />
+    </svg>
+  );
 }
 
 export function AskAiChatClient({
   activeExam,
   initialRemaining,
   initialLimit,
-  initialConversations,
-}: AskAiChatClientProps) {
-  const { locale, t } = useI18n();
-  const aiCopy = t.portal.ecosystem.askAi;
-
+  initialThreads,
+  markedQuestions,
+}: {
+  activeExam: string | null | undefined;
+  initialRemaining: number;
+  initialLimit: number;
+  initialThreads: Tables<"ai_tutor_threads">[];
+  markedQuestions: MarkedQuestionRef[];
+}) {
+  const { locale } = useI18n();
   const [examType, setExamType] = React.useState<ExamTrack>(
     isExamTrack(activeExam) ? activeExam : "sat",
   );
-  const [replyLang, setReplyLang] = React.useState<"uz" | "en">(
-    locale === "uz" ? "uz" : "en",
-  );
-  const [conversations, setConversations] = React.useState(initialConversations);
-  const [activeConvId, setActiveConvId] = React.useState<string | null>(null);
-  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
+  const [threads, setThreads] = React.useState<Tables<"ai_tutor_threads">[]>(initialThreads);
+  const [activeThreadId, setActiveThreadId] = React.useState<string | null>(null);
+  const [activeTitle, setActiveTitle] = React.useState<string>("New chat");
+  const [messages, setMessages] = React.useState<ThreadMessage[]>([]);
+  const [loadingThread, setLoadingThread] = React.useState(false);
+
   const [input, setInput] = React.useState("");
+  const [mode, setMode] = React.useState<TutorMode>("standard");
   const [sending, setSending] = React.useState(false);
-  const [remaining, setRemaining] = React.useState(initialRemaining);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = React.useState(false);
+  const [attachOpen, setAttachOpen] = React.useState(false);
+
+  // Attachments
+  const [attachedImage, setAttachedImage] = React.useState<{
+    base64: string;
+    mimeType: "image/png" | "image/jpeg" | "image/webp";
+    previewUrl: string;
+  } | null>(null);
+  const [attachedMarked, setAttachedMarked] = React.useState<MarkedQuestionRef | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Quota
+  const [remainingQuota, setRemainingQuota] = React.useState(initialRemaining);
+  const [maxQuota, setMaxQuota] = React.useState(Math.max(1, initialLimit));
+  const quotaPct = Math.round((Math.max(0, remainingQuota) / Math.max(1, maxQuota)) * 100);
+
+  const scrollEndRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, sending]);
 
   function startNewChat() {
-    setActiveConvId(null);
+    setActiveThreadId(null);
+    setActiveTitle("New chat");
     setMessages([]);
+    setAttachedImage(null);
+    setAttachedMarked(null);
+    setMobileHistoryOpen(false);
   }
 
-  function loadConversation(conv: ConversationRow) {
-    setActiveConvId(conv.id);
-    if (isExamTrack(conv.exam_type)) {
-      setExamType(conv.exam_type);
+  async function selectThread(th: Tables<"ai_tutor_threads">) {
+    setActiveThreadId(th.id);
+    setActiveTitle(th.title);
+    if (isExamTrack(th.exam_type)) setExamType(th.exam_type);
+    setMobileHistoryOpen(false);
+    setLoadingThread(true);
+    try {
+      const res = await fetch(`/api/ai/ask-tutor?threadId=${encodeURIComponent(th.id)}`);
+      const data = (await res.json()) as {
+        ok?: boolean;
+        messages?: ThreadMessage[];
+      };
+      if (res.ok && data.ok && Array.isArray(data.messages)) {
+        setMessages(data.messages);
+      }
+    } finally {
+      setLoadingThread(false);
     }
-    setMessages(parseChatMessages(conv.messages_json));
   }
 
-  async function deleteConversation(id: string) {
+  async function deleteThread(id: string) {
     const supabase = createClient();
-    const { error } = await supabase
-      .from("ai_tutor_conversations")
-      .delete()
-      .eq("id", id);
+    const { error } = await supabase.from("ai_tutor_threads").delete().eq("id", id);
     if (error) {
       toast.error(error.message);
       return;
     }
-    setConversations((prev) => prev.filter((c) => c.id !== id));
-    if (activeConvId === id) {
+    setThreads((prev) => prev.filter((t) => t.id !== id));
+    if (activeThreadId === id) {
       startNewChat();
     }
+    toast.success("Thread deleted");
   }
 
-  async function sendMessage(text: string) {
-    const trimmed = text.trim();
-    if (!trimmed || sending) return;
+  async function handleImageSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error("Image must be 3 MB or smaller.");
+      return;
+    }
+    if (
+      file.type !== "image/png" &&
+      file.type !== "image/jpeg" &&
+      file.type !== "image/webp"
+    ) {
+      toast.error("Supported image formats: PNG, JPEG, WebP.");
+      return;
+    }
+    const mimeType = file.type;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? "");
+      const base64 = dataUrl.split(",")[1] ?? "";
+      if (!base64) return;
+      setAttachedImage({ base64, mimeType, previewUrl: dataUrl });
+      setAttachOpen(false);
+    };
+    reader.readAsDataURL(file);
+  }
 
-    setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
-    setInput("");
+  async function sendPrompt(opts: { text?: string; quickAction?: QuickAction }) {
+    if (sending) return;
+    const text = (opts.text ?? input).trim();
+    if (!text && !opts.quickAction && !attachedImage) return;
+
+    const displayUserText =
+      text ||
+      (opts.quickAction === "how_am_i_doing"
+        ? "How am I doing?"
+        : opts.quickAction === "marked_questions"
+          ? "My marked questions"
+          : opts.quickAction === "teach_skill"
+            ? "Teach me a skill"
+            : opts.quickAction === "vocab_check"
+              ? "Vocabulary check"
+              : "Explain this question screenshot");
+
+    const imgPayload = attachedImage;
+    const markedPayload = attachedMarked;
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "user",
+        content: displayUserText,
+        mode,
+        has_image: Boolean(imgPayload),
+        imagePreview: imgPayload?.previewUrl,
+        created_at: new Date().toISOString(),
+      },
+    ]);
+    if (!opts.text) setInput("");
+    setAttachedImage(null);
+    setAttachedMarked(null);
     setSending(true);
 
     try {
@@ -137,249 +249,512 @@ export function AskAiChatClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          examType,
-          message: trimmed,
-          language: replyLang,
-          contextType: "general",
-          conversationId: activeConvId,
+          examType: markedPayload?.examType ?? examType,
+          message: text,
+          language: locale === "uz" ? "uz" : undefined,
+          mode,
+          quickAction: opts.quickAction ?? null,
+          contextType: markedPayload ? markedPayload.contextType : "general",
+          contextId: markedPayload?.id ?? null,
+          threadId: activeThreadId,
+          imageBase64: imgPayload?.base64 ?? null,
+          imageMimeType: imgPayload?.mimeType ?? null,
         }),
       });
-
       const data = (await res.json()) as {
         ok?: boolean;
-        conversationId?: string | null;
+        threadId?: string;
+        threadTitle?: string;
+        sourceLabel?: string | null;
         reply?: string;
-        messages?: ChatMessage[];
-        remaining?: number;
+        messages?: ThreadMessage[];
+        remainingQuota?: number;
+        maxQuota?: number;
         error?: string;
       };
 
       if (!res.ok || !data.ok || !data.reply) {
-        toast.error(data.error ?? "Unable to get AI response.");
+        toast.error(data.error ?? "Could not reach Orbis AI");
         return;
       }
 
-      if (typeof data.remaining === "number") {
-        setRemaining(data.remaining);
-      }
+      if (typeof data.remainingQuota === "number") setRemainingQuota(data.remainingQuota);
+      if (typeof data.maxQuota === "number") setMaxQuota(data.maxQuota);
 
-      const nextMessages = data.messages ?? [
-        ...messages,
-        { role: "user" as const, content: trimmed },
-        { role: "assistant" as const, content: data.reply },
-      ];
-      setMessages(nextMessages);
-
-      if (data.conversationId) {
-        setActiveConvId(data.conversationId);
+      const resolvedId = data.threadId ?? activeThreadId;
+      if (resolvedId) {
+        setActiveThreadId(resolvedId);
+        if (data.threadTitle) setActiveTitle(data.threadTitle);
         const nowIso = new Date().toISOString();
-        setConversations((prev) => {
-          const exists = prev.some((c) => c.id === data.conversationId);
-          if (exists) {
-            return prev.map((c) =>
-              c.id === data.conversationId
-                ? { ...c, messages_json: nextMessages as unknown as Json, updated_at: nowIso }
-                : c,
-            );
+        const previewText = data.reply.replace(/[#*_`$]/g, "").slice(0, 120);
+        setThreads((prev) => {
+          const existing = prev.find((t) => t.id === resolvedId);
+          if (existing) {
+            return [
+              { ...existing, preview_text: previewText, updated_at: nowIso },
+              ...prev.filter((t) => t.id !== resolvedId),
+            ];
           }
           return [
             {
-              id: data.conversationId!,
-              exam_type: examType,
-              title: trimmed.length > 56 ? `${trimmed.slice(0, 56)}…` : trimmed,
-              messages_json: nextMessages as unknown as Json,
+              id: resolvedId,
+              user_id: "",
+              exam_type: markedPayload?.examType ?? examType,
+              title: data.threadTitle ?? displayUserText,
+              preview_text: previewText,
+              source_question_id: markedPayload?.id ?? null,
+              source_label: data.sourceLabel ?? null,
+              created_at: nowIso,
               updated_at: nowIso,
             },
             ...prev,
           ];
         });
       }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: data.reply!,
+          mode,
+          created_at: new Date().toISOString(),
+        },
+      ]);
     } catch {
-      toast.error("Network error calling Ask AI.");
+      toast.error("Network error calling Orbis AI");
     } finally {
       setSending(false);
     }
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-semibold tracking-tight">
-            <Bot className="size-7 text-primary" />
-            <span>{aiCopy.title}</span>
-          </h1>
-          <p className="mt-1 text-muted-foreground">{aiCopy.subtitle}</p>
-        </div>
+  const groupedThreads = React.useMemo(() => {
+    const groups: Record<"Today" | "Yesterday" | "Older", Tables<"ai_tutor_threads">[]> = {
+      Today: [],
+      Yesterday: [],
+      Older: [],
+    };
+    for (const th of threads) {
+      groups[getDateBucket(th.updated_at)].push(th);
+    }
+    return groups;
+  }, [threads]);
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="font-mono">
-            {aiCopy.remainingQuota
-              .replace("{remaining}", String(remaining))
-              .replace("{limit}", String(initialLimit))}
-          </Badge>
+  function renderHistorySidebar() {
+    return (
+      <div className="flex h-full flex-col gap-3 p-3">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={startNewChat}
+          className="w-full justify-start gap-2 rounded-xl border border-[#D4C9AF] bg-[#E5DEC9]/75 font-medium text-[#0F213B] hover:bg-[#E5DEC9]"
+        >
+          <SquarePen className="size-4" />
+          <span>New chat</span>
+        </Button>
 
-          <div className="flex rounded-lg border bg-muted/40 p-0.5 text-xs">
-            {(["sat", "ielts", "multilevel"] as const).map((ex) => (
-              <button
-                key={ex}
-                type="button"
-                onClick={() => setExamType(ex)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 font-semibold uppercase transition-colors",
-                  examType === ex
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {ex}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex rounded-lg border bg-muted/40 p-0.5 text-xs">
-            {(["uz", "en"] as const).map((langOpt) => (
-              <button
-                key={langOpt}
-                type="button"
-                onClick={() => setReplyLang(langOpt)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 font-semibold uppercase transition-colors",
-                  replyLang === langOpt
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {langOpt}
-              </button>
-            ))}
-          </div>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+          {(["Today", "Yesterday", "Older"] as const).map((bucket) => {
+            const list = groupedThreads[bucket];
+            if (list.length === 0) return null;
+            return (
+              <div key={bucket} className="space-y-1">
+                <p className="px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7C8492]">
+                  {bucket}
+                </p>
+                {list.map((th) => {
+                  const active = activeThreadId === th.id;
+                  return (
+                    <div
+                      key={th.id}
+                      className={cn(
+                        "group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition",
+                        active
+                          ? "border border-[#E5DEC9] bg-[#FFFDF9] shadow-xs"
+                          : "hover:bg-[#E5DEC9]/45",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => void selectThread(th)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <p className="truncate text-xs font-semibold text-[#0F213B]">
+                          {th.title}
+                        </p>
+                        {th.preview_text && (
+                          <p className="truncate text-[11px] text-[#7C8492]">
+                            {th.preview_text}
+                          </p>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteThread(th.id)}
+                        aria-label="Delete chat"
+                        className="shrink-0 rounded p-1 text-[#7C8492] opacity-0 transition group-hover:opacity-100 hover:bg-[#FBECEE] hover:text-[#9E2F36]"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
+    );
+  }
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        {/* Saved Recent Conversations Sidebar */}
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-            <CardTitle className="text-sm font-semibold">{aiCopy.recentChats}</CardTitle>
-            <Button type="button" size="xs" variant="outline" onClick={startNewChat} className="gap-1">
-              <MessageSquarePlus className="size-3.5" />
-              <span>{aiCopy.newChat}</span>
-            </Button>
-          </CardHeader>
-          <CardContent className="max-h-[60vh] space-y-2 overflow-y-auto">
-            {conversations.length === 0 ? (
-              <p className="py-6 text-center text-xs text-muted-foreground">{aiCopy.noChats}</p>
-            ) : (
-              conversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  className={cn(
-                    "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors",
-                    activeConvId === conv.id
-                      ? "border-primary bg-primary/5"
-                      : "hover:bg-muted/40",
-                  )}
+  function renderPillComposer(centered: boolean) {
+    return (
+      <div className={cn("w-full space-y-2.5", centered ? "mx-auto max-w-2xl" : "mx-auto max-w-3xl")}>
+        {(attachedImage || attachedMarked) && (
+          <div className="flex flex-wrap items-center gap-2 px-2">
+            {attachedImage && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-2.5 py-1 text-xs text-[#0F213B]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={attachedImage.previewUrl}
+                  alt="Attached question"
+                  className="size-6 rounded object-cover"
+                />
+                <span>Screenshot attached</span>
+                <button
+                  type="button"
+                  onClick={() => setAttachedImage(null)}
+                  className="text-[#4C5768] hover:text-[#9E2F36]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => loadConversation(conv)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <p className="truncate font-medium">{conv.title || "Chat"}</p>
-                    <p className="mt-0.5 text-[10px] uppercase text-muted-foreground">
-                      {conv.exam_type}
-                    </p>
-                  </button>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={() => void deleteConversation(conv.id)}
-                    aria-label="Delete conversation"
-                  >
-                    <Trash2 className="size-3.5 text-muted-foreground" />
-                  </Button>
-                </div>
-              ))
+                  <X className="size-3.5" />
+                </button>
+              </div>
             )}
-          </CardContent>
-        </Card>
+            {attachedMarked && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-2.5 py-1 text-xs text-[#0F213B]">
+                <Bookmark className="size-3 text-[#B89352]" />
+                <span className="max-w-52 truncate">{attachedMarked.label}</span>
+                <button
+                  type="button"
+                  onClick={() => setAttachedMarked(null)}
+                  className="text-[#4C5768] hover:text-[#9E2F36]"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Main Chat Area */}
-        <Card className="flex h-[68vh] flex-col lg:col-span-8">
-          <CardContent className="flex flex-1 flex-col overflow-hidden pt-5">
-            <div className="flex-1 space-y-4 overflow-y-auto pr-1">
-              {messages.length === 0 ? (
-                <div className="space-y-4 py-8 text-center">
-                  <Sparkles className="mx-auto size-10 text-primary/70" />
-                  <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                    {aiCopy.subtitle}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void sendPrompt({});
+          }}
+          className="flex items-center gap-2 rounded-full border border-[#D4C9AF] bg-[#FFFDF9] px-3 py-1.5 shadow-sm transition focus-within:border-[#0F213B]"
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={(e) => void handleImageSelected(e)}
+          />
+
+          <Popover open={attachOpen} onOpenChange={setAttachOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0 rounded-full text-[#4C5768] hover:bg-[#EFE9DC] hover:text-[#0F213B]"
+                aria-label="Attach photo or marked question"
+              >
+                <Plus className="size-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-72 space-y-2 border-[#E5DEC9] bg-[#FFFDF9] p-2.5 text-xs">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium text-[#0F213B] hover:bg-[#F5F1E8]"
+              >
+                <ImagePlus className="size-4 text-[#B89352]" />
+                <div>
+                  <p>Upload Question Photo</p>
+                  <p className="text-[10px] text-[#7C8492]">PNG, JPEG, WebP up to 3 MB</p>
+                </div>
+              </button>
+
+              {markedQuestions.length > 0 && (
+                <div className="border-t border-[#E5DEC9] pt-2">
+                  <p className="mb-1 px-2 text-[10px] font-bold uppercase text-[#7C8492]">
+                    Attach from Marked Questions
                   </p>
-                  <div className="mx-auto grid max-w-xl gap-2 pt-2 text-left">
-                    {STARTER_PROMPTS[examType].map((prompt) => (
+                  <div className="max-h-40 space-y-1 overflow-y-auto">
+                    {markedQuestions.map((mq) => (
                       <button
-                        key={prompt}
+                        key={mq.id}
                         type="button"
-                        onClick={() => void sendMessage(prompt)}
-                        className="rounded-xl border bg-muted/30 p-3 text-xs font-medium transition-colors hover:border-primary hover:bg-primary/5"
+                        onClick={() => {
+                          setAttachedMarked(mq);
+                          setAttachOpen(false);
+                        }}
+                        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-[#F5F1E8]"
                       >
-                        {prompt}
+                        <span className="font-semibold text-[#0F213B]">{mq.label}</span>
+                        <span className="line-clamp-1 text-[11px] text-[#7C8492]">
+                          {mq.preview}
+                        </span>
                       </button>
                     ))}
                   </div>
                 </div>
-              ) : (
-                messages.map((m, idx) => (
+              )}
+            </PopoverContent>
+          </Popover>
+
+          <input
+            type="text"
+            value={input}
+            disabled={sending}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={locale === "uz" ? "Istalgan savolingizni bering..." : "Ask me anything"}
+            className="min-w-0 flex-1 bg-transparent text-sm text-[#141D2B] outline-none placeholder:text-[#7C8492]"
+          />
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className="gap-1 rounded-full px-2.5 text-xs font-medium capitalize text-[#4C5768] hover:bg-[#EFE9DC]"
+              >
+                <span>{mode}</span>
+                <ChevronDown className="size-3" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-52 space-y-1 border-[#E5DEC9] bg-[#FFFDF9] p-1.5 text-xs">
+              {(
+                [
+                  { id: "standard", label: "Standard", desc: "Clear direct steps" },
+                  { id: "deep", label: "Deep", desc: "Trap analysis + shortcuts" },
+                  { id: "socratic", label: "Socratic", desc: "Guided hints first" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMode(m.id)}
+                  className={cn(
+                    "flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition",
+                    mode === m.id ? "bg-[#0F213B] text-[#FAF6EE]" : "hover:bg-[#F5F1E8]",
+                  )}
+                >
+                  <span className="font-semibold">{m.label}</span>
+                  <span className={cn("text-[10px]", mode === m.id ? "text-[#DFC99B]" : "text-[#7C8492]")}>
+                    {m.desc}
+                  </span>
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
+
+          <Button
+            type="submit"
+            size="icon-sm"
+            disabled={sending || (!input.trim() && !attachedImage && !attachedMarked)}
+            aria-label="Send message"
+            className="size-8 shrink-0 rounded-full bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052] disabled:opacity-40"
+          >
+            {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-[calc(100dvh-5.5rem)] min-h-[540px] gap-4 lg:h-[calc(100dvh-3rem)]">
+      {/* Left Panel: Thread History Sidebar */}
+      <aside className="hidden w-[270px] shrink-0 flex-col rounded-2xl border border-[#E5DEC9] bg-[#EFE9DC]/80 md:flex">
+        {renderHistorySidebar()}
+      </aside>
+
+      {/* Mobile History Slide-Over */}
+      {mobileHistoryOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-[#0F213B]/30 backdrop-blur-xs"
+            onClick={() => setMobileHistoryOpen(false)}
+          />
+          <aside className="relative z-10 w-72 border-r border-[#E5DEC9] bg-[#EFE9DC] shadow-xl">
+            {renderHistorySidebar()}
+          </aside>
+        </div>
+      )}
+
+      {/* Right Panel: Main Chat Canvas */}
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9]">
+        {/* Minimal Top Header */}
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E5DEC9]/70 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-xs"
+              onClick={() => setMobileHistoryOpen(true)}
+              className="border-[#D4C9AF] md:hidden"
+              aria-label="Chat history"
+            >
+              <History className="size-3.5" />
+            </Button>
+            <span className="truncate rounded-full border border-[#E5DEC9] bg-[#F5F1E8] px-3 py-1 text-xs font-semibold text-[#0F213B]">
+              {activeTitle}
+            </span>
+            <div className="hidden items-center gap-1 rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5 text-[11px] sm:flex">
+              {(["sat", "ielts", "multilevel"] as const).map((tr) => (
+                <button
+                  key={tr}
+                  type="button"
+                  onClick={() => setExamType(tr)}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 font-semibold uppercase transition",
+                    examType === tr ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768]",
+                  )}
+                >
+                  {tr}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                title={`${remainingQuota} / ${maxQuota} daily AI turns remaining`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DEC9] bg-[#F5F1E8]/70 px-3 py-1 font-mono text-xs font-semibold text-[#0F213B] hover:border-[#B89352]"
+              >
+                <QuotaRing pct={quotaPct} />
+                <span>{quotaPct}%</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-60 border-[#E5DEC9] bg-[#FFFDF9] p-3 text-xs">
+              <p className="font-semibold text-[#0F213B]">Daily Orbis AI Quota</p>
+              <p className="mt-1 text-[#4C5768]">
+                <strong className="font-mono">{remainingQuota} / {maxQuota}</strong> turns remaining today.
+              </p>
+              {remainingQuota <= 2 && (
+                <Button asChild size="xs" className="mt-2.5 w-full bg-[#0F213B] text-[#FAF6EE]">
+                  <Link href="/pricing">Upgrade for 25/day</Link>
+                </Button>
+              )}
+            </PopoverContent>
+          </Popover>
+        </header>
+
+        {/* Empty State vs Active Thread Stream */}
+        {loadingThread ? (
+          <div className="flex flex-1 items-center justify-center text-sm text-[#7C8492]">
+            <Loader2 className="mr-2 size-4 animate-spin" /> Loading conversation...
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center">
+            <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B] md:text-4xl">
+              {locale === "uz" ? "Bugun nima ustida ishlaymiz?" : "What should we work on today?"}
+            </h1>
+            <p className="mt-2.5 max-w-xl text-sm text-[#4C5768]">
+              Review your practice tests, get any SAT, IELTS, or Multilevel question explained, upload a screenshot, or study vocabulary.
+            </p>
+
+            <div className="mt-7 w-full">
+              {renderPillComposer(true)}
+              <p className="mt-2 text-[11px] text-[#7C8492]">
+                Don&apos;t share any sensitive information.
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+              {(
+                [
+                  { id: "how_am_i_doing", label: locale === "uz" ? "Natijalarim qanday?" : "How am I doing?", icon: TrendingUp },
+                  { id: "marked_questions", label: locale === "uz" ? "Belgilangan savollarim" : "My marked questions", icon: Bookmark },
+                  { id: "teach_skill", label: locale === "uz" ? "Mavzu o‘rgat" : "Teach me a skill", icon: BookOpen },
+                  { id: "vocab_check", label: locale === "uz" ? "Lug‘at sinovi" : "Vocabulary check", icon: Languages },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => void sendPrompt({ quickAction: id })}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D4C9AF] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#0F213B] transition hover:border-[#0F213B] hover:bg-[#F5F1E8]"
+                >
+                  <Icon className="size-3.5 text-[#B89352]" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+              <div className="mx-auto max-w-3xl space-y-6">
+                {messages.map((m, idx) => (
                   <div
                     key={idx}
                     className={cn(
-                      "rounded-xl px-4 py-3 text-sm leading-relaxed",
-                      m.role === "user"
-                        ? "ml-12 bg-primary text-primary-foreground"
-                        : "mr-6 border bg-muted/40 text-foreground",
+                      "flex flex-col",
+                      m.role === "user" ? "items-end" : "items-start",
                     )}
                   >
-                    {m.role === "assistant" ? (
-                      <div className="space-y-1 whitespace-pre-wrap">
-                        <MathText text={m.content} />
+                    {m.role === "user" ? (
+                      <div className="max-w-[85%] space-y-2 rounded-2xl bg-[#EFE9DC] px-4 py-3 text-sm text-[#141D2B]">
+                        {m.imagePreview && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={m.imagePreview}
+                            alt="Uploaded question"
+                            className="max-h-48 rounded-lg border border-[#D4C9AF] object-contain"
+                          />
+                        )}
+                        <p className="whitespace-pre-wrap">{m.content}</p>
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap">{m.content}</p>
+                      <div className="group relative w-full rounded-2xl border border-[#E5DEC9]/80 bg-white px-5 py-4">
+                        <StructuredMarkdown content={m.content} />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(m.content);
+                            toast.success("Copied response");
+                          }}
+                          className="mt-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#7C8492] opacity-0 transition group-hover:opacity-100 hover:bg-[#F5F1E8] hover:text-[#0F213B]"
+                        >
+                          <Copy className="size-3" /> Copy
+                        </button>
+                      </div>
                     )}
                   </div>
-                ))
-              )}
-
-              {sending && (
-                <div className="mr-12 flex items-center gap-2 rounded-xl border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin text-primary" />
-                  <span>{aiCopy.thinking}</span>
-                </div>
-              )}
+                ))}
+                {sending && (
+                  <div className="flex items-center gap-2 rounded-2xl border border-[#E5DEC9] bg-[#F5F1E8]/50 px-4 py-3 text-xs text-[#4C5768]">
+                    <Loader2 className="size-4 animate-spin text-[#0F213B]" />
+                    <span>Orbis AI is analyzing...</span>
+                  </div>
+                )}
+                <div ref={scrollEndRef} />
+              </div>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void sendMessage(input);
-              }}
-              className="mt-4 flex items-center gap-2 border-t pt-4"
-            >
-              <Input
-                value={input}
-                disabled={sending}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={aiCopy.inputPlaceholder}
-              />
-              <Button type="submit" disabled={sending || !input.trim()} className="gap-1.5">
-                <Send className="size-4" />
-                <span>{aiCopy.send}</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            <div className="shrink-0 border-t border-[#E5DEC9]/60 bg-[#FFFDF9] p-4">
+              {renderPillComposer(false)}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

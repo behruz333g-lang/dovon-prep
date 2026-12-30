@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { submitPracticeAnswerAction } from "@/app/practice/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,54 @@ export function WeaknessDrillClient({
 
   const activeSatQ = examType === "sat" ? satQuestions[index] ?? null : null;
   const activeExamQ = examType !== "sat" ? examQuestions[index] ?? null : null;
+
+  const focusQuestions = React.useMemo<FocusQuestion[]>(() => {
+    if (examType === "sat") {
+      return satQuestions.map((q) => ({
+        id: q.id,
+        source: "sat",
+        examType: "sat",
+        domain: q.domain,
+        skill: q.skill,
+        difficulty: q.difficulty,
+        isMath: q.is_math,
+        passage: q.passage,
+        questionText: q.question_text,
+        options: Object.entries(q.options_json).map(([key, label]) => ({ key, label })),
+      }));
+    }
+    return examQuestions.map((q) => ({
+      id: q.id,
+      source: "exam",
+      examType: q.exam_type,
+      domain: `${q.skill === "listening" ? "Listening" : "Reading"} Part ${q.part_number}`,
+      skill: q.question_type.toUpperCase(),
+      difficulty: q.difficulty,
+      isListening: q.skill === "listening",
+      partNumber: q.part_number,
+      questionType: q.question_type,
+      passage: q.passage_or_transcript,
+      questionText: q.question_text,
+      options: q.options_json
+        ? Object.entries(q.options_json).map(([key, label]) => ({ key, label }))
+        : [],
+      visualMap: q.visual_map_json,
+    }));
+  }, [examType, satQuestions, examQuestions]);
+
+  if (drilling && !finished && focusQuestions.length > 0) {
+    return (
+      <FocusQuestionSolver
+        title={wd.title}
+        questions={focusQuestions}
+        onExit={() => setDrilling(false)}
+        onQuestionSolved={(_qid, isCorrect) => {
+          setAnsweredInDrill((c) => c + 1);
+          if (isCorrect) setCorrectInDrill((c) => c + 1);
+        }}
+      />
+    );
+  }
 
   function startDrill() {
     if (drillCount === 0) {

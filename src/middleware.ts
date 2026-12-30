@@ -4,6 +4,8 @@ import { updateSession } from "@/lib/supabase/middleware";
 const STUDENT_PREFIXES = [
   "/dashboard",
   "/practice",
+  "/question-bank",
+  "/results",
   "/mock-tests",
   "/mistake-bank",
   "/saved-words",
