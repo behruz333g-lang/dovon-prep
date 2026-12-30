@@ -16,15 +16,78 @@ export default async function TeacherOverviewPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("assignments")
-      .select("id,title,class_id,deadline,exam_type,question_ids,exam_question_ids,writing_prompt_id,speaking_prompt_id,classes(name)")
+      .select(
+        "id,title,class_id,deadline,exam_type,question_ids,exam_question_ids,writing_prompt_id,speaking_prompt_id,classes(name)",
+      )
       .eq("teacher_id", user.id)
       .order("created_at", { ascending: false }),
   ]);
 
   const distinctStudents = new Set<string>();
+  const studentToClasses = new Map<string, string[]>();
+
+  for (const cls of classes ?? []) {
+    const members = (cls.class_members as { student_id: string }[] | null) ?? [];
+    for (const m of members) {
+      distinctStudents.add(m.student_id);
+      const arr = studentToClasses.get(m.student_id) ?? [];
+      arr.push(cls.id);
+      studentToClasses.set(m.student_id, arr);
+    }
+  }
+
+  const studentIds = Array.from(distinctStudents);
+  const [
+    { data: pendingWritings },
+    { data: pendingSpeakings },
+    { data: completedSubs },
+  ] =
+    studentIds.length > 0
+      ? await Promise.all([
+          supabase
+            .from("writing_submissions")
+            .select("user_id")
+            .in("user_id", studentIds)
+            .neq("status", "teacher_graded"),
+          supabase
+            .from("speaking_attempts")
+            .select("user_id")
+            .in("user_id", studentIds)
+            .is("teacher_score", null),
+          supabase
+            .from("assignment_submissions")
+            .select("assignment_id,score_percent")
+            .eq("status", "completed"),
+        ])
+      : [{ data: [] }, { data: [] }, { data: [] }];
+
+  const pendingByClass = new Map<string, number>();
+  for (const w of pendingWritings ?? []) {
+    for (const cid of studentToClasses.get(w.user_id) ?? []) {
+      pendingByClass.set(cid, (pendingByClass.get(cid) ?? 0) + 1);
+    }
+  }
+  for (const s of pendingSpeakings ?? []) {
+    for (const cid of studentToClasses.get(s.user_id) ?? []) {
+      pendingByClass.set(cid, (pendingByClass.get(cid) ?? 0) + 1);
+    }
+  }
+
+  const assignClassMap = new Map((assignments ?? []).map((a) => [a.id, a.class_id]));
+  const scoreSumByClass = new Map<string, { sum: number; count: number }>();
+  for (const sub of completedSubs ?? []) {
+    if (sub.score_percent === null) continue;
+    const cid = assignClassMap.get(sub.assignment_id);
+    if (!cid) continue;
+    const cur = scoreSumByClass.get(cid) ?? { sum: 0, count: 0 };
+    cur.sum += Number(sub.score_percent);
+    cur.count += 1;
+    scoreSumByClass.set(cid, cur);
+  }
+
   const classItems = (classes ?? []).map((cls) => {
     const members = (cls.class_members as { student_id: string }[] | null) ?? [];
-    for (const m of members) distinctStudents.add(m.student_id);
+    const sc = scoreSumByClass.get(cls.id);
     return {
       id: cls.id,
       name: cls.name,
@@ -32,25 +95,10 @@ export default async function TeacherOverviewPage() {
       is_active: cls.is_active,
       exam_type: cls.exam_type,
       studentCount: members.length,
+      pendingGrading: pendingByClass.get(cls.id) ?? 0,
+      avgScorePct: sc && sc.count > 0 ? Math.round(sc.sum / sc.count) : null,
     };
   });
-
-  const studentIds = Array.from(distinctStudents);
-  const [{ count: pendingWritingCount }, { count: pendingSpeakingCount }] =
-    studentIds.length > 0
-      ? await Promise.all([
-          supabase
-            .from("writing_submissions")
-            .select("id", { count: "exact", head: true })
-            .in("user_id", studentIds)
-            .neq("status", "teacher_graded"),
-          supabase
-            .from("speaking_attempts")
-            .select("id", { count: "exact", head: true })
-            .in("user_id", studentIds)
-            .is("teacher_score", null),
-        ])
-      : [{ count: 0 }, { count: 0 }];
 
   const daysLeft = subscription
     ? Math.max(
@@ -86,7 +134,7 @@ export default async function TeacherOverviewPage() {
         maxSeats={subscription?.max_students ?? 10}
         planName={subscription?.plan_name ?? "trial"}
         daysLeft={daysLeft}
-        pendingGradingCount={(pendingWritingCount ?? 0) + (pendingSpeakingCount ?? 0)}
+        pendingGradingCount={(pendingWritings?.length ?? 0) + (pendingSpeakings?.length ?? 0)}
         classes={classItems}
         assignments={assignmentItems}
       />

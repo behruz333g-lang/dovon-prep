@@ -3,9 +3,9 @@
  * Override any value via Vercel / `.env.local` environment variables without modifying UI code.
  */
 export const BILLING_CONFIG = {
-  supportTelegram: process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@dovon_support",
+  supportTelegram: process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@orbis_support",
   supportTelegramUrl: (() => {
-    const handle = (process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@dovon_support").replace(/^@/, "");
+    const handle = (process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@orbis_support").replace(/^@/, "");
     return `https://t.me/${handle}`;
   })(),
   paymentCardNumber:

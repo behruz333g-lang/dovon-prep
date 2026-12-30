@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, GraduationCap, Presentation, Radio, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, GraduationCap, KeyRound, Presentation, Radio, Trophy, Zap } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function HomePage() {
@@ -52,10 +54,11 @@ export default async function HomePage() {
                 <Button
                   size="lg"
                   asChild
-                  className="h-11 gap-2 rounded-lg bg-[#0B1B34] px-6 text-sm font-medium text-white hover:bg-[#13294B]"
+                  className="min-h-[44px] gap-2 rounded-lg bg-gradient-to-b from-[#13294B] to-[#0B1B34] px-6 text-sm font-medium text-white shadow-[0_2px_6px_rgba(11,27,52,0.18)] hover:from-[#183460] hover:to-[#0F2444]"
                 >
                   <Link href="/signup">
-                    <span>{isUz ? "Bepul boshlash" : "Start Free Trial"}</span>
+                    <GraduationCap className="size-4 text-[#D4B982]" />
+                    <span>{isUz ? "Sinf ochish (O‘qituvchilar)" : "Open a Class (For Teachers)"}</span>
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -63,20 +66,23 @@ export default async function HomePage() {
                   size="lg"
                   variant="outline"
                   asChild
-                  className="h-11 gap-2 rounded-lg border-[#CBD5E1] bg-white px-5 text-sm font-medium text-[#0B1B34] hover:bg-[#F7F8FA]"
+                  className="min-h-[44px] gap-2 rounded-lg border-[#0B1B34] bg-white px-5 text-sm font-medium text-[#0B1B34] hover:border-[#8F7448] hover:bg-[#F7F8FA]"
                 >
-                  <Link href="/live">
-                    <Radio className="size-4 text-[#0B1B34]" />
-                    <span>{isUz ? "PIN bilan jonli o‘yinga kirish" : "Join Live Battle"}</span>
+                  <Link href="/classroom">
+                    <KeyRound className="size-4 text-[#8F7448]" />
+                    <span>{isUz ? "Sinf kodi bilan kirish" : "Join with Class Code"}</span>
                   </Link>
                 </Button>
                 <Button
                   size="lg"
-                  variant="ghost"
+                  variant="outline"
                   asChild
-                  className="h-11 rounded-lg text-sm font-medium text-[#475569] hover:text-[#0B1B34]"
+                  className="min-h-[44px] gap-2 rounded-lg border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#475569] hover:text-[#0B1B34]"
                 >
-                  <Link href="/pricing">{isUz ? "Tariflar (so‘mda)" : "View UZS Pricing"}</Link>
+                  <Link href="/live">
+                    <Radio className="size-4 text-[#0B1B34]" />
+                    <span>{isUz ? "Jonli o‘yin" : "Live Battle"}</span>
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -125,6 +131,98 @@ export default async function HomePage() {
                   <p className="mt-1 text-xs font-medium text-[#475569]">{m.label}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Built for Real Classrooms Showcase */}
+        <section className="border-b border-[#E2E8F0] bg-[#F7F8FA] py-16">
+          <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div className="space-y-4 lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#8F7448] uppercase">
+                <span>{isUz ? "Raqamli Sinf Tizimi" : "Built for Real Classrooms"}</span>
+              </div>
+              <h2 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0A1220]">
+                {isUz
+                  ? "Ustozlar va o‘quvchilar uchun yagona akademik sinf"
+                  : "One institutional workspace for tutors and students"}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#475569]">
+                {isUz
+                  ? "6 xonali kod bilan sinf oching, uy vazifalari va Mock testlarni bering, ota-onaga bir bosishda hisobot tayyorlang va o‘quvchilarga Full Pro imkoniyatini oching."
+                  : "Open a cohort with a 6-character code, assign full mocks or targeted drills, generate 1-click parent summaries, and automatically unlock Full Pro access for enrolled students."}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Button
+                  asChild
+                  className="min-h-[42px] gap-2 rounded-lg bg-[#0B1B34] px-5 text-white hover:bg-[#13294B]"
+                >
+                  <Link href="/signup">
+                    <GraduationCap className="size-4 text-[#D4B982]" />
+                    <span>{isUz ? "Sinf ochish" : "Open a Class"}</span>
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  asChild
+                  className="min-h-[42px] gap-2 rounded-lg border-[#0B1B34] bg-white px-5 text-[#0B1B34]"
+                >
+                  <Link href="/classroom">
+                    <KeyRound className="size-4 text-[#8F7448]" />
+                    <span>{isUz ? "Sinfga qo‘shilish" : "Join with Code"}</span>
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <Card className="overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-[0_2px_10px_rgba(11,27,52,0.06)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#0B1B34] px-5 py-4 text-white">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Badge className="bg-[#13294B] font-mono text-[10px] text-[#E5CFA3]">SAT 1500+</Badge>
+                      <span className="text-sm font-semibold">Morning Elite Cohort</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-[#CBD5E1]">18 Active Students · Pro Unlocked</p>
+                  </div>
+                  <div className="rounded-lg border border-[#8F7448]/50 bg-[#13294B] px-3 py-1.5 text-right">
+                    <p className="text-[10px] text-[#CBD5E1] uppercase">Class Code</p>
+                    <p className="orbis-mono text-sm font-bold tracking-[0.2em] text-[#E5CFA3]">ORB842</p>
+                  </div>
+                </div>
+                <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
+                  <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B1B34]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ClipboardList className="size-3.5 text-[#8F7448]" />
+                        {isUz ? "Haftalik vazifa" : "Weekly Mock Assignment"}
+                      </span>
+                      <span className="orbis-mono">15 / 18</span>
+                    </div>
+                    <Progress value={83} className="h-2" />
+                    <p className="text-[11px] text-[#475569]">
+                      Digital SAT Full Mock #4 · Avg: <strong className="text-[#0B1B34]">1440</strong>
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1B34]">
+                      <Trophy className="size-3.5 text-[#8F7448]" />
+                      {isUz ? "Sinf reytingi" : "Class Leaderboard"}
+                    </p>
+                    <div className="space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-[#E2E8F0]">
+                        <span className="font-medium text-[#0A1220]">1. Madina R.</span>
+                        <span className="orbis-mono font-semibold text-[#0B1B34]">1530 · 2,420 XP</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-[#E2E8F0]">
+                        <span className="font-medium text-[#0A1220]">2. Sardor K.</span>
+                        <span className="orbis-mono font-semibold text-[#0B1B34]">1490 · 2,180 XP</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </section>

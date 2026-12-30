@@ -10,12 +10,12 @@ import type { Json } from "@/types/database";
 const classSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).optional(),
-  examType: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  examType: z.enum(["sat", "ielts", "multilevel", "all"]).default("sat"),
 });
 
 export async function createClassAction(
   input: z.input<typeof classSchema>,
-): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; id: string; joinCode: string } | { ok: false; error: string }> {
   const parsed = classSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid class details" };
@@ -31,13 +31,13 @@ export async function createClassAction(
       description: parsed.data.description ?? "",
       exam_type: parsed.data.examType,
     })
-    .select("id")
+    .select("id, join_code")
     .single();
 
-  if (error || !data) return { ok: false, error: error?.message ?? "Could not create class" };
+  if (error || !data) return { ok: false, error: "Could not create class" };
   revalidatePath("/teacher");
   revalidatePath("/teacher/classes");
-  return { ok: true, id: data.id };
+  return { ok: true, id: data.id, joinCode: data.join_code };
 }
 
 export async function toggleClassActiveAction(
@@ -336,4 +336,178 @@ export async function gradeSpeakingAttemptAction(input: {
   revalidatePath("/ielts/speaking");
   revalidatePath("/multilevel/speaking");
   return { ok: true };
+}
+
+const announcementSchema = z.object({
+  classId: z.string().uuid(),
+  title: z.string().trim().min(2).max(180),
+  content: z.string().trim().min(2).max(4000),
+  isPinned: z.boolean().default(false),
+});
+
+export async function createAnnouncementAction(
+  input: z.input<typeof announcementSchema>,
+): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const parsed = announcementSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid announcement." };
+  }
+  const { user } = await requireOnboardedUser(["teacher"]);
+  const supabase = await createClient();
+
+  const { data: cls } = await supabase
+    .from("classes")
+    .select("id")
+    .eq("id", parsed.data.classId)
+    .eq("teacher_id", user.id)
+    .maybeSingle();
+  if (!cls) return { ok: false, error: "Class not found." };
+
+  const { data, error } = await supabase
+    .from("class_announcements")
+    .insert({
+      class_id: parsed.data.classId,
+      teacher_id: user.id,
+      title: parsed.data.title,
+      content: parsed.data.content,
+      is_pinned: parsed.data.isPinned,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { ok: false, error: "Could not publish announcement." };
+  revalidatePath(`/teacher/classes/${parsed.data.classId}`);
+  revalidatePath(`/classroom/${parsed.data.classId}`);
+  revalidatePath("/classroom");
+  return { ok: true, id: data.id };
+}
+
+export async function togglePinAnnouncementAction(
+  classId: string,
+  announcementId: string,
+  isPinned: boolean,
+): Promise<{ ok: boolean; error?: string }> {
+  const { user } = await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(classId) || !isValidUuid(announcementId)) {
+    return { ok: false, error: "Invalid ID." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("class_announcements")
+    .update({ is_pinned: isPinned, updated_at: new Date().toISOString() })
+    .eq("id", announcementId)
+    .eq("class_id", classId)
+    .eq("teacher_id", user.id);
+
+  if (error) return { ok: false, error: "Could not update announcement." };
+  revalidatePath(`/teacher/classes/${classId}`);
+  revalidatePath(`/classroom/${classId}`);
+  return { ok: true };
+}
+
+export async function deleteAnnouncementAction(
+  classId: string,
+  announcementId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const { user } = await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(classId) || !isValidUuid(announcementId)) {
+    return { ok: false, error: "Invalid ID." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("class_announcements")
+    .delete()
+    .eq("id", announcementId)
+    .eq("class_id", classId)
+    .eq("teacher_id", user.id);
+
+  if (error) return { ok: false, error: "Could not delete announcement." };
+  revalidatePath(`/teacher/classes/${classId}`);
+  revalidatePath(`/classroom/${classId}`);
+  return { ok: true };
+}
+
+const classroomAssignmentSchema = z.object({
+  classId: z.string().uuid(),
+  assignmentKind: z.enum(["mock", "practice", "writing", "speaking"]),
+  examType: z.enum(["sat", "ielts", "multilevel"]),
+  title: z.string().trim().min(2).max(160),
+  instructions: z.string().trim().max(2000).default(""),
+  deadline: z.string().nullable(),
+  mockExamId: z.string().uuid().nullable().optional(),
+  multiMockId: z.string().uuid().nullable().optional(),
+  writingPromptId: z.string().uuid().nullable().optional(),
+  speakingPromptId: z.string().uuid().nullable().optional(),
+  questionCount: z.number().int().min(1).max(30).default(10),
+});
+
+export async function createClassroomAssignmentAction(
+  input: z.input<typeof classroomAssignmentSchema>,
+): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const parsed = classroomAssignmentSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid assignment details." };
+  }
+  const { user } = await requireOnboardedUser(["teacher"]);
+  const supabase = await createClient();
+  const d = parsed.data;
+
+  const { data: cls } = await supabase
+    .from("classes")
+    .select("id")
+    .eq("id", d.classId)
+    .eq("teacher_id", user.id)
+    .maybeSingle();
+  if (!cls) return { ok: false, error: "Class not found." };
+
+  let questionIds: string[] = [];
+  let examQuestionIds: string[] = [];
+
+  if (d.assignmentKind === "practice") {
+    if (d.examType === "sat") {
+      const { data: qs } = await supabase
+        .from("questions")
+        .select("id")
+        .limit(d.questionCount);
+      questionIds = (qs ?? []).map((q) => q.id);
+    } else {
+      const { data: eqs } = await supabase
+        .from("exam_questions")
+        .select("id")
+        .eq("exam_type", d.examType)
+        .limit(d.questionCount);
+      examQuestionIds = (eqs ?? []).map((q) => q.id);
+    }
+  }
+
+  const { data, error } = await supabase
+    .from("assignments")
+    .insert({
+      class_id: d.classId,
+      teacher_id: user.id,
+      exam_type: d.examType,
+      assignment_kind: d.assignmentKind,
+      title: d.title,
+      instructions: d.instructions,
+      deadline: d.deadline || null,
+      mock_exam_id: d.examType === "sat" && d.assignmentKind === "mock" ? (d.mockExamId ?? null) : null,
+      multi_mock_id: d.examType !== "sat" && d.assignmentKind === "mock" ? (d.multiMockId ?? null) : null,
+      question_ids: questionIds,
+      exam_question_ids: examQuestionIds,
+      writing_prompt_id: d.assignmentKind === "writing" ? (d.writingPromptId ?? null) : null,
+      speaking_prompt_id: d.assignmentKind === "speaking" ? (d.speakingPromptId ?? null) : null,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: "Could not create assignment." };
+  }
+
+  revalidatePath("/teacher");
+  revalidatePath("/teacher/assignments");
+  revalidatePath(`/teacher/classes/${d.classId}`);
+  revalidatePath(`/classroom/${d.classId}`);
+  revalidatePath("/classroom");
+  return { ok: true, id: data.id };
 }

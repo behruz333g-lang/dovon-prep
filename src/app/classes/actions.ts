@@ -46,6 +46,7 @@ export async function joinClassByCodeAction(
   }
 
   revalidatePath("/classes");
+  revalidatePath("/classroom");
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
@@ -71,6 +72,7 @@ export async function leaveClassAction(
     return { ok: false, error: error.message };
   }
   revalidatePath("/classes");
+  revalidatePath("/classroom");
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");

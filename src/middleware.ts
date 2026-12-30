@@ -12,6 +12,7 @@ const STUDENT_PREFIXES = [
   "/lessons",
   "/articles",
   "/classes",
+  "/classroom",
   "/ielts",
   "/multilevel",
   "/calculator",

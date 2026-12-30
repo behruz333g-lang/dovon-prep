@@ -13,6 +13,7 @@ import {
   Target,
 } from "lucide-react";
 import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
+import { StudentDashboardClassroomCard, type StudentClassroomPreview } from "@/components/classroom/student-dashboard-classroom-card";
 import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
 import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { GreetingBanner } from "@/components/dashboard/greeting-banner";
@@ -151,21 +152,42 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
     : Math.min(100, Math.round((overall / Math.max(1, targetVal)) * 100));
 
   const classIds = (memberships ?? []).map((m) => m.class_id);
-  const { data: assignments } =
+  const [{ data: assignments }, { data: activeClasses }] = await Promise.all([
     classIds.length > 0
-      ? await supabase
+      ? supabase
           .from("assignments")
-          .select("id,title,deadline,classes(name)")
+          .select("id,title,deadline,class_id,classes(name)")
           .in("class_id", classIds)
           .eq("exam_type", examType)
           .order("created_at", { ascending: false })
           .limit(5)
-      : { data: [] };
+      : Promise.resolve({ data: [] }),
+    classIds.length > 0
+      ? supabase
+          .from("classes")
+          .select("id,name,exam_type,teacher_id,profiles!classes_teacher_id_fkey(full_name)")
+          .in("id", classIds)
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+  ]);
 
   const completedAssignIds = new Set(
     (submissions ?? []).filter((s) => s.status === "completed").map((s) => s.assignment_id),
   );
   const activeHomework = (assignments ?? []).filter((a) => !completedAssignIds.has(a.id));
+
+  const primaryCls = activeClasses && activeClasses.length > 0 ? activeClasses[0] : null;
+  const classroomPreview: StudentClassroomPreview | null = primaryCls
+    ? {
+        id: primaryCls.id,
+        name: primaryCls.name,
+        examType: primaryCls.exam_type,
+        teacherName:
+          (primaryCls.profiles as { full_name?: string } | null)?.full_name ?? "Teacher",
+        pendingCount: activeHomework.filter((a) => a.class_id === primaryCls.id).length,
+      }
+    : null;
 
   const skillPoints = [
     { skill: "Listening", score: lScore, accuracy: lAcc },
@@ -192,6 +214,11 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
           targetValue={isIelts ? targetVal.toFixed(1) : String(targetVal)}
           daysLeft={daysLeft}
           readinessPct={progressPct}
+        />
+
+        <StudentDashboardClassroomCard
+          classroom={classroomPreview}
+          totalClassCount={activeClasses?.length ?? 0}
         />
 
         <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">

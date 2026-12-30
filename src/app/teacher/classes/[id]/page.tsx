@@ -3,6 +3,11 @@ import type { ChatParticipant } from "@/components/chat/class-chat-client";
 import { PortalShell } from "@/components/portal/portal-shell";
 import {
   ClassAnalyticsClient,
+  type ClassAnnouncementItem,
+  type ClassLeaderboardEntry,
+  type ClassroomAssignmentCardItem,
+  type ClassroomGradingItem,
+  type ClassroomResourceOptions,
   type MatrixSubmissionRow,
   type MissedQuestionStat,
 } from "@/components/teacher/class-analytics-client";
@@ -38,6 +43,7 @@ export default async function TeacherClassDetailPage({
   }
 
   const isSat = cls.exam_type === "sat";
+  const effectiveExamForQ = cls.exam_type === "all" ? "sat" : cls.exam_type;
 
   const [
     { data: members },
@@ -45,12 +51,20 @@ export default async function TeacherClassDetailPage({
     { data: messages },
     { data: subscription },
     { data: teacherClasses },
+    { data: announcements },
+    { data: leaderboardRaw },
+    { data: satMockList },
+    { data: multiMockList },
+    { data: writingList },
+    { data: speakingList },
     { data: safeSatQuestions },
     { data: safeExamQuestions },
   ] = await Promise.all([
     supabase
       .from("class_members")
-      .select("student_id, joined_at, profiles(id,public_id,full_name,username,email,avatar_url,xp,streak_days)")
+      .select(
+        "student_id, joined_at, profiles(id,public_id,full_name,username,email,avatar_url,xp,streak_days)",
+      )
       .eq("class_id", classId),
     supabase
       .from("assignments")
@@ -71,14 +85,30 @@ export default async function TeacherClassDetailPage({
       .from("classes")
       .select("id, class_members(student_id)")
       .eq("teacher_id", user.id),
-    isSat
-      ? supabase.from("questions").select(SAFE_QUESTION_COLUMNS)
+    supabase
+      .from("class_announcements")
+      .select("id,title,content,is_pinned,created_at")
+      .eq("class_id", classId)
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase.rpc("get_classroom_leaderboard", { p_class_id: classId }),
+    supabase.from("mock_exams").select("id,title").order("sort_order", { ascending: true }).limit(40),
+    supabase
+      .from("multi_exam_mocks")
+      .select("id,title,exam_type")
+      .order("sort_order", { ascending: true })
+      .limit(60),
+    supabase.from("writing_prompts").select("id,title,exam_type,task_type").limit(60),
+    supabase.from("speaking_prompts").select("id,topic,exam_type,part_label").limit(60),
+    effectiveExamForQ === "sat"
+      ? supabase.from("questions").select(SAFE_QUESTION_COLUMNS).limit(400)
       : Promise.resolve({ data: [] }),
-    !isSat
+    effectiveExamForQ !== "sat"
       ? supabase
           .from("exam_questions")
           .select(SAFE_EXAM_QUESTION_COLUMNS)
-          .eq("exam_type", cls.exam_type)
+          .eq("exam_type", effectiveExamForQ)
+          .limit(400)
       : Promise.resolve({ data: [] }),
   ]);
 
@@ -89,27 +119,6 @@ export default async function TeacherClassDetailPage({
   }
 
   const assignmentIds = (assignments ?? []).map((a) => a.id);
-  const [{ data: submissions }, { data: satAnswers }, { data: examAnswers }] =
-    await Promise.all([
-      assignmentIds.length > 0
-        ? supabase
-            .from("assignment_submissions")
-            .select("*")
-            .in("assignment_id", assignmentIds)
-        : Promise.resolve({ data: [] }),
-      isSat && assignmentIds.length > 0
-        ? supabase
-            .from("user_answers")
-            .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
-            .in("assignment_id", assignmentIds)
-        : Promise.resolve({ data: [] }),
-      !isSat && assignmentIds.length > 0
-        ? supabase
-            .from("exam_user_answers")
-            .select("assignment_id,user_id,exam_question_id,is_correct,time_spent_sec")
-            .in("assignment_id", assignmentIds)
-        : Promise.resolve({ data: [] }),
-    ]);
 
   const rosterBase = (members ?? [])
     .map((m) => {
@@ -139,43 +148,95 @@ export default async function TeacherClassDetailPage({
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
   const studentIds = rosterBase.map((r) => r.id);
-  const [{ data: satMocks }, { data: multiMocks }] =
+
+  const [
+    { data: submissions },
+    { data: satAnswers },
+    { data: examAnswers },
+    { data: satMocks },
+    { data: multiMocks },
+    { data: writingSubs },
+    { data: speakingAtts },
+  ] = await Promise.all([
+    assignmentIds.length > 0
+      ? supabase.from("assignment_submissions").select("*").in("assignment_id", assignmentIds)
+      : Promise.resolve({ data: [] }),
+    isSat && assignmentIds.length > 0
+      ? supabase
+          .from("user_answers")
+          .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
+          .in("assignment_id", assignmentIds)
+      : Promise.resolve({ data: [] }),
+    !isSat && assignmentIds.length > 0
+      ? supabase
+          .from("exam_user_answers")
+          .select("assignment_id,user_id,exam_question_id,is_correct,time_spent_sec")
+          .in("assignment_id", assignmentIds)
+      : Promise.resolve({ data: [] }),
     studentIds.length > 0
-      ? await Promise.all([
-          supabase
-            .from("mock_attempts")
-            .select("user_id, total_score, completed_at")
-            .in("user_id", studentIds)
-            .eq("status", "completed")
-            .order("completed_at", { ascending: false }),
-          supabase
-            .from("multi_exam_attempts")
-            .select("user_id, exam_type, overall_score, cefr_level, completed_at")
-            .in("user_id", studentIds)
-            .eq("status", "completed")
-            .order("completed_at", { ascending: false }),
-        ])
-      : [{ data: [] }, { data: [] }];
+      ? supabase
+          .from("mock_attempts")
+          .select("user_id, total_score, completed_at")
+          .in("user_id", studentIds)
+          .eq("status", "completed")
+          .order("completed_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    studentIds.length > 0
+      ? supabase
+          .from("multi_exam_attempts")
+          .select("user_id, exam_type, overall_score, cefr_level, completed_at")
+          .in("user_id", studentIds)
+          .eq("status", "completed")
+          .order("completed_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    studentIds.length > 0
+      ? supabase
+          .from("writing_submissions")
+          .select("id,user_id,essay_text,word_count,ai_score,ai_cefr_level,teacher_score,teacher_feedback,status,created_at,writing_prompts(title,exam_type,task_type)")
+          .in("user_id", studentIds)
+          .order("created_at", { ascending: false })
+          .limit(40)
+      : Promise.resolve({ data: [] }),
+    studentIds.length > 0
+      ? supabase
+          .from("speaking_attempts")
+          .select("id,user_id,notes,ai_score,ai_cefr_level,teacher_score,teacher_feedback,status,created_at,speaking_prompts(topic,exam_type,part_label)")
+          .in("user_id", studentIds)
+          .order("created_at", { ascending: false })
+          .limit(40)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const lbRows = Array.isArray(leaderboardRaw)
+    ? (leaderboardRaw as unknown as ClassLeaderboardEntry[])
+    : [];
+  const lbMap = new Map(lbRows.map((l) => [l.student_id, l]));
 
   const roster = rosterBase.map((st) => {
     const sSat = (satMocks ?? []).filter((m) => m.user_id === st.id);
     const sMulti = (multiMocks ?? []).filter(
-      (m) => m.user_id === st.id && (isSat || m.exam_type === cls.exam_type),
+      (m) => m.user_id === st.id && (isSat || cls.exam_type === "all" || m.exam_type === cls.exam_type),
     );
-    const mocksDone = isSat ? sSat.length : sMulti.length;
-    const latestScore = isSat
-      ? sSat[0]?.total_score !== null && sSat[0]?.total_score !== undefined
-        ? `${sSat[0].total_score} / 1600`
-        : "—"
-      : sMulti[0]?.overall_score !== null && sMulti[0]?.overall_score !== undefined
-        ? cls.exam_type === "ielts"
-          ? `Band ${sMulti[0].overall_score}`
-          : `${sMulti[0].overall_score} (${sMulti[0].cefr_level ?? "CEFR"})`
-        : "—";
+    const mocksDone = isSat ? sSat.length : cls.exam_type === "all" ? sSat.length + sMulti.length : sMulti.length;
+    const latestScore =
+      isSat || (cls.exam_type === "all" && sSat.length > 0 && !sMulti[0])
+        ? sSat[0]?.total_score !== null && sSat[0]?.total_score !== undefined
+          ? `${sSat[0].total_score} / 1600`
+          : "—"
+        : sMulti[0]?.overall_score !== null && sMulti[0]?.overall_score !== undefined
+          ? sMulti[0].exam_type === "ielts"
+            ? `Band ${sMulti[0].overall_score}`
+            : `${sMulti[0].overall_score} (${sMulti[0].cefr_level ?? "CEFR"})`
+          : "—";
+    const lb = lbMap.get(st.id);
     return {
       ...st,
       mocksDone,
       latestScore,
+      avgMockPct: lb?.avg_mock_pct ?? 0,
+      assignmentsDone: lb?.assignments_done ?? 0,
+      totalAssignments: lb?.total_assignments ?? (assignments ?? []).length,
+      lastActiveAt: lb?.last_active_at ?? st.joinedAt,
     };
   });
 
@@ -224,6 +285,80 @@ export default async function TeacherClassDetailPage({
       });
     }
   }
+
+  const assignmentCards: ClassroomAssignmentCardItem[] = (assignments ?? []).map((a) => {
+    const rows = matrixRows.filter((r) => r.assignmentId === a.id);
+    const done = rows.filter((r) => r.status === "completed");
+    const scored = done.filter((r) => r.scorePercent !== null);
+    const avgScore =
+      scored.length > 0
+        ? Math.round(scored.reduce((s, r) => s + (r.scorePercent ?? 0), 0) / scored.length)
+        : null;
+    return {
+      id: a.id,
+      title: a.title,
+      instructions: a.instructions,
+      examType: a.exam_type,
+      assignmentKind: a.assignment_kind,
+      deadline: a.deadline,
+      createdAt: a.created_at,
+      completedCount: done.length,
+      totalStudents: roster.length,
+      avgScorePct: avgScore,
+      questionCount:
+        a.exam_type === "sat"
+          ? a.question_ids.length || 1
+          : a.exam_question_ids.length || 1,
+    };
+  });
+
+  const rosterNameMap = new Map(roster.map((r) => [r.id, r]));
+  const gradingItems: ClassroomGradingItem[] = [
+    ...(writingSubs ?? []).map((w) => {
+      const p = w.writing_prompts as { title?: string; exam_type?: string; task_type?: string } | null;
+      const st = rosterNameMap.get(w.user_id);
+      return {
+        id: w.id,
+        kind: "writing" as const,
+        studentId: w.user_id,
+        studentName: st?.fullName ?? "Student",
+        studentPublicId: st?.publicId ?? "",
+        examType: p?.exam_type ?? "ielts",
+        promptTitle: p?.title ?? "Writing Task",
+        taskLabel: p?.task_type ?? "Writing",
+        excerpt: w.essay_text,
+        wordCount: w.word_count,
+        aiScore: w.ai_score,
+        aiCefr: w.ai_cefr_level,
+        teacherScore: w.teacher_score,
+        teacherFeedback: w.teacher_feedback,
+        status: w.status,
+        createdAt: w.created_at,
+      };
+    }),
+    ...(speakingAtts ?? []).map((s) => {
+      const p = s.speaking_prompts as { topic?: string; exam_type?: string; part_label?: string } | null;
+      const st = rosterNameMap.get(s.user_id);
+      return {
+        id: s.id,
+        kind: "speaking" as const,
+        studentId: s.user_id,
+        studentName: st?.fullName ?? "Student",
+        studentPublicId: st?.publicId ?? "",
+        examType: p?.exam_type ?? "ielts",
+        promptTitle: p?.topic ?? "Speaking Task",
+        taskLabel: p?.part_label ?? "Speaking",
+        excerpt: s.notes || "Audio speaking submission",
+        wordCount: null,
+        aiScore: s.ai_score,
+        aiCefr: s.ai_cefr_level,
+        teacherScore: s.teacher_score,
+        teacherFeedback: s.teacher_feedback,
+        status: s.status,
+        createdAt: s.created_at,
+      };
+    }),
+  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   // Aggregate Top Missed Questions
   const missAgg = new Map<
@@ -318,6 +453,27 @@ export default async function TeacherClassDetailPage({
     })),
   ];
 
+  const resources: ClassroomResourceOptions = {
+    satMocks: (satMockList ?? []).map((m) => ({ id: m.id, title: m.title })),
+    multiMocks: (multiMockList ?? []).map((m) => ({
+      id: m.id,
+      title: m.title,
+      examType: m.exam_type,
+    })),
+    writingPrompts: (writingList ?? []).map((w) => ({
+      id: w.id,
+      title: w.title,
+      examType: w.exam_type,
+      taskType: w.task_type,
+    })),
+    speakingPrompts: (speakingList ?? []).map((s) => ({
+      id: s.id,
+      title: s.topic,
+      examType: s.exam_type,
+      partLabel: s.part_label,
+    })),
+  };
+
   return (
     <PortalShell profile={profile}>
       <ClassAnalyticsClient
@@ -327,28 +483,17 @@ export default async function TeacherClassDetailPage({
           description: cls.description,
           joinCode: cls.join_code,
           examType: cls.exam_type,
+          isActive: cls.is_active,
         }}
         teacherId={user.id}
-        assignments={(assignments ?? []).map((a) => ({
-          id: a.id,
-          title: a.title,
-          questionCount: isSat ? a.question_ids.length : a.exam_question_ids.length || 1,
-        }))}
+        assignments={assignmentCards}
         matrixRows={matrixRows}
         missedStats={missedStats}
-        roster={roster.map((r) => ({
-          id: r.id,
-          publicId: r.publicId,
-          fullName: r.fullName,
-          username: r.username,
-          email: r.email,
-          avatarUrl: r.avatarUrl,
-          joinedAt: r.joinedAt,
-          mocksDone: r.mocksDone,
-          latestScore: r.latestScore,
-          xp: r.xp,
-          streakDays: r.streakDays,
-        }))}
+        roster={roster}
+        announcements={(announcements ?? []) as ClassAnnouncementItem[]}
+        leaderboard={lbRows}
+        gradingItems={gradingItems}
+        resources={resources}
         usedSeats={distinctSeats.size}
         maxSeats={subscription?.max_students ?? 10}
         participants={participants}

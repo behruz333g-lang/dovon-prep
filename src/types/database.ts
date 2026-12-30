@@ -153,6 +153,13 @@ export type Database = {
             referencedRelation: "ai_tutor_threads"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "ai_tutor_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ai_tutor_threads: {
@@ -190,7 +197,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ai_tutor_threads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ai_usage_logs: {
         Row: {
@@ -365,6 +380,7 @@ export type Database = {
       }
       assignments: {
         Row: {
+          assignment_kind: string
           class_id: string
           created_at: string
           deadline: string | null
@@ -372,6 +388,8 @@ export type Database = {
           exam_type: string
           id: string
           instructions: string
+          mock_exam_id: string | null
+          multi_mock_id: string | null
           question_ids: string[]
           speaking_prompt_id: string | null
           teacher_id: string
@@ -380,6 +398,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assignment_kind?: string
           class_id: string
           created_at?: string
           deadline?: string | null
@@ -387,6 +406,8 @@ export type Database = {
           exam_type?: string
           id?: string
           instructions?: string
+          mock_exam_id?: string | null
+          multi_mock_id?: string | null
           question_ids?: string[]
           speaking_prompt_id?: string | null
           teacher_id?: string
@@ -394,6 +415,7 @@ export type Database = {
           writing_prompt_id?: string | null
         }
         Update: {
+          assignment_kind?: string
           class_id?: string
           created_at?: string
           deadline?: string | null
@@ -401,6 +423,8 @@ export type Database = {
           exam_type?: string
           id?: string
           instructions?: string
+          mock_exam_id?: string | null
+          multi_mock_id?: string | null
           question_ids?: string[]
           speaking_prompt_id?: string | null
           teacher_id?: string
@@ -416,6 +440,20 @@ export type Database = {
             referencedColumns: ["id", "teacher_id"]
           },
           {
+            foreignKeyName: "assignments_mock_exam_id_fkey"
+            columns: ["mock_exam_id"]
+            isOneToOne: false
+            referencedRelation: "mock_exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_multi_mock_id_fkey"
+            columns: ["multi_mock_id"]
+            isOneToOne: false
+            referencedRelation: "multi_exam_mocks"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "assignments_speaking_prompt_id_fkey"
             columns: ["speaking_prompt_id"]
             isOneToOne: false
@@ -427,6 +465,55 @@ export type Database = {
             columns: ["writing_prompt_id"]
             isOneToOne: false
             referencedRelation: "writing_prompts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_announcements: {
+        Row: {
+          class_id: string
+          content: string
+          created_at: string
+          id: string
+          is_pinned: boolean
+          teacher_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          content: string
+          created_at?: string
+          id?: string
+          is_pinned?: boolean
+          teacher_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_pinned?: boolean
+          teacher_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_announcements_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_announcements_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -785,6 +872,7 @@ export type Database = {
           explanation: string
           id: string
           options_json: Json | null
+          order_index: number | null
           part_number: number
           passage_group_id: string | null
           passage_or_transcript: string
@@ -805,6 +893,7 @@ export type Database = {
           explanation: string
           id?: string
           options_json?: Json | null
+          order_index?: number | null
           part_number: number
           passage_group_id?: string | null
           passage_or_transcript: string
@@ -824,6 +913,7 @@ export type Database = {
           explanation?: string
           id?: string
           options_json?: Json | null
+          order_index?: number | null
           part_number?: number
           passage_group_id?: string | null
           passage_or_transcript?: string
@@ -1466,7 +1556,7 @@ export type Database = {
           last_active_date?: string | null
           multilevel_exam_date?: string | null
           onboarding_completed_at?: string | null
-          public_id?: string
+          public_id: string
           role?: string | null
           sat_exam_date?: string | null
           streak_days?: number
@@ -1552,60 +1642,6 @@ export type Database = {
           },
         ]
       }
-      questions: {
-        Row: {
-          correct_option: string
-          created_by: string | null
-          difficulty: string
-          domain: string
-          explanation: string
-          id: string
-          is_math: boolean
-          options_json: NonNullable<Json>
-          passage: string | null
-          question_text: string
-          section: string
-          skill: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          correct_option: string
-          created_by?: string | null
-          difficulty: string
-          domain: string
-          explanation: string
-          id?: string
-          is_math?: boolean
-          options_json: NonNullable<Json>
-          passage?: string | null
-          question_text: string
-          section: string
-          skill?: string | null
-        }
-        Update: {
-          correct_option?: string
-          created_by?: string | null
-          difficulty?: string
-          domain?: string
-          explanation?: string
-          id?: string
-          is_math?: boolean
-          options_json?: NonNullable<Json>
-          passage?: string | null
-          question_text?: string
-          section?: string
-          skill?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "questions_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       question_bookmarks: {
         Row: {
           created_at: string
@@ -1629,7 +1665,15 @@ export type Database = {
           question_id?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "question_bookmarks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       question_reports: {
         Row: {
@@ -1663,7 +1707,72 @@ export type Database = {
           status?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "question_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questions: {
+        Row: {
+          canonical_skill_rank: number | null
+          correct_option: string
+          created_by: string | null
+          difficulty: string
+          domain: string
+          explanation: string
+          id: string
+          is_math: boolean
+          options_json: NonNullable<Json>
+          passage: string | null
+          question_text: string
+          section: string
+          skill: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          canonical_skill_rank?: number | null
+          correct_option: string
+          created_by?: string | null
+          difficulty: string
+          domain: string
+          explanation: string
+          id?: string
+          is_math?: boolean
+          options_json: NonNullable<Json>
+          passage?: string | null
+          question_text: string
+          section: string
+          skill?: string | null
+        }
+        Update: {
+          canonical_skill_rank?: number | null
+          correct_option?: string
+          created_by?: string | null
+          difficulty?: string
+          domain?: string
+          explanation?: string
+          id?: string
+          is_math?: boolean
+          options_json?: NonNullable<Json>
+          passage?: string | null
+          question_text?: string
+          section?: string
+          skill?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       saved_words: {
         Row: {
@@ -1706,6 +1815,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      security_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          metadata: NonNullable<Json>
+          target_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          target_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          target_id?: string | null
+        }
+        Relationships: []
       }
       speaking_attempts: {
         Row: {
@@ -2278,33 +2415,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      advance_mock_module: {
-        Args: { p_attempt_id: string }
-        Returns: {
-          completed_at: string | null
-          current_module: string
-          id: string
-          math_route: string | null
-          math_score: number | null
-          mock_exam_id: string
-          module_deadline: string | null
-          module_started_at: string
-          progress_json: NonNullable<Json>
-          rw_route: string | null
-          rw_score: number | null
-          started_at: string
-          status: string
-          total_score: number | null
-          user_id: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "mock_attempts"
-          isOneToOne: true
-          isSetofReturn: false
-        }
+      add_student_to_class: {
+        Args: { p_class_id: string; p_identifier: string }
+        Returns: Json
       }
-      resume_sat_break: {
+      admin_manage_account: {
+        Args: {
+          p_action: string
+          p_is_suspended?: boolean
+          p_max_students?: number
+          p_plan_name?: string
+          p_role?: string
+          p_target_user_id: string
+        }
+        Returns: Json
+      }
+      admin_manage_class_membership: {
+        Args: { p_action: string; p_class_id: string; p_student_id: string }
+        Returns: Json
+      }
+      advance_mock_module: {
         Args: { p_attempt_id: string }
         Returns: {
           completed_at: string | null
@@ -2379,18 +2509,22 @@ export type Database = {
               bio: string
               country: string | null
               created_at: string
+              email: string | null
               full_name: string
               id: string
               ielts_exam_date: string | null
+              is_suspended: boolean
               last_active_date: string | null
               multilevel_exam_date: string | null
               onboarding_completed_at: string | null
+              public_id: string
               role: string | null
               sat_exam_date: string | null
               streak_days: number
               target_ielts_band: number
               target_multilevel_score: number
               target_score: number | null
+              updated_at: string
               username: string | null
               xp: number
             }
@@ -2419,18 +2553,22 @@ export type Database = {
               bio: string
               country: string | null
               created_at: string
+              email: string | null
               full_name: string
               id: string
               ielts_exam_date: string | null
+              is_suspended: boolean
               last_active_date: string | null
               multilevel_exam_date: string | null
               onboarding_completed_at: string | null
+              public_id: string
               role: string | null
               sat_exam_date: string | null
               streak_days: number
               target_ielts_band: number
               target_multilevel_score: number
               target_score: number | null
+              updated_at: string
               username: string | null
               xp: number
             }
@@ -2441,6 +2579,40 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      ensure_my_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_exam: string
+          avatar_url: string | null
+          bio: string
+          country: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          ielts_exam_date: string | null
+          is_suspended: boolean
+          last_active_date: string | null
+          multilevel_exam_date: string | null
+          onboarding_completed_at: string | null
+          public_id: string
+          role: string | null
+          sat_exam_date: string | null
+          streak_days: number
+          target_ielts_band: number
+          target_multilevel_score: number
+          target_score: number | null
+          updated_at: string
+          username: string | null
+          xp: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_class_exam_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
         Returns: {
@@ -2453,6 +2625,7 @@ export type Database = {
           explanation: string
           id: string
           options_json: Json | null
+          order_index: number | null
           part_number: number
           passage_group_id: string | null
           passage_or_transcript: string
@@ -2472,6 +2645,7 @@ export type Database = {
       get_class_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
         Returns: {
+          canonical_skill_rank: number | null
           correct_option: string
           created_by: string | null
           difficulty: string
@@ -2492,6 +2666,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_classroom_leaderboard: { Args: { p_class_id: string }; Returns: Json }
       get_completed_mock_review: {
         Args: { p_attempt_id: string }
         Returns: Json
@@ -2513,6 +2688,10 @@ export type Database = {
         }
         Returns: Json
       }
+      get_public_profile_summary: {
+        Args: { p_username: string }
+        Returns: Json
+      }
       get_question_of_the_day: { Args: { p_exam_type: string }; Returns: Json }
       get_student_access_status: { Args: { p_user_id?: string }; Returns: Json }
       get_student_deep_analytics: {
@@ -2527,37 +2706,35 @@ export type Database = {
         Args: { p_exam_type?: string; p_month: number; p_year: number }
         Returns: Json
       }
-      add_student_to_class: {
-        Args: { p_class_id: string; p_identifier: string }
-        Returns: Json
-      }
-      admin_manage_account: {
-        Args: {
-          p_action: string
-          p_is_suspended?: boolean
-          p_max_students?: number
-          p_plan_name?: string
-          p_role?: string
-          p_target_user_id: string
-        }
-        Returns: Json
-      }
-      admin_manage_class_membership: {
-        Args: { p_action: string; p_class_id: string; p_student_id: string }
-        Returns: Json
-      }
-      ensure_my_profile: {
-        Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Tables"]["profiles"]["Row"]
-      }
-      get_public_profile_summary: {
-        Args: { p_username: string }
-        Returns: Json
-      }
       join_class_by_code: { Args: { p_invite_code: string }; Returns: Json }
+      join_live_by_pin: {
+        Args: { p_nickname: string; p_pin: string }
+        Returns: string
+      }
+      kick_live_participant: {
+        Args: { p_participant_id: string; p_session_id: string }
+        Returns: undefined
+      }
       leave_class: { Args: { p_class_id: string }; Returns: Json }
+      live_results: { Args: { p_session_id: string }; Returns: Json }
+      log_security_event: {
+        Args: { p_action: string; p_metadata?: Json; p_target_id?: string }
+        Returns: undefined
+      }
+      log_study_heartbeat: {
+        Args: { p_exam_type: string; p_seconds: number }
+        Returns: Json
+      }
       lookup_student_for_class: {
         Args: { p_class_id?: string; p_identifier: string }
+        Returns: Json
+      }
+      record_vocab_quiz_completion: {
+        Args: { p_correct_count: number }
+        Returns: Json
+      }
+      record_vocab_review: {
+        Args: { p_status: string; p_vocab_id: string }
         Returns: Json
       }
       regenerate_class_invite_code: {
@@ -2568,26 +2745,31 @@ export type Database = {
         Args: { p_class_id: string; p_student_id: string }
         Returns: Json
       }
-      join_live_by_pin: {
-        Args: { p_nickname: string; p_pin: string }
-        Returns: string
-      }
-      kick_live_participant: {
-        Args: { p_participant_id: string; p_session_id: string }
-        Returns: undefined
-      }
-      live_results: { Args: { p_session_id: string }; Returns: Json }
-      log_study_heartbeat: {
-        Args: { p_exam_type: string; p_seconds: number }
-        Returns: Json
-      }
-      record_vocab_quiz_completion: {
-        Args: { p_correct_count: number }
-        Returns: Json
-      }
-      record_vocab_review: {
-        Args: { p_status: string; p_vocab_id: string }
-        Returns: Json
+      resume_sat_break: {
+        Args: { p_attempt_id: string }
+        Returns: {
+          completed_at: string | null
+          current_module: string
+          id: string
+          math_route: string | null
+          math_score: number | null
+          mock_exam_id: string
+          module_deadline: string | null
+          module_started_at: string
+          progress_json: NonNullable<Json>
+          rw_route: string | null
+          rw_score: number | null
+          started_at: string
+          status: string
+          total_score: number | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mock_attempts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       save_mock_progress: {
         Args: { p_attempt_id: string; p_progress: Json }
@@ -2803,3 +2985,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

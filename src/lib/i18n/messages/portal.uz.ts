@@ -11,6 +11,7 @@ export const portalUz: Widen<typeof portalEn> = {
   },
   nav: {
     dashboard: "Boshqaruv paneli",
+    classroom: "Sinfim",
     practice: "Mashqlar",
     mockTests: "Mock Imtihonlar",
     results: "Natijalar",
@@ -34,7 +35,7 @@ export const portalUz: Widen<typeof portalEn> = {
     multilevelMocks: "Multilevel Mocklar",
     multilevelVocabulary: "Lug‘at",
     teacherOverview: "Umumiy ko‘rinish",
-    teacherClasses: "Sinflar",
+    teacherClasses: "Sinflarim",
     teacherAssignments: "Vazifalar",
     teacherGrading: "Baholash navbati",
     teacherImport: "Test importi",

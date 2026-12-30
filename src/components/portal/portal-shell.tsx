@@ -40,11 +40,11 @@ import {
   Swords,
   Target,
   Trophy,
-  Users,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
+import { OpenClassButton } from "@/components/classroom/classroom-action-buttons";
 import { ExamSwitcher } from "@/components/exam-switcher";
 import { LocaleToggle } from "@/components/locale-toggle";
 import { StudyTimeTracker } from "@/components/portal/study-time-tracker";
@@ -150,7 +150,7 @@ export function PortalShell({
     if (profile.role === "teacher") {
       return [
         { href: "/teacher", label: t.portal.nav.teacherOverview, icon: LayoutDashboard, matchExact: true },
-        { href: "/teacher/classes", label: t.portal.nav.teacherClasses, icon: Users },
+        { href: "/teacher/classes", label: t.portal.nav.teacherClasses, icon: GraduationCap },
         { href: "/teacher/assignments", label: t.portal.nav.teacherAssignments, icon: ClipboardList },
         { href: "/teacher/grading", label: t.portal.nav.teacherGrading, icon: CheckSquare },
         { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
@@ -180,7 +180,6 @@ export function PortalShell({
       { href: "/contests", label: t.portal.nav.contests, icon: Swords, matchExact: true, group: "compete" },
       { href: "/contests/rankings", label: t.portal.nav.contestRankings, icon: Trophy, group: "compete" },
       { href: "/leaderboards", label: t.portal.nav.leaderboards, icon: Medal, group: "compete" },
-      { href: "/classes", label: t.portal.nav.classes, icon: Users, group: "compete" },
       { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
     ];
 
@@ -191,6 +190,7 @@ export function PortalShell({
     if (activeExam === "ielts") {
       return [
         { href: "/ielts/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
+        { href: "/classroom", label: t.portal.nav.classroom, icon: GraduationCap, group: "core" },
         { href: "/ielts/mock-tests", label: t.portal.nav.ieltsMocks, icon: Presentation, group: "core" },
         { href: "/ielts/listening", label: t.portal.nav.ieltsListening, icon: Headphones, group: "core" },
         { href: "/ielts/reading", label: t.portal.nav.ieltsReading, icon: BookOpen, group: "core" },
@@ -207,6 +207,7 @@ export function PortalShell({
     if (activeExam === "multilevel") {
       return [
         { href: "/multilevel/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
+        { href: "/classroom", label: t.portal.nav.classroom, icon: GraduationCap, group: "core" },
         { href: "/multilevel/mock-tests", label: t.portal.nav.multilevelMocks, icon: Presentation, group: "core" },
         { href: "/multilevel/listening", label: t.portal.nav.multilevelListening, icon: Headphones, group: "core" },
         { href: "/multilevel/reading", label: t.portal.nav.multilevelReading, icon: BookOpen, group: "core" },
@@ -222,6 +223,7 @@ export function PortalShell({
 
     return [
       { href: "/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
+      { href: "/classroom", label: t.portal.nav.classroom, icon: GraduationCap, group: "core" },
       { href: "/practice", label: t.portal.nav.practice, icon: BookOpen, matchExact: true, group: "core" },
       { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation, group: "core" },
       { href: "/saved-words", label: t.portal.nav.savedWords, icon: BookmarkCheck, group: "core" },
@@ -306,6 +308,12 @@ export function PortalShell({
           >
             <PanelLeftOpen className="size-4" />
           </Button>
+        )}
+
+        {profile.role === "teacher" && !isCompact && (
+          <div className="shrink-0">
+            <OpenClassButton variant="compact" size="sm" />
+          </div>
         )}
 
         {profile.role === "student" && !isCompact && (

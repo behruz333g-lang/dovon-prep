@@ -8,6 +8,7 @@ export const portalEn = {
   },
   nav: {
     dashboard: "Dashboard",
+    classroom: "Classroom",
     practice: "Practice",
     mockTests: "Mock Exams",
     results: "Results",
@@ -31,7 +32,7 @@ export const portalEn = {
     multilevelMocks: "Multilevel Mocks",
     multilevelVocabulary: "Vocabulary",
     teacherOverview: "Overview",
-    teacherClasses: "Classes",
+    teacherClasses: "My Classes",
     teacherAssignments: "Assignments",
     teacherGrading: "Grading Queue",
     teacherImport: "Import Tests",
