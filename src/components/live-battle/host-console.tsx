@@ -828,8 +828,8 @@ export function LiveHostConsole({
                     </span>
                     <span className="font-medium">{row.nickname}</span>
                     {row.streak > 1 && (
-                      <Badge variant="secondary" className="text-xs">
-                        {row.streak}🔥 streak
+                      <Badge variant="secondary" className="gap-1 text-xs">
+                        {row.streak} streak
                       </Badge>
                     )}
                   </div>

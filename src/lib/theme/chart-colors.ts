@@ -1,16 +1,18 @@
 /**
- * Centralized Recharts palette aligned with Orbis Old Money Navy & Warm Beige.
+ * Centralized Recharts palette aligned with Orbis Oxford Institutional White & Navy.
  */
 export const ORBIS_CHART_COLORS = {
-  navy: "#0F213B",
-  navyHover: "#183052",
-  gold: "#B89352",
-  slateBlue: "#355070",
-  emerald: "#1E6049",
-  ochre: "#A66D1F",
-  crimson: "#9E2F36",
-  grid: "#E5DEC9",
-  axis: "#6B7280",
-  tooltipBg: "#FFFDF9",
-  tooltipBorder: "#E5DEC9",
+  navy: "#0B1B34",
+  navyHover: "#13294B",
+  steel: "#33527A",
+  gold: "#8F7448",
+  brass: "#8F7448",
+  slateBlue: "#33527A",
+  emerald: "#15623B",
+  ochre: "#92560E",
+  crimson: "#9B2226",
+  grid: "#E2E8F0",
+  axis: "#64748B",
+  tooltipBg: "#FFFFFF",
+  tooltipBorder: "#E2E8F0",
 } as const;

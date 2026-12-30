@@ -13,13 +13,13 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0F213B",
-          borderRadius: "8px",
-          border: "1px solid #B89352",
+          background: "#0B1B34",
+          borderRadius: "6px",
+          border: "1px solid #8F7448",
         }}
       >
-        <svg width="24" height="24" viewBox="0 0 32 32">
-          <circle cx="16" cy="16" r="8.5" fill="none" stroke="#F6F2EA" strokeWidth="2.2" />
+        <svg width="22" height="22" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="8.5" fill="none" stroke="#FFFFFF" strokeWidth="2.2" />
           <ellipse
             cx="16"
             cy="16"
@@ -27,10 +27,10 @@ export default function Icon() {
             ry="5"
             transform="rotate(-24 16 16)"
             fill="none"
-            stroke="#B89352"
-            strokeWidth="1.8"
+            stroke="#CBD5E1"
+            strokeWidth="1.6"
           />
-          <circle cx="16" cy="16" r="2.2" fill="#B89352" />
+          <circle cx="16" cy="16" r="2" fill="#8F7448" />
         </svg>
       </div>
     ),

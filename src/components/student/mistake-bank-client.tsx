@@ -118,7 +118,7 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
               type="button"
               size="sm"
               onClick={() => setFocusStartIdx(0)}
-              className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+              className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
             >
               <Play className="size-3.5" />
               <span>Focus Mode ({visible.length})</span>

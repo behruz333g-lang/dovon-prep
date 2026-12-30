@@ -234,23 +234,23 @@ export function QuestionBankBuilder({
         {/* Centered Header & Mode Pill */}
         <div className="flex flex-col items-center gap-4 text-center">
           <div>
-            <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B]">
+            <h1 className=" text-3xl font-semibold tracking-tight text-[#0B1B34]">
               {title}
             </h1>
-            <p className="mt-1 text-sm text-[#4C5768]">
+            <p className="mt-1 text-sm text-[#475569]">
               Build a custom distraction-free practice set tailored to your exact domains and goals.
             </p>
           </div>
 
-          <div className="inline-flex rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+          <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-1">
             <button
               type="button"
               onClick={() => setSourceTab("bank")}
               className={cn(
                 "rounded-full px-5 py-1.5 text-xs font-semibold transition",
                 sourceTab === "bank"
-                  ? "bg-[#0F213B] text-[#FAF6EE] shadow-xs"
-                  : "text-[#4C5768] hover:text-[#0F213B]",
+                  ? "bg-[#0B1B34] text-[#FFFFFF] shadow-xs"
+                  : "text-[#475569] hover:text-[#0B1B34]",
               )}
             >
               Question Bank
@@ -261,11 +261,11 @@ export function QuestionBankBuilder({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-xs font-semibold transition",
                 sourceTab === "curated"
-                  ? "bg-[#0F213B] text-[#FAF6EE] shadow-xs"
-                  : "text-[#4C5768] hover:text-[#0F213B]",
+                  ? "bg-[#0B1B34] text-[#FFFFFF] shadow-xs"
+                  : "text-[#475569] hover:text-[#0B1B34]",
               )}
             >
-              <Sparkles className="size-3 text-[#B89352]" />
+              <Sparkles className="size-3 text-[#8F7448]" />
               <span>Orbis Curated (Med/Hard)</span>
             </button>
           </div>
@@ -276,16 +276,16 @@ export function QuestionBankBuilder({
           {/* Left Column: SELECT DOMAINS */}
           <div className="min-w-0 space-y-4 lg:col-span-6">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4C5768]">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#475569]">
                 SELECT DOMAINS
               </span>
-              <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] font-mono text-xs text-[#0F213B]">
+              <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] font-mono text-xs text-[#0B1B34]">
                 {filteredPool.length.toLocaleString()} questions
               </Badge>
             </div>
 
             {/* Section Segmented Switcher */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F1F4F8] p-1">
               {sections.map((sec) => (
                 <button
                   key={sec.key}
@@ -298,8 +298,8 @@ export function QuestionBankBuilder({
                   className={cn(
                     "rounded-lg py-2 text-xs font-semibold transition",
                     activeSection === sec.key
-                      ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
-                      : "text-[#4C5768] hover:text-[#0F213B]",
+                      ? "bg-[#FFFFFF] text-[#0B1B34] shadow-xs"
+                      : "text-[#475569] hover:text-[#0B1B34]",
                   )}
                 >
                   {sec.label}
@@ -316,8 +316,8 @@ export function QuestionBankBuilder({
                   <div
                     key={domain}
                     className={cn(
-                      "rounded-2xl border bg-[#FFFDF9] transition",
-                      isSelected ? "border-[#0F213B] ring-1 ring-[#0F213B]/15" : "border-[#E5DEC9]",
+                      "rounded-2xl border bg-[#FFFFFF] transition",
+                      isSelected ? "border-[#0B1B34] ring-1 ring-[#0B1B34]/15" : "border-[#E2E8F0]",
                     )}
                   >
                     <div className="flex items-center justify-between gap-3 px-4 py-3.5">
@@ -330,24 +330,24 @@ export function QuestionBankBuilder({
                           className={cn(
                             "flex size-5 shrink-0 items-center justify-center rounded-full border transition",
                             isSelected
-                              ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                              : "border-[#D4C9AF] bg-white",
+                              ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                              : "border-[#CBD5E1] bg-white",
                           )}
                         >
                           {isSelected && <Check className="size-3" />}
                         </span>
-                        <span className="truncate text-sm font-semibold text-[#0F213B]">
+                        <span className="truncate text-sm font-semibold text-[#0B1B34]">
                           {domain}
                         </span>
                       </button>
 
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-[#7C8492]">{count}</span>
+                        <span className="font-mono text-xs text-[#64748B]">{count}</span>
                         <button
                           type="button"
                           onClick={() => toggleExpand(domain)}
                           aria-label={`Expand ${domain}`}
-                          className="rounded-md p-1 text-[#4C5768] hover:bg-[#F5F1E8]"
+                          className="rounded-md p-1 text-[#475569] hover:bg-[#F7F8FA]"
                         >
                           {isExpanded ? (
                             <ChevronDown className="size-4" />
@@ -359,7 +359,7 @@ export function QuestionBankBuilder({
                     </div>
 
                     {isExpanded && (
-                      <div className="flex flex-wrap gap-2 border-t border-[#E5DEC9]/70 px-4 py-3">
+                      <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0]/70 px-4 py-3">
                         {skills.map(({ skill, cnt }) => {
                           const skSel = selectedSkills.has(skill);
                           return (
@@ -370,8 +370,8 @@ export function QuestionBankBuilder({
                               className={cn(
                                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition",
                                 skSel
-                                  ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                                  : "border-[#E5DEC9] bg-[#F5F1E8]/60 text-[#4C5768] hover:border-[#B89352]",
+                                  ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                                  : "border-[#E2E8F0] bg-[#F7F8FA]/60 text-[#475569] hover:border-[#8F7448]",
                               )}
                             >
                               <span>{skill}</span>
@@ -390,27 +390,27 @@ export function QuestionBankBuilder({
           {/* Right Column: ADVANCED FILTER */}
           <div className="space-y-4 lg:col-span-6">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="size-3.5 text-[#B89352]" />
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4C5768]">
+              <SlidersHorizontal className="size-3.5 text-[#8F7448]" />
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#475569]">
                 ADVANCED FILTER
               </span>
             </div>
 
-            <div className="space-y-5 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6">
+            <div className="space-y-5 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6">
               {/* Mock Inclusion */}
               <div className="space-y-2">
-                <Label className="text-xs font-semibold text-[#0F213B]">
+                <Label className="text-xs font-semibold text-[#0B1B34]">
                   Questions also in full mock tests
                 </Label>
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#EFE9DC] p-1">
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F1F4F8] p-1">
                   <button
                     type="button"
                     onClick={() => setMockInclusion("include")}
                     className={cn(
                       "rounded-lg py-1.5 text-xs font-semibold transition",
                       mockInclusion === "include"
-                        ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
-                        : "text-[#4C5768]",
+                        ? "bg-[#FFFFFF] text-[#0B1B34] shadow-xs"
+                        : "text-[#475569]",
                     )}
                   >
                     Include
@@ -421,8 +421,8 @@ export function QuestionBankBuilder({
                     className={cn(
                       "rounded-lg py-1.5 text-xs font-semibold transition",
                       mockInclusion === "exclude"
-                        ? "bg-[#FFFDF9] text-[#0F213B] shadow-xs"
-                        : "text-[#4C5768]",
+                        ? "bg-[#FFFFFF] text-[#0B1B34] shadow-xs"
+                        : "text-[#475569]",
                     )}
                   >
                     Exclude
@@ -432,7 +432,7 @@ export function QuestionBankBuilder({
 
               {/* Difficulty Multi-Select Pills */}
               <div className="space-y-2">
-                <Label className="text-xs font-semibold text-[#0F213B]">Difficulty</Label>
+                <Label className="text-xs font-semibold text-[#0B1B34]">Difficulty</Label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["easy", "medium", "hard"] as const).map((diff) => {
                     const active = difficulties.has(diff);
@@ -444,8 +444,8 @@ export function QuestionBankBuilder({
                         className={cn(
                           "rounded-xl border py-2 text-xs font-semibold capitalize transition",
                           active
-                            ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                            : "border-[#E5DEC9] bg-white text-[#4C5768] hover:bg-[#F5F1E8]",
+                            ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                            : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F7F8FA]",
                         )}
                       >
                         {diff}
@@ -458,8 +458,8 @@ export function QuestionBankBuilder({
               {/* Score Band / Skill Range Slider */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <Label className="font-semibold text-[#0F213B]">Skill / Score Band</Label>
-                  <span className="font-mono font-semibold text-[#7C5F2A]">{sliderLabel}</span>
+                  <Label className="font-semibold text-[#0B1B34]">Skill / Score Band</Label>
+                  <span className="font-mono font-semibold text-[#475569]">{sliderLabel}</span>
                 </div>
                 <input
                   type="range"
@@ -467,21 +467,21 @@ export function QuestionBankBuilder({
                   max={7}
                   value={bandSlider}
                   onChange={(e) => setBandSlider(Number(e.target.value))}
-                  className="w-full accent-[#0F213B]"
+                  className="w-full accent-[#0B1B34]"
                 />
               </div>
 
               {/* 3 Compact Dropdowns */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-[#0F213B]">Solved</Label>
+                  <Label className="text-xs font-semibold text-[#0B1B34]">Solved</Label>
                   <Select
                     value={solvedFilter}
                     onValueChange={(v) =>
                       setSolvedFilter(v as "all" | "unsolved" | "solved" | "incorrect")
                     }
                   >
-                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                    <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -494,7 +494,7 @@ export function QuestionBankBuilder({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-[#0F213B]">
+                  <Label className="text-xs font-semibold text-[#0B1B34]">
                     Marked for Review
                   </Label>
                   <Select
@@ -503,7 +503,7 @@ export function QuestionBankBuilder({
                       setBookmarkFilter(v as "all" | "marked" | "unmarked")
                     }
                   >
-                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                    <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -515,14 +515,14 @@ export function QuestionBankBuilder({
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label className="text-xs font-semibold text-[#0F213B]">
+                  <Label className="text-xs font-semibold text-[#0B1B34]">
                     Redo List / Mistake Bank
                   </Label>
                   <Select
                     value={redoFilter}
                     onValueChange={(v) => setRedoFilter(v as "all" | "mistake_bank")}
                   >
-                    <SelectTrigger className="w-full border-[#D4C9AF] bg-white">
+                    <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -538,12 +538,12 @@ export function QuestionBankBuilder({
       </div>
 
       {/* Sticky Bottom Launch Bar */}
-      <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[#E5DEC9] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[#E2E8F0] bg-[#FFFFFF]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#4C5768]">Volume:</span>
-              <div className="flex items-center gap-1 rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5">
+              <span className="text-xs font-semibold text-[#475569]">Volume:</span>
+              <div className="flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5">
                 {(["10", "20", "30", "40", "50", "all"] as const).map((v) => (
                   <button
                     key={v}
@@ -552,8 +552,8 @@ export function QuestionBankBuilder({
                     className={cn(
                       "rounded-full px-2.5 py-1 font-mono text-xs font-semibold transition",
                       volume === v
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
-                        : "text-[#4C5768] hover:text-[#0F213B]",
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
+                        : "text-[#475569] hover:text-[#0B1B34]",
                     )}
                   >
                     {v === "all" ? "All" : v}
@@ -563,8 +563,8 @@ export function QuestionBankBuilder({
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#4C5768]">Mode:</span>
-              <div className="flex rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5">
+              <span className="text-xs font-semibold text-[#475569]">Mode:</span>
+              <div className="flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5">
                 {(["untimed", "timed"] as const).map((m) => (
                   <button
                     key={m}
@@ -573,8 +573,8 @@ export function QuestionBankBuilder({
                     className={cn(
                       "rounded-full px-3 py-1 text-xs font-semibold capitalize transition",
                       mode === m
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
-                        : "text-[#4C5768] hover:text-[#0F213B]",
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
+                        : "text-[#475569] hover:text-[#0B1B34]",
                     )}
                   >
                     {m}
@@ -588,7 +588,7 @@ export function QuestionBankBuilder({
             type="button"
             disabled={launchCount === 0}
             onClick={handleLaunch}
-            className="gap-2 rounded-full bg-[#0F213B] px-6 text-xs font-semibold text-[#FAF6EE] hover:bg-[#183052]"
+            className="gap-2 rounded-full bg-[#0B1B34] px-6 text-xs font-semibold text-[#FFFFFF] hover:bg-[#13294B]"
           >
             <Play className="size-3.5" />
             <span>Start Practice Session ({launchCount})</span>

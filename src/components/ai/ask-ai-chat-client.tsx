@@ -68,11 +68,11 @@ function QuotaRing({ pct }: { pct: number }) {
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
   const strokeColor =
-    clamped > 40 ? "#0F213B" : clamped > 15 ? "#B89352" : "#9E2F36";
+    clamped > 40 ? "#0B1B34" : clamped > 15 ? "#8F7448" : "#9B2226";
 
   return (
     <svg viewBox="0 0 20 20" className="size-4 -rotate-90">
-      <circle cx="10" cy="10" r={r} fill="none" stroke="#E5DEC9" strokeWidth="2.4" />
+      <circle cx="10" cy="10" r={r} fill="none" stroke="#E2E8F0" strokeWidth="2.4" />
       <circle
         cx="10"
         cy="10"
@@ -347,7 +347,7 @@ export function AskAiChatClient({
           type="button"
           variant="secondary"
           onClick={startNewChat}
-          className="w-full justify-start gap-2 rounded-xl border border-[#D4C9AF] bg-[#E5DEC9]/75 font-medium text-[#0F213B] hover:bg-[#E5DEC9]"
+          className="w-full justify-start gap-2 rounded-xl border border-[#CBD5E1] bg-[#E2E8F0]/75 font-medium text-[#0B1B34] hover:bg-[#E2E8F0]"
         >
           <SquarePen className="size-4" />
           <span>New chat</span>
@@ -359,7 +359,7 @@ export function AskAiChatClient({
             if (list.length === 0) return null;
             return (
               <div key={bucket} className="space-y-1">
-                <p className="px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7C8492]">
+                <p className="px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                   {bucket}
                 </p>
                 {list.map((th) => {
@@ -370,8 +370,8 @@ export function AskAiChatClient({
                       className={cn(
                         "group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 transition",
                         active
-                          ? "border border-[#E5DEC9] bg-[#FFFDF9] shadow-xs"
-                          : "hover:bg-[#E5DEC9]/45",
+                          ? "border border-[#E2E8F0] bg-[#FFFFFF] shadow-xs"
+                          : "hover:bg-[#E2E8F0]/45",
                       )}
                     >
                       <button
@@ -379,11 +379,11 @@ export function AskAiChatClient({
                         onClick={() => void selectThread(th)}
                         className="min-w-0 flex-1 text-left"
                       >
-                        <p className="truncate text-xs font-semibold text-[#0F213B]">
+                        <p className="truncate text-xs font-semibold text-[#0B1B34]">
                           {th.title}
                         </p>
                         {th.preview_text && (
-                          <p className="truncate text-[11px] text-[#7C8492]">
+                          <p className="truncate text-[11px] text-[#64748B]">
                             {th.preview_text}
                           </p>
                         )}
@@ -392,7 +392,7 @@ export function AskAiChatClient({
                         type="button"
                         onClick={() => void deleteThread(th.id)}
                         aria-label="Delete chat"
-                        className="shrink-0 rounded p-1 text-[#7C8492] opacity-0 transition group-hover:opacity-100 hover:bg-[#FBECEE] hover:text-[#9E2F36]"
+                        className="shrink-0 rounded p-1 text-[#64748B] opacity-0 transition group-hover:opacity-100 hover:bg-[#FDF0F0] hover:text-[#9B2226]"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -413,7 +413,7 @@ export function AskAiChatClient({
         {(attachedImage || attachedMarked) && (
           <div className="flex flex-wrap items-center gap-2 px-2">
             {attachedImage && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-2.5 py-1 text-xs text-[#0F213B]">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#EEF2F7] px-2.5 py-1 text-xs text-[#0B1B34]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={attachedImage.previewUrl}
@@ -424,20 +424,20 @@ export function AskAiChatClient({
                 <button
                   type="button"
                   onClick={() => setAttachedImage(null)}
-                  className="text-[#4C5768] hover:text-[#9E2F36]"
+                  className="text-[#475569] hover:text-[#9B2226]"
                 >
                   <X className="size-3.5" />
                 </button>
               </div>
             )}
             {attachedMarked && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#DFC99B] bg-[#F6EFE0] px-2.5 py-1 text-xs text-[#0F213B]">
-                <Bookmark className="size-3 text-[#B89352]" />
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#EEF2F7] px-2.5 py-1 text-xs text-[#0B1B34]">
+                <Bookmark className="size-3 text-[#8F7448]" />
                 <span className="max-w-52 truncate">{attachedMarked.label}</span>
                 <button
                   type="button"
                   onClick={() => setAttachedMarked(null)}
-                  className="text-[#4C5768] hover:text-[#9E2F36]"
+                  className="text-[#475569] hover:text-[#9B2226]"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -451,7 +451,7 @@ export function AskAiChatClient({
             e.preventDefault();
             void sendPrompt({});
           }}
-          className="flex items-center gap-2 rounded-full border border-[#D4C9AF] bg-[#FFFDF9] px-3 py-1.5 shadow-sm transition focus-within:border-[#0F213B]"
+          className="flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 shadow-[0_1px_2px_rgba(11,27,52,0.04)] transition-colors focus-within:border-[#0B1B34]"
         >
           <input
             ref={fileInputRef}
@@ -467,28 +467,28 @@ export function AskAiChatClient({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="shrink-0 rounded-full text-[#4C5768] hover:bg-[#EFE9DC] hover:text-[#0F213B]"
+                className="shrink-0 rounded-full text-[#475569] hover:bg-[#F1F4F8] hover:text-[#0B1B34]"
                 aria-label="Attach photo or marked question"
               >
                 <Plus className="size-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-72 space-y-2 border-[#E5DEC9] bg-[#FFFDF9] p-2.5 text-xs">
+            <PopoverContent align="start" className="w-72 space-y-2 border-[#E2E8F0] bg-[#FFFFFF] p-2.5 text-xs">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium text-[#0F213B] hover:bg-[#F5F1E8]"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium text-[#0B1B34] hover:bg-[#F7F8FA]"
               >
-                <ImagePlus className="size-4 text-[#B89352]" />
+                <ImagePlus className="size-4 text-[#8F7448]" />
                 <div>
                   <p>Upload Question Photo</p>
-                  <p className="text-[10px] text-[#7C8492]">PNG, JPEG, WebP up to 3 MB</p>
+                  <p className="text-[10px] text-[#64748B]">PNG, JPEG, WebP up to 3 MB</p>
                 </div>
               </button>
 
               {markedQuestions.length > 0 && (
-                <div className="border-t border-[#E5DEC9] pt-2">
-                  <p className="mb-1 px-2 text-[10px] font-bold uppercase text-[#7C8492]">
+                <div className="border-t border-[#E2E8F0] pt-2">
+                  <p className="mb-1 px-2 text-[10px] font-bold uppercase text-[#64748B]">
                     Attach from Marked Questions
                   </p>
                   <div className="max-h-40 space-y-1 overflow-y-auto">
@@ -500,10 +500,10 @@ export function AskAiChatClient({
                           setAttachedMarked(mq);
                           setAttachOpen(false);
                         }}
-                        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-[#F5F1E8]"
+                        className="flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-[#F7F8FA]"
                       >
-                        <span className="font-semibold text-[#0F213B]">{mq.label}</span>
-                        <span className="line-clamp-1 text-[11px] text-[#7C8492]">
+                        <span className="font-semibold text-[#0B1B34]">{mq.label}</span>
+                        <span className="line-clamp-1 text-[11px] text-[#64748B]">
                           {mq.preview}
                         </span>
                       </button>
@@ -520,7 +520,7 @@ export function AskAiChatClient({
             disabled={sending}
             onChange={(e) => setInput(e.target.value)}
             placeholder={locale === "uz" ? "Istalgan savolingizni bering..." : "Ask me anything"}
-            className="min-w-0 flex-1 bg-transparent text-sm text-[#141D2B] outline-none placeholder:text-[#7C8492]"
+            className="min-w-0 flex-1 bg-transparent text-sm text-[#0A1220] outline-none placeholder:text-[#64748B]"
           />
 
           <Popover>
@@ -529,13 +529,13 @@ export function AskAiChatClient({
                 type="button"
                 variant="ghost"
                 size="xs"
-                className="gap-1 rounded-full px-2.5 text-xs font-medium capitalize text-[#4C5768] hover:bg-[#EFE9DC]"
+                className="gap-1 rounded-full px-2.5 text-xs font-medium capitalize text-[#475569] hover:bg-[#F1F4F8]"
               >
                 <span>{mode}</span>
                 <ChevronDown className="size-3" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-52 space-y-1 border-[#E5DEC9] bg-[#FFFDF9] p-1.5 text-xs">
+            <PopoverContent align="end" className="w-52 space-y-1 border-[#E2E8F0] bg-[#FFFFFF] p-1.5 text-xs">
               {(
                 [
                   { id: "standard", label: "Standard", desc: "Clear direct steps" },
@@ -549,11 +549,11 @@ export function AskAiChatClient({
                   onClick={() => setMode(m.id)}
                   className={cn(
                     "flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition",
-                    mode === m.id ? "bg-[#0F213B] text-[#FAF6EE]" : "hover:bg-[#F5F1E8]",
+                    mode === m.id ? "bg-[#0B1B34] text-[#FFFFFF]" : "hover:bg-[#F7F8FA]",
                   )}
                 >
                   <span className="font-semibold">{m.label}</span>
-                  <span className={cn("text-[10px]", mode === m.id ? "text-[#DFC99B]" : "text-[#7C8492]")}>
+                  <span className={cn("text-[10px]", mode === m.id ? "text-[#CBD5E1]" : "text-[#64748B]")}>
                     {m.desc}
                   </span>
                 </button>
@@ -566,7 +566,7 @@ export function AskAiChatClient({
             size="icon-sm"
             disabled={sending || (!input.trim() && !attachedImage && !attachedMarked)}
             aria-label="Send message"
-            className="size-8 shrink-0 rounded-full bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052] disabled:opacity-40"
+            className="size-8 shrink-0 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B] disabled:opacity-40"
           >
             {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
           </Button>
@@ -578,7 +578,7 @@ export function AskAiChatClient({
   return (
     <div className="flex h-[calc(100dvh-5.5rem)] min-h-[540px] gap-4 lg:h-[calc(100dvh-3rem)]">
       {/* Left Panel: Thread History Sidebar */}
-      <aside className="hidden w-[270px] shrink-0 flex-col rounded-2xl border border-[#E5DEC9] bg-[#EFE9DC]/80 md:flex">
+      <aside className="hidden w-[270px] shrink-0 flex-col rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] md:flex">
         {renderHistorySidebar()}
       </aside>
 
@@ -586,34 +586,34 @@ export function AskAiChatClient({
       {mobileHistoryOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-[#0F213B]/30 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0B1B34]/30 backdrop-blur-xs"
             onClick={() => setMobileHistoryOpen(false)}
           />
-          <aside className="relative z-10 w-72 border-r border-[#E5DEC9] bg-[#EFE9DC] shadow-xl">
+          <aside className="relative z-10 w-72 border-r border-[#E2E8F0] bg-[#F7F8FA] shadow-xl">
             {renderHistorySidebar()}
           </aside>
         </div>
       )}
 
       {/* Right Panel: Main Chat Canvas */}
-      <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9]">
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
         {/* Minimal Top Header */}
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E5DEC9]/70 px-4 py-3 sm:px-6">
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0]/70 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="icon-xs"
               onClick={() => setMobileHistoryOpen(true)}
-              className="border-[#D4C9AF] md:hidden"
+              className="border-[#CBD5E1] md:hidden"
               aria-label="Chat history"
             >
               <History className="size-3.5" />
             </Button>
-            <span className="truncate rounded-full border border-[#E5DEC9] bg-[#F5F1E8] px-3 py-1 text-xs font-semibold text-[#0F213B]">
+            <span className="truncate rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1 text-xs font-semibold text-[#0B1B34]">
               {activeTitle}
             </span>
-            <div className="hidden items-center gap-1 rounded-full border border-[#E5DEC9] bg-[#EFE9DC] p-0.5 text-[11px] sm:flex">
+            <div className="hidden items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-[11px] sm:flex">
               {(["sat", "ielts", "multilevel"] as const).map((tr) => (
                 <button
                   key={tr}
@@ -621,7 +621,7 @@ export function AskAiChatClient({
                   onClick={() => setExamType(tr)}
                   className={cn(
                     "rounded-full px-2.5 py-0.5 font-semibold uppercase transition",
-                    examType === tr ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768]",
+                    examType === tr ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569]",
                   )}
                 >
                   {tr}
@@ -635,19 +635,19 @@ export function AskAiChatClient({
               <button
                 type="button"
                 title={`${remainingQuota} / ${maxQuota} daily AI turns remaining`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DEC9] bg-[#F5F1E8]/70 px-3 py-1 font-mono text-xs font-semibold text-[#0F213B] hover:border-[#B89352]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA]/70 px-3 py-1 font-mono text-xs font-semibold text-[#0B1B34] hover:border-[#8F7448]"
               >
                 <QuotaRing pct={quotaPct} />
                 <span>{quotaPct}%</span>
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-60 border-[#E5DEC9] bg-[#FFFDF9] p-3 text-xs">
-              <p className="font-semibold text-[#0F213B]">Daily Orbis AI Quota</p>
-              <p className="mt-1 text-[#4C5768]">
+            <PopoverContent align="end" className="w-60 border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs">
+              <p className="font-semibold text-[#0B1B34]">Daily Orbis AI Quota</p>
+              <p className="mt-1 text-[#475569]">
                 <strong className="font-mono">{remainingQuota} / {maxQuota}</strong> turns remaining today.
               </p>
               {remainingQuota <= 2 && (
-                <Button asChild size="xs" className="mt-2.5 w-full bg-[#0F213B] text-[#FAF6EE]">
+                <Button asChild size="xs" className="mt-2.5 w-full bg-[#0B1B34] text-[#FFFFFF]">
                   <Link href="/pricing">Upgrade for 25/day</Link>
                 </Button>
               )}
@@ -657,26 +657,26 @@ export function AskAiChatClient({
 
         {/* Empty State vs Active Thread Stream */}
         {loadingThread ? (
-          <div className="flex flex-1 items-center justify-center text-sm text-[#7C8492]">
+          <div className="flex flex-1 items-center justify-center text-sm text-[#64748B]">
             <Loader2 className="mr-2 size-4 animate-spin" /> Loading conversation...
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center">
-            <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B] md:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#0A1220] md:text-3xl">
               {locale === "uz" ? "Bugun nima ustida ishlaymiz?" : "What should we work on today?"}
             </h1>
-            <p className="mt-2.5 max-w-xl text-sm text-[#4C5768]">
+            <p className="mt-2 max-w-xl text-sm text-[#475569]">
               Review your practice tests, get any SAT, IELTS, or Multilevel question explained, upload a screenshot, or study vocabulary.
             </p>
 
             <div className="mt-7 w-full">
               {renderPillComposer(true)}
-              <p className="mt-2 text-[11px] text-[#7C8492]">
+              <p className="mt-2 text-[11px] text-[#64748B]">
                 Don&apos;t share any sensitive information.
               </p>
             </div>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
               {(
                 [
                   { id: "how_am_i_doing", label: locale === "uz" ? "Natijalarim qanday?" : "How am I doing?", icon: TrendingUp },
@@ -690,9 +690,9 @@ export function AskAiChatClient({
                   type="button"
                   disabled={sending}
                   onClick={() => void sendPrompt({ quickAction: id })}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#D4C9AF] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#0F213B] transition hover:border-[#0F213B] hover:bg-[#F5F1E8]"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3.5 text-xs font-medium text-[#0B1B34] transition-colors duration-150 hover:border-[#CBD5E1] hover:bg-[#F7F8FA]"
                 >
-                  <Icon className="size-3.5 text-[#B89352]" />
+                  <Icon className="size-3.5 text-[#475569]" />
                   <span>{label}</span>
                 </button>
               ))}
@@ -711,19 +711,19 @@ export function AskAiChatClient({
                     )}
                   >
                     {m.role === "user" ? (
-                      <div className="max-w-[85%] space-y-2 rounded-2xl bg-[#EFE9DC] px-4 py-3 text-sm text-[#141D2B]">
+                      <div className="max-w-[85%] space-y-2 rounded-2xl bg-[#F1F4F8] px-4 py-3 text-sm text-[#0A1220]">
                         {m.imagePreview && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={m.imagePreview}
                             alt="Uploaded question"
-                            className="max-h-48 rounded-lg border border-[#D4C9AF] object-contain"
+                            className="max-h-48 rounded-lg border border-[#CBD5E1] object-contain"
                           />
                         )}
                         <p className="whitespace-pre-wrap">{m.content}</p>
                       </div>
                     ) : (
-                      <div className="group relative w-full rounded-2xl border border-[#E5DEC9]/80 bg-white px-5 py-4">
+                      <div className="group relative w-full rounded-2xl border border-[#E2E8F0]/80 bg-white px-5 py-4">
                         <StructuredMarkdown content={m.content} />
                         <button
                           type="button"
@@ -731,7 +731,7 @@ export function AskAiChatClient({
                             await navigator.clipboard.writeText(m.content);
                             toast.success("Copied response");
                           }}
-                          className="mt-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#7C8492] opacity-0 transition group-hover:opacity-100 hover:bg-[#F5F1E8] hover:text-[#0F213B]"
+                          className="mt-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#64748B] opacity-0 transition group-hover:opacity-100 hover:bg-[#F7F8FA] hover:text-[#0B1B34]"
                         >
                           <Copy className="size-3" /> Copy
                         </button>
@@ -740,8 +740,8 @@ export function AskAiChatClient({
                   </div>
                 ))}
                 {sending && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-[#E5DEC9] bg-[#F5F1E8]/50 px-4 py-3 text-xs text-[#4C5768]">
-                    <Loader2 className="size-4 animate-spin text-[#0F213B]" />
+                  <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA]/50 px-4 py-3 text-xs text-[#475569]">
+                    <Loader2 className="size-4 animate-spin text-[#0B1B34]" />
                     <span>Orbis AI is analyzing...</span>
                   </div>
                 )}
@@ -749,7 +749,7 @@ export function AskAiChatClient({
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-[#E5DEC9]/60 bg-[#FFFDF9] p-4">
+            <div className="shrink-0 border-t border-[#E2E8F0]/60 bg-[#FFFFFF] p-4">
               {renderPillComposer(false)}
             </div>
           </>

@@ -128,17 +128,17 @@ export function ContestRankingsClient({
               key={r.user_id}
               className={
                 idx === 0
-                  ? "border-[#DFC99B] bg-[#F6EFE0]"
+                  ? "border-[#CBD5E1] bg-[#EEF2F7]"
                   : idx === 1
-                    ? "border-[#8A94A6]/40 bg-[#E8EDF4]/60"
-                    : "border-[#A66D4F]/35 bg-[#FBF3E4]/70"
+                    ? "border-[#8A94A6]/40 bg-[#EEF2F7]/60"
+                    : "border-[#A66D4F]/35 bg-[#FDF6EA]/70"
               }
             >
               <CardContent className="flex items-center gap-3 py-5">
                 <Medal
                   className={
                     idx === 0
-                      ? "size-8 text-[#B89352]"
+                      ? "size-8 text-[#8F7448]"
                       : idx === 1
                         ? "size-8 text-[#8A94A6]"
                         : "size-8 text-[#A66D4F]"
@@ -171,10 +171,10 @@ export function ContestRankingsClient({
               No submitted contest entries yet for this selection. Enter a live contest to claim #1!
             </p>
           ) : (
-            <div className="w-full overflow-x-auto rounded-xl border border-[#E5DEC9]">
+            <div className="w-full overflow-x-auto rounded-xl border border-[#E2E8F0]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5DEC9] bg-[#EFE9DC]/50 text-xs uppercase text-muted-foreground">
+                  <tr className="border-b border-[#E2E8F0] bg-[#F1F4F8]/50 text-xs uppercase text-muted-foreground">
                     <th className="px-4 py-3 whitespace-nowrap">Rank</th>
                     <th className="px-4 py-3">Contender</th>
                     <th className="px-4 py-3 whitespace-nowrap">Country</th>
@@ -185,7 +185,7 @@ export function ContestRankingsClient({
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.user_id} className="border-b border-[#E5DEC9]/70 last:border-0">
+                    <tr key={r.user_id} className="border-b border-[#E2E8F0]/70 last:border-0">
                       <td className="px-4 py-3 font-mono font-bold whitespace-nowrap">#{r.rank}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">

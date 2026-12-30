@@ -105,7 +105,7 @@ export function ExamCountdownCard({
   }
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-card to-primary/5">
+    <Card className="border-[#E2E8F0] bg-white">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>

@@ -58,13 +58,13 @@ export function ProgressReportClient({
       </div>
 
       {/* Report Header */}
-      <Card className="print-card overflow-hidden border-[#E5DEC9]">
-        <div className="h-2 w-full bg-[#0F213B]" />
-        <div className="h-0.5 w-full bg-[#B89352]" />
+      <Card className="print-card overflow-hidden border-[#E2E8F0]">
+        <div className="h-2 w-full bg-[#0B1B34]" />
+        <div className="h-0.5 w-full bg-[#8F7448]" />
         <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
           <div className="space-y-2">
             <Logo />
-            <h1 className="orbis-serif text-2xl font-bold tracking-wide text-[#0F213B] uppercase">
+            <h1 className="orbis-serif text-2xl font-bold tracking-wide text-[#0B1B34] uppercase">
               {rp.title}
             </h1>
             <p className="text-xs text-muted-foreground">
@@ -73,7 +73,7 @@ export function ProgressReportClient({
             </p>
           </div>
           <div className="space-y-1 text-right">
-            <p className="text-sm font-semibold text-[#0F213B]">
+            <p className="text-sm font-semibold text-[#0B1B34]">
               {rp.studentLabel}: {report.studentName}
             </p>
             {report.username && (
@@ -81,7 +81,7 @@ export function ProgressReportClient({
             )}
             <Badge
               variant="outline"
-              className="border-[#DFC99B] bg-[#F6EFE0] font-semibold uppercase text-[#0F213B]"
+              className="border-[#CBD5E1] bg-[#EEF2F7] font-semibold uppercase text-[#0B1B34]"
             >
               {rp.examTrackLabel}: {report.examType}
             </Badge>

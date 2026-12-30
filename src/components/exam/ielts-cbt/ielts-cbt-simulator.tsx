@@ -509,21 +509,21 @@ export function IeltsCbtSimulator({
       ? "bg-black text-[#FACC15] border-[#FACC15]/40"
       : contrast === "dark"
         ? "bg-[#0F172A] text-[#F8FAFC] border-[#334155]"
-        : "bg-[#FFFDF9] text-[#141D2B] border-[#E5DEC9]";
+        : "bg-[#FFFFFF] text-[#0A1220] border-[#E2E8F0]";
 
   const chromeClasses =
     contrast === "high_contrast"
       ? "bg-[#111111] text-[#FACC15] border-[#FACC15]/40"
       : contrast === "dark"
         ? "bg-[#1E293B] text-[#F8FAFC] border-[#334155]"
-        : "bg-[#F5F1E8] text-[#0F213B] border-[#E5DEC9]";
+        : "bg-[#F7F8FA] text-[#0B1B34] border-[#E2E8F0]";
 
   const surfaceClasses =
     contrast === "high_contrast"
       ? "bg-[#0A0A0A] text-[#FACC15] border-[#FACC15]/40"
       : contrast === "dark"
         ? "bg-[#1E293B]/60 text-[#F8FAFC] border-[#334155]"
-        : "bg-white text-[#141D2B] border-[#E5DEC9]";
+        : "bg-white text-[#0A1220] border-[#E2E8F0]";
 
   const textSizeClass =
     fontSize === "xlarge" ? "text-lg" : fontSize === "large" ? "text-base" : "text-sm";
@@ -579,7 +579,7 @@ export function IeltsCbtSimulator({
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="orbis-serif text-sm font-bold tracking-wider uppercase">
+              <span className=" text-sm font-bold tracking-wider uppercase">
                 Orbis • IELTS Academic
               </span>
               <Badge variant="outline" className="font-mono text-[10px]">
@@ -598,9 +598,9 @@ export function IeltsCbtSimulator({
             className={cn(
               "flex items-center gap-2 rounded-lg border px-3 py-1 font-mono text-sm font-bold",
               clockUrgent
-                ? "animate-pulse border-[#9E2F36] bg-[#FBECEE] text-[#9E2F36]"
+                ? "animate-pulse border-[#9B2226] bg-[#FDF0F0] text-[#9B2226]"
                 : clockWarn
-                  ? "border-[#A66D1F] bg-[#FBF3E4] text-[#A66D1F]"
+                  ? "border-[#92560E] bg-[#FDF6EA] text-[#92560E]"
                   : "border-current/25",
             )}
           >
@@ -623,7 +623,7 @@ export function IeltsCbtSimulator({
                 value={volume}
                 onChange={(e) => setVolume(Number(e.target.value))}
                 aria-label="Audio Volume"
-                className="w-20 accent-[#0F213B]"
+                className="w-20 accent-[#0B1B34]"
               />
             </div>
           )}
@@ -688,7 +688,7 @@ export function IeltsCbtSimulator({
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-semibold transition",
                 section === tab.id
-                  ? "bg-[#0F213B] text-[#FAF6EE]"
+                  ? "bg-[#0B1B34] text-[#FFFFFF]"
                   : "opacity-75 hover:bg-black/5 hover:opacity-100",
               )}
             >
@@ -701,7 +701,7 @@ export function IeltsCbtSimulator({
           type="button"
           size="xs"
           onClick={() => setSubmitOpen(true)}
-          className="bg-[#1E6049] text-white hover:bg-[#1E6049]/90"
+          className="bg-[#15623B] text-white hover:bg-[#15623B]/90"
         >
           Submit Mock Exam
         </Button>
@@ -725,7 +725,7 @@ export function IeltsCbtSimulator({
                     className={cn(
                       "rounded-md px-2.5 py-1 text-xs font-semibold",
                       listeningMode === "strict"
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
                         : "border border-current/20 opacity-75",
                     )}
                   >
@@ -740,7 +740,7 @@ export function IeltsCbtSimulator({
                     className={cn(
                       "rounded-md px-2.5 py-1 text-xs font-semibold",
                       listeningMode === "practice"
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
                         : "border border-current/20 opacity-75",
                     )}
                   >
@@ -748,7 +748,7 @@ export function IeltsCbtSimulator({
                   </button>
 
                   {reviewCheckSeconds !== null && (
-                    <Badge className="bg-[#B89352] font-mono text-[#0F213B]">
+                    <Badge className="bg-[#8F7448] font-mono text-[#0B1B34]">
                       2-Min Review Time: {formatMmSs(reviewCheckSeconds)}
                     </Badge>
                   )}
@@ -775,8 +775,8 @@ export function IeltsCbtSimulator({
                         <Square className="mr-1.5 size-3.5" /> Stop Audio
                       </Button>
                     ) : (
-                      <Badge className="gap-1.5 bg-[#0F213B] px-3 py-1.5 text-[#FAF6EE]">
-                        <Headphones className="size-3.5 animate-pulse text-[#DFC99B]" />
+                      <Badge className="gap-1.5 bg-[#0B1B34] px-3 py-1.5 text-[#FFFFFF]">
+                        <Headphones className="size-3.5 animate-pulse text-[#CBD5E1]" />
                         <span>Playing Part {strictPlaybackPart} (No Rewind)</span>
                       </Badge>
                     )
@@ -795,7 +795,7 @@ export function IeltsCbtSimulator({
                           speakGroupIndex(Math.max(0, idx), false);
                         }
                       }}
-                      className="gap-1.5 bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+                      className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
                     >
                       <Play className="size-3.5" />
                       <span>
@@ -841,12 +841,12 @@ export function IeltsCbtSimulator({
                         className={cn(
                           "space-y-2.5 rounded-lg border p-3.5 transition",
                           activeListenIdx === globalIdx
-                            ? "border-[#0F213B] ring-1 ring-[#0F213B]/30"
+                            ? "border-[#0B1B34] ring-1 ring-[#0B1B34]/30"
                             : "border-current/15",
                         )}
                       >
                         <div className="flex items-start gap-2.5">
-                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0F213B] font-mono text-xs font-bold text-[#FAF6EE]">
+                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0B1B34] font-mono text-xs font-bold text-[#FFFFFF]">
                             {globalIdx + 1}
                           </span>
                           <div className={cn("flex-1 font-medium leading-relaxed", textSizeClass)}>
@@ -880,7 +880,7 @@ export function IeltsCbtSimulator({
                                 className={cn(
                                   "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                                   answers[q.id] === k
-                                    ? "border-[#0F213B] bg-[#E8EDF4] font-medium text-[#0F213B]"
+                                    ? "border-[#0B1B34] bg-[#EEF2F7] font-medium text-[#0B1B34]"
                                     : "border-current/20 hover:bg-black/5",
                                 )}
                               >
@@ -917,7 +917,7 @@ export function IeltsCbtSimulator({
                   <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
                     Reading Passage {activeReadingGroup.partNumber}
                   </p>
-                  <h2 className="orbis-serif text-xl font-semibold">
+                  <h2 className=" text-xl font-semibold">
                     {activeReadingGroup.title}
                   </h2>
                 </div>
@@ -962,7 +962,7 @@ export function IeltsCbtSimulator({
               onMouseDown={() => {
                 resizingRef.current = true;
               }}
-              className="hidden w-1.5 shrink-0 cursor-col-resize bg-[#E5DEC9] hover:bg-[#B89352] md:block"
+              className="hidden w-1.5 shrink-0 cursor-col-resize bg-[#E2E8F0] hover:bg-[#8F7448] md:block"
             />
 
             {/* Right Contiguous Question Blocks Pane */}
@@ -986,12 +986,12 @@ export function IeltsCbtSimulator({
                         className={cn(
                           "space-y-2.5 rounded-lg border p-3.5 transition",
                           activeReadIdx === globalIdx
-                            ? "border-[#0F213B] ring-1 ring-[#0F213B]/30"
+                            ? "border-[#0B1B34] ring-1 ring-[#0B1B34]/30"
                             : "border-current/15",
                         )}
                       >
                         <div className="flex items-start gap-2.5">
-                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0F213B] font-mono text-xs font-bold text-[#FAF6EE]">
+                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0B1B34] font-mono text-xs font-bold text-[#FFFFFF]">
                             {globalIdx + 1}
                           </span>
                           <div className={cn("flex-1 font-medium leading-relaxed", textSizeClass)}>
@@ -1043,7 +1043,7 @@ export function IeltsCbtSimulator({
                                 className={cn(
                                   "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                                   answers[q.id] === k
-                                    ? "border-[#0F213B] bg-[#E8EDF4] font-medium text-[#0F213B]"
+                                    ? "border-[#0B1B34] bg-[#EEF2F7] font-medium text-[#0B1B34]"
                                     : "border-current/20 hover:bg-black/5",
                                 )}
                               >
@@ -1077,7 +1077,7 @@ export function IeltsCbtSimulator({
                     className={cn(
                       "rounded-md px-3 py-1 text-xs font-semibold",
                       activeWritingIdx === idx
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
                         : "border border-current/20 opacity-75",
                     )}
                   >
@@ -1096,7 +1096,7 @@ export function IeltsCbtSimulator({
                   <Badge variant="outline" className="uppercase">
                     Writing Part {activeWritingIdx + 1}
                   </Badge>
-                  <h2 className="orbis-serif text-xl font-semibold">
+                  <h2 className=" text-xl font-semibold">
                     {writingPrompts[activeWritingIdx].title}
                   </h2>
                   <p className={cn("leading-relaxed whitespace-pre-line", textSizeClass)}>
@@ -1121,7 +1121,7 @@ export function IeltsCbtSimulator({
                             size="xs"
                             disabled={savingWriting}
                             onClick={() => void handleSaveAndGradeWriting(wp)}
-                            className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+                            className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
                           >
                             <Sparkles className="size-3" />
                             <span>{savingWriting ? "Evaluating..." : "Save & AI Grade"}</span>
@@ -1139,7 +1139,7 @@ export function IeltsCbtSimulator({
                           className={cn("min-h-[320px] flex-1 resize-none border-current/25 bg-transparent leading-relaxed", textSizeClass)}
                         />
                         {writingEvalText[wp.id] && (
-                          <div className="rounded-lg border border-[#1E6049]/40 bg-[#E9F4EF] p-3 text-xs font-medium text-[#1E6049]">
+                          <div className="rounded-lg border border-[#15623B]/40 bg-[#EDF7F1] p-3 text-xs font-medium text-[#15623B]">
                             {writingEvalText[wp.id]}
                           </div>
                         )}
@@ -1195,12 +1195,12 @@ export function IeltsCbtSimulator({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge variant="outline">{sp.part_label}</Badge>
                         {speakingPhase !== "idle" && (
-                          <Badge className="bg-[#0F213B] font-mono text-[#FAF6EE]">
+                          <Badge className="bg-[#0B1B34] font-mono text-[#FFFFFF]">
                             {speakingPhase === "prep" ? "Prep" : "Speak"}: {formatMmSs(speakingTimer)}
                           </Badge>
                         )}
                       </div>
-                      <h2 className="orbis-serif text-xl font-semibold">{sp.topic}</h2>
+                      <h2 className=" text-xl font-semibold">{sp.topic}</h2>
                       {bullets.length > 0 && (
                         <ul className="list-disc space-y-1.5 pl-5 text-sm">
                           {bullets.map((b, i) => (
@@ -1257,7 +1257,7 @@ export function IeltsCbtSimulator({
                             type="button"
                             disabled={savingWriting}
                             onClick={() => void handleSubmitSpeaking(sp)}
-                            className="bg-[#1E6049] text-white"
+                            className="bg-[#15623B] text-white"
                           >
                             <Sparkles className="mr-1.5 size-4" /> Evaluate with AI
                           </Button>
@@ -1268,7 +1268,7 @@ export function IeltsCbtSimulator({
                         <audio controls src={audioPreviewUrl} className="w-full" />
                       )}
                       {speakingResultText && (
-                        <div className="rounded-lg border border-[#1E6049]/40 bg-[#E9F4EF] p-3 text-xs font-medium text-[#1E6049]">
+                        <div className="rounded-lg border border-[#15623B]/40 bg-[#EDF7F1] p-3 text-xs font-medium text-[#15623B]">
                           {speakingResultText}
                         </div>
                       )}
@@ -1299,7 +1299,7 @@ export function IeltsCbtSimulator({
                   type="checkbox"
                   checked={reviewedIds.includes(activeBottomQ.id)}
                   onChange={() => toggleReviewed(activeBottomQ.id)}
-                  className="size-4 accent-[#0F213B]"
+                  className="size-4 accent-[#0B1B34]"
                 />
                 <span>Review</span>
               </label>
@@ -1322,7 +1322,7 @@ export function IeltsCbtSimulator({
                     }}
                     className={cn(
                       "rounded px-2 py-1 text-xs font-semibold",
-                      isActivePart ? "bg-[#0F213B] text-[#FAF6EE]" : "opacity-75 hover:bg-black/5",
+                      isActivePart ? "bg-[#0B1B34] text-[#FFFFFF]" : "opacity-75 hover:bg-black/5",
                     )}
                   >
                     {section === "listening" ? `Part ${partNum}` : `Passage ${partNum}`}
@@ -1345,10 +1345,10 @@ export function IeltsCbtSimulator({
                   onClick={() => jumpToQuestion(section, idx)}
                   className={cn(
                     "flex size-6 items-center justify-center border font-mono text-[11px] font-semibold transition",
-                    flagged ? "rounded-full border-[#B89352]" : "rounded-xs",
-                    active && "ring-2 ring-[#B89352]",
+                    flagged ? "rounded-full border-[#8F7448]" : "rounded-xs",
+                    active && "ring-2 ring-[#8F7448]",
                     answered
-                      ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
+                      ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
                       : "border-current/30 bg-transparent",
                   )}
                 >
@@ -1386,7 +1386,7 @@ export function IeltsCbtSimulator({
 
       {/* IDP Settings Accessibility Modal */}
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <DialogContent className="bg-[#FFFDF9] text-[#141D2B]">
+        <DialogContent className="bg-[#FFFFFF] text-[#0A1220]">
           <DialogHeader>
             <DialogTitle>CD-IELTS Display &amp; Accessibility Settings</DialogTitle>
             <DialogDescription>
@@ -1395,7 +1395,7 @@ export function IeltsCbtSimulator({
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase text-[#4C5768]">Contrast</p>
+              <p className="mb-2 text-xs font-semibold uppercase text-[#475569]">Contrast</p>
               <div className="grid gap-2 sm:grid-cols-3">
                 {(
                   [
@@ -1419,7 +1419,7 @@ export function IeltsCbtSimulator({
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase text-[#4C5768]">Text Size</p>
+              <p className="mb-2 text-xs font-semibold uppercase text-[#475569]">Text Size</p>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
@@ -1446,11 +1446,11 @@ export function IeltsCbtSimulator({
 
       {/* Help Modal */}
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="bg-[#FFFDF9] text-[#141D2B]">
+        <DialogContent className="bg-[#FFFFFF] text-[#0A1220]">
           <DialogHeader>
             <DialogTitle>IDP CD-IELTS Simulator Guide</DialogTitle>
           </DialogHeader>
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[#4C5768]">
+          <ul className="list-disc space-y-2 pl-5 text-sm text-[#475569]">
             <li>
               <strong>Highlight &amp; Notes:</strong> Select any text inside a Reading passage or question to highlight in yellow or attach a sticky note.
             </li>
@@ -1469,14 +1469,14 @@ export function IeltsCbtSimulator({
 
       {/* Submit Confirmation Modal */}
       <Dialog open={submitOpen} onOpenChange={setSubmitOpen}>
-        <DialogContent className="bg-[#FFFDF9] text-[#141D2B]">
+        <DialogContent className="bg-[#FFFFFF] text-[#0A1220]">
           <DialogHeader>
             <DialogTitle>Submit IELTS Academic Mock Exam?</DialogTitle>
             <DialogDescription>
               Your Listening and Reading sections will be graded immediately for your official 0.5-band report.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8] p-3.5 text-sm">
+          <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-sm">
             <p>
               Listening answered:{" "}
               <strong>
@@ -1500,7 +1500,7 @@ export function IeltsCbtSimulator({
               type="button"
               disabled={submitting}
               onClick={() => void handleSubmitMockExam()}
-              className="gap-1.5 bg-[#1E6049] text-white hover:bg-[#1E6049]/90"
+              className="gap-1.5 bg-[#15623B] text-white hover:bg-[#15623B]/90"
             >
               <CheckCircle2 className="size-4" />
               <span>{submitting ? "Grading..." : "Confirm & Grade"}</span>

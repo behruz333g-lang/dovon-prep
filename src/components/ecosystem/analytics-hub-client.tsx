@@ -120,7 +120,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Target className="size-3.5 text-[#0F213B]" />
+              <Target className="size-3.5 text-[#0B1B34]" />
               Best / Latest Score
             </CardDescription>
             <CardTitle className="font-mono text-2xl">
@@ -135,7 +135,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Activity className="size-3.5 text-[#1E6049]" />
+              <Activity className="size-3.5 text-[#15623B]" />
               Overall Accuracy
             </CardDescription>
             <CardTitle className="font-mono text-2xl">{data.overall_accuracy}%</CardTitle>
@@ -148,7 +148,7 @@ export function AnalyticsHubClient({
         <Card>
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center gap-1.5">
-              <Clock className="size-3.5 text-[#B89352]" />
+              <Clock className="size-3.5 text-[#8F7448]" />
               Total Study Time
             </CardDescription>
             <CardTitle className="font-mono text-2xl">{formatHours(data.total_study_sec)}</CardTitle>
@@ -184,7 +184,7 @@ export function AnalyticsHubClient({
         <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <TrendingUp className="size-4 text-[#B89352]" />
+              <TrendingUp className="size-4 text-[#8F7448]" />
               Score Progression
             </CardTitle>
             <CardDescription>Completed mocks vs. target ({target})</CardDescription>
@@ -259,10 +259,10 @@ export function AnalyticsHubClient({
               data.domains.map((d) => {
                 const color =
                   d.accuracy_pct >= 80
-                    ? "bg-[#1E6049]"
+                    ? "bg-[#15623B]"
                     : d.accuracy_pct >= 55
-                      ? "bg-[#A66D1F]"
-                      : "bg-[#9E2F36]";
+                      ? "bg-[#92560E]"
+                      : "bg-[#9B2226]";
                 return (
                   <div key={d.domain} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -338,10 +338,10 @@ export function AnalyticsHubClient({
               No completed mocks for {exam.toUpperCase()} yet.
             </p>
           ) : (
-            <div className="w-full overflow-x-auto rounded-xl border border-[#E5DEC9]">
+            <div className="w-full overflow-x-auto rounded-xl border border-[#E2E8F0]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5DEC9] bg-[#EFE9DC]/50 text-xs uppercase text-muted-foreground">
+                  <tr className="border-b border-[#E2E8F0] bg-[#F1F4F8]/50 text-xs uppercase text-muted-foreground">
                     <th className="px-4 py-3">Exam</th>
                     <th className="px-4 py-3 whitespace-nowrap">Date</th>
                     <th className="px-4 py-3 whitespace-nowrap">{exam === "sat" ? "R&W" : "Listening"}</th>
@@ -352,7 +352,7 @@ export function AnalyticsHubClient({
                 </thead>
                 <tbody>
                   {[...data.mocks].reverse().map((m) => (
-                    <tr key={m.id} className="border-b border-[#E5DEC9]/70 last:border-0">
+                    <tr key={m.id} className="border-b border-[#E2E8F0]/70 last:border-0">
                       <td className="px-4 py-3 font-medium">{m.title}</td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
                         {new Date(m.completed_at).toLocaleDateString()}

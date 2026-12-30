@@ -94,7 +94,7 @@ export default async function ResultsPage() {
       sectionLabel: "MATH",
       scoreDisplay: latestSat ? String(satMathScore) : "—",
       ringPct: Math.round(((satMathScore - 200) / 600) * 100),
-      color: "#0F213B",
+      color: "#0B1B34",
       domains: calcDomainBars(satMathEntries, [
         "Algebra",
         "Problem-Solving and Data Analysis",
@@ -106,7 +106,7 @@ export default async function ResultsPage() {
       sectionLabel: "ENGLISH",
       scoreDisplay: latestSat ? String(satRwScore) : "—",
       ringPct: Math.round(((satRwScore - 200) / 600) * 100),
-      color: "#1E6049",
+      color: "#15623B",
       domains: calcDomainBars(satRwEntries, [
         "Information and Ideas",
         "Expression of Ideas",
@@ -159,7 +159,7 @@ export default async function ResultsPage() {
       ringPct: latestIelts?.listening_score
         ? Math.round((Number(latestIelts.listening_score) / 9) * 100)
         : 0,
-      color: "#0F213B",
+      color: "#0B1B34",
       domains: calcDomainBars(ieltsL, ["Part 1", "Part 2", "Part 3", "Part 4"]),
     },
     row2: {
@@ -170,7 +170,7 @@ export default async function ResultsPage() {
       ringPct: latestIelts?.reading_score
         ? Math.round((Number(latestIelts.reading_score) / 9) * 100)
         : 0,
-      color: "#B89352",
+      color: "#8F7448",
       domains: calcDomainBars(ieltsR, ["Part 1", "Part 2", "Part 3"]),
     },
   };
@@ -187,7 +187,7 @@ export default async function ResultsPage() {
       ringPct: latestMl?.listening_score
         ? Math.round((Number(latestMl.listening_score) / 75) * 100)
         : 0,
-      color: "#0F213B",
+      color: "#0B1B34",
       domains: calcDomainBars(mlL, ["Part 1", "Part 2", "Part 3", "Part 4", "Part 5", "Part 6"]),
     },
     row2: {
@@ -196,7 +196,7 @@ export default async function ResultsPage() {
       ringPct: latestMl?.reading_score
         ? Math.round((Number(latestMl.reading_score) / 75) * 100)
         : 0,
-      color: "#1E6049",
+      color: "#15623B",
       domains: calcDomainBars(mlR, ["Part 1", "Part 2", "Part 3", "Part 4", "Part 5"]),
     },
   };

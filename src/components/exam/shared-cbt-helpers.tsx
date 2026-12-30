@@ -108,11 +108,11 @@ export function CbtHighlightableText({
         <mark
           key={h.id}
           title={h.note || undefined}
-          className="group relative rounded bg-[#F9EDC3] px-0.5 text-[#141D2B]"
+          className="group relative rounded bg-[#FEF3C7] px-0.5 text-[#0A1220]"
         >
           {text.slice(start, end)}
           {h.note && (
-            <span className="ml-1 inline-block rounded bg-[#B89352] px-1 text-[10px] font-semibold text-[#0F213B]">
+            <span className="ml-1 inline-block rounded bg-[#8F7448] px-1 text-[10px] font-semibold text-[#0B1B34]">
               Note
             </span>
           )}
@@ -125,7 +125,7 @@ export function CbtHighlightableText({
             className="ml-1 inline-flex align-middle opacity-0 transition-opacity group-hover:opacity-100"
             title="Clear highlight"
           >
-            <Trash2 className="size-3 text-[#9E2F36]" />
+            <Trash2 className="size-3 text-[#9B2226]" />
           </button>
         </mark>,
       );
@@ -149,7 +149,7 @@ export function CbtHighlightableText({
       {menu && (
         <div
           style={{ left: `${menu.x}px`, top: `${menu.y}px` }}
-          className="fixed z-50 flex flex-col gap-1.5 rounded-lg border border-[#D4C9AF] bg-[#FFFDF9] p-1.5 text-[#141D2B] shadow-xl"
+          className="fixed z-50 flex flex-col gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] p-1.5 text-[#0A1220] shadow-xl"
         >
           <div className="flex items-center gap-1">
             <Button
@@ -157,7 +157,7 @@ export function CbtHighlightableText({
               size="xs"
               variant="secondary"
               onClick={() => applyHighlight(false)}
-              className="gap-1 bg-[#F9EDC3] text-[#141D2B] hover:bg-[#F5E19E]"
+              className="gap-1 bg-[#FEF3C7] text-[#0A1220] hover:bg-[#F5E19E]"
             >
               <Highlighter className="size-3" /> Highlight
             </Button>
@@ -180,7 +180,7 @@ export function CbtHighlightableText({
                   setMenu(null);
                   window.getSelection()?.removeAllRanges();
                 }}
-                className="gap-1 text-[#9E2F36]"
+                className="gap-1 text-[#9B2226]"
               >
                 <Eraser className="size-3" /> Clear All
               </Button>
@@ -193,7 +193,7 @@ export function CbtHighlightableText({
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Sticky note..."
-                className="h-7 flex-1 rounded border border-[#D4C9AF] bg-white px-2 text-xs text-[#141D2B]"
+                className="h-7 flex-1 rounded border border-[#CBD5E1] bg-white px-2 text-xs text-[#0A1220]"
               />
               <Button type="button" size="xs" onClick={() => applyHighlight(true)}>
                 Save
@@ -225,15 +225,15 @@ export function CbtWritingVisual({ visualJson }: { visualJson: Json | null }) {
 
   if (Array.isArray(visual.headers) && Array.isArray(visual.rows)) {
     return (
-      <div className="overflow-x-auto rounded-xl border border-[#E5DEC9] bg-white p-3">
+      <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white p-3">
         {visual.title && (
-          <p className="mb-2 text-xs font-semibold text-[#0F213B]">{visual.title}</p>
+          <p className="mb-2 text-xs font-semibold text-[#0B1B34]">{visual.title}</p>
         )}
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[#E5DEC9] bg-[#F5F1E8]">
+            <tr className="border-b border-[#E2E8F0] bg-[#F7F8FA]">
               {visual.headers.map((h) => (
-                <th key={h} className="px-2.5 py-1.5 font-semibold text-[#0F213B]">
+                <th key={h} className="px-2.5 py-1.5 font-semibold text-[#0B1B34]">
                   {h}
                 </th>
               ))}
@@ -241,9 +241,9 @@ export function CbtWritingVisual({ visualJson }: { visualJson: Json | null }) {
           </thead>
           <tbody>
             {visual.rows.map((row, idx) => (
-              <tr key={idx} className="border-b border-[#E5DEC9]/60">
+              <tr key={idx} className="border-b border-[#E2E8F0]/60">
                 {row.map((cell, ci) => (
-                  <td key={ci} className="px-2.5 py-1.5 font-mono text-[#141D2B]">
+                  <td key={ci} className="px-2.5 py-1.5 font-mono text-[#0A1220]">
                     {String(cell)}
                   </td>
                 ))}
@@ -260,9 +260,9 @@ export function CbtWritingVisual({ visualJson }: { visualJson: Json | null }) {
   }
 
   return (
-    <div className="rounded-xl border border-[#E5DEC9] bg-white p-3">
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-3">
       {visual.title && (
-        <p className="mb-2 text-xs font-semibold text-[#0F213B]">{visual.title}</p>
+        <p className="mb-2 text-xs font-semibold text-[#0B1B34]">{visual.title}</p>
       )}
       <div className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">

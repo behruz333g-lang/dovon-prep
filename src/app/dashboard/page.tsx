@@ -123,6 +123,9 @@ export default async function StudentDashboardPage() {
         <GreetingBanner
           fullName={profile.full_name || profile.username || "Student"}
           examType="sat"
+          targetValue={String(targetScore)}
+          daysLeft={satDaysLeft}
+          readinessPct={targetProgress}
         />
 
         <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">

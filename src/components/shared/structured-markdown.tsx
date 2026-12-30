@@ -9,7 +9,7 @@ export function renderInlineRich(text: string): React.ReactNode[] {
   return tokens.map((tok, i) => {
     if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
       return (
-        <strong key={i} className="font-semibold text-[#0F213B]">
+        <strong key={i} className="font-semibold text-[#0B1B34]">
           <MathText text={tok.slice(2, -2)} />
         </strong>
       );
@@ -25,7 +25,7 @@ export function renderInlineRich(text: string): React.ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded border border-[#E5DEC9] bg-[#F5F1E8] px-1.5 py-0.5 font-mono text-[0.86em] text-[#0F213B]"
+          className="rounded border border-[#E2E8F0] bg-[#F7F8FA] px-1.5 py-0.5 font-mono text-[0.86em] text-[#0B1B34]"
         >
           {tok.slice(1, -1)}
         </code>
@@ -51,12 +51,12 @@ export function StructuredMarkdown({
   const sections = content.split(/(```[\s\S]*?```)/g);
 
   return (
-    <article className={cn("space-y-4 text-[15px] leading-7 text-[#141D2B]", className)}>
+    <article className={cn("space-y-4 text-[15px] leading-7 text-[#0A1220]", className)}>
       {sections.map((sec, sIdx) => {
         if (sec.startsWith("```") && sec.endsWith("```")) {
           const code = sec.replace(/^```[a-zA-Z0-9_-]*\n?/, "").replace(/\n?```$/, "");
           return (
-            <div key={`code-${sIdx}`} className="max-w-full overflow-x-auto rounded-xl border border-[#E5DEC9] bg-[#0F213B] p-4 text-xs text-[#FAF6EE]">
+            <div key={`code-${sIdx}`} className="max-w-full overflow-x-auto rounded-xl border border-[#E2E8F0] bg-[#0B1B34] p-4 text-xs text-[#FFFFFF]">
               <pre className="font-mono whitespace-pre">{code}</pre>
             </div>
           );
@@ -69,33 +69,33 @@ export function StructuredMarkdown({
           const key = `${sIdx}-${bIdx}`;
 
           if (block === "---" || block === "***") {
-            return <hr key={key} className="my-5 border-[#E5DEC9]" />;
+            return <hr key={key} className="my-5 border-[#E2E8F0]" />;
           }
 
           if (block.startsWith("#### ")) {
             return (
-              <h4 key={key} className="pt-2 text-base font-semibold text-[#0F213B]">
+              <h4 key={key} className="pt-2 text-base font-semibold text-[#0B1B34]">
                 {renderInlineRich(block.slice(5))}
               </h4>
             );
           }
           if (block.startsWith("### ")) {
             return (
-              <h3 key={key} className="orbis-serif pt-3 text-xl font-semibold text-[#0F213B]">
+              <h3 key={key} className=" pt-3 text-xl font-semibold text-[#0B1B34]">
                 {renderInlineRich(block.slice(4))}
               </h3>
             );
           }
           if (block.startsWith("## ")) {
             return (
-              <h2 key={key} className="orbis-serif pt-3 text-2xl font-semibold text-[#0F213B]">
+              <h2 key={key} className=" pt-3 text-2xl font-semibold text-[#0B1B34]">
                 {renderInlineRich(block.slice(3))}
               </h2>
             );
           }
           if (block.startsWith("# ")) {
             return (
-              <h1 key={key} className="orbis-serif pt-2 text-2xl font-bold text-[#0F213B] sm:text-3xl">
+              <h1 key={key} className=" pt-2 text-2xl font-bold text-[#0B1B34] sm:text-3xl">
                 {renderInlineRich(block.slice(2))}
               </h1>
             );
@@ -113,12 +113,12 @@ export function StructuredMarkdown({
             const headers = parseCells(lines[0]);
             const bodyRows = lines.slice(2).map(parseCells);
             return (
-              <div key={key} className="max-w-full overflow-x-auto rounded-xl border border-[#E5DEC9] bg-white">
+              <div key={key} className="max-w-full overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
                 <table className="w-full border-collapse text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-[#E5DEC9] bg-[#F5F1E8]">
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7F8FA]">
                       {headers.map((h, hi) => (
-                        <th key={hi} className="px-3.5 py-2.5 font-semibold text-[#0F213B]">
+                        <th key={hi} className="px-3.5 py-2.5 font-semibold text-[#0B1B34]">
                           {renderInlineRich(h)}
                         </th>
                       ))}
@@ -126,9 +126,9 @@ export function StructuredMarkdown({
                   </thead>
                   <tbody>
                     {bodyRows.map((row, ri) => (
-                      <tr key={ri} className="border-b border-[#E5DEC9]/60 last:border-b-0">
+                      <tr key={ri} className="border-b border-[#E2E8F0]/60 last:border-b-0">
                         {row.map((cell, ci) => (
-                          <td key={ci} className="px-3.5 py-2 text-[#141D2B]">
+                          <td key={ci} className="px-3.5 py-2 text-[#0A1220]">
                             {renderInlineRich(cell)}
                           </td>
                         ))}
@@ -145,7 +145,7 @@ export function StructuredMarkdown({
             return (
               <blockquote
                 key={key}
-                className="rounded-r-xl border-l-4 border-[#B89352] bg-[#F6EFE0]/60 px-4 py-3 text-sm leading-relaxed text-[#0F213B]"
+                className="rounded-r-xl border-l-4 border-[#8F7448] bg-[#EEF2F7]/60 px-4 py-3 text-sm leading-relaxed text-[#0B1B34]"
               >
                 {renderInlineRich(quoteText)}
               </blockquote>
@@ -154,7 +154,7 @@ export function StructuredMarkdown({
 
           if (lines.every((l) => /^[-*•]\s+/.test(l.trim()))) {
             return (
-              <ul key={key} className="list-disc space-y-1.5 pl-6 text-[#141D2B]">
+              <ul key={key} className="list-disc space-y-1.5 pl-6 text-[#0A1220]">
                 {lines.map((l, li) => (
                   <li key={li}>{renderInlineRich(l.trim().replace(/^[-*•]\s+/, ""))}</li>
                 ))}
@@ -164,7 +164,7 @@ export function StructuredMarkdown({
 
           if (lines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
             return (
-              <ol key={key} className="list-decimal space-y-1.5 pl-6 text-[#141D2B]">
+              <ol key={key} className="list-decimal space-y-1.5 pl-6 text-[#0A1220]">
                 {lines.map((l, li) => (
                   <li key={li}>{renderInlineRich(l.trim().replace(/^\d+\.\s+/, ""))}</li>
                 ))}
@@ -173,7 +173,7 @@ export function StructuredMarkdown({
           }
 
           return (
-            <p key={key} className="text-[#141D2B]">
+            <p key={key} className="text-[#0A1220]">
               {renderInlineRich(block)}
             </p>
           );

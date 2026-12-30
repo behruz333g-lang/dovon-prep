@@ -553,19 +553,19 @@ export function MultilevelCbtSimulator({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFDF9] text-[#141D2B]">
+    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFFFF] text-[#0A1220]">
       {/* BBA/DTM CBT Header */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] bg-[#F5F1E8] px-4 py-2.5 sm:px-6">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#F7F8FA] px-4 py-2.5 sm:px-6">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="orbis-serif text-sm font-bold tracking-wider text-[#0F213B] uppercase">
+            <span className=" text-sm font-bold tracking-wider text-[#0B1B34] uppercase">
               Orbis • BBA / DTM Multilevel CBT
             </span>
-            <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] font-mono text-[10px] text-[#0F213B]">
+            <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] font-mono text-[10px] text-[#0B1B34]">
               {candidateId}
             </Badge>
           </div>
-          <p className="truncate text-xs text-[#4C5768]">
+          <p className="truncate text-xs text-[#475569]">
             {title} · {candidateName}
           </p>
         </div>
@@ -590,8 +590,8 @@ export function MultilevelCbtSimulator({
               className={cn(
                 "rounded-md px-2.5 py-1 text-xs font-semibold transition",
                 section === step.id
-                  ? "bg-[#0F213B] text-[#FAF6EE]"
-                  : "text-[#4C5768] hover:bg-[#EBE4D6]",
+                  ? "bg-[#0B1B34] text-[#FFFFFF]"
+                  : "text-[#475569] hover:bg-[#F1F4F8]",
               )}
             >
               {step.label}
@@ -605,8 +605,8 @@ export function MultilevelCbtSimulator({
             className={cn(
               "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-sm font-bold",
               sectionSeconds[section] <= 300
-                ? "animate-pulse border-[#9E2F36] bg-[#FBECEE] text-[#9E2F36]"
-                : "border-[#D4C9AF] bg-white text-[#0F213B]",
+                ? "animate-pulse border-[#9B2226] bg-[#FDF0F0] text-[#9B2226]"
+                : "border-[#CBD5E1] bg-white text-[#0B1B34]",
             )}
           >
             <Clock className="size-3.5" />
@@ -617,7 +617,7 @@ export function MultilevelCbtSimulator({
             aria-label="Font size"
             value={fontScale}
             onChange={(e) => setFontScale(e.target.value as FontScale)}
-            className="h-8 rounded-md border border-[#D4C9AF] bg-white px-2 text-xs font-medium text-[#0F213B]"
+            className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs font-medium text-[#0B1B34]"
           >
             <option value="standard">A (Std)</option>
             <option value="large">A+ (Lg)</option>
@@ -628,7 +628,7 @@ export function MultilevelCbtSimulator({
             type="button"
             size="xs"
             onClick={() => setSubmitOpen(true)}
-            className="bg-[#1E6049] text-white hover:bg-[#1E6049]/90"
+            className="bg-[#15623B] text-white hover:bg-[#15623B]/90"
           >
             Submit Exam
           </Button>
@@ -641,7 +641,7 @@ export function MultilevelCbtSimulator({
               stopTts();
               router.push("/multilevel/mock-tests");
             }}
-            className="gap-1 text-[#4C5768]"
+            className="gap-1 text-[#475569]"
           >
             <LogOut className="size-3.5" />
             <span className="hidden sm:inline">Save &amp; Exit</span>
@@ -650,7 +650,7 @@ export function MultilevelCbtSimulator({
       </header>
 
       {/* Mobile Section Tabs */}
-      <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#E5DEC9] bg-[#F5F1E8]/60 px-4 py-1.5 lg:hidden">
+      <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#E2E8F0] bg-[#F7F8FA]/60 px-4 py-1.5 lg:hidden">
         {(
           [
             { id: "listening", label: `1. Listening (${listeningQuestions.length})` },
@@ -668,7 +668,7 @@ export function MultilevelCbtSimulator({
             }}
             className={cn(
               "shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold",
-              section === tab.id ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768]",
+              section === tab.id ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569]",
             )}
           >
             {tab.label}
@@ -682,12 +682,12 @@ export function MultilevelCbtSimulator({
         {section === "listening" && activeListenGroup && (
           <div className="flex h-full flex-col overflow-hidden">
             {/* Listening Audio Bar */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E5DEC9] bg-white px-4 py-2.5 sm:px-6">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white px-4 py-2.5 sm:px-6">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-[#0F213B]">
+                <span className="font-semibold text-sm text-[#0B1B34]">
                   Listening Part {activeListenGroup.partNumber} ({activeListenGroup.items.length} Questions)
                 </span>
-                <div className="flex rounded-md border border-[#E5DEC9] p-0.5 text-xs">
+                <div className="flex rounded-md border border-[#E2E8F0] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => {
@@ -696,7 +696,7 @@ export function MultilevelCbtSimulator({
                     }}
                     className={cn(
                       "rounded px-2 py-0.5 font-medium",
-                      listeningMode === "strict" ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768]",
+                      listeningMode === "strict" ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569]",
                     )}
                   >
                     Strict CBT
@@ -709,7 +709,7 @@ export function MultilevelCbtSimulator({
                     }}
                     className={cn(
                       "rounded px-2 py-0.5 font-medium",
-                      listeningMode === "practice" ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768]",
+                      listeningMode === "practice" ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569]",
                     )}
                   >
                     Practice
@@ -723,7 +723,7 @@ export function MultilevelCbtSimulator({
                     aria-label="Audio speed"
                     value={speechRate}
                     onChange={(e) => setSpeechRate(Number(e.target.value))}
-                    className="h-8 rounded border border-[#D4C9AF] bg-white px-2 font-mono text-xs"
+                    className="h-8 rounded border border-[#CBD5E1] bg-white px-2 font-mono text-xs"
                   >
                     <option value={0.85}>0.85x</option>
                     <option value={1}>1.0x</option>
@@ -745,7 +745,7 @@ export function MultilevelCbtSimulator({
                         listeningMode === "strict",
                       )
                     }
-                    className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+                    className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
                   >
                     <Headphones className="size-3.5" />
                     <span>
@@ -761,8 +761,8 @@ export function MultilevelCbtSimulator({
             {/* Part 4 uses split-screen Map on Left + Q19-Q23 on Right! */}
             {activeListenGroup.partNumber === 4 ? (
               <div className="grid min-h-0 flex-1 md:grid-cols-2">
-                <div className="min-h-0 overflow-y-auto border-b border-[#E5DEC9] bg-[#F5F1E8]/35 p-6 md:border-r md:border-b-0">
-                  <h3 className="mb-3 text-sm font-bold text-[#0F213B]">
+                <div className="min-h-0 overflow-y-auto border-b border-[#E2E8F0] bg-[#F7F8FA]/35 p-6 md:border-r md:border-b-0">
+                  <h3 className="mb-3 text-sm font-bold text-[#0B1B34]">
                     Part 4 · Spatial Map / Floorplan Reference
                   </h3>
                   {activeListenGroup.items.find((x) => x.q.visual_map_json)?.q.visual_map_json ? (
@@ -773,7 +773,7 @@ export function MultilevelCbtSimulator({
                       }
                     />
                   ) : (
-                    <p className="text-sm text-[#4C5768]">Listen carefully to the spatial directions.</p>
+                    <p className="text-sm text-[#475569]">Listen carefully to the spatial directions.</p>
                   )}
                 </div>
 
@@ -817,13 +817,13 @@ export function MultilevelCbtSimulator({
         {section === "reading" && activeReadGroup && (
           <div className="grid h-full min-h-0 md:grid-cols-2">
             {/* Left Pane: Passage / Ads A-J / Paragraphs I-VI / Article */}
-            <section className="min-h-0 overflow-y-auto border-b border-[#E5DEC9] bg-white p-5 md:border-r md:border-b-0 md:p-7">
-              <div className="mb-3 flex items-center justify-between border-b border-[#E5DEC9] pb-2.5">
+            <section className="min-h-0 overflow-y-auto border-b border-[#E2E8F0] bg-white p-5 md:border-r md:border-b-0 md:p-7">
+              <div className="mb-3 flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
                 <div>
-                  <Badge variant="outline" className="mb-1 border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                  <Badge variant="outline" className="mb-1 border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                     Reading Part {activeReadGroup.partNumber}
                   </Badge>
-                  <h2 className="orbis-serif text-lg font-semibold text-[#0F213B]">
+                  <h2 className=" text-lg font-semibold text-[#0B1B34]">
                     {activeReadGroup.items[0]?.q.passage_title ??
                       (activeReadGroup.partNumber === 1
                         ? "Open Cloze (Questions 1–6)"
@@ -836,7 +836,7 @@ export function MultilevelCbtSimulator({
                               : "Academic Passage (Questions 30–35)")}
                   </h2>
                 </div>
-                <span className="text-[11px] text-[#7C8492]">Select text to highlight</span>
+                <span className="text-[11px] text-[#64748B]">Select text to highlight</span>
               </div>
 
               {activeReadGroup.partNumber === 1 ? (
@@ -874,16 +874,16 @@ export function MultilevelCbtSimulator({
                       [`ml-r-p-${activeReadGroup.partNumber}`]: [],
                     }))
                   }
-                  className={cn("leading-relaxed text-[#141D2B]", textSizeClass)}
+                  className={cn("leading-relaxed text-[#0A1220]", textSizeClass)}
                 />
               )}
             </section>
 
             {/* Right Pane: Sub-Grouped Questions matching exact BBA/DTM Blueprint */}
-            <section className="min-h-0 space-y-5 overflow-y-auto bg-[#FFFDF9] p-5 md:p-7">
+            <section className="min-h-0 space-y-5 overflow-y-auto bg-[#FFFFFF] p-5 md:p-7">
               {activeReadGroup.partNumber === 4 && (
                 <>
-                  <div className="rounded-lg border border-[#E5DEC9] bg-[#F5F1E8]/60 px-3.5 py-2 text-xs font-bold text-[#0F213B]">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA]/60 px-3.5 py-2 text-xs font-bold text-[#0B1B34]">
                     Questions 21–24 · Multiple Choice
                   </div>
                   {activeReadGroup.items
@@ -901,7 +901,7 @@ export function MultilevelCbtSimulator({
                       />
                     ))}
 
-                  <div className="rounded-lg border border-[#E5DEC9] bg-[#F5F1E8]/60 px-3.5 py-2 text-xs font-bold text-[#0F213B]">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA]/60 px-3.5 py-2 text-xs font-bold text-[#0B1B34]">
                     Questions 25–29 · True / False / No Information (TFNI)
                   </div>
                   {activeReadGroup.items
@@ -923,7 +923,7 @@ export function MultilevelCbtSimulator({
 
               {activeReadGroup.partNumber === 5 && (
                 <>
-                  <div className="rounded-lg border border-[#E5DEC9] bg-[#F5F1E8]/60 px-3.5 py-2 text-xs font-bold text-[#0F213B]">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA]/60 px-3.5 py-2 text-xs font-bold text-[#0B1B34]">
                     Questions 30–33 · Summary Completion (ONE WORD ONLY)
                   </div>
                   {activeReadGroup.items
@@ -941,7 +941,7 @@ export function MultilevelCbtSimulator({
                       />
                     ))}
 
-                  <div className="rounded-lg border border-[#E5DEC9] bg-[#F5F1E8]/60 px-3.5 py-2 text-xs font-bold text-[#0F213B]">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA]/60 px-3.5 py-2 text-xs font-bold text-[#0B1B34]">
                     Questions 34–35 · Multiple Choice
                   </div>
                   {activeReadGroup.items
@@ -982,7 +982,7 @@ export function MultilevelCbtSimulator({
         {/* 3. WRITING (60:00 Shared Timer, Tasks 1.1, 1.2, 2) */}
         {section === "writing" && (
           <div className="flex h-full flex-col overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#F5F1E8]/70 px-4 py-2 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F7F8FA]/70 px-4 py-2 sm:px-6">
               <div className="flex flex-wrap gap-1.5">
                 {writingPrompts.map((wp, idx) => {
                   const meta = getWritingRange(wp.task_type);
@@ -994,8 +994,8 @@ export function MultilevelCbtSimulator({
                       className={cn(
                         "rounded-md px-3 py-1 text-xs font-semibold",
                         activeWritingIdx === idx
-                          ? "bg-[#0F213B] text-[#FAF6EE]"
-                          : "border border-[#D4C9AF] bg-white text-[#4C5768]",
+                          ? "bg-[#0B1B34] text-[#FFFFFF]"
+                          : "border border-[#CBD5E1] bg-white text-[#475569]",
                       )}
                     >
                       {meta.label} ({meta.min}–{meta.max}w)
@@ -1003,19 +1003,19 @@ export function MultilevelCbtSimulator({
                   );
                 })}
               </div>
-              <span className="text-xs text-[#4C5768]">Spellcheck disabled</span>
+              <span className="text-xs text-[#475569]">Spellcheck disabled</span>
             </div>
 
             {writingPrompts[activeWritingIdx] ? (
               <div className="grid min-h-0 flex-1 md:grid-cols-2">
-                <div className="min-h-0 space-y-4 overflow-y-auto border-b border-[#E5DEC9] bg-white p-6 md:border-r md:border-b-0">
-                  <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                <div className="min-h-0 space-y-4 overflow-y-auto border-b border-[#E2E8F0] bg-white p-6 md:border-r md:border-b-0">
+                  <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                     {getWritingRange(writingPrompts[activeWritingIdx].task_type).label}
                   </Badge>
-                  <h2 className="orbis-serif text-xl font-semibold text-[#0F213B]">
+                  <h2 className=" text-xl font-semibold text-[#0B1B34]">
                     {writingPrompts[activeWritingIdx].title}
                   </h2>
-                  <p className={cn("leading-relaxed whitespace-pre-line text-[#141D2B]", textSizeClass)}>
+                  <p className={cn("leading-relaxed whitespace-pre-line text-[#0A1220]", textSizeClass)}>
                     {writingPrompts[activeWritingIdx].prompt_text}
                   </p>
                 </div>
@@ -1033,7 +1033,7 @@ export function MultilevelCbtSimulator({
                           <span
                             className={cn(
                               "font-mono font-semibold",
-                              inRange ? "text-[#1E6049]" : "text-[#A66D1F]",
+                              inRange ? "text-[#15623B]" : "text-[#92560E]",
                             )}
                           >
                             Words: {wc} (Target: {range.min}–{range.max})
@@ -1043,7 +1043,7 @@ export function MultilevelCbtSimulator({
                             size="xs"
                             disabled={savingWriting}
                             onClick={() => void handleSaveAndGradeWriting(wp)}
-                            className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+                            className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
                           >
                             <Sparkles className="size-3" />
                             <span>{savingWriting ? "Evaluating..." : "Save & AI Grade"}</span>
@@ -1058,10 +1058,10 @@ export function MultilevelCbtSimulator({
                           autoCorrect="off"
                           autoCapitalize="off"
                           placeholder="Write your official Multilevel response here..."
-                          className={cn("min-h-[300px] flex-1 resize-none border-[#D4C9AF] bg-white leading-relaxed", textSizeClass)}
+                          className={cn("min-h-[300px] flex-1 resize-none border-[#CBD5E1] bg-white leading-relaxed", textSizeClass)}
                         />
                         {writingEvalText[wp.id] && (
-                          <div className="rounded-lg border border-[#1E6049]/40 bg-[#E9F4EF] p-3 text-xs font-medium text-[#1E6049]">
+                          <div className="rounded-lg border border-[#15623B]/40 bg-[#EDF7F1] p-3 text-xs font-medium text-[#15623B]">
                             {writingEvalText[wp.id]}
                           </div>
                         )}
@@ -1071,7 +1071,7 @@ export function MultilevelCbtSimulator({
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-sm text-[#4C5768]">
+              <div className="p-8 text-center text-sm text-[#475569]">
                 No writing prompts found.
               </div>
             )}
@@ -1083,12 +1083,12 @@ export function MultilevelCbtSimulator({
           <div className="h-full overflow-y-auto px-4 py-6 sm:px-8">
             <div className="mx-auto max-w-4xl space-y-5">
               {/* Top Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5DEC9] bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4">
                 <div>
-                  <h2 className="orbis-serif text-lg font-semibold text-[#0F213B]">
+                  <h2 className=" text-lg font-semibold text-[#0B1B34]">
                     Official 4-Part Auto-Timed Speaking CBT
                   </h2>
-                  <p className="text-xs text-[#4C5768]">
+                  <p className="text-xs text-[#475569]">
                     Part 1.1 (3×30s) → Part 1.2 Picture Comparison (45s + 2×30s) → Part 2 (60s prep / 120s) → Part 3 Pros &amp; Cons (60s prep / 120s)
                   </p>
                 </div>
@@ -1108,7 +1108,7 @@ export function MultilevelCbtSimulator({
                       type="button"
                       size="sm"
                       onClick={() => void startAutoSpeakingSim()}
-                      className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+                      className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
                     >
                       <Play className="size-3.5" />
                       <span>Start 4-Part Simulation</span>
@@ -1119,8 +1119,8 @@ export function MultilevelCbtSimulator({
                         className={cn(
                           "gap-1.5 px-3 py-1.5 font-mono text-xs",
                           spPhase === "speak"
-                            ? "bg-[#9E2F36] text-white"
-                            : "bg-[#B89352] text-[#0F213B]",
+                            ? "bg-[#9B2226] text-white"
+                            : "bg-[#8F7448] text-[#0B1B34]",
                         )}
                       >
                         <Mic className={cn("size-3.5", spPhase === "speak" && "animate-pulse")} />
@@ -1174,8 +1174,8 @@ export function MultilevelCbtSimulator({
                     className={cn(
                       "rounded-md px-2.5 py-1 text-xs font-semibold",
                       stageIdx === idx
-                        ? "bg-[#0F213B] text-[#FAF6EE]"
-                        : "border border-[#E5DEC9] bg-white text-[#4C5768]",
+                        ? "bg-[#0B1B34] text-[#FFFFFF]"
+                        : "border border-[#E2E8F0] bg-white text-[#475569]",
                     )}
                   >
                     {st.partTitle}
@@ -1185,11 +1185,11 @@ export function MultilevelCbtSimulator({
 
               {/* Active Speaking Card */}
               {speakingStages[stageIdx] && (
-                <div className="space-y-4 rounded-xl border border-[#E5DEC9] bg-white p-6">
-                  <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                <div className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-6">
+                  <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                     {speakingStages[stageIdx].partTitle}
                   </Badge>
-                  <p className="text-lg font-semibold text-[#0F213B]">
+                  <p className="text-lg font-semibold text-[#0B1B34]">
                     {speakingStages[stageIdx].prompt}
                   </p>
 
@@ -1205,15 +1205,15 @@ export function MultilevelCbtSimulator({
                           pic ? (
                             <div
                               key={label}
-                              className="rounded-xl border border-[#DFC99B] bg-[#F5F1E8]/50 p-4"
+                              className="rounded-xl border border-[#CBD5E1] bg-[#F7F8FA]/50 p-4"
                             >
-                              <Badge className="mb-2 bg-[#0F213B] text-[#FAF6EE]">{label}</Badge>
-                              <h4 className="font-semibold text-[#0F213B]">{pic.title}</h4>
+                              <Badge className="mb-2 bg-[#0B1B34] text-[#FFFFFF]">{label}</Badge>
+                              <h4 className="font-semibold text-[#0B1B34]">{pic.title}</h4>
                               {pic.setting && (
-                                <p className="mt-0.5 text-xs italic text-[#4C5768]">{pic.setting}</p>
+                                <p className="mt-0.5 text-xs italic text-[#475569]">{pic.setting}</p>
                               )}
                               {Array.isArray(pic.details) && (
-                                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#141D2B]">
+                                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#0A1220]">
                                   {pic.details.map((d, di) => (
                                     <li key={di}>{d}</li>
                                   ))}
@@ -1228,7 +1228,7 @@ export function MultilevelCbtSimulator({
                   {/* Part 2 Cue Card Bullets + Scratchpad */}
                   {speakingStages[stageIdx].stageType === "p2" && partData.part2 && (
                     <div className="grid gap-4 md:grid-cols-2">
-                      <ul className="list-disc space-y-2 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/40 p-4 pl-8 text-sm">
+                      <ul className="list-disc space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/40 p-4 pl-8 text-sm">
                         {(partData.part2.bullets ?? []).map((b, bi) => (
                           <li key={bi}>{b}</li>
                         ))}
@@ -1246,21 +1246,21 @@ export function MultilevelCbtSimulator({
                   {/* Part 3 FOR vs AGAINST Table */}
                   {speakingStages[stageIdx].stageType === "p3" && partData.part3 && (
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="rounded-xl border border-[#1E6049]/30 bg-[#E9F4EF]/50 p-4">
-                        <p className="mb-2 text-xs font-bold uppercase text-[#1E6049]">
+                      <div className="rounded-xl border border-[#15623B]/30 bg-[#EDF7F1]/50 p-4">
+                        <p className="mb-2 text-xs font-bold uppercase text-[#15623B]">
                           FOR Arguments
                         </p>
-                        <ul className="list-disc space-y-1.5 pl-4 text-xs text-[#141D2B]">
+                        <ul className="list-disc space-y-1.5 pl-4 text-xs text-[#0A1220]">
                           {(partData.part3.for_points ?? []).map((pt, pi) => (
                             <li key={pi}>{pt}</li>
                           ))}
                         </ul>
                       </div>
-                      <div className="rounded-xl border border-[#9E2F36]/30 bg-[#FBECEE]/50 p-4">
-                        <p className="mb-2 text-xs font-bold uppercase text-[#9E2F36]">
+                      <div className="rounded-xl border border-[#9B2226]/30 bg-[#FDF0F0]/50 p-4">
+                        <p className="mb-2 text-xs font-bold uppercase text-[#9B2226]">
                           AGAINST Arguments
                         </p>
-                        <ul className="list-disc space-y-1.5 pl-4 text-xs text-[#141D2B]">
+                        <ul className="list-disc space-y-1.5 pl-4 text-xs text-[#0A1220]">
                           {(partData.part3.against_points ?? []).map((pt, pi) => (
                             <li key={pi}>{pt}</li>
                           ))}
@@ -1270,13 +1270,13 @@ export function MultilevelCbtSimulator({
                   )}
 
                   {audioPreviewUrl && (
-                    <div className="space-y-3 border-t border-[#E5DEC9] pt-4">
+                    <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
                       <audio controls src={audioPreviewUrl} className="w-full" />
                       <Button
                         type="button"
                         disabled={savingWriting}
                         onClick={() => void handleGradeSpeaking()}
-                        className="gap-1.5 bg-[#1E6049] text-white"
+                        className="gap-1.5 bg-[#15623B] text-white"
                       >
                         <Sparkles className="size-4" />
                         <span>{savingWriting ? "Evaluating..." : "Save & AI Grade Speaking"}</span>
@@ -1285,7 +1285,7 @@ export function MultilevelCbtSimulator({
                   )}
 
                   {speakingEvalText && (
-                    <div className="rounded-lg border border-[#1E6049]/40 bg-[#E9F4EF] p-3 text-xs font-medium text-[#1E6049]">
+                    <div className="rounded-lg border border-[#15623B]/40 bg-[#EDF7F1] p-3 text-xs font-medium text-[#15623B]">
                       {speakingEvalText}
                     </div>
                   )}
@@ -1298,7 +1298,7 @@ export function MultilevelCbtSimulator({
 
       {/* Bottom Part-Grouped Navigator (Listening & Reading) */}
       {(section === "listening" || section === "reading") && (
-        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#E5DEC9] bg-[#F5F1E8] px-4 py-2.5 sm:px-6">
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#F7F8FA] px-4 py-2.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             {activeBottomQ && (
               <Button
@@ -1327,7 +1327,7 @@ export function MultilevelCbtSimulator({
                     }}
                     className={cn(
                       "rounded px-2 py-1 text-xs font-semibold",
-                      isAct ? "bg-[#0F213B] text-[#FAF6EE]" : "text-[#4C5768] hover:bg-[#EBE4D6]",
+                      isAct ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569] hover:bg-[#F1F4F8]",
                     )}
                   >
                     Part {pNum}
@@ -1349,15 +1349,15 @@ export function MultilevelCbtSimulator({
                   onClick={() => jumpTo(section, idx)}
                   className={cn(
                     "relative flex size-6 items-center justify-center rounded border font-mono text-[11px] font-semibold transition",
-                    active && "ring-2 ring-[#B89352]",
+                    active && "ring-2 ring-[#8F7448]",
                     answered
-                      ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                      : "border-[#D4C9AF] bg-white text-[#0F213B]",
+                      ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                      : "border-[#CBD5E1] bg-white text-[#0B1B34]",
                   )}
                 >
                   {idx + 1}
                   {flagged && (
-                    <span className="absolute -top-1 -right-1 size-2 rounded-full bg-[#B89352]" />
+                    <span className="absolute -top-1 -right-1 size-2 rounded-full bg-[#8F7448]" />
                   )}
                 </button>
               );
@@ -1389,14 +1389,14 @@ export function MultilevelCbtSimulator({
 
       {/* Submit Confirmation Modal */}
       <Dialog open={submitOpen} onOpenChange={setSubmitOpen}>
-        <DialogContent className="bg-[#FFFDF9] text-[#141D2B]">
+        <DialogContent className="bg-[#FFFFFF] text-[#0A1220]">
           <DialogHeader>
             <DialogTitle>Submit Multilevel (CEFR) Mock Exam?</DialogTitle>
             <DialogDescription>
               Your Listening (35 Qs) and Reading (35 Qs) will be scored on the official 0–75 BBA/DTM scale immediately.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8] p-3.5 text-sm">
+          <div className="space-y-1.5 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-sm">
             <p>
               Listening answered:{" "}
               <strong>
@@ -1420,7 +1420,7 @@ export function MultilevelCbtSimulator({
               type="button"
               disabled={submitting}
               onClick={() => void handleSubmitMock()}
-              className="gap-1.5 bg-[#1E6049] text-white"
+              className="gap-1.5 bg-[#15623B] text-white"
             >
               <CheckCircle2 className="size-4" />
               <span>{submitting ? "Grading..." : "Confirm & Grade"}</span>
@@ -1455,26 +1455,26 @@ function ListeningQuestionCard({
       onClick={onFocus}
       className={cn(
         "space-y-3 rounded-xl border bg-white p-4 transition",
-        active ? "border-[#0F213B] ring-1 ring-[#0F213B]/25" : "border-[#E5DEC9]",
+        active ? "border-[#0B1B34] ring-1 ring-[#0B1B34]/25" : "border-[#E2E8F0]",
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0F213B] font-mono text-xs font-bold text-[#FAF6EE]">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0B1B34] font-mono text-xs font-bold text-[#FFFFFF]">
           {idx + 1}
         </span>
-        <p className={cn("font-medium text-[#141D2B]", textSizeClass)}>{q.question_text}</p>
+        <p className={cn("font-medium text-[#0A1220]", textSizeClass)}>{q.question_text}</p>
       </div>
 
       {q.question_type === "gap_fill" || !q.options_json ? (
         <div className="flex items-center gap-2 pl-8">
-          <span className="rounded border border-[#D4C9AF] bg-[#F5F1E8] px-2 py-1 font-mono text-xs font-semibold">
+          <span className="rounded border border-[#CBD5E1] bg-[#F7F8FA] px-2 py-1 font-mono text-xs font-semibold">
             [ {idx + 1} ]
           </span>
           <Input
             value={value}
             onChange={(e) => onAnswer(e.target.value)}
             placeholder="ONE WORD / NUMBER..."
-            className="max-w-xs border-[#D4C9AF] font-mono"
+            className="max-w-xs border-[#CBD5E1] font-mono"
           />
         </div>
       ) : (
@@ -1487,8 +1487,8 @@ function ListeningQuestionCard({
               className={cn(
                 "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                 value === k
-                  ? "border-[#0F213B] bg-[#E8EDF4] font-medium text-[#0F213B]"
-                  : "border-[#E5DEC9] hover:bg-[#F5F1E8]/60",
+                  ? "border-[#0B1B34] bg-[#EEF2F7] font-medium text-[#0B1B34]"
+                  : "border-[#E2E8F0] hover:bg-[#F7F8FA]/60",
               )}
             >
               {k !== label && <span className="font-mono font-bold">{k}.</span>}
@@ -1524,26 +1524,26 @@ function ReadingQuestionCard({
       onClick={onFocus}
       className={cn(
         "space-y-3 rounded-xl border bg-white p-4 transition",
-        active ? "border-[#0F213B] ring-1 ring-[#0F213B]/25" : "border-[#E5DEC9]",
+        active ? "border-[#0B1B34] ring-1 ring-[#0B1B34]/25" : "border-[#E2E8F0]",
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0F213B] font-mono text-xs font-bold text-[#FAF6EE]">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-[#0B1B34] font-mono text-xs font-bold text-[#FFFFFF]">
           {idx + 1}
         </span>
-        <p className={cn("font-medium text-[#141D2B]", textSizeClass)}>{q.question_text}</p>
+        <p className={cn("font-medium text-[#0A1220]", textSizeClass)}>{q.question_text}</p>
       </div>
 
       {q.question_type === "gap_fill" || !q.options_json ? (
         <div className="flex items-center gap-2 pl-8">
-          <span className="rounded border border-[#D4C9AF] bg-[#F5F1E8] px-2 py-1 font-mono text-xs font-semibold">
+          <span className="rounded border border-[#CBD5E1] bg-[#F7F8FA] px-2 py-1 font-mono text-xs font-semibold">
             [ {idx + 1} ]
           </span>
           <Input
             value={value}
             onChange={(e) => onAnswer(e.target.value)}
             placeholder="ONE WORD ONLY..."
-            className="max-w-xs border-[#D4C9AF] font-mono"
+            className="max-w-xs border-[#CBD5E1] font-mono"
           />
         </div>
       ) : (
@@ -1556,8 +1556,8 @@ function ReadingQuestionCard({
               className={cn(
                 "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                 value === k
-                  ? "border-[#0F213B] bg-[#E8EDF4] font-medium text-[#0F213B]"
-                  : "border-[#E5DEC9] hover:bg-[#F5F1E8]/60",
+                  ? "border-[#0B1B34] bg-[#EEF2F7] font-medium text-[#0B1B34]"
+                  : "border-[#E2E8F0] hover:bg-[#F7F8FA]/60",
               )}
             >
               {k !== label && <span className="font-mono font-bold">{k}.</span>}
@@ -1585,7 +1585,7 @@ function InlineOpenClozePassage({
 }) {
   const tokens = text.split(/(\[\d+\]|_{2,}\s*\(\d+\)|\(\d+\)\s*_{2,})/g);
   return (
-    <div className={cn("leading-loose text-[#141D2B]", textSizeClass)}>
+    <div className={cn("leading-loose text-[#0A1220]", textSizeClass)}>
       {tokens.map((tok, i) => {
         const m = tok.match(/(\d+)/);
         if (m && (tok.includes("[") || tok.includes("_"))) {
@@ -1594,14 +1594,14 @@ function InlineOpenClozePassage({
           if (matchedItem) {
             return (
               <span key={i} className="mx-1 inline-flex items-center gap-1 align-baseline">
-                <span className="rounded bg-[#0F213B] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FAF6EE]">
+                <span className="rounded bg-[#0B1B34] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFFFFF]">
                   {matchedItem.idx + 1}
                 </span>
                 <input
                   type="text"
                   value={answers[matchedItem.q.id] ?? ""}
                   onChange={(e) => onAnswer(matchedItem.q.id, e.target.value)}
-                  className="h-7 w-28 rounded border border-[#0F213B]/40 bg-[#FFFDF9] px-2 font-mono text-xs font-semibold text-[#0F213B]"
+                  className="h-7 w-28 rounded border border-[#0B1B34]/40 bg-[#FFFFFF] px-2 font-mono text-xs font-semibold text-[#0B1B34]"
                 />
               </span>
             );

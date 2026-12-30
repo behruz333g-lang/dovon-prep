@@ -290,7 +290,7 @@ export function SatVocabBankPanel({
   function renderTierBadge(tier: string) {
     if (tier === "high_frequency") {
       return (
-        <Badge className="gap-1 border-[#A66D1F]/30 bg-[#FBF3E4] text-[#A66D1F] hover:bg-[#FBF3E4]" variant="outline">
+        <Badge className="gap-1 border-[#92560E]/30 bg-[#FDF6EA] text-[#92560E] hover:bg-[#FDF6EA]" variant="outline">
           <Flame className="size-3" />
           <span>{vh.tierHigh}</span>
         </Badge>
@@ -298,14 +298,14 @@ export function SatVocabBankPanel({
     }
     if (tier === "rare_elite") {
       return (
-        <Badge className="gap-1 border-[#DFC99B] bg-[#F6EFE0] text-[#7C5F2A] hover:bg-[#F6EFE0]" variant="outline">
+        <Badge className="gap-1 border-[#CBD5E1] bg-[#EEF2F7] text-[#475569] hover:bg-[#EEF2F7]" variant="outline">
           <Gem className="size-3" />
           <span>{vh.tierRare}</span>
         </Badge>
       );
     }
     return (
-      <Badge className="gap-1 border-[#0F213B]/20 bg-[#E8EDF4] text-[#0F213B] hover:bg-[#E8EDF4]" variant="outline">
+      <Badge className="gap-1 border-[#0B1B34]/20 bg-[#EEF2F7] text-[#0B1B34] hover:bg-[#EEF2F7]" variant="outline">
         <Zap className="size-3" />
         <span>{vh.tierMedium}</span>
       </Badge>
@@ -421,7 +421,7 @@ export function SatVocabBankPanel({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                 tierFilter === "rare_elite"
-                  ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
+                  ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
                   : "bg-background text-muted-foreground hover:bg-muted",
               )}
             >

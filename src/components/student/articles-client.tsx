@@ -16,9 +16,9 @@ import type { Tables } from "@/types/database";
 type HighlightColor = "yellow" | "blue" | "pink";
 
 const COLOR_MAP: Record<HighlightColor, string> = {
-  yellow: "bg-[#F9EDC3] text-[#141D2B]",
-  blue: "bg-[#DDE8F4] text-[#141D2B]",
-  pink: "bg-[#F5DFE4] text-[#141D2B]",
+  yellow: "bg-[#FEF3C7] text-[#0A1220]",
+  blue: "bg-[#DBEAFE] text-[#0A1220]",
+  pink: "bg-[#FCE7F3] text-[#0A1220]",
 };
 
 export function ArticlesClient({
@@ -170,7 +170,7 @@ export function ArticlesClient({
   if (activeArticle) {
     return (
       <div className="space-y-6">
-        <div className="sticky top-0 z-20 -mx-4 border-b border-[#E5DEC9] bg-[#F5F1E8]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E8F0] bg-[#F7F8FA]/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               type="button"
@@ -180,19 +180,19 @@ export function ArticlesClient({
                 setSelectedId(null);
                 setSelectionMenu(null);
               }}
-              className="gap-1.5 border-[#D4C9AF] bg-[#FFFDF9]"
+              className="gap-1.5 border-[#CBD5E1] bg-[#FFFFFF]"
             >
               <ArrowLeft className="size-4" />
               <span>All Articles</span>
             </Button>
             <div className="flex items-center gap-2 text-xs">
-              <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+              <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                 {activeArticle.category}
               </Badge>
               <Badge variant="secondary" className="capitalize">
                 {activeArticle.difficulty}
               </Badge>
-              <span className="inline-flex items-center gap-1 font-mono text-[#4C5768]">
+              <span className="inline-flex items-center gap-1 font-mono text-[#475569]">
                 <Clock className="size-3.5" />
                 {activeArticle.reading_time_min}m
               </span>
@@ -202,12 +202,12 @@ export function ArticlesClient({
         </div>
 
         <Card className="orbis-card mx-auto max-w-[78ch]">
-          <CardHeader className="border-b border-[#E5DEC9]">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#7C5F2A]">
-              <FileText className="size-4 text-[#B89352]" />
+          <CardHeader className="border-b border-[#E2E8F0]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#475569]">
+              <FileText className="size-4 text-[#8F7448]" />
               <span>SAT Reading Article</span>
             </div>
-            <CardTitle className="orbis-serif mt-2 text-2xl font-semibold text-[#0F213B] sm:text-3xl">
+            <CardTitle className=" mt-2 text-2xl font-semibold text-[#0B1B34] sm:text-3xl">
               {activeArticle.title}
             </CardTitle>
           </CardHeader>
@@ -215,7 +215,7 @@ export function ArticlesClient({
             <div
               ref={articleRef}
               onMouseUp={handleMouseUp}
-              className="mx-auto max-w-[72ch] space-y-4 text-[16px] leading-7 text-[#141D2B] select-text"
+              className="mx-auto max-w-[72ch] space-y-4 text-[16px] leading-7 text-[#0A1220] select-text"
             >
               <AnnotatedStructuredBody
                 text={activeArticle.content_markdown}
@@ -229,13 +229,13 @@ export function ArticlesClient({
         {articleAnnotations.length > 0 && (
           <Card className="orbis-card mx-auto max-w-[78ch]">
             <CardHeader className="pb-2">
-              <CardTitle className="text-base text-[#0F213B]">Your Highlights &amp; Notes</CardTitle>
+              <CardTitle className="text-base text-[#0B1B34]">Your Highlights &amp; Notes</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {articleAnnotations.map((a) => (
                 <div
                   key={a.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-[#E5DEC9] bg-white p-3 text-xs"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 text-xs"
                 >
                   <div className="space-y-1">
                     <p
@@ -246,7 +246,7 @@ export function ArticlesClient({
                     >
                       “{a.selected_text}”
                     </p>
-                    {a.note && <p className="text-[#4C5768]">{a.note}</p>}
+                    {a.note && <p className="text-[#475569]">{a.note}</p>}
                   </div>
                   <Button
                     variant="ghost"
@@ -254,7 +254,7 @@ export function ArticlesClient({
                     onClick={() => void handleRemoveAnnotation(a.id)}
                     aria-label="Delete highlight"
                   >
-                    <Trash2 className="size-3.5 text-[#9E2F36]" />
+                    <Trash2 className="size-3.5 text-[#9B2226]" />
                   </Button>
                 </div>
               ))}
@@ -265,7 +265,7 @@ export function ArticlesClient({
         {selectionMenu && (
           <div
             style={{ left: `${selectionMenu.x}px`, top: `${selectionMenu.y}px` }}
-            className="fixed z-40 flex flex-col gap-2 rounded-xl border border-[#D4C9AF] bg-[#FFFDF9] p-2 shadow-xl"
+            className="fixed z-40 flex flex-col gap-2 rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-2 shadow-xl"
           >
             <div className="flex items-center gap-1">
               {(["yellow", "blue", "pink"] as HighlightColor[]).map((color) => (
@@ -273,7 +273,7 @@ export function ArticlesClient({
                   key={color}
                   type="button"
                   onClick={() => void handleAddHighlight(color, false)}
-                  className={cn("size-6 rounded-full border border-[#D4C9AF]", COLOR_MAP[color])}
+                  className={cn("size-6 rounded-full border border-[#CBD5E1]", COLOR_MAP[color])}
                   title={`Highlight ${color}`}
                 />
               ))}
@@ -305,7 +305,7 @@ export function ArticlesClient({
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
                   placeholder="Write a note..."
-                  className="h-7 flex-1 rounded-md border border-[#D4C9AF] bg-white px-2 text-xs"
+                  className="h-7 flex-1 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs"
                 />
                 <Button size="xs" onClick={() => void handleAddHighlight("yellow", true)}>
                   Save
@@ -322,17 +322,17 @@ export function ArticlesClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0F213B]">
+        <h1 className=" text-3xl font-semibold tracking-tight text-[#0B1B34]">
           SAT Reading Articles
         </h1>
-        <p className="mt-1 text-sm text-[#4C5768]">
+        <p className="mt-1 text-sm text-[#475569]">
           Select an article to read with clean typography, persistent highlights, notes, and 1-click vocabulary saving.
         </p>
       </div>
 
       {articles.length === 0 ? (
         <Card className="orbis-card">
-          <CardContent className="py-12 text-center text-sm text-[#7C8492]">
+          <CardContent className="py-12 text-center text-sm text-[#64748B]">
             No articles available yet.
           </CardContent>
         </Card>
@@ -346,27 +346,27 @@ export function ArticlesClient({
             return (
               <Card
                 key={article.id}
-                className="orbis-card flex h-full flex-col justify-between transition hover:border-[#B89352]"
+                className="orbis-card flex h-full flex-col justify-between transition hover:border-[#8F7448]"
               >
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                    <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                       {article.category}
                     </Badge>
-                    <span className="inline-flex items-center gap-1 font-mono text-[#7C8492]">
+                    <span className="inline-flex items-center gap-1 font-mono text-[#64748B]">
                       <Clock className="size-3" />
                       {article.reading_time_min}m
                     </span>
                   </div>
-                  <CardTitle className="orbis-serif mt-2 line-clamp-2 text-lg font-semibold text-[#0F213B]">
+                  <CardTitle className=" mt-2 line-clamp-2 text-lg font-semibold text-[#0B1B34]">
                     {article.title}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-0">
-                  <p className="line-clamp-3 text-xs leading-relaxed text-[#4C5768]">
+                  <p className="line-clamp-3 text-xs leading-relaxed text-[#475569]">
                     {plainSummary}
                   </p>
-                  <div className="flex items-center justify-between border-t border-[#E5DEC9]/70 pt-3">
+                  <div className="flex items-center justify-between border-t border-[#E2E8F0]/70 pt-3">
                     <Badge variant="secondary" className="text-[11px] capitalize">
                       {article.difficulty}
                     </Badge>
@@ -374,7 +374,7 @@ export function ArticlesClient({
                       type="button"
                       size="sm"
                       onClick={() => setSelectedId(article.id)}
-                      className="bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+                      className="bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
                     >
                       Read Article
                     </Button>
@@ -425,7 +425,7 @@ function AnnotatedStructuredBody({
               }}
               className="ml-1 inline-flex align-middle opacity-0 transition-opacity group-hover:opacity-100"
             >
-              <Trash2 className="size-3 text-[#9E2F36]" />
+              <Trash2 className="size-3 text-[#9B2226]" />
             </button>
           </mark>,
         );
@@ -447,21 +447,21 @@ function AnnotatedStructuredBody({
         if (!block) return null;
         if (block.startsWith("### ")) {
           return (
-            <h3 key={i} className="orbis-serif pt-2 text-xl font-semibold text-[#0F213B]">
+            <h3 key={i} className=" pt-2 text-xl font-semibold text-[#0B1B34]">
               {renderInlineRich(block.slice(4))}
             </h3>
           );
         }
         if (block.startsWith("## ")) {
           return (
-            <h2 key={i} className="orbis-serif pt-3 text-2xl font-semibold text-[#0F213B]">
+            <h2 key={i} className=" pt-3 text-2xl font-semibold text-[#0B1B34]">
               {renderInlineRich(block.slice(3))}
             </h2>
           );
         }
         if (block.startsWith("# ")) {
           return (
-            <h1 key={i} className="orbis-serif pt-2 text-2xl font-bold text-[#0F213B]">
+            <h1 key={i} className=" pt-2 text-2xl font-bold text-[#0B1B34]">
               {renderInlineRich(block.slice(2))}
             </h1>
           );

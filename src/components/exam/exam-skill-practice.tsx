@@ -339,7 +339,7 @@ export function ExamSkillPractice({
               type="button"
               size="sm"
               onClick={() => setFocusOpen(true)}
-              className="gap-1.5 bg-[#0F213B] text-[#FAF6EE]"
+              className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
             >
               <Play className="size-3.5" />
               <span>Focus Mode ({focusQuestions.length})</span>

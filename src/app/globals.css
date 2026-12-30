@@ -3,15 +3,15 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Orbis Design System — "Old Money Academy" Deep Navy & Warm Beige
- * Warm Parchment canvas, Linen sidebar, Matte Ivory cards & exam surfaces,
- * Midnight Navy primary actions, and Antique Champagne Gold accents.
+ * Orbis Design System — "Oxford Institutional"
+ * Crisp Architectural White (#FFFFFF), Cool Alabaster (#F7F8FA),
+ * Deep Oxford Navy (#0B1B34), and Restrained Brushed Brass (#8F7448).
  */
 
 @theme inline {
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
-  --font-heading: var(--font-serif);
+  --font-heading: var(--font-sans);
   --font-mono: var(--font-numeric);
 
   --color-background: var(--background);
@@ -39,7 +39,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
 
-  /* Live battle answer tiles — refined deep jewel palette */
+  /* Live battle answer tiles — refined deep institutional palette */
   --color-battle-a: var(--battle-a);
   --color-battle-b: var(--battle-b);
   --color-battle-c: var(--battle-c);
@@ -56,45 +56,49 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
-  /* Orbis Core Palette */
-  --bg-canvas: #F5F1E8;
-  --bg-sidebar: #EFE9DC;
-  --bg-card: #FFFDF9;
-  --bg-muted: #EBE4D6;
-  --border-hairline: #E5DEC9;
-  --border-strong: #D4C9AF;
+  /* Oxford Institutional Core Palette */
+  --bg-canvas: #F7F8FA;
+  --bg-sidebar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F1F4F8;
+  --bg-muted: #F1F4F8;
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
 
-  --navy-primary: #0F213B;
-  --navy-hover: #183052;
-  --navy-soft: #E8EDF4;
+  --navy-primary: #0B1B34;
+  --navy-hover: #13294B;
+  --navy-tint: #EEF2F7;
 
-  --gold-accent: #B89352;
-  --gold-soft: #F6EFE0;
-  --gold-border: #DFC99B;
+  --brass-accent: #8F7448;
+  --brass-soft: #F7F4EE;
+  --brass-border: #D6C7AC;
 
-  --ink-primary: #141D2B;
-  --ink-secondary: #4C5768;
-  --ink-muted: #7C8492;
+  --ink-primary: #0A1220;
+  --ink-secondary: #475569;
+  --ink-muted: #64748B;
 
-  /* Muted Academic Semantic Colors */
-  --status-success: #1E6049;
-  --status-success-bg: #E9F4EF;
-  --status-warning: #A66D1F;
-  --status-warning-bg: #FBF3E4;
-  --status-danger: #9E2F36;
-  --status-danger-bg: #FBECEE;
+  /* Clinical Semantic Colors */
+  --status-success: #15623B;
+  --status-success-bg: #EDF7F1;
+  --status-success-border: #C3E4D1;
+  --status-warning: #92560E;
+  --status-warning-bg: #FDF6EA;
+  --status-warning-border: #F0D9B5;
+  --status-danger: #9B2226;
+  --status-danger-bg: #FDF0F0;
+  --status-danger-border: #F2C6C7;
 
   /* shadcn/ui Semantic Mapping */
   --background: var(--bg-canvas);
@@ -105,37 +109,37 @@
   --popover-foreground: var(--ink-primary);
 
   --primary: var(--navy-primary);
-  --primary-foreground: #FAF6EE;
-  --secondary: var(--bg-sidebar);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--bg-subtle);
   --secondary-foreground: var(--ink-primary);
-  --muted: var(--bg-muted);
+  --muted: var(--bg-subtle);
   --muted-foreground: var(--ink-secondary);
-  --accent: var(--gold-soft);
+  --accent: var(--navy-tint);
   --accent-foreground: var(--navy-primary);
   --destructive: var(--status-danger);
   --border: var(--border-hairline);
   --input: var(--border-strong);
-  --ring: var(--gold-accent);
+  --ring: var(--navy-primary);
 
-  --summit: var(--gold-accent);
-  --summit-foreground: var(--navy-primary);
+  --summit: var(--brass-accent);
+  --summit-foreground: #FFFFFF;
   --success: var(--status-success);
   --warning: var(--status-warning);
 
-  --battle-a: #9E2F36;
-  --battle-b: #0F213B;
-  --battle-c: #B8862D;
-  --battle-d: #1E6049;
+  --battle-a: #9B2226;
+  --battle-b: #0B1B34;
+  --battle-c: #8F7448;
+  --battle-d: #15623B;
 
-  --highlight-yellow: #F9EDC3;
-  --highlight-blue: #DDE8F4;
-  --highlight-pink: #F5DFE4;
+  --highlight-yellow: #FEF3C7;
+  --highlight-blue: #DBEAFE;
+  --highlight-pink: #FCE7F3;
 
-  --chart-1: #0F213B;
-  --chart-2: #B89352;
-  --chart-3: #355070;
-  --chart-4: #1E6049;
-  --chart-5: #9E2F36;
+  --chart-1: #0B1B34;
+  --chart-2: #33527A;
+  --chart-3: #8F7448;
+  --chart-4: #15623B;
+  --chart-5: #9B2226;
 }
 
 @layer base {
@@ -149,7 +153,7 @@
     @apply bg-background text-foreground;
   }
   h1, h2, h3, h4 {
-    @apply font-heading;
+    @apply font-sans tracking-tight;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -157,34 +161,16 @@
   }
 }
 
-.orbis-paper-bg {
-  position: relative;
-  background-color: var(--bg-canvas);
-}
-
-.orbis-paper-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.022;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-}
-
 .orbis-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 2px rgba(15, 33, 59, 0.04),
-    0 8px 24px -14px rgba(15, 33, 59, 0.09);
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(11, 27, 52, 0.04);
 }
 
 .orbis-navy-banner {
-  background-color: #0F213B;
-  background-image: radial-gradient(circle at 85% 20%, rgba(184, 147, 82, 0.14), transparent 55%);
-  box-shadow: inset 0 0 0 1px rgba(184, 147, 82, 0.25);
+  background-color: #0B1B34;
+  border: 1px solid #1C3357;
 }
 
 .orbis-serif {
@@ -192,14 +178,15 @@
   letter-spacing: -0.015em;
 }
 
+.orbis-mono {
+  font-family: var(--font-numeric), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 @media print {
   aside,
   header,
   .no-print {
-    display: none !important;
-  }
-
-  .orbis-paper-bg::before {
     display: none !important;
   }
 
@@ -211,18 +198,18 @@
 
   body {
     background: #ffffff !important;
-    color: #141D2B !important;
+    color: #0A1220 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
   h1, h2, h3, h4 {
-    color: #0F213B !important;
+    color: #0B1B34 !important;
   }
 
   .print-card {
     break-inside: avoid;
-    border-color: #DFC99B !important;
+    border-color: #CBD5E1 !important;
     background: #ffffff !important;
     box-shadow: none !important;
   }

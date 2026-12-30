@@ -367,9 +367,9 @@ export function FocusQuestionSolver({
   const attemptsTotal = attemptCounts[q.id] ?? 0;
 
   return (
-    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#F5F1E8] text-[#141D2B]">
+    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#F7F8FA] text-[#0A1220]">
       {/* Zone 1: Compact Floating Top Utility Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E5DEC9] bg-[#FFFDF9] px-3 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#FFFFFF] px-3 sm:px-6">
         {/* Left Group */}
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
@@ -379,14 +379,14 @@ export function FocusQuestionSolver({
             onClick={onExit}
             title="Exit Session"
             aria-label="Exit Session"
-            className="text-[#0F213B] hover:bg-[#EFE9DC]"
+            className="text-[#0B1B34] hover:bg-[#F1F4F8]"
           >
             <ArrowLeft className="size-4" />
           </Button>
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0F213B] font-mono text-sm font-bold text-[#FAF6EE]">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0B1B34] font-mono text-sm font-bold text-[#FFFFFF]">
             {index + 1}
           </span>
-          <span className="hidden max-w-44 truncate text-xs font-medium text-[#4C5768] md:inline">
+          <span className="hidden max-w-44 truncate text-xs font-medium text-[#475569] md:inline">
             {title} · {q.domain}
           </span>
 
@@ -396,11 +396,11 @@ export function FocusQuestionSolver({
             variant={isBookmarked ? "secondary" : "outline"}
             onClick={() => void handleToggleBookmark()}
             className={cn(
-              "gap-1.5 border-[#D4C9AF]",
-              isBookmarked && "border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]",
+              "gap-1.5 border-[#CBD5E1]",
+              isBookmarked && "border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]",
             )}
           >
-            <Bookmark className={cn("size-3.5", isBookmarked && "fill-[#B89352] text-[#B89352]")} />
+            <Bookmark className={cn("size-3.5", isBookmarked && "fill-[#8F7448] text-[#8F7448]")} />
             <span className="hidden sm:inline">Mark for Review</span>
           </Button>
 
@@ -411,8 +411,8 @@ export function FocusQuestionSolver({
               variant={eliminateMode ? "default" : "outline"}
               onClick={() => setEliminateMode((v) => !v)}
               className={cn(
-                "gap-1.5 border-[#D4C9AF]",
-                eliminateMode && "bg-[#0F213B] text-[#FAF6EE]",
+                "gap-1.5 border-[#CBD5E1]",
+                eliminateMode && "bg-[#0B1B34] text-[#FFFFFF]",
               )}
             >
               <Strikethrough className="size-3.5" />
@@ -430,7 +430,7 @@ export function FocusQuestionSolver({
                 size="xs"
                 variant={desmosOpen ? "default" : "outline"}
                 onClick={() => setDesmosOpen((v) => !v)}
-                className="gap-1 border-[#D4C9AF]"
+                className="gap-1 border-[#CBD5E1]"
               >
                 <Calculator className="size-3.5" />
                 <span className="hidden lg:inline">Desmos</span>
@@ -440,7 +440,7 @@ export function FocusQuestionSolver({
                 size="xs"
                 variant="outline"
                 onClick={() => setRefOpen(true)}
-                className="gap-1 border-[#D4C9AF]"
+                className="gap-1 border-[#CBD5E1]"
               >
                 <FileSpreadsheet className="size-3.5" />
                 <span className="hidden lg:inline">Ref</span>
@@ -465,7 +465,7 @@ export function FocusQuestionSolver({
             size="xs"
             variant="ghost"
             onClick={() => setReportOpen(true)}
-            className="gap-1 text-[#4C5768] hover:text-[#9E2F36]"
+            className="gap-1 text-[#475569] hover:text-[#9B2226]"
           >
             <Flag className="size-3.5" />
             <span className="hidden md:inline">Report</span>
@@ -477,24 +477,24 @@ export function FocusQuestionSolver({
                 type="button"
                 size="xs"
                 variant="outline"
-                className="gap-1.5 border-[#E5DEC9] bg-[#F5F1E8]/60"
+                className="gap-1.5 border-[#E2E8F0] bg-[#F7F8FA]/60"
               >
-                <History className="size-3 text-[#4C5768]" />
+                <History className="size-3 text-[#475569]" />
                 <span className="hidden sm:inline">Attempts</span>
-                <span className="inline-flex size-4 items-center justify-center rounded-full bg-[#0F213B] font-mono text-[10px] font-bold text-[#FAF6EE]">
+                <span className="inline-flex size-4 items-center justify-center rounded-full bg-[#0B1B34] font-mono text-[10px] font-bold text-[#FFFFFF]">
                   {attemptsTotal}
                 </span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-60 border-[#E5DEC9] bg-[#FFFDF9] p-3 text-xs">
-              <p className="font-semibold text-[#0F213B]">Attempt History</p>
-              <p className="mt-1 text-[#4C5768]">
+            <PopoverContent align="end" className="w-60 border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs">
+              <p className="font-semibold text-[#0B1B34]">Attempt History</p>
+              <p className="mt-1 text-[#475569]">
                 Recorded attempts: <strong className="font-mono">{attemptsTotal}</strong>
               </p>
               {currentChecked && (
-                <p className="mt-1 text-[#4C5768]">
+                <p className="mt-1 text-[#475569]">
                   Latest session check:{" "}
-                  <strong className={currentChecked.isCorrect ? "text-[#1E6049]" : "text-[#9E2F36]"}>
+                  <strong className={currentChecked.isCorrect ? "text-[#15623B]" : "text-[#9B2226]"}>
                     {currentChecked.isCorrect ? "Correct" : "Incorrect"}
                   </strong>
                 </p>
@@ -502,8 +502,8 @@ export function FocusQuestionSolver({
             </PopoverContent>
           </Popover>
 
-          <div className="flex items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#F5F1E8]/70 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#0F213B]">
-            <Clock className="size-3.5 text-[#B89352]" />
+          <div className="flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA]/70 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#0B1B34]">
+            <Clock className="size-3.5 text-[#8F7448]" />
             {!timerHidden ? (
               <span>
                 {sessionCountdown !== null
@@ -517,7 +517,7 @@ export function FocusQuestionSolver({
               <button
                 type="button"
                 onClick={() => setTimerPaused((v) => !v)}
-                className="ml-0.5 text-[#4C5768] hover:text-[#0F213B]"
+                className="ml-0.5 text-[#475569] hover:text-[#0B1B34]"
                 title={timerPaused ? "Resume timer" : "Pause timer"}
               >
                 {timerPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
@@ -526,7 +526,7 @@ export function FocusQuestionSolver({
             <button
               type="button"
               onClick={() => setTimerHidden((v) => !v)}
-              className="ml-0.5 text-[10px] text-[#7C8492] underline"
+              className="ml-0.5 text-[10px] text-[#64748B] underline"
             >
               {timerHidden ? "Show" : "Hide"}
             </button>
@@ -544,20 +544,20 @@ export function FocusQuestionSolver({
         >
           {/* Left Context Card */}
           {hasContextCard && (
-            <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs">
-              <div className="mb-4 flex items-center justify-between border-b border-[#E5DEC9]/80 pb-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7C5F2A]">
+            <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-xs">
+              <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0]/80 pb-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#475569]">
                   {q.isListening
                     ? `LISTENING · PART ${q.partNumber ?? 1}`
                     : "PASSAGE"}
                 </span>
-                <Badge variant="outline" className="border-[#E5DEC9] text-[10px] capitalize text-[#4C5768]">
+                <Badge variant="outline" className="border-[#E2E8F0] text-[10px] capitalize text-[#475569]">
                   {q.difficulty}
                 </Badge>
               </div>
 
               {q.isListening && (
-                <div className="mb-4 space-y-3 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/60 p-4">
+                <div className="mb-4 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     {speaking ? (
                       <Button
@@ -576,7 +576,7 @@ export function FocusQuestionSolver({
                         type="button"
                         size="sm"
                         onClick={handlePlayAudio}
-                        className="bg-[#0F213B] text-[#FAF6EE]"
+                        className="bg-[#0B1B34] text-[#FFFFFF]"
                       >
                         <Headphones className="mr-1.5 size-3.5" /> Play Listening Audio
                       </Button>
@@ -612,7 +612,7 @@ export function FocusQuestionSolver({
               )}
 
               {q.isListening && !showTranscript && !q.visualMap && (
-                <p className="text-sm leading-relaxed text-[#4C5768]">
+                <p className="text-sm leading-relaxed text-[#475569]">
                   Press <strong>Play Listening Audio</strong> above to hear the recording. After checking your answer, you can reveal the highlighted evidence transcript here.
                 </p>
               )}
@@ -622,27 +622,27 @@ export function FocusQuestionSolver({
           {/* Right Question & Choices Card */}
           <div
             className={cn(
-              "h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-xs",
+              "h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-xs",
               !hasContextCard && "mx-auto w-full max-w-3xl",
             )}
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+                <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
                   {q.domain}
                 </Badge>
                 {q.skill && (
-                  <span className="text-xs text-[#7C8492]">{q.skill}</span>
+                  <span className="text-xs text-[#64748B]">{q.skill}</span>
                 )}
               </div>
               {!hasContextCard && (
-                <Badge variant="outline" className="text-[10px] capitalize text-[#4C5768]">
+                <Badge variant="outline" className="text-[10px] capitalize text-[#475569]">
                   {q.difficulty}
                 </Badge>
               )}
             </div>
 
-            <div className="text-[16px] leading-[1.7] font-medium text-[#141D2B]">
+            <div className="text-[16px] leading-[1.7] font-medium text-[#0A1220]">
               <MathText text={q.questionText} />
             </div>
 
@@ -669,19 +669,19 @@ export function FocusQuestionSolver({
                           "flex flex-1 items-start gap-3.5 rounded-xl border bg-white p-4 text-left transition",
                           !currentChecked &&
                             picked &&
-                            "border-[#0F213B] bg-[#E8EDF4]/75 ring-2 ring-[#0F213B]/20",
+                            "border-[#0B1B34] bg-[#EEF2F7]/75 ring-2 ring-[#0B1B34]/20",
                           !currentChecked &&
                             !picked &&
                             !eliminated &&
-                            "border-[#E5DEC9] hover:border-[#0F213B]/60 hover:bg-[#F5F1E8]/50",
+                            "border-[#E2E8F0] hover:border-[#0B1B34]/60 hover:bg-[#F7F8FA]/50",
                           eliminated && !currentChecked && "opacity-40 line-through",
                           currentChecked &&
                             isCorrectOpt &&
-                            "border-[#1E6049] bg-[#E9F4EF] ring-1 ring-[#1E6049]/40",
+                            "border-[#15623B] bg-[#EDF7F1] ring-1 ring-[#15623B]/40",
                           currentChecked &&
                             picked &&
                             !currentChecked.isCorrect &&
-                            "border-[#9E2F36] bg-[#FBECEE] ring-1 ring-[#9E2F36]/40",
+                            "border-[#9B2226] bg-[#FDF0F0] ring-1 ring-[#9B2226]/40",
                         )}
                       >
                         {opt.key !== opt.label && (
@@ -689,18 +689,18 @@ export function FocusQuestionSolver({
                             className={cn(
                               "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold",
                               currentChecked && isCorrectOpt
-                                ? "border-[#1E6049] bg-[#1E6049] text-white"
+                                ? "border-[#15623B] bg-[#15623B] text-white"
                                 : currentChecked && picked && !currentChecked.isCorrect
-                                  ? "border-[#9E2F36] bg-[#9E2F36] text-white"
+                                  ? "border-[#9B2226] bg-[#9B2226] text-white"
                                   : picked
-                                    ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                                    : "border-[#D4C9AF] bg-[#FFFDF9] text-[#0F213B]",
+                                    ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                                    : "border-[#CBD5E1] bg-[#FFFFFF] text-[#0B1B34]",
                             )}
                           >
                             {opt.key}
                           </span>
                         )}
-                        <span className="flex-1 text-sm leading-relaxed text-[#141D2B]">
+                        <span className="flex-1 text-sm leading-relaxed text-[#0A1220]">
                           <MathText text={opt.label} />
                         </span>
                       </button>
@@ -711,7 +711,7 @@ export function FocusQuestionSolver({
                           size="xs"
                           variant={eliminated ? "secondary" : "outline"}
                           onClick={() => toggleEliminateOption(opt.key)}
-                          className="h-10 min-w-10 border-[#D4C9AF] font-mono text-xs"
+                          className="h-10 min-w-10 border-[#CBD5E1] font-mono text-xs"
                         >
                           {eliminated ? "Undo" : "S̶"}
                         </Button>
@@ -727,7 +727,7 @@ export function FocusQuestionSolver({
                     setDraftAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
                   }
                   placeholder="Type your exact answer..."
-                  className="max-w-md border-[#D4C9AF] bg-white font-mono text-base"
+                  className="max-w-md border-[#CBD5E1] bg-white font-mono text-base"
                 />
               )}
             </div>
@@ -738,26 +738,26 @@ export function FocusQuestionSolver({
                 className={cn(
                   "mt-6 space-y-2 rounded-2xl border p-4 text-sm",
                   currentChecked.isCorrect
-                    ? "border-[#1E6049]/35 bg-[#E9F4EF]/70"
-                    : "border-[#9E2F36]/35 bg-[#FBECEE]/70",
+                    ? "border-[#15623B]/35 bg-[#EDF7F1]/70"
+                    : "border-[#9B2226]/35 bg-[#FDF0F0]/70",
                 )}
               >
                 <div className="flex items-center gap-2 font-semibold">
                   {currentChecked.isCorrect ? (
                     <>
-                      <CheckCircle2 className="size-4 text-[#1E6049]" />
-                      <span className="text-[#1E6049]">Correct!</span>
+                      <CheckCircle2 className="size-4 text-[#15623B]" />
+                      <span className="text-[#15623B]">Correct!</span>
                     </>
                   ) : (
                     <>
-                      <XCircle className="size-4 text-[#9E2F36]" />
-                      <span className="text-[#9E2F36]">
+                      <XCircle className="size-4 text-[#9B2226]" />
+                      <span className="text-[#9B2226]">
                         Incorrect — Correct Answer: {currentChecked.correctAnswer}
                       </span>
                     </>
                   )}
                 </div>
-                <div className="leading-relaxed text-[#141D2B]">
+                <div className="leading-relaxed text-[#0A1220]">
                   <MathText text={currentChecked.explanation} />
                 </div>
               </div>
@@ -767,14 +767,14 @@ export function FocusQuestionSolver({
       </div>
 
       {/* Zone 3: Fixed Bottom Navigation Bar */}
-      <footer className="flex h-16 shrink-0 items-center justify-between gap-3 border-t border-[#E5DEC9] bg-[#FFFDF9] px-4 sm:px-6">
+      <footer className="flex h-16 shrink-0 items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#FFFFFF] px-4 sm:px-6">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="gap-1.5 rounded-full border-[#D4C9AF] px-4 text-[#0F213B]"
+          className="gap-1.5 rounded-full border-[#CBD5E1] px-4 text-[#0B1B34]"
         >
           <ArrowLeft className="size-4" />
           <span>Previous</span>
@@ -786,7 +786,7 @@ export function FocusQuestionSolver({
               type="button"
               variant="outline"
               size="sm"
-              className="gap-2 rounded-full border-[#D4C9AF] bg-[#F5F1E8]/70 px-4 font-mono text-xs font-semibold text-[#0F213B]"
+              className="gap-2 rounded-full border-[#CBD5E1] bg-[#F7F8FA]/70 px-4 font-mono text-xs font-semibold text-[#0B1B34]"
             >
               <LayoutGrid className="size-3.5" />
               <span>
@@ -794,10 +794,10 @@ export function FocusQuestionSolver({
               </span>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-80 border-[#E5DEC9] bg-[#FFFDF9] p-4">
-            <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[#0F213B]">
+          <PopoverContent className="w-80 border-[#E2E8F0] bg-[#FFFFFF] p-4">
+            <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[#0B1B34]">
               <span>Question Map</span>
-              <span className="font-mono text-[#4C5768]">
+              <span className="font-mono text-[#475569]">
                 {Object.keys(checkedById).length}/{questions.length} checked
               </span>
             </div>
@@ -816,17 +816,17 @@ export function FocusQuestionSolver({
                     }}
                     className={cn(
                       "relative flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-semibold transition",
-                      act && "ring-2 ring-[#B89352]",
+                      act && "ring-2 ring-[#8F7448]",
                       st?.isCorrect === true
-                        ? "border-[#1E6049] bg-[#1E6049] text-white"
+                        ? "border-[#15623B] bg-[#15623B] text-white"
                         : st?.isCorrect === false
-                          ? "border-[#9E2F36] bg-[#9E2F36] text-white"
-                          : "border-[#D4C9AF] bg-white text-[#0F213B] hover:bg-[#F5F1E8]",
+                          ? "border-[#9B2226] bg-[#9B2226] text-white"
+                          : "border-[#CBD5E1] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
                     )}
                   >
                     {idx + 1}
                     {bm && (
-                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-[#B89352] ring-2 ring-[#FFFDF9]" />
+                      <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-[#8F7448] ring-2 ring-[#FFFFFF]" />
                     )}
                   </button>
                 );
@@ -842,7 +842,7 @@ export function FocusQuestionSolver({
               size="sm"
               disabled={submitting || !currentDraft.trim()}
               onClick={() => void handleCheck()}
-              className="gap-1.5 rounded-full bg-[#0F213B] px-4 text-[#FAF6EE] hover:bg-[#183052]"
+              className="gap-1.5 rounded-full bg-[#0B1B34] px-4 text-[#FFFFFF] hover:bg-[#13294B]"
             >
               <Check className="size-4" />
               <span>{submitting ? "Checking..." : "Check"}</span>
@@ -860,8 +860,8 @@ export function FocusQuestionSolver({
             className={cn(
               "gap-1.5 rounded-full px-4",
               currentChecked
-                ? "bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
-                : "border-[#D4C9AF] text-[#0F213B]",
+                ? "bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
+                : "border-[#CBD5E1] text-[#0B1B34]",
             )}
           >
             <span>Next</span>
@@ -872,9 +872,9 @@ export function FocusQuestionSolver({
 
       {/* Report Question Modal */}
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="z-50 bg-[#FFFDF9] text-[#141D2B]">
+        <DialogContent className="z-50 bg-[#FFFFFF] text-[#0A1220]">
           <DialogHeader>
-            <DialogTitle className="text-[#0F213B]">Report Question Issue</DialogTitle>
+            <DialogTitle className="text-[#0B1B34]">Report Question Issue</DialogTitle>
             <DialogDescription>
               Help us keep every Orbis question exam-accurate. Our curriculum team reviews every report.
             </DialogDescription>
@@ -894,7 +894,7 @@ export function FocusQuestionSolver({
                       | "other",
                   )
                 }
-                className="h-9 w-full rounded-lg border border-[#D4C9AF] bg-white px-3 text-sm"
+                className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm"
               >
                 <option value="wrong_answer">Wrong answer / explanation</option>
                 <option value="typo">Typo or grammar issue</option>
@@ -921,7 +921,7 @@ export function FocusQuestionSolver({
               <Button
                 type="submit"
                 disabled={reporting}
-                className="bg-[#0F213B] text-[#FAF6EE]"
+                className="bg-[#0B1B34] text-[#FFFFFF]"
               >
                 {reporting ? "Submitting..." : "Submit Report"}
               </Button>
@@ -950,10 +950,10 @@ function FocusPassageBody({
   if (isListening && evidenceClue) {
     const segments = highlightTranscriptClues(text, evidenceClue, evidenceExplanation);
     return (
-      <div className="space-y-2 text-[15px] leading-7 whitespace-pre-line text-[#141D2B]">
+      <div className="space-y-2 text-[15px] leading-7 whitespace-pre-line text-[#0A1220]">
         {segments.map((seg, i) =>
           seg.isClue ? (
-            <mark key={i} className="rounded bg-[#F9EDC3] px-1 font-semibold text-[#0F213B]">
+            <mark key={i} className="rounded bg-[#FEF3C7] px-1 font-semibold text-[#0B1B34]">
               {seg.text}{" "}
             </mark>
           ) : (
@@ -968,10 +968,10 @@ function FocusPassageBody({
     const idx2 = text.indexOf("Text 2");
     return (
       <div className="space-y-4 text-[16px] leading-[1.75]">
-        <div className="rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/35 p-4">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/35 p-4">
           <MathText text={text.slice(0, idx2).trim()} />
         </div>
-        <div className="rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/35 p-4">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/35 p-4">
           <MathText text={text.slice(idx2).trim()} />
         </div>
       </div>
@@ -982,7 +982,7 @@ function FocusPassageBody({
     const lines = text.split("\n").filter((l) => l.trim().length > 0);
     return (
       <div className="space-y-3 text-[16px] leading-[1.75]">
-        <p className="font-medium italic text-[#0F213B]">{lines[0]}</p>
+        <p className="font-medium italic text-[#0B1B34]">{lines[0]}</p>
         <ul className="list-disc space-y-2 pl-5">
           {lines.slice(1).map((line, i) => (
             <li key={i}>
@@ -995,7 +995,7 @@ function FocusPassageBody({
   }
 
   return (
-    <div className="text-[16px] leading-[1.75] whitespace-pre-line text-[#141D2B]">
+    <div className="text-[16px] leading-[1.75] whitespace-pre-line text-[#0A1220]">
       <MathText text={text} />
     </div>
   );

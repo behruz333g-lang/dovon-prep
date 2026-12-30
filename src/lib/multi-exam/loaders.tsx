@@ -189,6 +189,9 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
         <GreetingBanner
           fullName={profile.full_name || profile.username || "Student"}
           examType={examType}
+          targetValue={isIelts ? targetVal.toFixed(1) : String(targetVal)}
+          daysLeft={daysLeft}
+          readinessPct={progressPct}
         />
 
         <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">

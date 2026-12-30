@@ -1,40 +1,33 @@
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-export function OrbisMark({ className }: { className?: string }) {
+export function OrbisMark({
+  className,
+  inverted = false,
+}: {
+  className?: string;
+  inverted?: boolean;
+}) {
+  const strokeMain = inverted ? "#FFFFFF" : "#0B1B34";
+  const accentStroke = inverted ? "#CBD5E1" : "#8F7448";
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="0 0 40 40"
       aria-hidden="true"
-      className={cn("size-10 shrink-0", className)}
+      className={cn("size-8 shrink-0", className)}
     >
-      <circle cx="24" cy="24" r="13" fill="none" stroke="#0F213B" strokeWidth="2.2" />
+      <circle cx="20" cy="20" r="12" fill="none" stroke={strokeMain} strokeWidth="2" />
       <ellipse
-        cx="24"
-        cy="24"
-        rx="20"
-        ry="7.5"
-        transform="rotate(-24 24 24)"
+        cx="20"
+        cy="20"
+        rx="17"
+        ry="6.2"
+        transform="rotate(-24 20 20)"
         fill="none"
-        stroke="#0F213B"
-        strokeWidth="2"
-      />
-      <ellipse
-        cx="24"
-        cy="24"
-        rx="20"
-        ry="7.5"
-        transform="rotate(24 24 24)"
-        fill="none"
-        stroke="#B89352"
+        stroke={strokeMain}
         strokeWidth="1.6"
-        strokeDasharray="3 2"
       />
-      <path
-        d="M24 18 L25.5 22.5 L30 24 L25.5 25.5 L24 30 L22.5 25.5 L18 24 L22.5 22.5 Z"
-        fill="#B89352"
-      />
-      <circle cx="38" cy="14" r="2.2" fill="#B89352" />
+      <circle cx="20" cy="20" r="2.2" fill={accentStroke} />
     </svg>
   );
 }
@@ -53,18 +46,18 @@ export function OrbisLogo({
   if (stacked) {
     return (
       <span className={cn("inline-flex flex-col items-center gap-1.5 text-center", className)}>
-        <OrbisMark className="size-11" />
+        <OrbisMark className="size-10" inverted={inverted} />
         <span
           className={cn(
-            "orbis-serif text-xl font-semibold tracking-[0.18em] uppercase",
-            inverted ? "text-[#FAF6EE]" : "text-[#0F213B]",
+            "orbis-serif text-xl font-semibold tracking-[0.16em] uppercase",
+            inverted ? "text-white" : "text-[#0B1B34]",
           )}
         >
           {BRAND.name}
         </span>
         {!compact && (
-          <span className="rounded-md border border-[#DFC99B]/80 bg-[#F6EFE0] px-2 py-0.5 text-[9px] font-semibold tracking-[0.12em] text-[#7C5F2A] uppercase">
-            SAT • IELTS • MULTILEVEL
+          <span className="rounded-md border border-[#E2E8F0] bg-[#F1F4F8] px-2 py-0.5 font-mono text-[9px] font-medium tracking-[0.12em] text-[#475569] uppercase">
+            SAT · IELTS · MULTILEVEL
           </span>
         )}
       </span>
@@ -73,13 +66,13 @@ export function OrbisLogo({
 
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <OrbisMark className={compact ? "size-7" : "size-9"} />
+      <OrbisMark className={compact ? "size-7" : "size-8"} inverted={inverted} />
       <span className="flex flex-col">
         <span
           className={cn(
             "orbis-serif font-semibold tracking-[0.14em] uppercase leading-none",
             compact ? "text-base" : "text-lg",
-            inverted ? "text-[#FAF6EE]" : "text-[#0F213B]",
+            inverted ? "text-white" : "text-[#0B1B34]",
           )}
         >
           {BRAND.name}
@@ -87,11 +80,11 @@ export function OrbisLogo({
         {!compact && (
           <span
             className={cn(
-              "mt-0.5 text-[9px] font-semibold tracking-[0.14em] uppercase",
-              inverted ? "text-[#DFC99B]" : "text-[#7C5F2A]",
+              "mt-0.5 font-mono text-[9px] font-medium tracking-[0.12em] uppercase",
+              inverted ? "text-[#CBD5E1]" : "text-[#64748B]",
             )}
           >
-            SAT • IELTS • MULTILEVEL
+            SAT · IELTS · MULTILEVEL
           </span>
         )}
       </span>

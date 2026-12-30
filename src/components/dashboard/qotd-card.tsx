@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
@@ -153,14 +153,13 @@ export function QotdCard({
   return (
     <>
       <Card className="orbis-card flex h-full flex-col">
-        <CardHeader className="border-b border-[#E5DEC9]/70 pb-3.5">
+        <CardHeader className="border-b border-[#E2E8F0] pb-3.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <CardTitle className="orbis-serif flex items-center gap-2 text-lg font-semibold uppercase tracking-[0.04em] text-[#0F213B]">
-                <Sparkles className="size-4 text-[#B89352]" />
-                {locale === "uz" ? "Kun savollari" : "Question of the Day"}
+              <CardTitle className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[#0B1B34] uppercase">
+                Question of the Day
               </CardTitle>
-              <CardDescription className="mt-0.5 text-xs text-[#4C5768]">
+              <CardDescription className="mt-0.5 text-xs text-[#475569]">
                 {locale === "uz"
                   ? "Har kuni 2 ta savol yeching va +15 XP oling"
                   : "Solve today's 2 daily challenges for +15 XP each"}
@@ -168,13 +167,13 @@ export function QotdCard({
             </div>
             <Badge
               variant="outline"
-              className="border-[#DFC99B] bg-[#F6EFE0] font-mono text-[11px] font-semibold text-[#0F213B]"
+              className="rounded-md border-[#E2E8F0] bg-[#F1F4F8] font-mono text-[11px] font-medium text-[#0B1B34]"
             >
               {data?.qotd_date ?? ""}
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="grid flex-1 grid-cols-1 divide-y divide-[#E5DEC9] pt-5 md:grid-cols-2 md:divide-x md:divide-y-0">
+        <CardContent className="grid flex-1 grid-cols-1 divide-y divide-[#E2E8F0] pt-5 md:grid-cols-2 md:divide-x md:divide-y-0">
           {slots.map(({ slot, q, att }, idx) => (
             <div
               key={slot}
@@ -185,25 +184,25 @@ export function QotdCard({
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#0F213B]">
+                  <span className="text-sm font-semibold text-[#0B1B34]">
                     {getSlotTitle(examType, slot)}
                   </span>
                   {att ? (
                     <Badge
                       className={cn(
-                        "gap-1 text-[11px] font-medium",
+                        "gap-1 rounded-md text-[11px] font-medium",
                         att.is_correct
-                          ? "border border-[#1E6049]/30 bg-[#E9F4EF] text-[#1E6049] hover:bg-[#E9F4EF]"
-                          : "border border-[#A66D1F]/30 bg-[#FBF3E4] text-[#A66D1F] hover:bg-[#FBF3E4]",
+                          ? "border border-[#C3E4D1] bg-[#EDF7F1] text-[#15623B] hover:bg-[#EDF7F1]"
+                          : "border border-[#F0D9B5] bg-[#FDF6EA] text-[#92560E] hover:bg-[#FDF6EA]",
                       )}
                     >
                       <CheckCircle2 className="size-3" />
-                      {att.is_correct ? "Solved ✓" : "Attempted"}
+                      {att.is_correct ? "Solved" : "Attempted"}
                     </Badge>
                   ) : (
                     <Badge
                       variant="outline"
-                      className="border-[#E5DEC9] bg-[#F5F1E8]/60 text-[10px] capitalize text-[#4C5768]"
+                      className="rounded-md border-[#E2E8F0] bg-[#F1F4F8] text-[10px] font-medium capitalize text-[#475569]"
                     >
                       {q?.difficulty ?? "medium"}
                     </Badge>
@@ -211,11 +210,11 @@ export function QotdCard({
                 </div>
 
                 {q ? (
-                  <div className="line-clamp-4 text-sm leading-relaxed text-[#141D2B]">
+                  <div className="line-clamp-4 text-sm leading-relaxed text-[#0A1220]">
                     <MathText text={q.question_text} />
                   </div>
                 ) : (
-                  <p className="text-sm text-[#7C8492]">No question available today.</p>
+                  <p className="text-sm text-[#64748B]">No question available today.</p>
                 )}
               </div>
 
@@ -226,10 +225,10 @@ export function QotdCard({
                 disabled={!q}
                 onClick={() => openSlot(slot)}
                 className={cn(
-                  "mt-5 w-fit rounded-lg px-5 text-xs font-semibold transition-colors",
+                  "mt-5 h-9 w-fit rounded-lg px-4 text-xs font-semibold transition-colors duration-150",
                   att
-                    ? "border-[#D4C9AF] bg-[#F5F1E8] text-[#0F213B] hover:bg-[#EBE4D6]"
-                    : "border-[#0F213B] bg-transparent text-[#0F213B] hover:bg-[#0F213B] hover:text-[#FFFDF9]",
+                    ? "border-[#CBD5E1] bg-[#F1F4F8] text-[#0B1B34] hover:bg-[#E2E8F0]"
+                    : "border-[#0B1B34] bg-white text-[#0B1B34] hover:bg-[#0B1B34] hover:text-white",
                 )}
               >
                 {att ? (locale === "uz" ? "Yechimni ko‘rish" : "View Solution") : locale === "uz" ? "Javob berish" : "Answer"}
@@ -284,10 +283,10 @@ export function QotdCard({
                           onClick={() => setAnswer(opt.key)}
                           className={cn(
                             "flex w-full items-start gap-2.5 rounded-xl border p-3 text-left text-sm transition",
-                            !activeAttempt && picked && "border-[#0F213B] bg-[#E8EDF4]/70",
-                            !activeAttempt && !picked && "border-[#E5DEC9] bg-[#FFFDF9] hover:bg-[#F5F1E8]",
-                            activeAttempt && isCorrectOpt && "border-[#1E6049] bg-[#E9F4EF]",
-                            activeAttempt && picked && !activeAttempt.is_correct && "border-[#9E2F36] bg-[#FBECEE]",
+                            !activeAttempt && picked && "border-[#0B1B34] bg-[#EEF2F7]/70",
+                            !activeAttempt && !picked && "border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F7F8FA]",
+                            activeAttempt && isCorrectOpt && "border-[#15623B] bg-[#EDF7F1]",
+                            activeAttempt && picked && !activeAttempt.is_correct && "border-[#9B2226] bg-[#FDF0F0]",
                           )}
                         >
                           {opt.key !== opt.label && (
@@ -324,13 +323,13 @@ export function QotdCard({
                       <div className="flex items-center gap-2 font-semibold">
                         {activeAttempt.is_correct ? (
                           <>
-                            <CheckCircle2 className="size-4 text-[#1E6049]" />
-                            <span className="text-[#1E6049]">Correct!</span>
+                            <CheckCircle2 className="size-4 text-[#15623B]" />
+                            <span className="text-[#15623B]">Correct!</span>
                           </>
                         ) : (
                           <>
-                            <XCircle className="size-4 text-[#9E2F36]" />
-                            <span className="text-[#9E2F36]">
+                            <XCircle className="size-4 text-[#9B2226]" />
+                            <span className="text-[#9B2226]">
                               Incorrect {activeAttempt.correct_answer ? `— Answer: ${activeAttempt.correct_answer}` : ""}
                             </span>
                           </>

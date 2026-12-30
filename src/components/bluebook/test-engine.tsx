@@ -65,9 +65,9 @@ interface TestEngineProps {
 }
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, string> = {
-  yellow: "bg-[#F9EDC3] text-[#141D2B]",
-  blue: "bg-[#DDE8F4] text-[#141D2B]",
-  pink: "bg-[#F5DFE4] text-[#141D2B]",
+  yellow: "bg-[#FEF3C7] text-[#0A1220]",
+  blue: "bg-[#DBEAFE] text-[#0A1220]",
+  pink: "bg-[#FCE7F3] text-[#0A1220]",
 };
 
 function formatCountdown(seconds: number): string {
@@ -426,32 +426,32 @@ export function TestEngine({
   // Official 10-Minute Bluebook Intermission Break Screen
   if (onBreak && mode === "mock") {
     return (
-      <div className="flex h-dvh flex-col items-center justify-center bg-[#0F213B] px-6 text-[#FAF6EE]">
-        <div className="w-full max-w-xl rounded-2xl border border-[#B89352]/40 bg-[#FFFDF9] p-8 text-center text-[#141D2B] shadow-2xl">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full border border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
-            <Coffee className="size-7 text-[#B89352]" />
+      <div className="flex h-dvh flex-col items-center justify-center bg-[#0B1B34] px-6 text-[#FFFFFF]">
+        <div className="w-full max-w-xl rounded-2xl border border-[#8F7448]/40 bg-[#FFFFFF] p-8 text-center text-[#0A1220] shadow-2xl">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
+            <Coffee className="size-7 text-[#8F7448]" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7C5F2A]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
             Official 10-Minute Intermission
           </p>
-          <h1 className="orbis-serif mt-2 text-3xl font-semibold text-[#0F213B]">
+          <h1 className=" mt-2 text-3xl font-semibold text-[#0B1B34]">
             Take a Short Break
           </h1>
-          <p className="mt-2 text-sm text-[#4C5768]">
+          <p className="mt-2 text-sm text-[#475569]">
             You have completed Section 1 (Reading and Writing). Section 2 (Math) will begin automatically when the break timer ends.
           </p>
 
-          <div className="mx-auto my-6 w-fit rounded-2xl border border-[#E5DEC9] bg-[#F5F1E8] px-8 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7C8492]">
+          <div className="mx-auto my-6 w-fit rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA] px-8 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               Break Time Remaining
             </p>
-            <p className="mt-1 font-mono text-4xl font-bold text-[#0F213B]">
+            <p className="mt-1 font-mono text-4xl font-bold text-[#0B1B34]">
               {formatCountdown(breakSecondsLeft)}
             </p>
           </div>
 
-          <div className="mb-6 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/50 p-4 text-left text-xs leading-relaxed text-[#4C5768]">
-            <p className="font-semibold text-[#0F213B]">During this break:</p>
+          <div className="mb-6 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/50 p-4 text-left text-xs leading-relaxed text-[#475569]">
+            <p className="font-semibold text-[#0B1B34]">During this break:</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               <li>You may step away from your screen, drink water, or rest your eyes.</li>
               <li>Do not navigate away or close this browser tab.</li>
@@ -464,7 +464,7 @@ export function TestEngine({
             size="lg"
             disabled={resumingBreak}
             onClick={() => void handleResumeBreak()}
-            className="w-full gap-2 bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+            className="w-full gap-2 bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
           >
             <span>{resumingBreak ? "Starting Math Section..." : "Resume Testing Early -> Section 2: Math"}</span>
           </Button>
@@ -486,10 +486,10 @@ export function TestEngine({
 
   const timerUrgency =
     secondsLeft <= 60
-      ? "text-[#9E2F36] animate-pulse"
+      ? "text-[#9B2226] animate-pulse"
       : secondsLeft <= 300
-        ? "text-[#A66D1F]"
-        : "text-[#0F213B]";
+        ? "text-[#92560E]"
+        : "text-[#0B1B34]";
 
   const fontClass =
     fontScale === "lg" ? "text-lg" : fontScale === "sm" ? "text-sm" : "text-base";
@@ -500,13 +500,13 @@ export function TestEngine({
   );
 
   return (
-    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFDF9] text-[#141D2B]">
+    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFFFF] text-[#0A1220]">
       {/* Authentic Bluebook Top Chrome Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5DEC9] bg-[#F5F1E8] px-4 py-2.5 sm:px-6">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-[#F7F8FA] px-4 py-2.5 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-medium text-[#4C5768]">{title}</p>
-            <h1 className="truncate text-sm font-semibold text-[#0F213B] sm:text-base">
+            <p className="truncate text-[11px] font-medium text-[#475569]">{title}</p>
+            <h1 className="truncate text-sm font-semibold text-[#0B1B34] sm:text-base">
               {moduleLabel}
             </h1>
           </div>
@@ -516,15 +516,15 @@ export function TestEngine({
                 type="button"
                 variant="ghost"
                 size="xs"
-                className="hidden gap-1 text-[#0F213B] hover:bg-[#EBE4D6] sm:inline-flex"
+                className="hidden gap-1 text-[#0B1B34] hover:bg-[#F1F4F8] sm:inline-flex"
               >
                 <Info className="size-3.5" />
                 <span>Directions</span>
                 <ChevronDown className="size-3" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-88 border-[#E5DEC9] bg-[#FFFDF9] text-xs leading-relaxed text-[#141D2B]">
-              <p className="mb-1.5 font-semibold text-[#0F213B]">
+            <PopoverContent className="w-88 border-[#E2E8F0] bg-[#FFFFFF] text-xs leading-relaxed text-[#0A1220]">
+              <p className="mb-1.5 font-semibold text-[#0B1B34]">
                 {isMathSection ? "Math Section Directions" : "Reading and Writing Directions"}
               </p>
               {isMathSection
@@ -543,7 +543,7 @@ export function TestEngine({
                 <span>{formatCountdown(secondsLeft)}</span>
               </div>
             ) : (
-              <span className="text-xs font-medium text-[#7C8492]">Timer Hidden</span>
+              <span className="text-xs font-medium text-[#64748B]">Timer Hidden</span>
             )}
             <button
               type="button"
@@ -554,7 +554,7 @@ export function TestEngine({
                 }
                 store.toggleTimerHidden();
               }}
-              className="mt-0.5 inline-flex items-center gap-1 rounded border border-[#D4C9AF] bg-[#FFFDF9] px-2 py-0.5 text-[10px] font-semibold text-[#4C5768] hover:bg-[#EBE4D6]"
+              className="mt-0.5 inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-semibold text-[#475569] hover:bg-[#F1F4F8]"
             >
               {store.timerHidden ? (
                 <>
@@ -568,7 +568,7 @@ export function TestEngine({
             </button>
           </div>
         ) : (
-          <Badge variant="outline" className="border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]">
+          <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]">
             Assignment Mode
           </Badge>
         )}
@@ -581,9 +581,9 @@ export function TestEngine({
               variant={store.highlighterEnabled ? "secondary" : "ghost"}
               size="sm"
               onClick={store.toggleHighlighterEnabled}
-              className="gap-1.5 border border-[#E5DEC9]"
+              className="gap-1.5 border border-[#E2E8F0]"
             >
-              <Highlighter className="size-3.5 text-[#0F213B]" />
+              <Highlighter className="size-3.5 text-[#0B1B34]" />
               <span className="hidden md:inline">Highlights &amp; Notes</span>
             </Button>
           )}
@@ -619,9 +619,9 @@ export function TestEngine({
                 <span className="hidden sm:inline">More</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-60 space-y-3 border-[#E5DEC9] bg-[#FFFDF9] p-3 text-xs">
+            <PopoverContent align="end" className="w-60 space-y-3 border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs">
               <div>
-                <p className="mb-1.5 font-semibold text-[#0F213B]">Text Zoom</p>
+                <p className="mb-1.5 font-semibold text-[#0B1B34]">Text Zoom</p>
                 <div className="grid grid-cols-3 gap-1">
                   <Button
                     type="button"
@@ -650,8 +650,8 @@ export function TestEngine({
                 </div>
               </div>
 
-              <div className="space-y-1 border-t border-[#E5DEC9] pt-2 text-[#4C5768]">
-                <p className="flex items-center gap-1.5 font-semibold text-[#0F213B]">
+              <div className="space-y-1 border-t border-[#E2E8F0] pt-2 text-[#475569]">
+                <p className="flex items-center gap-1.5 font-semibold text-[#0B1B34]">
                   <Keyboard className="size-3.5" /> Keyboard Shortcuts
                 </p>
                 <p>← / → : Previous / Next question</p>
@@ -663,7 +663,7 @@ export function TestEngine({
                 variant="outline"
                 size="sm"
                 onClick={() => router.push(exitHref)}
-                className="w-full justify-start gap-2 border-[#E5DEC9] text-[#9E2F36] hover:bg-[#FBECEE]"
+                className="w-full justify-start gap-2 border-[#E2E8F0] text-[#9B2226] hover:bg-[#FDF0F0]"
               >
                 <LogOut className="size-3.5" />
                 <span>Save &amp; Exit</span>
@@ -675,29 +675,29 @@ export function TestEngine({
 
       {/* Main Content: Check Your Work Screen OR Split Question Workspace */}
       {reviewScreen ? (
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#F5F1E8]/40 px-4 py-8 sm:px-8">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#F7F8FA]/40 px-4 py-8 sm:px-8">
           <div className="mx-auto max-w-4xl space-y-6">
             <div className="text-center">
-              <h2 className="orbis-serif text-3xl font-semibold text-[#0F213B]">
+              <h2 className=" text-3xl font-semibold text-[#0B1B34]">
                 Check Your Work
               </h2>
-              <p className="mt-1.5 text-sm text-[#4C5768]">
+              <p className="mt-1.5 text-sm text-[#475569]">
                 On test day, you won&apos;t be able to move on to the next module until time expires. Click any question below to review it before submitting.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5DEC9] bg-[#FFFDF9] p-6 shadow-sm">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] pb-4 text-xs">
-                <span className="font-semibold text-[#0F213B]">{moduleLabel}</span>
-                <div className="flex flex-wrap items-center gap-4 text-[#4C5768]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-sm">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4 text-xs">
+                <span className="font-semibold text-[#0B1B34]">{moduleLabel}</span>
+                <div className="flex flex-wrap items-center gap-4 text-[#475569]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="size-3 rounded-xs bg-[#0F213B]" /> Answered ({answeredCount})
+                    <span className="size-3 rounded-xs bg-[#0B1B34]" /> Answered ({answeredCount})
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="size-3 rounded-xs border border-dashed border-[#7C8492]" /> Unanswered ({questions.length - answeredCount})
+                    <span className="size-3 rounded-xs border border-dashed border-[#64748B]" /> Unanswered ({questions.length - answeredCount})
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Bookmark className="size-3 fill-[#B89352] text-[#B89352]" /> Marked ({store.flagged.length})
+                    <Bookmark className="size-3 fill-[#8F7448] text-[#8F7448]" /> Marked ({store.flagged.length})
                   </span>
                 </div>
               </div>
@@ -714,13 +714,13 @@ export function TestEngine({
                       className={cn(
                         "relative flex h-11 items-center justify-center rounded-lg border font-mono text-sm font-semibold transition",
                         answered
-                          ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
-                          : "border-dashed border-[#7C8492] bg-white text-[#0F213B] hover:bg-[#F5F1E8]",
+                          ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
+                          : "border-dashed border-[#64748B] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
                       )}
                     >
                       {idx + 1}
                       {flagged && (
-                        <Bookmark className="absolute -top-1.5 -right-1.5 size-4 fill-[#B89352] text-[#B89352]" />
+                        <Bookmark className="absolute -top-1.5 -right-1.5 size-4 fill-[#8F7448] text-[#8F7448]" />
                       )}
                     </button>
                   );
@@ -736,9 +736,9 @@ export function TestEngine({
             <>
               <section
                 style={{ "--pane-width": `${splitRatio}%` } as React.CSSProperties}
-                className="min-h-0 overflow-y-auto border-b border-[#E5DEC9] bg-[#FFFDF9] p-5 md:w-(--pane-width) md:border-r md:border-b-0 md:p-8"
+                className="min-h-0 overflow-y-auto border-b border-[#E2E8F0] bg-[#FFFFFF] p-5 md:w-(--pane-width) md:border-r md:border-b-0 md:p-8"
               >
-                <div className="mb-3 flex items-center justify-between text-xs text-[#7C8492]">
+                <div className="mb-3 flex items-center justify-between text-xs text-[#64748B]">
                   <span>{currentQuestion.domain}</span>
                   {currentHighlights.length > 0 && (
                     <span>{currentHighlights.length} highlight(s)</span>
@@ -747,7 +747,7 @@ export function TestEngine({
                 <div
                   ref={passageRef}
                   onMouseUp={handlePassageMouseUp}
-                  className={cn("leading-relaxed text-[#141D2B] select-text", fontClass)}
+                  className={cn("leading-relaxed text-[#0A1220] select-text", fontClass)}
                 >
                   <FormattedBluebookPassage
                     text={currentQuestion.passage}
@@ -763,18 +763,18 @@ export function TestEngine({
                 onMouseDown={() => {
                   resizingRef.current = true;
                 }}
-                className="hidden w-1.5 shrink-0 cursor-col-resize bg-[#E5DEC9]/80 transition-colors hover:bg-[#B89352] md:block"
+                className="hidden w-1.5 shrink-0 cursor-col-resize bg-[#E2E8F0]/80 transition-colors hover:bg-[#8F7448] md:block"
               />
             </>
           ) : !hasOptions ? (
             <section
               style={{ "--pane-width": "42%" } as React.CSSProperties}
-              className="hidden min-h-0 overflow-y-auto border-r border-[#E5DEC9] bg-[#F5F1E8]/40 p-6 md:block md:w-(--pane-width)"
+              className="hidden min-h-0 overflow-y-auto border-r border-[#E2E8F0] bg-[#F7F8FA]/40 p-6 md:block md:w-(--pane-width)"
             >
-              <h3 className="text-sm font-semibold text-[#0F213B]">
+              <h3 className="text-sm font-semibold text-[#0B1B34]">
                 Student-Produced Response Directions
               </h3>
-              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#4C5768]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-xs leading-relaxed text-[#475569]">
                 <li>If you find more than one correct answer, enter only one answer.</li>
                 <li>You can enter up to 5 characters for a positive answer and up to 6 characters (including the negative sign) for a negative answer.</li>
                 <li>If your answer is a fraction that doesn&apos;t fit, enter the decimal equivalent.</li>
@@ -784,12 +784,12 @@ export function TestEngine({
           ) : null}
 
           {/* Right / Main Question Pane */}
-          <section className="min-h-0 flex-1 overflow-y-auto bg-[#FFFDF9] p-5 md:p-8">
+          <section className="min-h-0 flex-1 overflow-y-auto bg-[#FFFFFF] p-5 md:p-8">
             <div className={cn("mx-auto space-y-5", currentQuestion.passage ? "max-w-2xl" : "max-w-3xl")}>
               {/* Bluebook Question Control Header Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DEC9] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex size-8 items-center justify-center rounded-md bg-[#0F213B] font-mono text-sm font-bold text-[#FAF6EE]">
+                  <span className="inline-flex size-8 items-center justify-center rounded-md bg-[#0B1B34] font-mono text-sm font-bold text-[#FFFFFF]">
                     {store.currentIndex + 1}
                   </span>
                   <Button
@@ -799,10 +799,10 @@ export function TestEngine({
                     onClick={() => store.toggleFlagged(currentQuestion.id)}
                     className={cn(
                       "gap-1.5 border border-transparent",
-                      isFlagged && "border-[#DFC99B] bg-[#F6EFE0] text-[#0F213B]",
+                      isFlagged && "border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]",
                     )}
                   >
-                    <Bookmark className={cn("size-3.5", isFlagged && "fill-[#B89352] text-[#B89352]")} />
+                    <Bookmark className={cn("size-3.5", isFlagged && "fill-[#8F7448] text-[#8F7448]")} />
                     <span>Mark for Review</span>
                   </Button>
                 </div>
@@ -828,8 +828,8 @@ export function TestEngine({
                       className={cn(
                         "font-mono text-xs font-bold tracking-tight line-through",
                         store.abcMode
-                          ? "bg-[#0F213B] text-[#FAF6EE]"
-                          : "border-[#D4C9AF] text-[#0F213B]",
+                          ? "bg-[#0B1B34] text-[#FFFFFF]"
+                          : "border-[#CBD5E1] text-[#0B1B34]",
                       )}
                     >
                       ABC
@@ -839,7 +839,7 @@ export function TestEngine({
               </div>
 
               {notesOpen && (
-                <div className="rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/50 p-3">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/50 p-3">
                   <Textarea
                     rows={3}
                     placeholder="Scratchpad notes for this question..."
@@ -850,7 +850,7 @@ export function TestEngine({
                 </div>
               )}
 
-              <div className={cn("leading-relaxed font-medium text-[#141D2B]", fontClass)}>
+              <div className={cn("leading-relaxed font-medium text-[#0A1220]", fontClass)}>
                 <MathText text={currentQuestion.question_text} />
               </div>
 
@@ -868,24 +868,24 @@ export function TestEngine({
                           className={cn(
                             "flex flex-1 items-start gap-3 rounded-xl border bg-white p-3.5 text-left transition-all",
                             selected &&
-                              "border-[#0F213B] bg-[#E8EDF4]/70 ring-2 ring-[#0F213B]/20",
+                              "border-[#0B1B34] bg-[#EEF2F7]/70 ring-2 ring-[#0B1B34]/20",
                             eliminated && "opacity-45 line-through",
                             !selected &&
                               !eliminated &&
-                              "border-[#D4C9AF] hover:border-[#0F213B]/60 hover:bg-[#F5F1E8]/50",
+                              "border-[#CBD5E1] hover:border-[#0B1B34]/60 hover:bg-[#F7F8FA]/50",
                           )}
                         >
                           <span
                             className={cn(
                               "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold",
                               selected
-                                ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                                : "border-[#0F213B]/40 bg-[#FFFDF9] text-[#0F213B]",
+                                ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                                : "border-[#0B1B34]/40 bg-[#FFFFFF] text-[#0B1B34]",
                             )}
                           >
                             {opt}
                           </span>
-                          <span className={cn("flex-1 leading-relaxed text-[#141D2B]", fontClass === "text-lg" ? "text-base" : "text-sm")}>
+                          <span className={cn("flex-1 leading-relaxed text-[#0A1220]", fontClass === "text-lg" ? "text-base" : "text-sm")}>
                             <MathText text={currentQuestion.options_json[opt]} />
                           </span>
                         </button>
@@ -896,7 +896,7 @@ export function TestEngine({
                             variant={eliminated ? "secondary" : "outline"}
                             size="xs"
                             onClick={() => store.toggleEliminated(currentQuestion.id, opt)}
-                            className="h-9 min-w-10 border-[#D4C9AF] font-mono text-[11px]"
+                            className="h-9 min-w-10 border-[#CBD5E1] font-mono text-[11px]"
                             aria-label={`Eliminate option ${opt}`}
                           >
                             {eliminated ? "Undo" : `${opt}̶`}
@@ -907,8 +907,8 @@ export function TestEngine({
                   })}
                 </div>
               ) : (
-                <div className="space-y-3 rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/40 p-4">
-                  <label className="block text-xs font-semibold text-[#0F213B]">
+                <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/40 p-4">
+                  <label className="block text-xs font-semibold text-[#0B1B34]">
                     Your Answer (SPR)
                   </label>
                   <input
@@ -917,11 +917,11 @@ export function TestEngine({
                     maxLength={sprInput.startsWith("-") ? 6 : 5}
                     onChange={(e) => setSprInput(e.target.value)}
                     placeholder="e.g. 3/4 or -12.5"
-                    className="h-11 w-48 rounded-lg border border-[#0F213B]/40 bg-white px-3 font-mono text-base font-semibold text-[#0F213B]"
+                    className="h-11 w-48 rounded-lg border border-[#0B1B34]/40 bg-white px-3 font-mono text-base font-semibold text-[#0B1B34]"
                   />
-                  <div className="text-xs text-[#4C5768]">
+                  <div className="text-xs text-[#475569]">
                     Answer Preview:{" "}
-                    <span className="font-mono font-semibold text-[#0F213B]">
+                    <span className="font-mono font-semibold text-[#0B1B34]">
                       {sprInput.trim() || "—"}
                     </span>
                   </div>
@@ -934,7 +934,7 @@ export function TestEngine({
           {selectionMenu && (
             <div
               style={{ left: `${selectionMenu.x}px`, top: `${selectionMenu.y}px` }}
-              className="fixed z-40 flex flex-col gap-2 rounded-xl border border-[#E5DEC9] bg-[#FFFDF9] p-2 shadow-xl"
+              className="fixed z-40 flex flex-col gap-2 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-2 shadow-xl"
             >
               <div className="flex items-center gap-1">
                 {(["yellow", "blue", "pink"] as HighlightColor[]).map((color) => (
@@ -942,7 +942,7 @@ export function TestEngine({
                     key={color}
                     type="button"
                     onClick={() => applyHighlight(color, false)}
-                    className={cn("size-6 rounded-full border border-[#D4C9AF]", HIGHLIGHT_CLASSES[color])}
+                    className={cn("size-6 rounded-full border border-[#CBD5E1]", HIGHLIGHT_CLASSES[color])}
                     title={`Highlight ${color}`}
                   />
                 ))}
@@ -974,7 +974,7 @@ export function TestEngine({
                     value={pendingNote}
                     onChange={(e) => setPendingNote(e.target.value)}
                     placeholder="Add note..."
-                    className="h-7 flex-1 rounded-md border border-[#D4C9AF] bg-white px-2 text-xs"
+                    className="h-7 flex-1 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs"
                   />
                   <Button type="button" size="xs" onClick={() => applyHighlight("yellow", true)}>
                     Save
@@ -987,8 +987,8 @@ export function TestEngine({
       )}
 
       {/* Authentic Bluebook Bottom Navigation Bar */}
-      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E5DEC9] bg-[#F5F1E8] px-4 py-3 sm:px-6">
-        <p className="hidden truncate text-sm font-semibold text-[#0F213B] sm:block">{studentName}</p>
+      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F7F8FA] px-4 py-3 sm:px-6">
+        <p className="hidden truncate text-sm font-semibold text-[#0B1B34] sm:block">{studentName}</p>
 
         {/* Center Question Navigator Dark Pill */}
         <Popover open={navPopoverOpen} onOpenChange={setNavPopoverOpen}>
@@ -996,7 +996,7 @@ export function TestEngine({
             <Button
               type="button"
               size="sm"
-              className="gap-2 rounded-lg bg-[#0F213B] px-4 font-mono text-xs font-semibold text-[#FAF6EE] hover:bg-[#183052]"
+              className="gap-2 rounded-lg bg-[#0B1B34] px-4 font-mono text-xs font-semibold text-[#FFFFFF] hover:bg-[#13294B]"
             >
               <LayoutGrid className="size-3.5" />
               <span>
@@ -1007,22 +1007,22 @@ export function TestEngine({
               {navPopoverOpen ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-88 border-[#E5DEC9] bg-[#FFFDF9] p-4">
-            <div className="mb-3 flex items-center justify-between border-b border-[#E5DEC9] pb-2 text-xs font-semibold text-[#0F213B]">
+          <PopoverContent className="w-88 border-[#E2E8F0] bg-[#FFFFFF] p-4">
+            <div className="mb-3 flex items-center justify-between border-b border-[#E2E8F0] pb-2 text-xs font-semibold text-[#0B1B34]">
               <span className="truncate">{moduleLabel}</span>
-              <span className="text-[#4C5768]">
+              <span className="text-[#475569]">
                 {answeredCount}/{questions.length}
               </span>
             </div>
-            <div className="mb-3 flex flex-wrap gap-3 text-[10px] text-[#4C5768]">
+            <div className="mb-3 flex flex-wrap gap-3 text-[10px] text-[#475569]">
               <span className="inline-flex items-center gap-1">
-                <span className="size-2.5 rounded-xs bg-[#0F213B]" /> Answered
+                <span className="size-2.5 rounded-xs bg-[#0B1B34]" /> Answered
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="size-2.5 rounded-xs border border-dashed border-[#7C8492]" /> Unanswered
+                <span className="size-2.5 rounded-xs border border-dashed border-[#64748B]" /> Unanswered
               </span>
               <span className="inline-flex items-center gap-1">
-                <Bookmark className="size-2.5 fill-[#B89352] text-[#B89352]" /> Marked
+                <Bookmark className="size-2.5 fill-[#8F7448] text-[#8F7448]" /> Marked
               </span>
             </div>
             <div className="grid grid-cols-6 gap-2">
@@ -1037,15 +1037,15 @@ export function TestEngine({
                     onClick={() => goToIndex(idx)}
                     className={cn(
                       "relative flex h-9 items-center justify-center rounded-md border font-mono text-xs font-semibold transition-colors",
-                      active && "ring-2 ring-[#B89352]",
+                      active && "ring-2 ring-[#8F7448]",
                       answered
-                        ? "border-[#0F213B] bg-[#0F213B] text-[#FAF6EE]"
-                        : "border-dashed border-[#7C8492] bg-white text-[#0F213B] hover:bg-[#F5F1E8]",
+                        ? "border-[#0B1B34] bg-[#0B1B34] text-[#FFFFFF]"
+                        : "border-dashed border-[#64748B] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
                     )}
                   >
                     {idx + 1}
                     {flagged && (
-                      <Bookmark className="absolute -top-1 -right-1 size-3 fill-[#B89352] text-[#B89352]" />
+                      <Bookmark className="absolute -top-1 -right-1 size-3 fill-[#8F7448] text-[#8F7448]" />
                     )}
                   </button>
                 );
@@ -1059,7 +1059,7 @@ export function TestEngine({
                 setNavPopoverOpen(false);
                 setReviewScreen(true);
               }}
-              className="mt-4 w-full border-[#0F213B] text-xs font-semibold text-[#0F213B] hover:bg-[#0F213B] hover:text-[#FAF6EE]"
+              className="mt-4 w-full border-[#0B1B34] text-xs font-semibold text-[#0B1B34] hover:bg-[#0B1B34] hover:text-[#FFFFFF]"
             >
               Go to Review Page
             </Button>
@@ -1079,7 +1079,7 @@ export function TestEngine({
                 goToIndex(store.currentIndex - 1);
               }
             }}
-            className="gap-1 border-[#D4C9AF] bg-white text-[#0F213B]"
+            className="gap-1 border-[#CBD5E1] bg-white text-[#0B1B34]"
           >
             <ChevronLeft className="size-4" />
             <span>Back</span>
@@ -1090,7 +1090,7 @@ export function TestEngine({
               size="sm"
               disabled={submitting}
               onClick={() => void handleSubmit(false)}
-              className="bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+              className="bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
             >
               {submitting
                 ? "Submitting…"
@@ -1103,7 +1103,7 @@ export function TestEngine({
               type="button"
               size="sm"
               onClick={() => goToIndex(store.currentIndex + 1)}
-              className="gap-1 bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+              className="gap-1 bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
             >
               <span>Next</span>
               <ChevronRight className="size-4" />
@@ -1116,7 +1116,7 @@ export function TestEngine({
                 recordTimeForCurrent();
                 setReviewScreen(true);
               }}
-              className="gap-1 bg-[#0F213B] text-[#FAF6EE] hover:bg-[#183052]"
+              className="gap-1 bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
             >
               <span>Review &amp; Submit</span>
               <ChevronRight className="size-4" />
@@ -1148,10 +1148,10 @@ function FormattedBluebookPassage({
       const part2 = text.slice(idx2).trim();
       return (
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/35 p-4">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/35 p-4">
             <MathText text={part1} />
           </div>
-          <div className="rounded-xl border border-[#E5DEC9] bg-[#F5F1E8]/35 p-4">
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/35 p-4">
             <MathText text={part2} />
           </div>
         </div>
@@ -1162,7 +1162,7 @@ function FormattedBluebookPassage({
       const lines = text.split("\n").filter((l) => l.trim().length > 0);
       return (
         <div className="space-y-2.5">
-          <p className="font-medium italic text-[#0F213B]">{lines[0]}</p>
+          <p className="font-medium italic text-[#0B1B34]">{lines[0]}</p>
           <ul className="list-disc space-y-2 pl-5">
             {lines.slice(1).map((line, i) => (
               <li key={i} className="leading-relaxed">
@@ -1204,7 +1204,7 @@ function FormattedBluebookPassage({
             className="ml-1 inline-flex align-middle opacity-0 transition-opacity group-hover:opacity-100"
             title="Remove highlight"
           >
-            <Trash2 className="size-3 text-[#9E2F36]" />
+            <Trash2 className="size-3 text-[#9B2226]" />
           </button>
         </mark>,
       );

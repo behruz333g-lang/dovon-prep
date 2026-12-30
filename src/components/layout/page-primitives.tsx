@@ -58,11 +58,11 @@ export function PageHeader({
     >
       <div className="min-w-0 space-y-1.5">
         {badge ? <div className="flex flex-wrap items-center gap-2">{badge}</div> : null}
-        <h1 className="orbis-serif text-2xl font-semibold tracking-tight text-[#0F213B] sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0A1220] sm:text-3xl">
           {title}
         </h1>
         {subtitle ? (
-          <p className="max-w-2xl text-sm leading-relaxed text-[#4C5768]">{subtitle}</p>
+          <p className="max-w-2xl text-sm leading-relaxed text-[#475569]">{subtitle}</p>
         ) : null}
       </div>
       {actions ? (

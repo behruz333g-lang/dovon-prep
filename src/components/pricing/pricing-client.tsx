@@ -253,51 +253,46 @@ export function PricingClient({
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex h-full flex-col justify-between transition-shadow",
+                  "flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white",
                   plan.popular
-                    ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
-                    : "border-[#E5DEC9] bg-[#FFFDF9]",
+                    ? "border-[#0B1B34] border-t-2 border-t-[#8F7448] shadow-[0_1px_3px_rgba(11,27,52,0.08)]"
+                    : "border-[#E2E8F0]",
                 )}
               >
-                <CardHeader>
+                <CardHeader className={cn(plan.popular && "border-b border-[#1E3A5F] bg-[#0B1B34] text-white")}>
                   <div className="flex items-center justify-between">
-                    <CardTitle className={cn("text-xl", plan.popular && "text-[#FAF6EE]")}>
+                    <CardTitle className={cn("text-lg font-semibold", plan.popular ? "text-white" : "text-[#0B1B34]")}>
                       {plan.name}
                     </CardTitle>
                     {plan.popular && (
-                      <Badge className="bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#B89352]">
-                        Popular
+                      <Badge className="rounded-md border border-[#8F7448] bg-[#13294B] font-mono text-[10px] font-semibold text-white hover:bg-[#13294B]">
+                        RECOMMENDED
                       </Badge>
                     )}
                   </div>
-                  <CardDescription className={plan.popular ? "text-[#DFC99B]/85" : undefined}>
+                  <CardDescription className={plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]"}>
                     {plan.subtitle}
                   </CardDescription>
                   <div className="pt-3">
-                    <p className="font-mono text-2xl font-bold">{plan.priceUzs}</p>
-                    <p className={cn("text-xs", plan.popular ? "text-[#DFC99B]/75" : "text-muted-foreground")}>
+                    <p className="orbis-mono text-2xl font-semibold">{plan.priceUzs}</p>
+                    <p className={cn("text-xs", plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]")}>
                       {plan.id === "free" ? "Forever free" : "/ month"}
                     </p>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
+                <CardContent className="pt-5">
+                  <ul className="space-y-2.5 text-sm text-[#0A1220]">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <Check
-                          className={cn(
-                            "mt-0.5 size-4 shrink-0",
-                            plan.popular ? "text-[#DFC99B]" : "text-primary",
-                          )}
-                        />
+                        <Check className="mt-0.5 size-4 shrink-0 text-[#0B1B34]" />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="border-t border-[#E2E8F0] pt-4">
                   {plan.id === "free" ? (
-                    <Button className="w-full" variant="outline" asChild>
+                    <Button className="h-9 w-full rounded-lg border-[#CBD5E1]" variant="outline" asChild>
                       <Link href={viewerRole ? "/dashboard" : "/signup"}>
                         {viewerRole ? "Open Portal" : "Start Free"}
                       </Link>
@@ -305,8 +300,8 @@ export function PricingClient({
                   ) : viewerRole === "student" ? (
                     <Button
                       className={cn(
-                        "w-full gap-1.5",
-                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                        "h-9 w-full gap-1.5 rounded-lg font-medium",
+                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
                       )}
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => setSelectedStudentPlan(plan.id as StudentPaidPlan)}
@@ -319,8 +314,8 @@ export function PricingClient({
                   ) : (
                     <Button
                       className={cn(
-                        "w-full",
-                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                        "h-9 w-full rounded-lg font-medium",
+                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
                       )}
                       variant={plan.popular ? "default" : "outline"}
                       asChild
@@ -354,54 +349,49 @@ export function PricingClient({
               <Card
                 key={plan.id}
                 className={cn(
-                  "flex h-full flex-col justify-between transition-shadow",
+                  "flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white",
                   plan.popular
-                    ? "border-[#B89352] bg-[#0F213B] text-[#FAF6EE] shadow-lg ring-2 ring-[#B89352]/40"
-                    : "border-[#E5DEC9] bg-[#FFFDF9]",
+                    ? "border-[#0B1B34] border-t-2 border-t-[#8F7448] shadow-[0_1px_3px_rgba(11,27,52,0.08)]"
+                    : "border-[#E2E8F0]",
                 )}
               >
-                <CardHeader>
+                <CardHeader className={cn(plan.popular && "border-b border-[#1E3A5F] bg-[#0B1B34] text-white")}>
                   <div className="flex items-center justify-between">
-                    <CardTitle className={cn("text-xl", plan.popular && "text-[#FAF6EE]")}>
+                    <CardTitle className={cn("text-lg font-semibold", plan.popular ? "text-white" : "text-[#0B1B34]")}>
                       {plan.name}
                     </CardTitle>
                     {plan.popular && (
-                      <Badge className="bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#B89352]">
-                        Popular
+                      <Badge className="rounded-md border border-[#8F7448] bg-[#13294B] font-mono text-[10px] font-semibold text-white hover:bg-[#13294B]">
+                        POPULAR
                       </Badge>
                     )}
                   </div>
-                  <CardDescription className={plan.popular ? "text-[#DFC99B]/85" : undefined}>
+                  <CardDescription className={plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]"}>
                     {plan.seats} active student seats
                   </CardDescription>
                   <div className="pt-3">
-                    <p className="font-mono text-2xl font-bold">{plan.priceUzs}</p>
-                    <p className={cn("text-xs", plan.popular ? "text-[#DFC99B]/75" : "text-muted-foreground")}>
+                    <p className="orbis-mono text-2xl font-semibold">{plan.priceUzs}</p>
+                    <p className={cn("text-xs", plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]")}>
                       / month · {plan.perStudent}
                     </p>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
+                <CardContent className="pt-5">
+                  <ul className="space-y-2.5 text-sm text-[#0A1220]">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
-                        <Check
-                          className={cn(
-                            "mt-0.5 size-4 shrink-0",
-                            plan.popular ? "text-[#DFC99B]" : "text-primary",
-                          )}
-                        />
+                        <Check className="mt-0.5 size-4 shrink-0 text-[#0B1B34]" />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="border-t border-[#E2E8F0] pt-4">
                   {viewerRole === "teacher" ? (
                     <Button
                       className={cn(
-                        "w-full",
-                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                        "h-9 w-full rounded-lg font-medium",
+                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
                       )}
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => setSelectedTeacherPlan(plan.id)}
@@ -411,8 +401,8 @@ export function PricingClient({
                   ) : (
                     <Button
                       className={cn(
-                        "w-full",
-                        plan.popular && "bg-[#B89352] font-semibold text-[#0F213B] hover:bg-[#DFC99B]",
+                        "h-9 w-full rounded-lg font-medium",
+                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
                       )}
                       variant={plan.popular ? "default" : "outline"}
                       asChild
