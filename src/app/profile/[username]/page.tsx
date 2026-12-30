@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { ProfileView } from "@/components/profile/profile-view";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/types/database";
 
 export default async function PublicProfilePage({
   params,
@@ -14,25 +14,54 @@ export default async function PublicProfilePage({
   const { profile: viewer } = await requireOnboardedUser();
   const supabase = await createClient();
 
-  const { data: targetProfile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("username", username.toLowerCase())
-    .maybeSingle();
+  let targetProfile: Tables<"profiles"> | null = null;
+  if (viewer.username?.toLowerCase() === username.toLowerCase()) {
+    targetProfile = viewer;
+  } else {
+    const { data: summary } = await supabase.rpc("get_public_profile_summary", {
+      p_username: username,
+    });
+    if (summary && typeof summary === "object" && "id" in summary) {
+      const s = summary as Record<string, unknown>;
+      targetProfile = {
+        id: String(s.id),
+        public_id: String(s.public_id ?? ""),
+        full_name: String(s.full_name ?? ""),
+        username: typeof s.username === "string" ? s.username : null,
+        email: null,
+        role: typeof s.role === "string" ? s.role : null,
+        avatar_url: typeof s.avatar_url === "string" ? s.avatar_url : null,
+        bio: String(s.bio ?? ""),
+        country: typeof s.country === "string" ? s.country : null,
+        target_score: typeof s.target_score === "number" ? s.target_score : null,
+        xp: Number(s.xp ?? 0),
+        streak_days: Number(s.streak_days ?? 0),
+        active_exam: String(s.active_exam ?? "sat"),
+        target_ielts_band: Number(s.target_ielts_band ?? 7.5),
+        target_multilevel_score: Number(s.target_multilevel_score ?? 65),
+        created_at: String(s.created_at ?? new Date().toISOString()),
+        updated_at: String(s.created_at ?? new Date().toISOString()),
+        last_active_date: null,
+        onboarding_completed_at: null,
+        sat_exam_date: null,
+        ielts_exam_date: null,
+        multilevel_exam_date: null,
+        is_suspended: Boolean(s.is_suspended ?? false),
+      };
+    }
+  }
 
   if (!targetProfile) {
     notFound();
   }
 
-  // Public summary stats (aggregate counts only — never expose private rows).
-  const db = tryCreateAdminClient() ?? supabase;
   const [{ data: attempts }, { data: answers }] = await Promise.all([
-    db
+    supabase
       .from("mock_attempts")
       .select("total_score")
       .eq("user_id", targetProfile.id)
       .eq("status", "completed"),
-    db
+    supabase
       .from("user_answers")
       .select("is_correct")
       .eq("user_id", targetProfile.id),

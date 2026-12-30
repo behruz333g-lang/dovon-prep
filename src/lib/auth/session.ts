@@ -18,7 +18,7 @@ export function getHomeForRole(
 }
 
 export async function getSessionContext(): Promise<{
-  user: { id: string; email: string | null; isAnonymous: boolean } | null;
+  user: { id: string; email: string | null; isAnonymous: boolean; provider: string | null } | null;
   profile: Profile | null;
 }> {
   const supabase = await createClient();
@@ -31,21 +31,34 @@ export async function getSessionContext(): Promise<{
   }
 
   const isAnonymous = Boolean(user.is_anonymous);
+  const provider =
+    (user.app_metadata?.provider as string | undefined) ??
+    (Array.isArray(user.identities) ? user.identities[0]?.provider : undefined) ??
+    "email";
+
   if (isAnonymous) {
     return {
-      user: { id: user.id, email: user.email ?? null, isAnonymous: true },
+      user: { id: user.id, email: user.email ?? null, isAnonymous: true, provider: null },
       profile: null,
     };
   }
 
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
 
+  // Self-healing fallback if an authenticated non-anonymous user lacks a profile row
+  if (!profile) {
+    const { data: healed } = await supabase.rpc("ensure_my_profile");
+    if (healed) {
+      profile = healed;
+    }
+  }
+
   return {
-    user: { id: user.id, email: user.email ?? null, isAnonymous: false },
+    user: { id: user.id, email: user.email ?? null, isAnonymous: false, provider },
     profile: profile ?? null,
   };
 }
@@ -53,24 +66,24 @@ export async function getSessionContext(): Promise<{
 export async function requireOnboardedUser(
   allowedRoles?: UserRole[],
 ): Promise<{
-  user: { id: string; email: string | null };
+  user: { id: string; email: string | null; provider: string | null };
   profile: Profile;
 }> {
   const { user, profile } = await getSessionContext();
   if (!user || user.isAnonymous) {
     redirect("/login");
   }
+  if (profile?.is_suspended) {
+    redirect("/account-suspended");
+  }
   if (!profile || !profile.onboarding_completed_at || !profile.role) {
     redirect("/onboarding");
   }
-  if (
-    allowedRoles &&
-    !allowedRoles.includes(profile.role as UserRole)
-  ) {
+  if (allowedRoles && !allowedRoles.includes(profile.role as UserRole)) {
     redirect(getHomeForRole(profile.role, profile.active_exam));
   }
   return {
-    user: { id: user.id, email: user.email },
+    user: { id: user.id, email: user.email, provider: user.provider },
     profile,
   };
 }

@@ -127,3 +127,49 @@ export async function rejectStudentSubscriptionRequestAction(
   revalidatePath("/admin");
   return { ok: true };
 }
+
+export async function adminManageAccountAction(input: {
+  targetUserId: string;
+  action: "set_role" | "set_suspended" | "set_teacher_quota";
+  role?: "student" | "teacher" | "admin";
+  isSuspended?: boolean;
+  maxStudents?: number;
+  planName?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_manage_account", {
+    p_target_user_id: input.targetUserId,
+    p_action: input.action,
+    p_role: input.role,
+    p_is_suspended: input.isSuspended,
+    p_max_students: input.maxStudents,
+    p_plan_name: input.planName,
+  });
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+export async function adminManageClassMembershipAction(input: {
+  action: "add" | "remove";
+  classId: string;
+  studentId: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_manage_class_membership", {
+    p_action: input.action,
+    p_class_id: input.classId,
+    p_student_id: input.studentId,
+  });
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
+  revalidatePath(`/teacher/classes/${input.classId}`);
+  revalidatePath("/classes");
+  revalidatePath("/settings");
+  return { ok: true };
+}

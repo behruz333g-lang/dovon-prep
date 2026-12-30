@@ -43,12 +43,14 @@ export default async function TeacherClassDetailPage({
     { data: members },
     { data: assignments },
     { data: messages },
+    { data: subscription },
+    { data: teacherClasses },
     { data: safeSatQuestions },
     { data: safeExamQuestions },
   ] = await Promise.all([
     supabase
       .from("class_members")
-      .select("student_id, profiles(id,full_name,username,avatar_url,xp,streak_days)")
+      .select("student_id, joined_at, profiles(id,public_id,full_name,username,email,avatar_url,xp,streak_days)")
       .eq("class_id", classId),
     supabase
       .from("assignments")
@@ -60,6 +62,15 @@ export default async function TeacherClassDetailPage({
       .select("*")
       .eq("class_id", classId)
       .order("created_at", { ascending: true }),
+    supabase
+      .from("subscriptions")
+      .select("max_students")
+      .eq("teacher_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("classes")
+      .select("id, class_members(student_id)")
+      .eq("teacher_id", user.id),
     isSat
       ? supabase.from("questions").select(SAFE_QUESTION_COLUMNS)
       : Promise.resolve({ data: [] }),
@@ -70,6 +81,12 @@ export default async function TeacherClassDetailPage({
           .eq("exam_type", cls.exam_type)
       : Promise.resolve({ data: [] }),
   ]);
+
+  const distinctSeats = new Set<string>();
+  for (const tc of teacherClasses ?? []) {
+    const ms = (tc.class_members as { student_id: string }[] | null) ?? [];
+    for (const m of ms) distinctSeats.add(m.student_id);
+  }
 
   const assignmentIds = (assignments ?? []).map((a) => a.id);
   const [{ data: submissions }, { data: satAnswers }, { data: examAnswers }] =
@@ -94,12 +111,14 @@ export default async function TeacherClassDetailPage({
         : Promise.resolve({ data: [] }),
     ]);
 
-  const roster = (members ?? [])
+  const rosterBase = (members ?? [])
     .map((m) => {
       const p = m.profiles as {
         id: string;
+        public_id: string;
         full_name: string;
         username: string | null;
+        email: string | null;
         avatar_url: string | null;
         xp: number;
         streak_days: number;
@@ -107,14 +126,58 @@ export default async function TeacherClassDetailPage({
       if (!p) return null;
       return {
         id: p.id,
+        publicId: p.public_id,
         fullName: p.full_name || p.username || "Student",
         username: p.username,
+        email: p.email,
         avatarUrl: p.avatar_url,
+        joinedAt: m.joined_at,
         xp: p.xp,
         streakDays: p.streak_days,
       };
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const studentIds = rosterBase.map((r) => r.id);
+  const [{ data: satMocks }, { data: multiMocks }] =
+    studentIds.length > 0
+      ? await Promise.all([
+          supabase
+            .from("mock_attempts")
+            .select("user_id, total_score, completed_at")
+            .in("user_id", studentIds)
+            .eq("status", "completed")
+            .order("completed_at", { ascending: false }),
+          supabase
+            .from("multi_exam_attempts")
+            .select("user_id, exam_type, overall_score, cefr_level, completed_at")
+            .in("user_id", studentIds)
+            .eq("status", "completed")
+            .order("completed_at", { ascending: false }),
+        ])
+      : [{ data: [] }, { data: [] }];
+
+  const roster = rosterBase.map((st) => {
+    const sSat = (satMocks ?? []).filter((m) => m.user_id === st.id);
+    const sMulti = (multiMocks ?? []).filter(
+      (m) => m.user_id === st.id && (isSat || m.exam_type === cls.exam_type),
+    );
+    const mocksDone = isSat ? sSat.length : sMulti.length;
+    const latestScore = isSat
+      ? sSat[0]?.total_score !== null && sSat[0]?.total_score !== undefined
+        ? `${sSat[0].total_score} / 1600`
+        : "—"
+      : sMulti[0]?.overall_score !== null && sMulti[0]?.overall_score !== undefined
+        ? cls.exam_type === "ielts"
+          ? `Band ${sMulti[0].overall_score}`
+          : `${sMulti[0].overall_score} (${sMulti[0].cefr_level ?? "CEFR"})`
+        : "—";
+    return {
+      ...st,
+      mocksDone,
+      latestScore,
+    };
+  });
 
   const subMap = new Map(
     (submissions ?? []).map((s) => [`${s.assignment_id}:${s.student_id}`, s]),
@@ -275,11 +338,19 @@ export default async function TeacherClassDetailPage({
         missedStats={missedStats}
         roster={roster.map((r) => ({
           id: r.id,
+          publicId: r.publicId,
           fullName: r.fullName,
           username: r.username,
+          email: r.email,
+          avatarUrl: r.avatarUrl,
+          joinedAt: r.joinedAt,
+          mocksDone: r.mocksDone,
+          latestScore: r.latestScore,
           xp: r.xp,
           streakDays: r.streakDays,
         }))}
+        usedSeats={distinctSeats.size}
+        maxSeats={subscription?.max_students ?? 10}
         participants={participants}
         questions={(safeSatQuestions ?? []).map(normalizeSafeQuestion)}
         examQuestions={(safeExamQuestions ?? []).map(normalizeSafeExamQuestion)}

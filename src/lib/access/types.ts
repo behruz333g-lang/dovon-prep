@@ -4,6 +4,7 @@ export interface StudentAccessStatus {
   has_full_access: boolean;
   access_source: StudentAccessSource;
   plan_name: string;
+  b2b_class_name: string | null;
   expires_at: string | null;
   ai_writing_used_today: number;
   ai_speaking_used_today: number;
@@ -24,6 +25,7 @@ export const DEFAULT_FREE_ACCESS: StudentAccessStatus = {
   has_full_access: false,
   access_source: "free",
   plan_name: "free",
+  b2b_class_name: null,
   expires_at: null,
   ai_writing_used_today: 0,
   ai_speaking_used_today: 0,
@@ -51,6 +53,7 @@ export function normalizeAccessStatus(raw: unknown): StudentAccessStatus {
     has_full_access: Boolean(obj.has_full_access),
     access_source: source,
     plan_name: typeof obj.plan_name === "string" ? obj.plan_name : "free",
+    b2b_class_name: typeof obj.b2b_class_name === "string" ? obj.b2b_class_name : null,
     expires_at: typeof obj.expires_at === "string" ? obj.expires_at : null,
     ai_writing_used_today: Number(obj.ai_writing_used_today ?? 0),
     ai_speaking_used_today: Number(obj.ai_speaking_used_today ?? 0),

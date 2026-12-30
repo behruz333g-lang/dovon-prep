@@ -63,20 +63,116 @@ export async function removeStudentFromClassAction(
   classId: string,
   studentId: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  await requireOnboardedUser(["teacher"]);
+  await requireOnboardedUser(["teacher", "admin"]);
   const supabase = await createClient();
 
-  const { error } = await supabase
-    .from("class_members")
-    .delete()
-    .eq("class_id", classId)
-    .eq("student_id", studentId);
+  const { error } = await supabase.rpc("remove_student_from_class", {
+    p_class_id: classId,
+    p_student_id: studentId,
+  });
 
   if (error) return { ok: false, error: error.message };
   revalidatePath("/teacher");
   revalidatePath("/teacher/classes");
   revalidatePath(`/teacher/classes/${classId}`);
+  revalidatePath("/settings");
+  revalidatePath("/classes");
   return { ok: true };
+}
+
+export async function lookupStudentForClassAction(
+  classId: string,
+  identifier: string,
+): Promise<{
+  ok: boolean;
+  found: boolean;
+  student?: {
+    id: string;
+    public_id: string;
+    full_name: string;
+    username: string | null;
+    avatar_url: string | null;
+    role: string;
+    is_suspended: boolean;
+    already_in_class: boolean;
+  };
+  error?: string;
+}> {
+  await requireOnboardedUser(["teacher", "admin"]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("lookup_student_for_class", {
+    p_identifier: identifier.trim(),
+    p_class_id: classId,
+  });
+
+  if (error || !data || typeof data !== "object") {
+    return { ok: false, found: false, error: error?.message ?? "Lookup failed" };
+  }
+
+  const d = data as Record<string, unknown>;
+  if (!d.found) {
+    return { ok: true, found: false };
+  }
+
+  return {
+    ok: true,
+    found: true,
+    student: {
+      id: String(d.id),
+      public_id: String(d.public_id ?? ""),
+      full_name: String(d.full_name ?? "Student"),
+      username: typeof d.username === "string" ? d.username : null,
+      avatar_url: typeof d.avatar_url === "string" ? d.avatar_url : null,
+      role: String(d.role ?? "student"),
+      is_suspended: Boolean(d.is_suspended),
+      already_in_class: Boolean(d.already_in_class),
+    },
+  };
+}
+
+export async function addStudentToClassAction(
+  classId: string,
+  identifier: string,
+): Promise<{ ok: true; fullName: string; publicId: string } | { ok: false; error: string }> {
+  await requireOnboardedUser(["teacher", "admin"]);
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("add_student_to_class", {
+    p_class_id: classId,
+    p_identifier: identifier.trim(),
+  });
+
+  if (error || !data || typeof data !== "object") {
+    return { ok: false, error: error?.message ?? "Could not add student to class." };
+  }
+
+  const d = data as Record<string, unknown>;
+  revalidatePath("/teacher");
+  revalidatePath("/teacher/classes");
+  revalidatePath(`/teacher/classes/${classId}`);
+  revalidatePath("/settings");
+  revalidatePath("/classes");
+  return {
+    ok: true,
+    fullName: String(d.full_name ?? "Student"),
+    publicId: String(d.public_id ?? ""),
+  };
+}
+
+export async function regenerateClassInviteCodeAction(
+  classId: string,
+): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  await requireOnboardedUser(["teacher", "admin"]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("regenerate_class_invite_code", {
+    p_class_id: classId,
+  });
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Could not regenerate code" };
+  }
+  revalidatePath("/teacher/classes");
+  revalidatePath(`/teacher/classes/${classId}`);
+  return { ok: true, code: data };
 }
 
 const assignmentSchema = z.object({

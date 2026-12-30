@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, GraduationCap, ShieldCheck, Users, X } from "lucide-react";
+import { Check, GraduationCap, Search, ShieldAlert, ShieldCheck, UserCheck, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import {
+  adminManageAccountAction,
+  adminManageClassMembershipAction,
   rejectStudentSubscriptionRequestAction,
   rejectSubscriptionRequestAction,
   updateStudentSubscriptionAction,
@@ -13,6 +15,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -31,8 +40,32 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+export interface AdminAccountRow {
+  id: string;
+  publicId: string;
+  fullName: string;
+  username: string | null;
+  email: string | null;
+  role: "student" | "teacher" | "admin";
+  isSuspended: boolean;
+  activeExam: string;
+  enrolledClassIds: string[];
+  hasB2cPro: boolean;
+  hasB2bPro: boolean;
+  planLabel: string;
+}
+
+export interface AdminClassOption {
+  id: string;
+  name: string;
+  examType: string;
+  teacherName: string;
+  isActive: boolean;
+}
+
 export interface AdminTeacherRow {
   teacherId: string;
+  publicId?: string;
   fullName: string;
   username: string | null;
   planName: "trial" | "starter" | "pro" | "center" | "markaz";
@@ -56,6 +89,7 @@ export interface AdminRequestRow {
 
 export interface AdminStudentRow {
   studentId: string;
+  publicId?: string;
   fullName: string;
   username: string | null;
   activeExam: string;
@@ -84,13 +118,21 @@ const PLAN_DEFAULT_SEATS: Record<string, number> = {
   markaz: 50,
 };
 
+type AccountFilter = "all" | "student" | "teacher" | "admin" | "pro" | "b2b" | "suspended";
+
 export function AdminClient({
+  currentAdminId,
+  accounts,
+  allClasses,
   teachers,
   requests,
   students,
   studentRequests,
   totals,
 }: {
+  currentAdminId: string;
+  accounts: AdminAccountRow[];
+  allClasses: AdminClassOption[];
   teachers: AdminTeacherRow[];
   requests: AdminRequestRow[];
   students: AdminStudentRow[];
@@ -98,6 +140,107 @@ export function AdminClient({
   totals: { students: number; teachers: number; classes: number; mockAttempts: number };
 }) {
   const router = useRouter();
+  const [accountQuery, setAccountQuery] = React.useState("");
+  const [accountFilter, setAccountFilter] = React.useState<AccountFilter>("all");
+  const [classDrawerAccount, setClassDrawerAccount] = React.useState<AdminAccountRow | null>(null);
+  const [selectedClassToAdd, setSelectedClassToAdd] = React.useState<string>("");
+  const [busyAccountAction, setBusyAccountAction] = React.useState(false);
+
+  const filteredAccounts = React.useMemo(() => {
+    const q = accountQuery.trim().toLowerCase();
+    return accounts.filter((a) => {
+      if (accountFilter === "student" && a.role !== "student") return false;
+      if (accountFilter === "teacher" && a.role !== "teacher") return false;
+      if (accountFilter === "admin" && a.role !== "admin") return false;
+      if (accountFilter === "pro" && !a.hasB2cPro) return false;
+      if (accountFilter === "b2b" && !a.hasB2bPro) return false;
+      if (accountFilter === "suspended" && !a.isSuspended) return false;
+      if (!q) return true;
+      return (
+        a.publicId.toLowerCase().includes(q) ||
+        (a.email ?? "").toLowerCase().includes(q) ||
+        a.fullName.toLowerCase().includes(q) ||
+        (a.username ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [accounts, accountQuery, accountFilter]);
+
+  async function handleAccountRole(userId: string, role: "student" | "teacher" | "admin") {
+    setBusyAccountAction(true);
+    try {
+      const res = await adminManageAccountAction({ targetUserId: userId, action: "set_role", role });
+      if (!res.ok) {
+        toast.error(res.error ?? "Role update failed");
+        return;
+      }
+      toast.success(`Role updated to ${role}`);
+      router.refresh();
+    } finally {
+      setBusyAccountAction(false);
+    }
+  }
+
+  async function handleToggleSuspend(acc: AdminAccountRow) {
+    setBusyAccountAction(true);
+    try {
+      const res = await adminManageAccountAction({
+        targetUserId: acc.id,
+        action: "set_suspended",
+        isSuspended: !acc.isSuspended,
+      });
+      if (!res.ok) {
+        toast.error(res.error ?? "Update failed");
+        return;
+      }
+      toast.success(acc.isSuspended ? "Account restored" : "Account suspended");
+      router.refresh();
+    } finally {
+      setBusyAccountAction(false);
+    }
+  }
+
+  async function handleQuickStudentPro(acc: AdminAccountRow, grant: boolean) {
+    setBusyAccountAction(true);
+    try {
+      const res = await updateStudentSubscriptionAction({
+        studentId: acc.id,
+        planName: grant ? "student_pro" : "free",
+        status: grant ? "active" : "cancelled",
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      });
+      if (!res.ok) {
+        toast.error(res.error ?? "Failed");
+        return;
+      }
+      toast.success(grant ? `Granted 30d Pro to ${acc.fullName}` : `Revoked Pro for ${acc.fullName}`);
+      router.refresh();
+    } finally {
+      setBusyAccountAction(false);
+    }
+  }
+
+  async function handleAdminClassAction(action: "add" | "remove", classId: string, studentId: string) {
+    setBusyAccountAction(true);
+    try {
+      const res = await adminManageClassMembershipAction({ action, classId, studentId });
+      if (!res.ok) {
+        toast.error(res.error ?? "Class update failed");
+        return;
+      }
+      toast.success(action === "add" ? "Added to class" : "Removed from class");
+      setClassDrawerAccount((prev) => {
+        if (!prev || prev.id !== studentId) return prev;
+        const nextIds =
+          action === "add"
+            ? Array.from(new Set([...prev.enrolledClassIds, classId]))
+            : prev.enrolledClassIds.filter((x) => x !== classId);
+        return { ...prev, enrolledClassIds: nextIds };
+      });
+      router.refresh();
+    } finally {
+      setBusyAccountAction(false);
+    }
+  }
   const [edits, setEdits] = React.useState<Record<string, AdminTeacherRow>>(() =>
     Object.fromEntries(teachers.map((t) => [t.teacherId, t])),
   );
@@ -259,8 +402,12 @@ export function AdminClient({
         </Card>
       </div>
 
-      <Tabs defaultValue={pendingB2c > 0 && pendingB2b === 0 ? "student_pro" : "teachers"}>
-        <TabsList>
+      <Tabs defaultValue={pendingB2c > 0 && pendingB2b === 0 ? "student_pro" : pendingB2b > 0 ? "teachers" : "accounts"}>
+        <TabsList className="h-auto flex-wrap">
+          <TabsTrigger value="accounts" className="gap-1.5">
+            <ShieldCheck className="size-4" />
+            <span>All Accounts ({accounts.length})</span>
+          </TabsTrigger>
           <TabsTrigger value="teachers" className="gap-1.5">
             <Users className="size-4" />
             <span>Teacher B2B ({requests.length})</span>
@@ -270,6 +417,163 @@ export function AdminClient({
             <span>Student Pro Requests ({studentRequests.length})</span>
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="accounts" className="mt-6 space-y-5">
+          <Card>
+            <CardHeader className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-lg">Accounts Directory &amp; Access Control</CardTitle>
+                  <CardDescription>
+                    Search by Orbis ID (ORB-XXXXX), email, or full name. Manage roles, B2C Pro, B2B classes, and suspensions.
+                  </CardDescription>
+                </div>
+                <div className="relative w-full sm:w-80">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={accountQuery}
+                    onChange={(e) => setAccountQuery(e.target.value)}
+                    placeholder="Search ORB-10001, email, name..."
+                    className="pl-9"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { k: "all", label: "All" },
+                    { k: "student", label: "Students" },
+                    { k: "teacher", label: "Teachers" },
+                    { k: "admin", label: "Admins" },
+                    { k: "pro", label: "Pro" },
+                    { k: "b2b", label: "B2B" },
+                    { k: "suspended", label: "Suspended" },
+                  ] as { k: AccountFilter; label: string }[]
+                ).map((f) => (
+                  <Button
+                    key={f.k}
+                    type="button"
+                    size="xs"
+                    variant={accountFilter === f.k ? "default" : "outline"}
+                    onClick={() => setAccountFilter(f.k)}
+                  >
+                    {f.label}
+                  </Button>
+                ))}
+              </div>
+            </CardHeader>
+
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Orbis ID</TableHead>
+                    <TableHead>Account</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Classes</TableHead>
+                    <TableHead>Access</TableHead>
+                    <TableHead className="text-right">Controls</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredAccounts.map((acc) => {
+                    const isSelf = acc.id === currentAdminId;
+                    return (
+                      <TableRow key={acc.id}>
+                        <TableCell className="orbis-mono font-semibold whitespace-nowrap text-[#0B1B34]">
+                          {acc.publicId}
+                        </TableCell>
+                        <TableCell>
+                          <p className="font-medium">{acc.fullName}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {acc.email ?? "—"} {acc.username ? `· @${acc.username}` : ""}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            disabled={isSelf || busyAccountAction}
+                            value={acc.role}
+                            onValueChange={(val) =>
+                              void handleAccountRole(acc.id, val as "student" | "teacher" | "admin")
+                            }
+                          >
+                            <SelectTrigger className="w-28">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="student">student</SelectItem>
+                              <SelectItem value="teacher">teacher</SelectItem>
+                              <SelectItem value="admin">admin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </TableCell>
+                        <TableCell>
+                          {acc.role === "student" ? (
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              onClick={() => {
+                                setClassDrawerAccount(acc);
+                                setSelectedClassToAdd("");
+                              }}
+                            >
+                              {acc.enrolledClassIds.length} · Manage
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="outline" className="font-mono text-[11px]">
+                              {acc.planLabel}
+                            </Badge>
+                            {acc.isSuspended && <Badge variant="destructive">Suspended</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            {acc.role === "student" && (
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant={acc.hasB2cPro ? "outline" : "default"}
+                                disabled={busyAccountAction}
+                                onClick={() => void handleQuickStudentPro(acc, !acc.hasB2cPro)}
+                              >
+                                {acc.hasB2cPro ? "Revoke Pro" : "Approve 30d"}
+                              </Button>
+                            )}
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant={acc.isSuspended ? "secondary" : "ghost"}
+                              disabled={isSelf || busyAccountAction}
+                              onClick={() => void handleToggleSuspend(acc)}
+                              className={!acc.isSuspended ? "text-destructive" : undefined}
+                            >
+                              {acc.isSuspended ? (
+                                <>
+                                  <UserCheck className="mr-1 size-3.5" /> Restore
+                                </>
+                              ) : (
+                                <>
+                                  <ShieldAlert className="mr-1 size-3.5" /> Suspend
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         <TabsContent value="teachers" className="mt-6 space-y-6">
           <Card>
@@ -684,6 +988,100 @@ export function AdminClient({
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Admin Quick Class Assign/Remove Modal */}
+      <Dialog open={Boolean(classDrawerAccount)} onOpenChange={(o) => !o && setClassDrawerAccount(null)}>
+        <DialogContent className="rounded-xl border-[#E2E8F0] bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-[#0B1B34]">
+              Manage Classes · {classDrawerAccount?.fullName} ({classDrawerAccount?.publicId})
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#475569]">
+              Enroll or remove this student from any active class. Changes sync B2B Pro access immediately.
+            </DialogDescription>
+          </DialogHeader>
+
+          {classDrawerAccount && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold tracking-wider text-[#64748B] uppercase">
+                  Current Enrollments
+                </p>
+                {classDrawerAccount.enrolledClassIds.length === 0 ? (
+                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-3 text-xs text-[#64748B]">
+                    Not enrolled in any classes.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {classDrawerAccount.enrolledClassIds.map((cid) => {
+                      const cls = allClasses.find((c) => c.id === cid);
+                      return (
+                        <div
+                          key={cid}
+                          className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-semibold text-[#0B1B34]">{cls?.name ?? cid}</p>
+                            <p className="text-[#64748B]">
+                              {cls?.examType?.toUpperCase()} · {cls?.teacherName}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            disabled={busyAccountAction}
+                            onClick={() => void handleAdminClassAction("remove", cid, classDrawerAccount.id)}
+                            className="text-[#9B2226] hover:bg-[#FDF0F0]"
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 border-t border-[#E2E8F0] pt-3">
+                <p className="text-xs font-semibold tracking-wider text-[#64748B] uppercase">
+                  Add to Active Class
+                </p>
+                <div className="flex gap-2">
+                  <Select value={selectedClassToAdd} onValueChange={setSelectedClassToAdd}>
+                    <SelectTrigger className="flex-1 rounded-lg border-[#CBD5E1]">
+                      <SelectValue placeholder="Select a class..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {allClasses
+                        .filter(
+                          (c) =>
+                            c.isActive && !classDrawerAccount.enrolledClassIds.includes(c.id),
+                        )
+                        .map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name} ({c.examType.toUpperCase()} · {c.teacherName})
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    disabled={!selectedClassToAdd || busyAccountAction}
+                    onClick={() =>
+                      selectedClassToAdd &&
+                      void handleAdminClassAction("add", selectedClassToAdd, classDrawerAccount.id)
+                    }
+                    className="rounded-lg bg-[#0B1B34] text-white"
+                  >
+                    Add
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

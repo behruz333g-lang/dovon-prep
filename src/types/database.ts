@@ -1432,18 +1432,22 @@ export type Database = {
           bio: string
           country: string | null
           created_at: string
+          email: string | null
           full_name: string
           id: string
           ielts_exam_date: string | null
+          is_suspended: boolean
           last_active_date: string | null
           multilevel_exam_date: string | null
           onboarding_completed_at: string | null
+          public_id: string
           role: string | null
           sat_exam_date: string | null
           streak_days: number
           target_ielts_band: number
           target_multilevel_score: number
           target_score: number | null
+          updated_at: string
           username: string | null
           xp: number
         }
@@ -1454,18 +1458,22 @@ export type Database = {
           bio?: string
           country?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string
           id: string
           ielts_exam_date?: string | null
+          is_suspended?: boolean
           last_active_date?: string | null
           multilevel_exam_date?: string | null
           onboarding_completed_at?: string | null
+          public_id?: string
           role?: string | null
           sat_exam_date?: string | null
           streak_days?: number
           target_ielts_band?: number
           target_multilevel_score?: number
           target_score?: number | null
+          updated_at?: string
           username?: string | null
           xp?: number
         }
@@ -1475,18 +1483,22 @@ export type Database = {
           bio?: string
           country?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string
           id?: string
           ielts_exam_date?: string | null
+          is_suspended?: boolean
           last_active_date?: string | null
           multilevel_exam_date?: string | null
           onboarding_completed_at?: string | null
+          public_id?: string
           role?: string | null
           sat_exam_date?: string | null
           streak_days?: number
           target_ielts_band?: number
           target_multilevel_score?: number
           target_score?: number | null
+          updated_at?: string
           username?: string | null
           xp?: number
         }
@@ -2515,7 +2527,47 @@ export type Database = {
         Args: { p_exam_type?: string; p_month: number; p_year: number }
         Returns: Json
       }
-      join_class_by_code: { Args: { p_code: string }; Returns: string }
+      add_student_to_class: {
+        Args: { p_class_id: string; p_identifier: string }
+        Returns: Json
+      }
+      admin_manage_account: {
+        Args: {
+          p_action: string
+          p_is_suspended?: boolean
+          p_max_students?: number
+          p_plan_name?: string
+          p_role?: string
+          p_target_user_id: string
+        }
+        Returns: Json
+      }
+      admin_manage_class_membership: {
+        Args: { p_action: string; p_class_id: string; p_student_id: string }
+        Returns: Json
+      }
+      ensure_my_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Tables"]["profiles"]["Row"]
+      }
+      get_public_profile_summary: {
+        Args: { p_username: string }
+        Returns: Json
+      }
+      join_class_by_code: { Args: { p_invite_code: string }; Returns: Json }
+      leave_class: { Args: { p_class_id: string }; Returns: Json }
+      lookup_student_for_class: {
+        Args: { p_class_id?: string; p_identifier: string }
+        Returns: Json
+      }
+      regenerate_class_invite_code: {
+        Args: { p_class_id: string }
+        Returns: string
+      }
+      remove_student_from_class: {
+        Args: { p_class_id: string; p_student_id: string }
+        Returns: Json
+      }
       join_live_by_pin: {
         Args: { p_nickname: string; p_pin: string }
         Returns: string

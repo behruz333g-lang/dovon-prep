@@ -34,12 +34,12 @@ import {
   Presentation,
   Printer,
   Radio,
+  Settings,
   ShieldCheck,
   Sparkles,
   Swords,
   Target,
   Trophy,
-  User,
   Users,
   X,
 } from "lucide-react";
@@ -57,6 +57,7 @@ import { cn } from "@/lib/utils";
 
 export interface PortalProfileSummary {
   id: string;
+  public_id?: string | null;
   full_name: string;
   username: string | null;
   role: string | null;
@@ -183,6 +184,10 @@ export function PortalShell({
       { href: "/live", label: t.portal.nav.liveJoin, icon: Radio, group: "compete" },
     ];
 
+    const coreTail = commonTail.filter((x) => x.group === "core");
+    const aiTail = commonTail.filter((x) => x.group === "ai");
+    const competeTail = commonTail.filter((x) => x.group === "compete");
+
     if (activeExam === "ielts") {
       return [
         { href: "/ielts/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
@@ -192,8 +197,10 @@ export function PortalShell({
         { href: "/ielts/writing", label: t.portal.nav.ieltsWriting, icon: PenTool, group: "core" },
         { href: "/ielts/speaking", label: t.portal.nav.ieltsSpeaking, icon: Mic, group: "core" },
         { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck, group: "core" },
+        ...coreTail,
         { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        ...commonTail,
+        ...aiTail,
+        ...competeTail,
       ];
     }
 
@@ -206,8 +213,10 @@ export function PortalShell({
         { href: "/multilevel/writing", label: t.portal.nav.multilevelWriting, icon: PenTool, group: "core" },
         { href: "/multilevel/speaking", label: t.portal.nav.multilevelSpeaking, icon: Mic, group: "core" },
         { href: "/multilevel/vocabulary", label: t.portal.nav.multilevelVocabulary, icon: BookmarkCheck, group: "core" },
+        ...coreTail,
         { href: "/multilevel/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        ...commonTail,
+        ...aiTail,
+        ...competeTail,
       ];
     }
 
@@ -216,10 +225,12 @@ export function PortalShell({
       { href: "/practice", label: t.portal.nav.practice, icon: BookOpen, matchExact: true, group: "core" },
       { href: "/mock-tests", label: t.portal.nav.mockTests, icon: Presentation, group: "core" },
       { href: "/saved-words", label: t.portal.nav.savedWords, icon: BookmarkCheck, group: "core" },
+      ...coreTail,
       { href: "/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
       { href: "/articles", label: t.portal.nav.articles, icon: FileText, group: "ai" },
       { href: "/mistake-bank", label: t.portal.nav.mistakeBank, icon: AlertTriangle, group: "ai" },
-      ...commonTail,
+      ...aiTail,
+      ...competeTail,
     ];
   }, [activeExam, profile.role, t]);
 
@@ -386,37 +397,37 @@ export function PortalShell({
         )}
 
         <div className="shrink-0 border-t border-[#E2E8F0] pt-2.5">
-          {profile.username && (
-            <Link
-              href={`/profile/${profile.username}`}
-              title={isCompact ? profile.full_name || profile.username : undefined}
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                "mb-2 flex items-center rounded-lg py-1.5 transition-colors hover:bg-[#F1F4F8]",
-                isCompact ? "justify-center px-1" : "gap-2.5 px-2",
-              )}
-            >
-              <Avatar className="size-8 shrink-0 border border-[#CBD5E1]">
-                {profile.avatar_url ? (
-                  <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
-                ) : null}
-                <AvatarFallback className="bg-[#F1F4F8] text-xs font-semibold text-[#0B1B34]">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              {!isCompact && (
-                <>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#0A1220]">
-                      {profile.full_name || profile.username}
-                    </p>
-                    <p className="truncate text-xs text-[#64748B]">@{profile.username}</p>
-                  </div>
-                  <User className="size-3.5 shrink-0 text-[#64748B]" />
-                </>
-              )}
-            </Link>
-          )}
+          <Link
+            href="/settings"
+            title={isCompact ? `${profile.full_name || profile.username} (${profile.public_id ?? ""})` : undefined}
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              "mb-2 flex items-center rounded-lg py-1.5 transition-colors hover:bg-[#F1F4F8]",
+              isCompact ? "justify-center px-1" : "gap-2.5 px-2",
+            )}
+          >
+            <Avatar className="size-8 shrink-0 border border-[#CBD5E1]">
+              {profile.avatar_url ? (
+                <AvatarImage src={profile.avatar_url} alt={profile.full_name} />
+              ) : null}
+              <AvatarFallback className="bg-[#F1F4F8] text-xs font-semibold text-[#0B1B34]">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            {!isCompact && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-[#0A1220]">
+                    {profile.full_name || profile.username || "Account"}
+                  </p>
+                  <p className="orbis-mono truncate text-[11px] text-[#64748B]">
+                    {profile.public_id ? profile.public_id : profile.username ? `@${profile.username}` : "Settings"}
+                  </p>
+                </div>
+                <Settings className="size-3.5 shrink-0 text-[#64748B]" />
+              </>
+            )}
+          </Link>
           {!isCompact && (
             <div className="flex items-center justify-between gap-2">
               <LocaleToggle />

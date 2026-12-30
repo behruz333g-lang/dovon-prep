@@ -6,7 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function joinClassByCodeAction(
   code: string,
-): Promise<{ ok: true; classId: string } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; classId: string; className: string; teacherName: string }
+  | { ok: false; error: string }
+> {
   await requireOnboardedUser(["student"]);
   const trimmed = code.trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(trimmed)) {
@@ -15,17 +18,52 @@ export async function joinClassByCodeAction(
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("join_class_by_code", {
-    p_code: trimmed,
+    p_invite_code: trimmed,
   });
 
-  if (error || !data) {
+  if (error || !data || typeof data !== "object") {
     return {
       ok: false,
       error: error?.message ?? "Could not join class. Check the code or contact your teacher.",
     };
   }
 
+  const payload = data as {
+    class_id?: string;
+    class_name?: string;
+    teacher_name?: string;
+  };
+
+  if (!payload.class_id) {
+    return { ok: false, error: "Could not join class." };
+  }
+
   revalidatePath("/classes");
+  revalidatePath("/settings");
   revalidatePath("/dashboard");
-  return { ok: true, classId: data };
+  revalidatePath("/ielts/dashboard");
+  revalidatePath("/multilevel/dashboard");
+  return {
+    ok: true,
+    classId: payload.class_id,
+    className: payload.class_name ?? "Class",
+    teacherName: payload.teacher_name ?? "Teacher",
+  };
+}
+
+export async function leaveClassAction(
+  classId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_class", { p_class_id: classId });
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  revalidatePath("/classes");
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/ielts/dashboard");
+  revalidatePath("/multilevel/dashboard");
+  return { ok: true };
 }

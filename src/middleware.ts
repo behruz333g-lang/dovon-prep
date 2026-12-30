@@ -49,13 +49,21 @@ export async function middleware(request: NextRequest) {
 
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isOnboarding = matchesPrefix(pathname, "/onboarding");
+  const isSuspendedPage = matchesPrefix(pathname, "/account-suspended");
   const isStudentArea = STUDENT_PREFIXES.some((p) => matchesPrefix(pathname, p));
   const isTeacherArea = matchesPrefix(pathname, "/teacher");
   const isAdminArea = matchesPrefix(pathname, "/admin");
   const isProfileArea = matchesPrefix(pathname, "/profile");
+  const isSettingsArea = matchesPrefix(pathname, "/settings");
 
   const requiresAccount =
-    isOnboarding || isStudentArea || isTeacherArea || isAdminArea || isProfileArea;
+    isOnboarding ||
+    isSuspendedPage ||
+    isStudentArea ||
+    isTeacherArea ||
+    isAdminArea ||
+    isProfileArea ||
+    isSettingsArea;
 
   const isSignedInAccount = Boolean(user && !user.is_anonymous);
 
@@ -76,13 +84,37 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Only query profile when route depends on role/onboarding state.
+  // Only query profile when route depends on role/onboarding/suspension state.
   if (isAuthPage || requiresAccount) {
-    const { data: profile } = await supabase
+    let { data: profile } = await supabase
       .from("profiles")
-      .select("role,active_exam,onboarding_completed_at")
+      .select("role,active_exam,onboarding_completed_at,is_suspended")
       .eq("id", user!.id)
       .maybeSingle();
+
+    if (!profile) {
+      const { data: healed } = await supabase.rpc("ensure_my_profile");
+      if (healed) {
+        profile = {
+          role: healed.role,
+          active_exam: healed.active_exam,
+          onboarding_completed_at: healed.onboarding_completed_at,
+          is_suspended: healed.is_suspended,
+        };
+      }
+    }
+
+    if (profile?.is_suspended) {
+      if (!isSuspendedPage) {
+        return redirectTo("/account-suspended");
+      }
+      return response;
+    }
+
+    if (isSuspendedPage && !profile?.is_suspended) {
+      const onboarded = Boolean(profile?.onboarding_completed_at && profile?.role);
+      return redirectTo(onboarded ? getHomeForRole(profile?.role, profile?.active_exam) : "/onboarding");
+    }
 
     const onboarded = Boolean(profile?.onboarding_completed_at && profile?.role);
     const home = getHomeForRole(profile?.role, profile?.active_exam);
@@ -124,7 +156,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Every path except Next.js internals and static files.
     "/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

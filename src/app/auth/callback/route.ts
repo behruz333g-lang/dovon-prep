@@ -30,11 +30,26 @@ export async function GET(request: NextRequest) {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const { data: profile } = await supabase
+        let { data: profile } = await supabase
           .from("profiles")
-          .select("role,onboarding_completed_at")
+          .select("role,onboarding_completed_at,is_suspended")
           .eq("id", user.id)
           .maybeSingle();
+
+        if (!profile) {
+          const { data: healed } = await supabase.rpc("ensure_my_profile");
+          if (healed) {
+            profile = {
+              role: healed.role,
+              onboarding_completed_at: healed.onboarding_completed_at,
+              is_suspended: healed.is_suspended,
+            };
+          }
+        }
+
+        if (profile?.is_suspended) {
+          return NextResponse.redirect(`${redirectOrigin}/account-suspended`);
+        }
 
         if (!profile?.onboarding_completed_at || !profile?.role) {
           return NextResponse.redirect(`${redirectOrigin}/onboarding`);

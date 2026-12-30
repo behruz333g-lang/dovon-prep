@@ -1,5 +1,7 @@
 import {
   AdminClient,
+  type AdminAccountRow,
+  type AdminClassOption,
   type AdminRequestRow,
   type AdminStudentRequestRow,
   type AdminStudentRow,
@@ -7,17 +9,14 @@ import {
 } from "@/components/admin/admin-client";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminPage() {
   const { profile } = await requireOnboardedUser(["admin"]);
-  // Use service role when configured; fall back to admin RLS session client otherwise.
-  const db = tryCreateAdminClient() ?? (await createClient());
+  const db = await createClient();
 
   const [
-    { data: teachers },
-    { data: students },
+    { data: allProfiles },
     { data: subscriptions },
     { data: requests },
     { data: studentSubscriptions },
@@ -25,39 +24,61 @@ export default async function AdminPage() {
     { data: classes },
     { count: mockCount },
   ] = await Promise.all([
-    db.from("profiles").select("*").eq("role", "teacher").order("created_at", { ascending: false }),
-    db.from("profiles").select("*").eq("role", "student").order("created_at", { ascending: false }),
+    db.from("profiles").select("*").order("created_at", { ascending: false }),
     db.from("subscriptions").select("*"),
-    db
-      .from("subscription_requests")
-      .select("*")
-      .order("created_at", { ascending: false }),
+    db.from("subscription_requests").select("*").order("created_at", { ascending: false }),
     db.from("student_subscriptions").select("*"),
-    db
-      .from("student_subscription_requests")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    db.from("classes").select("id,teacher_id,class_members(student_id)"),
+    db.from("student_subscription_requests").select("*").order("created_at", { ascending: false }),
+    db.from("classes").select("id, name, exam_type, teacher_id, is_active, class_members(student_id)"),
     db.from("mock_attempts").select("id", { count: "exact", head: true }),
   ]);
 
+  const teachers = (allProfiles ?? []).filter((p) => p.role === "teacher");
+  const students = (allProfiles ?? []).filter((p) => p.role === "student");
+
   const subByTeacher = new Map((subscriptions ?? []).map((s) => [s.teacher_id, s]));
-  const teacherMap = new Map((teachers ?? []).map((t) => [t.id, t]));
+  const profileMap = new Map((allProfiles ?? []).map((p) => [p.id, p]));
   const subByStudent = new Map((studentSubscriptions ?? []).map((s) => [s.student_id, s]));
-  const studentMap = new Map((students ?? []).map((s) => [s.id, s]));
 
   const seatsByTeacher = new Map<string, Set<string>>();
+  const studentClassIdsMap = new Map<string, string[]>();
+  const activeB2bStudentIds = new Set<string>();
+
+  const allClassOptions: AdminClassOption[] = [];
+
   for (const c of classes ?? []) {
+    const tProf = profileMap.get(c.teacher_id);
+    const tSub = subByTeacher.get(c.teacher_id);
+    const tSubActive =
+      Boolean(tSub) && tSub?.status === "active" && new Date(tSub.expires_at).getTime() > Date.now();
+
+    allClassOptions.push({
+      id: c.id,
+      name: c.name,
+      examType: c.exam_type,
+      teacherName: tProf?.full_name || tProf?.username || "Teacher",
+      isActive: c.is_active,
+    });
+
     const set = seatsByTeacher.get(c.teacher_id) ?? new Set<string>();
     const members = (c.class_members as { student_id: string }[] | null) ?? [];
-    for (const m of members) set.add(m.student_id);
+    for (const m of members) {
+      set.add(m.student_id);
+      const list = studentClassIdsMap.get(m.student_id) ?? [];
+      list.push(c.id);
+      studentClassIdsMap.set(m.student_id, list);
+      if (c.is_active && tSubActive) {
+        activeB2bStudentIds.add(m.student_id);
+      }
+    }
     seatsByTeacher.set(c.teacher_id, set);
   }
 
-  const teacherRows: AdminTeacherRow[] = (teachers ?? []).map((t) => {
+  const teacherRows: AdminTeacherRow[] = teachers.map((t) => {
     const sub = subByTeacher.get(t.id);
     return {
       teacherId: t.id,
+      publicId: t.public_id,
       fullName: t.full_name || t.username || "Tutor",
       username: t.username,
       planName: (sub?.plan_name ?? "trial") as AdminTeacherRow["planName"],
@@ -69,7 +90,7 @@ export default async function AdminPage() {
   });
 
   const requestRows: AdminRequestRow[] = (requests ?? []).map((r) => {
-    const tProf = teacherMap.get(r.teacher_id);
+    const tProf = profileMap.get(r.teacher_id);
     return {
       id: r.id,
       teacherId: r.teacher_id,
@@ -83,10 +104,11 @@ export default async function AdminPage() {
     };
   });
 
-  const studentRows: AdminStudentRow[] = (students ?? []).map((s) => {
+  const studentRows: AdminStudentRow[] = students.map((s) => {
     const sub = subByStudent.get(s.id);
     return {
       studentId: s.id,
+      publicId: s.public_id,
       fullName: s.full_name || s.username || "Student",
       username: s.username,
       activeExam: s.active_exam,
@@ -99,7 +121,7 @@ export default async function AdminPage() {
   });
 
   const studentRequestRows: AdminStudentRequestRow[] = (studentRequests ?? []).map((r) => {
-    const sProf = studentMap.get(r.student_id);
+    const sProf = profileMap.get(r.student_id);
     return {
       id: r.id,
       studentId: r.student_id,
@@ -113,16 +135,54 @@ export default async function AdminPage() {
     };
   });
 
+  const accounts: AdminAccountRow[] = (allProfiles ?? []).map((p) => {
+    const sSub = subByStudent.get(p.id);
+    const hasB2cPro =
+      Boolean(sSub) &&
+      (sSub?.plan_name === "student_pro" || sSub?.plan_name === "student_all_access") &&
+      sSub?.status === "active" &&
+      (!sSub.expires_at || new Date(sSub.expires_at).getTime() > Date.now());
+    const hasB2bPro = activeB2bStudentIds.has(p.id);
+    const tSub = subByTeacher.get(p.id);
+
+    return {
+      id: p.id,
+      publicId: p.public_id,
+      fullName: p.full_name || p.username || "User",
+      username: p.username,
+      email: p.email,
+      role: (p.role ?? "student") as "student" | "teacher" | "admin",
+      isSuspended: p.is_suspended,
+      activeExam: p.active_exam,
+      enrolledClassIds: studentClassIdsMap.get(p.id) ?? [],
+      hasB2cPro,
+      hasB2bPro,
+      planLabel:
+        p.role === "teacher"
+          ? `${tSub?.plan_name ?? "trial"} (${tSub?.max_students ?? 10} seats)`
+          : p.role === "admin"
+            ? "admin"
+            : hasB2cPro
+              ? (sSub?.plan_name ?? "student_pro")
+              : hasB2bPro
+                ? "b2b_class"
+                : "free",
+    };
+  });
+
   return (
     <PortalShell profile={profile}>
       <AdminClient
+        currentAdminId={profile.id}
+        accounts={accounts}
+        allClasses={allClassOptions}
         teachers={teacherRows}
         requests={requestRows}
         students={studentRows}
         studentRequests={studentRequestRows}
         totals={{
-          students: (students ?? []).length,
-          teachers: (teachers ?? []).length,
+          students: students.length,
+          teachers: teachers.length,
           classes: (classes ?? []).length,
           mockAttempts: mockCount ?? 0,
         }}

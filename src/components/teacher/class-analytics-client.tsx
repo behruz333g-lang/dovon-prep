@@ -3,9 +3,34 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, MonitorPlay, Printer, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Download,
+  Link2,
+  MonitorPlay,
+  Printer,
+  RefreshCw,
+  Search,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 import { toast } from "sonner";
-import { removeStudentFromClassAction } from "@/app/teacher/actions";
+import {
+  addStudentToClassAction,
+  lookupStudentForClassAction,
+  regenerateClassInviteCodeAction,
+  removeStudentFromClassAction,
+} from "@/app/teacher/actions";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   ClassChatClient,
   type ChatMessageItem,
@@ -95,6 +120,20 @@ function formatExamNativeScore(
   return `${scorePercent}%`;
 }
 
+export interface ClassRosterMember {
+  id: string;
+  publicId: string;
+  fullName: string;
+  username: string | null;
+  email: string | null;
+  avatarUrl: string | null;
+  joinedAt: string;
+  mocksDone: number;
+  latestScore: string;
+  xp: number;
+  streakDays: number;
+}
+
 export function ClassAnalyticsClient({
   classInfo,
   teacherId,
@@ -102,6 +141,8 @@ export function ClassAnalyticsClient({
   matrixRows,
   missedStats,
   roster,
+  usedSeats = 0,
+  maxSeats = 10,
   participants,
   questions,
   examQuestions = [],
@@ -118,7 +159,9 @@ export function ClassAnalyticsClient({
   assignments: { id: string; title: string; questionCount: number }[];
   matrixRows: MatrixSubmissionRow[];
   missedStats: MissedQuestionStat[];
-  roster: { id: string; fullName: string; username: string | null; xp: number; streakDays: number }[];
+  roster: ClassRosterMember[];
+  usedSeats?: number;
+  maxSeats?: number;
   participants: ChatParticipant[];
   questions: SafeQuestion[];
   examQuestions?: SafeExamQuestion[];
@@ -131,6 +174,33 @@ export function ClassAnalyticsClient({
   );
   const [sortBy, setSortBy] = React.useState<"student" | "score">("score");
   const [boardTarget, setBoardTarget] = React.useState<BoardPresenterTarget | null>(null);
+  const [joinCode, setJoinCode] = React.useState(classInfo.joinCode);
+  const [regenOpen, setRegenOpen] = React.useState(false);
+  const [regenBusy, setRegenBusy] = React.useState(false);
+
+  // Add Student Modal
+  const [addOpen, setAddOpen] = React.useState(false);
+  const [identifier, setIdentifier] = React.useState("");
+  const [lookingUp, setLookingUp] = React.useState(false);
+  const [addingStudent, setAddingStudent] = React.useState(false);
+  const [lookupResult, setLookupResult] = React.useState<{
+    checked: boolean;
+    found: boolean;
+    student?: {
+      id: string;
+      public_id: string;
+      full_name: string;
+      username: string | null;
+      avatar_url: string | null;
+      role: string;
+      is_suspended: boolean;
+      already_in_class: boolean;
+    };
+  } | null>(null);
+
+  // Remove Student Confirmation
+  const [removeTarget, setRemoveTarget] = React.useState<ClassRosterMember | null>(null);
+  const [removing, setRemoving] = React.useState(false);
 
   const visibleRows = React.useMemo(() => {
     const rows =
@@ -178,32 +248,142 @@ export function ClassAnalyticsClient({
     URL.revokeObjectURL(url);
   }
 
-  async function handleRemoveStudent(studentId: string) {
-    const res = await removeStudentFromClassAction(classInfo.id, studentId);
-    if (!res.ok) {
-      toast.error(res.error || "Could not remove student");
-      return;
+  async function handleConfirmRemove() {
+    if (!removeTarget) return;
+    setRemoving(true);
+    try {
+      const res = await removeStudentFromClassAction(classInfo.id, removeTarget.id);
+      if (!res.ok) {
+        toast.error(res.error || "Could not remove student");
+        return;
+      }
+      toast.success(`Removed ${removeTarget.fullName} from ${classInfo.name}`);
+      setRemoveTarget(null);
+      router.refresh();
+    } finally {
+      setRemoving(false);
     }
-    toast.success("Student removed");
-    router.refresh();
+  }
+
+  async function handleLookupStudent(e: React.FormEvent) {
+    e.preventDefault();
+    if (!identifier.trim()) return;
+    setLookingUp(true);
+    try {
+      const res = await lookupStudentForClassAction(classInfo.id, identifier);
+      if (!res.ok) {
+        toast.error(res.error || "Lookup failed");
+        return;
+      }
+      setLookupResult({ checked: true, found: res.found, student: res.student });
+    } finally {
+      setLookingUp(false);
+    }
+  }
+
+  async function handleAddStudent() {
+    if (!lookupResult?.student) return;
+    setAddingStudent(true);
+    try {
+      const res = await addStudentToClassAction(classInfo.id, lookupResult.student.public_id);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Added ${res.fullName} (${res.publicId}) to class`);
+      setAddOpen(false);
+      setIdentifier("");
+      setLookupResult(null);
+      router.refresh();
+    } finally {
+      setAddingStudent(false);
+    }
+  }
+
+  async function handleRegenerateCode() {
+    setRegenBusy(true);
+    try {
+      const res = await regenerateClassInviteCodeAction(classInfo.id);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setJoinCode(res.code);
+      setRegenOpen(false);
+      toast.success(`Invite code regenerated: ${res.code}`);
+      router.refresh();
+    } finally {
+      setRegenBusy(false);
+    }
+  }
+
+  function copyValue(val: string, label: string) {
+    void navigator.clipboard.writeText(val);
+    toast.success(`${label} copied`);
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 lg:flex-row lg:items-center">
+        <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <Badge variant="default" className="uppercase">
+            <Badge className="rounded-md bg-[#0B1B34] font-mono text-[10px] text-white uppercase">
               {examType}
             </Badge>
-            <h1 className="text-3xl font-semibold tracking-tight">{classInfo.name}</h1>
-            <Badge variant="secondary" className="font-mono">
-              Code: {classInfo.joinCode}
+            <h1 className="text-2xl font-semibold tracking-tight text-[#0A1220] sm:text-3xl">
+              {classInfo.name}
+            </h1>
+            <Badge variant="outline" className="orbis-mono rounded-md border-[#E2E8F0] bg-[#F7F8FA] text-xs text-[#475569]">
+              {usedSeats} / {maxSeats} seats used
             </Badge>
           </div>
           {classInfo.description && (
-            <p className="mt-1 text-muted-foreground">{classInfo.description}</p>
+            <p className="text-sm text-[#475569]">{classInfo.description}</p>
           )}
+        </div>
+
+        {/* Invite Code Header Strip */}
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-3.5 py-2.5">
+          <div className="pr-2">
+            <p className="text-[10px] font-semibold tracking-wider text-[#64748B] uppercase">
+              Invite Code
+            </p>
+            <p className="orbis-mono text-base font-semibold tracking-wider text-[#0B1B34]">
+              {joinCode}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() => copyValue(joinCode, "Invite code")}
+            className="h-8 gap-1 rounded-md border-[#CBD5E1] bg-white"
+          >
+            <Copy className="size-3.5" />
+            <span>Copy</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            onClick={() =>
+              copyValue(`${window.location.origin}/settings?tab=classes&code=${joinCode}`, "Direct join link")
+            }
+            className="h-8 gap-1 rounded-md border-[#CBD5E1] bg-white"
+          >
+            <Link2 className="size-3.5" />
+            <span>Join Link</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={() => setRegenOpen(true)}
+            className="h-8 gap-1 rounded-md text-[#475569] hover:text-[#0B1B34]"
+          >
+            <RefreshCw className="size-3.5" />
+            <span>Regenerate</span>
+          </Button>
         </div>
       </div>
 
@@ -386,46 +566,101 @@ export function ClassAnalyticsClient({
         </TabsContent>
 
         <TabsContent value="roster" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Enrolled Students</CardTitle>
+          <Card className="orbis-card">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0]">
+              <div>
+                <CardTitle className="text-base font-semibold text-[#0B1B34]">
+                  Enrolled Students ({roster.length})
+                </CardTitle>
+                <CardDescription className="text-xs text-[#64748B]">
+                  {usedSeats} / {maxSeats} distinct teacher seats occupied
+                </CardDescription>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setIdentifier("");
+                  setLookupResult(null);
+                  setAddOpen(true);
+                }}
+                className="h-9 gap-1.5 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
+              >
+                <UserPlus className="size-4" />
+                <span>Add Student</span>
+              </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5">
               {roster.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  Share code <span className="font-mono font-semibold">{classInfo.joinCode}</span> with your students.
+                <p className="py-8 text-center text-sm text-[#64748B]">
+                  No students enrolled yet. Share code <span className="orbis-mono font-semibold text-[#0B1B34]">{joinCode}</span> or click &ldquo;Add Student&rdquo; using their Orbis ID.
                 </p>
               ) : (
-                <div className="space-y-2">
-                  {roster.map((st) => (
-                    <div
-                      key={st.id}
-                      className="flex items-center justify-between rounded-xl border bg-background p-3.5"
-                    >
-                      <div>
-                        <p className="font-medium">{st.fullName}</p>
-                        <p className="text-xs text-muted-foreground">
-                          @{st.username} · {st.xp} XP · {st.streakDays}d streak
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Button variant="outline" size="xs" asChild className="gap-1">
-                          <Link href={`/teacher/classes/${classInfo.id}/student/${st.id}/report`}>
-                            <Printer className="size-3.5" />
-                            <span>PDF Report</span>
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => void handleRemoveStudent(st.id)}
-                          aria-label="Remove student"
-                        >
-                          <Trash2 className="size-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                <div className="w-full overflow-x-auto rounded-lg border border-[#E2E8F0]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-[#F1F4F8]">
+                        <TableHead className="whitespace-nowrap">Orbis ID</TableHead>
+                        <TableHead>Student</TableHead>
+                        <TableHead className="whitespace-nowrap">Joined</TableHead>
+                        <TableHead className="whitespace-nowrap">Mocks Done</TableHead>
+                        <TableHead className="whitespace-nowrap">Latest Score</TableHead>
+                        <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {roster.map((st) => (
+                        <TableRow key={st.id}>
+                          <TableCell className="orbis-mono font-semibold whitespace-nowrap text-[#0B1B34]">
+                            {st.publicId}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2.5">
+                              <Avatar className="size-7 border border-[#CBD5E1]">
+                                {st.avatarUrl ? <AvatarImage src={st.avatarUrl} alt={st.fullName} /> : null}
+                                <AvatarFallback className="bg-[#F1F4F8] text-[10px] font-semibold text-[#0B1B34]">
+                                  {st.fullName.slice(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="min-w-0">
+                                <p className="truncate font-medium text-[#0A1220]">{st.fullName}</p>
+                                <p className="truncate text-xs text-[#64748B]">
+                                  {st.email ?? (st.username ? `@${st.username}` : "—")}
+                                </p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="orbis-mono text-xs whitespace-nowrap text-[#475569]">
+                            {new Date(st.joinedAt).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell className="orbis-mono whitespace-nowrap">{st.mocksDone}</TableCell>
+                          <TableCell className="orbis-mono font-medium whitespace-nowrap text-[#0B1B34]">
+                            {st.latestScore}
+                          </TableCell>
+                          <TableCell className="text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <Button variant="outline" size="xs" asChild className="h-7 gap-1 rounded-md border-[#CBD5E1]">
+                                <Link href={`/teacher/classes/${classInfo.id}/student/${st.id}/report`}>
+                                  <Printer className="size-3.5" />
+                                  <span>View Progress</span>
+                                </Link>
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={() => setRemoveTarget(st)}
+                                className="h-7 gap-1 rounded-md text-[#9B2226] hover:bg-[#FDF0F0]"
+                              >
+                                <Trash2 className="size-3.5" />
+                                <span>Remove</span>
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </CardContent>
@@ -447,6 +682,135 @@ export function ClassAnalyticsClient({
       </Tabs>
 
       <BoardPresenterModal target={boardTarget} onClose={() => setBoardTarget(null)} />
+
+      {/* Add Student Modal */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="rounded-xl border-[#E2E8F0] bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-[#0B1B34]">Add Student to {classInfo.name}</DialogTitle>
+            <DialogDescription className="text-xs text-[#475569]">
+              Look up a student by their Orbis Account ID (e.g. ORB-10001) or exact email address.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleLookupStudent} className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#64748B]" />
+              <Input
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="ORB-10001 or student@email.com"
+                className="rounded-lg border-[#CBD5E1] pl-9"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={lookingUp || !identifier.trim()}
+              className="rounded-lg border-[#CBD5E1]"
+            >
+              {lookingUp ? "Searching..." : "Find Student"}
+            </Button>
+          </form>
+
+          {lookupResult?.checked && (
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4 text-sm">
+              {!lookupResult.found || !lookupResult.student ? (
+                <p className="text-[#9B2226]">No account matched that Orbis ID or email.</p>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-10 border border-[#CBD5E1]">
+                      {lookupResult.student.avatar_url ? (
+                        <AvatarImage src={lookupResult.student.avatar_url} />
+                      ) : null}
+                      <AvatarFallback className="bg-white font-semibold text-[#0B1B34]">
+                        {lookupResult.student.full_name.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold text-[#0A1220]">
+                        {lookupResult.student.full_name}
+                      </p>
+                      <p className="orbis-mono text-xs text-[#475569]">
+                        {lookupResult.student.public_id} · {lookupResult.student.role}
+                      </p>
+                    </div>
+                  </div>
+                  {lookupResult.student.already_in_class ? (
+                    <Badge variant="outline" className="border-[#E2E8F0] bg-white text-[#475569]">
+                      Already Enrolled
+                    </Badge>
+                  ) : lookupResult.student.is_suspended ? (
+                    <Badge variant="destructive">Suspended</Badge>
+                  ) : lookupResult.student.role !== "student" ? (
+                    <Badge variant="outline">Not a Student</Badge>
+                  ) : (
+                    <Button
+                      type="button"
+                      disabled={addingStudent}
+                      onClick={() => void handleAddStudent()}
+                      className="h-9 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
+                    >
+                      {addingStudent ? "Adding..." : "Add to Class"}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Remove Student Confirmation */}
+      <Dialog open={Boolean(removeTarget)} onOpenChange={(o) => !o && setRemoveTarget(null)}>
+        <DialogContent className="rounded-xl border-[#E2E8F0] bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-[#0B1B34]">Remove Student from Class?</DialogTitle>
+            <DialogDescription className="text-sm text-[#475569]">
+              Removing <strong>{removeTarget?.fullName}</strong> ({removeTarget?.publicId}) will revoke their Classroom B2B Pro access if they are not enrolled in another active class. Their historical mock results and XP stay intact.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={() => setRemoveTarget(null)} className="rounded-lg">
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={removing}
+              onClick={() => void handleConfirmRemove()}
+              className="rounded-lg bg-[#9B2226] text-white hover:bg-[#7F1D1D]"
+            >
+              {removing ? "Removing..." : "Remove Student"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Regenerate Code Confirmation */}
+      <Dialog open={regenOpen} onOpenChange={setRegenOpen}>
+        <DialogContent className="rounded-xl border-[#E2E8F0] bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-[#0B1B34]">Regenerate Invite Code?</DialogTitle>
+            <DialogDescription className="text-sm text-[#475569]">
+              Generating a new 6-character code will immediately invalidate the previous code (<strong className="orbis-mono">{joinCode}</strong>). Current students remain enrolled.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={() => setRegenOpen(false)} className="rounded-lg">
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={regenBusy}
+              onClick={() => void handleRegenerateCode()}
+              className="rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
+            >
+              {regenBusy ? "Generating..." : "Confirm Regenerate"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

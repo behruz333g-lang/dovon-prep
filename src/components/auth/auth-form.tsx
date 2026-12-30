@@ -84,9 +84,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role,active_exam,onboarding_completed_at")
+      .select("role,active_exam,onboarding_completed_at,is_suspended")
       .eq("id", data.user.id)
       .maybeSingle();
+
+    if (profile?.is_suspended) {
+      router.push("/account-suspended");
+      router.refresh();
+      return;
+    }
 
     if (!profile?.onboarding_completed_at || !profile?.role) {
       router.push("/onboarding");
