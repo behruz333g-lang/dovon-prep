@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ContestRunnerClient,
@@ -5,8 +6,11 @@ import {
   type ContestResultPayload,
 } from "@/components/contests/contest-runner-client";
 import { PortalShell } from "@/components/portal/portal-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ContestDetailPage({
@@ -15,6 +19,7 @@ export default async function ContestDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!isValidUuid(id)) notFound();
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -25,6 +30,33 @@ export default async function ContestDetailPage({
     .maybeSingle();
 
   if (!contest) notFound();
+
+  const nowMs = Date.now();
+  const startsAtMs = new Date(contest.starts_at).getTime();
+  if (Number.isFinite(startsAtMs) && startsAtMs > nowMs) {
+    return (
+      <PortalShell profile={profile}>
+        <div className="mx-auto max-w-xl py-12">
+          <Card className="border-[#E2E8F0] bg-white">
+            <CardHeader>
+              <CardTitle>{contest.title}</CardTitle>
+              <CardDescription>
+                This contest has not started yet. Questions remain locked until start time.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4 text-sm text-[#475569]">
+                Starts at: {new Date(contest.starts_at).toLocaleString()} ({contest.duration_minutes} min)
+              </div>
+              <Button asChild variant="outline">
+                <Link href="/contests">Back to Contests</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </PortalShell>
+    );
+  }
 
   const { data: existingEntry } = await supabase
     .from("contest_entries")

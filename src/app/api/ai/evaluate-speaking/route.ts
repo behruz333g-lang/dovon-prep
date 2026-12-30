@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth/session";
 import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -206,9 +208,24 @@ async function callGeminiSpeakingEvaluator(input: {
 
 export async function POST(request: Request) {
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { user, profile } = await getSessionContext();
     if (!user || user.isAnonymous || !profile?.role) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (profile.is_suspended) {
+      return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+    }
+
+    const rate = checkRateLimit(`eval-speaking:${user.id}`, 15, 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many speaking evaluation requests. Please wait a moment." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
+      );
     }
 
     let attemptIdRaw = "";
@@ -233,6 +250,12 @@ export async function POST(request: Request) {
         const cleanType = audioEntry.type.split(";")[0]?.trim() || "audio/webm";
         uploadedMimeType = ALLOWED_AUDIO_MIMES.has(cleanType) ? cleanType : "audio/webm";
         const buf = Buffer.from(await audioEntry.arrayBuffer());
+        if (!validateMagicBytes(new Uint8Array(buf), "audio")) {
+          return NextResponse.json(
+            { error: "Invalid audio file format." },
+            { status: 400 },
+          );
+        }
         uploadedAudioBase64 = buf.toString("base64");
       }
     } else {
@@ -282,7 +305,7 @@ export async function POST(request: Request) {
     });
 
     if (quotaErr) {
-      return NextResponse.json({ error: quotaErr.message }, { status: 500 });
+      return NextResponse.json({ error: "Unable to verify AI quota." }, { status: 500 });
     }
 
     const quota = (quotaRaw ?? {}) as {
@@ -464,7 +487,7 @@ Student notes: ${attempt.notes || "None"}`;
       .eq("id", attempt.id);
 
     if (updateErr) {
-      return NextResponse.json({ error: updateErr.message }, { status: 500 });
+      return NextResponse.json({ error: "Failed to save speaking evaluation." }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -473,9 +496,9 @@ Student notes: ${attempt.notes || "None"}`;
       remaining: quota.remaining ?? 0,
       hasFullAccess: Boolean(quota.has_full_access),
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Speaking evaluation failed" },
+      { error: "Speaking evaluation failed" },
       { status: 500 },
     );
   }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrl } from "@/lib/env";
+import { safeRedirectPath } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 function resolveRedirectOrigin(request: NextRequest, fallbackOrigin: string): string {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   const redirectOrigin = resolveRedirectOrigin(request, origin);
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next");
-  const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
+  const safeNext = nextParam ? safeRedirectPath(nextParam, "") || null : null;
 
   if (code) {
     const supabase = await createClient();

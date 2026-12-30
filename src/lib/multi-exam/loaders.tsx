@@ -653,12 +653,16 @@ export async function renderMultiMockAttemptPage(
     .map((id) => qMap.get(id))
     .filter((q): q is NonNullable<typeof q> => Boolean(q));
 
-  const wMap = new Map((rawWritings ?? []).map((w) => [w.id, w]));
+  const wMap = new Map(
+    (rawWritings ?? []).map((w) => [w.id, { ...w, sample_answer: "" }]),
+  );
   const writingPrompts = writingIds
     .map((id) => wMap.get(id))
     .filter((w): w is Tables<"writing_prompts"> => Boolean(w));
 
-  const sMap = new Map((rawSpeakings ?? []).map((s) => [s.id, s]));
+  const sMap = new Map(
+    (rawSpeakings ?? []).map((s) => [s.id, { ...s, sample_answer: "" }]),
+  );
   const speakingPrompts = speakingIds
     .map((id) => sMap.get(id))
     .filter((s): s is Tables<"speaking_prompts"> => Boolean(s));

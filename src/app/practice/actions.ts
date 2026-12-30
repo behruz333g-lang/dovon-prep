@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { ExamTrack, OptionKey } from "@/lib/questions";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 export async function toggleQuestionBookmarkAction(input: {
@@ -11,6 +13,9 @@ export async function toggleQuestionBookmarkAction(input: {
   bookmarked: boolean;
 }): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["student"]);
+  if (!isValidUuid(input.questionId)) {
+    return { ok: false, error: "Invalid question ID" };
+  }
   const supabase = await createClient();
 
   if (input.bookmarked) {
@@ -22,7 +27,7 @@ export async function toggleQuestionBookmarkAction(input: {
       },
       { onConflict: "user_id,exam_type,question_id" },
     );
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: "Failed to save bookmark" };
   } else {
     const { error } = await supabase
       .from("question_bookmarks")
@@ -30,7 +35,7 @@ export async function toggleQuestionBookmarkAction(input: {
       .eq("user_id", user.id)
       .eq("exam_type", input.examType)
       .eq("question_id", input.questionId);
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: "Failed to remove bookmark" };
   }
 
   revalidatePath("/practice");
@@ -45,6 +50,15 @@ export async function submitQuestionReportAction(input: {
   details: string;
 }): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["student"]);
+  if (!isValidUuid(input.questionId)) {
+    return { ok: false, error: "Invalid question ID" };
+  }
+
+  const rate = checkRateLimit(`report-q:${user.id}`, 10, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return { ok: false, error: `Too many reports submitted. Try again in ${rate.retryAfterSec}s.` };
+  }
+
   const supabase = await createClient();
 
   const { error } = await supabase.from("question_reports").insert({
@@ -55,7 +69,7 @@ export async function submitQuestionReportAction(input: {
     details: input.details.trim().slice(0, 2000),
   });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not submit report" };
   return { ok: true };
 }
 

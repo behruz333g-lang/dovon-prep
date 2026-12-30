@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { getSessionContext } from "@/lib/auth/session";
 import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isValidUuid, validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -240,9 +242,15 @@ export async function GET(request: Request) {
     if (!user || user.isAnonymous || !profile?.role) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (profile.is_suspended) {
+      return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+    }
 
     const { searchParams } = new URL(request.url);
     const threadId = searchParams.get("threadId");
+    if (threadId && !isValidUuid(threadId)) {
+      return NextResponse.json({ error: "Invalid threadId" }, { status: 400 });
+    }
     const supabase = await createClient();
 
     const [{ data: threads }, access, { data: bookmarks }] = await Promise.all([
@@ -324,9 +332,9 @@ export async function GET(request: Request) {
       quotaPct,
       markedQuestions,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load tutor state" },
+      { error: "Could not load tutor state" },
       { status: 500 },
     );
   }
@@ -334,9 +342,24 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { user, profile } = await getSessionContext();
     if (!user || user.isAnonymous || !profile?.role) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (profile.is_suspended) {
+      return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+    }
+
+    const rate = checkRateLimit(`ask-tutor:${user.id}`, 30, 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many tutor messages. Please wait a moment." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
+      );
     }
 
     const parsed = askSchema.safeParse(await request.json());
@@ -348,7 +371,85 @@ export async function POST(request: Request) {
     }
 
     const input = parsed.data;
+    if (input.imageBase64) {
+      const cleanBase64 = input.imageBase64.replace(/^data:image\/\w+;base64,/, "");
+      const imgBytes = new Uint8Array(Buffer.from(cleanBase64, "base64"));
+      if (!validateMagicBytes(imgBytes, "image")) {
+        return NextResponse.json(
+          { error: "Invalid image attachment. Only PNG, JPEG, and WebP are accepted." },
+          { status: 400 },
+        );
+      }
+    }
+
     const supabase = await createClient();
+
+    // Anti-cheat guard: block AI Tutor assistance for questions in an active in-progress mock or contest
+    if (input.contextId && (input.contextType === "sat_question" || input.contextType === "exam_question")) {
+      const activeIds = new Set<string>();
+      const [{ data: activeContests }, { data: activeSat }, { data: activeMulti }] = await Promise.all([
+        supabase
+          .from("contest_entries")
+          .select("contests!inner(question_ids)")
+          .eq("user_id", user.id)
+          .eq("status", "in_progress"),
+        input.contextType === "sat_question"
+          ? supabase
+              .from("mock_attempts")
+              .select("mock_exams!inner(rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids)")
+              .eq("user_id", user.id)
+              .is("completed_at", null)
+          : Promise.resolve({ data: null }),
+        input.contextType === "exam_question"
+          ? supabase
+              .from("multi_exam_attempts")
+              .select("multi_exam_mocks!inner(listening_question_ids,reading_question_ids)")
+              .eq("user_id", user.id)
+              .is("completed_at", null)
+          : Promise.resolve({ data: null }),
+      ]);
+
+      for (const row of activeContests ?? []) {
+        const c = row.contests as unknown as { question_ids?: string[] } | null;
+        for (const id of c?.question_ids ?? []) activeIds.add(id);
+      }
+      for (const row of activeSat ?? []) {
+        const m = row.mock_exams as unknown as {
+          rw_m1_ids?: string[];
+          rw_m2_easy_ids?: string[];
+          rw_m2_hard_ids?: string[];
+          math_m1_ids?: string[];
+          math_m2_easy_ids?: string[];
+          math_m2_hard_ids?: string[];
+        } | null;
+        for (const id of [
+          ...(m?.rw_m1_ids ?? []),
+          ...(m?.rw_m2_easy_ids ?? []),
+          ...(m?.rw_m2_hard_ids ?? []),
+          ...(m?.math_m1_ids ?? []),
+          ...(m?.math_m2_easy_ids ?? []),
+          ...(m?.math_m2_hard_ids ?? []),
+        ]) {
+          activeIds.add(id);
+        }
+      }
+      for (const row of activeMulti ?? []) {
+        const m = row.multi_exam_mocks as unknown as {
+          listening_question_ids?: string[];
+          reading_question_ids?: string[];
+        } | null;
+        for (const id of [...(m?.listening_question_ids ?? []), ...(m?.reading_question_ids ?? [])]) {
+          activeIds.add(id);
+        }
+      }
+
+      if (activeIds.has(input.contextId)) {
+        return NextResponse.json(
+          { error: "AI Tutor is disabled for questions in an active timed mock or contest." },
+          { status: 403 },
+        );
+      }
+    }
 
     // Quota check via server RPC
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
@@ -356,7 +457,7 @@ export async function POST(request: Request) {
       p_exam_type: input.examType,
     });
     if (quotaErr) {
-      return NextResponse.json({ error: quotaErr.message }, { status: 500 });
+      return NextResponse.json({ error: "Unable to verify AI quota." }, { status: 500 });
     }
 
     const quota = (quotaRaw ?? {}) as {
@@ -392,7 +493,7 @@ export async function POST(request: Request) {
     let contextBlock = "";
     let sourceLabel: string | null = null;
     let hasAnsweredContext = false;
-    let verifiedExplanation: string | null = null;
+    const verifiedExplanation: string | null = null;
 
     if (input.contextId && input.contextType === "sat_question") {
       const [{ data: qRow }, { data: ansRow }] = await Promise.all([
@@ -423,7 +524,6 @@ export async function POST(request: Request) {
           .filter(Boolean)
           .join("\n");
       }
-      if (hasAnsweredContext && input.knownExplanation) verifiedExplanation = input.knownExplanation;
     } else if (input.contextId && input.contextType === "exam_question") {
       const [{ data: eqRow }, { data: ansRow }] = await Promise.all([
         supabase
@@ -452,7 +552,6 @@ export async function POST(request: Request) {
           .filter(Boolean)
           .join("\n");
       }
-      if (hasAnsweredContext && input.knownExplanation) verifiedExplanation = input.knownExplanation;
     }
 
     const studentSnapshot = await buildStudentContextSnapshot(
@@ -569,7 +668,7 @@ export async function POST(request: Request) {
         .select("id, title")
         .single();
       if (createErr || !created) {
-        return NextResponse.json({ error: createErr?.message ?? "Failed to create thread" }, { status: 500 });
+        return NextResponse.json({ error: "Failed to create thread" }, { status: 500 });
       }
       activeThreadId = created.id;
       threadTitle = created.title;
@@ -626,9 +725,9 @@ export async function POST(request: Request) {
       remaining: remainingQuota,
       evaluatorMode,
     });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Ask AI error" },
+      { error: "Ask AI error" },
       { status: 500 },
     );
   }

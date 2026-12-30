@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 export async function joinClassByCodeAction(
@@ -10,7 +12,12 @@ export async function joinClassByCodeAction(
   | { ok: true; classId: string; className: string; teacherName: string }
   | { ok: false; error: string }
 > {
-  await requireOnboardedUser(["student"]);
+  const { user } = await requireOnboardedUser(["student"]);
+  const rate = checkRateLimit(`join-class:${user.id}`, 10, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return { ok: false, error: `Too many attempts. Try again in ${rate.retryAfterSec}s.` };
+  }
+
   const trimmed = code.trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(trimmed)) {
     return { ok: false, error: "Enter a valid 6-character class code." };
@@ -55,6 +62,9 @@ export async function leaveClassAction(
   classId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["student"]);
+  if (!isValidUuid(classId)) {
+    return { ok: false, error: "Invalid class ID." };
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("leave_class", { p_class_id: classId });
   if (error) {

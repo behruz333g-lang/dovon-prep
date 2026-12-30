@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { PDFParse } from "pdf-parse";
 import { getSessionContext } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -9,9 +11,24 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
   try {
-    const ctx = await getSessionContext();
-    if (!ctx || !ctx.profile?.role || (ctx.profile.role !== "teacher" && ctx.profile.role !== "admin")) {
+    if (!verifySameOrigin(request)) {
       return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
+
+    const ctx = await getSessionContext();
+    if (!ctx?.user || ctx.user.isAnonymous || !ctx.profile?.role) {
+      return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    }
+    if (ctx.profile.is_suspended || (ctx.profile.role !== "teacher" && ctx.profile.role !== "admin")) {
+      return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
+
+    const rate = checkRateLimit(`extract-pdf:${ctx.user.id}`, 20, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { ok: false, error: "Rate limit exceeded. Please wait before parsing more PDFs." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
+      );
     }
 
     const formData = await request.formData();
@@ -28,6 +45,13 @@ export async function POST(request: Request) {
     }
 
     const buffer = new Uint8Array(await file.arrayBuffer());
+    if (!validateMagicBytes(buffer, "pdf")) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid file signature. Only genuine PDF documents are accepted." },
+        { status: 400 },
+      );
+    }
+
     const parser = new PDFParse({ data: buffer });
     try {
       const result = await parser.getText();
@@ -38,7 +62,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[extract-pdf] Failed to parse PDF:", err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Could not read PDF text." },
+      { ok: false, error: "Could not read PDF text." },
       { status: 500 },
     );
   }

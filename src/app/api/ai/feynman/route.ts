@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { verifySameOrigin } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -114,34 +116,50 @@ function buildFallbackGrade(messages: FeynmanMessage[], topic: string): FeynmanG
 }
 
 export async function POST(req: Request) {
-  const ctx = await getSessionContext();
-  if (!ctx?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+    if (!verifySameOrigin(req)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-  const parsed = feynmanSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
-  }
+    const ctx = await getSessionContext();
+    if (!ctx?.user || ctx.user.isAnonymous || !ctx.profile?.role) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (ctx.profile.is_suspended) {
+      return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+    }
 
-  const { action, examType, topicTitle, language, message, sessionId, sourceQuestionId } = parsed.data;
-  const supabase = await createClient();
+    const rate = checkRateLimit(`feynman:${ctx.user.id}`, 30, 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a moment." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
+      );
+    }
 
-  const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
-    p_feature: "feynman",
-    p_exam_type: examType,
-  });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
-  if (quotaErr) {
-    return NextResponse.json({ error: quotaErr.message }, { status: 400 });
-  }
+    const parsed = feynmanSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
+    }
+
+    const { action, examType, topicTitle, language, message, sessionId, sourceQuestionId } = parsed.data;
+    const supabase = await createClient();
+
+    const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
+      p_feature: "feynman",
+      p_exam_type: examType,
+    });
+
+    if (quotaErr) {
+      return NextResponse.json({ error: "Unable to verify AI quota." }, { status: 400 });
+    }
   const quota = quotaRaw as { allowed?: boolean; reason?: string; remaining?: number } | null;
   if (!quota?.allowed) {
     return NextResponse.json(
@@ -288,4 +306,7 @@ Return strict JSON with keys:
     xpAwarded,
     remaining: quota.remaining ?? 0,
   });
+  } catch {
+    return NextResponse.json({ error: "Feynman tutor encountered an error." }, { status: 500 });
+  }
 }
