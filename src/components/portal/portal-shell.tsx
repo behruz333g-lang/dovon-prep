@@ -46,7 +46,6 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
 import { OpenClassButton } from "@/components/classroom/classroom-action-buttons";
 import { ExamSwitcher } from "@/components/exam-switcher";
-import { LocaleToggle } from "@/components/locale-toggle";
 import { StudyTimeTracker } from "@/components/portal/study-time-tracker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -132,7 +131,6 @@ export function PortalShell({
 
   const activeExam: ExamTrack = React.useMemo(() => {
     if (pathname.startsWith("/ielts")) return "ielts";
-    if (pathname.startsWith("/multilevel")) return "multilevel";
     if (
       pathname === "/dashboard" ||
       (pathname.startsWith("/practice") && !pathname.startsWith("/practice/weakness-drill")) ||
@@ -199,23 +197,6 @@ export function PortalShell({
         { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck, group: "core" },
         ...coreTail,
         { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        ...aiTail,
-        ...competeTail,
-      ];
-    }
-
-    if (activeExam === "multilevel") {
-      return [
-        { href: "/multilevel/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
-        { href: "/classroom", label: t.portal.nav.classroom, icon: GraduationCap, group: "core" },
-        { href: "/multilevel/mock-tests", label: t.portal.nav.multilevelMocks, icon: Presentation, group: "core" },
-        { href: "/multilevel/listening", label: t.portal.nav.multilevelListening, icon: Headphones, group: "core" },
-        { href: "/multilevel/reading", label: t.portal.nav.multilevelReading, icon: BookOpen, group: "core" },
-        { href: "/multilevel/writing", label: t.portal.nav.multilevelWriting, icon: PenTool, group: "core" },
-        { href: "/multilevel/speaking", label: t.portal.nav.multilevelSpeaking, icon: Mic, group: "core" },
-        { href: "/multilevel/vocabulary", label: t.portal.nav.multilevelVocabulary, icon: BookmarkCheck, group: "core" },
-        ...coreTail,
-        { href: "/multilevel/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
         ...aiTail,
         ...competeTail,
       ];
@@ -437,13 +418,12 @@ export function PortalShell({
             )}
           </Link>
           {!isCompact && (
-            <div className="flex items-center justify-between gap-2">
-              <LocaleToggle />
+            <div className="flex items-center justify-end">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleSignOut}
-                className="gap-1.5 text-[#475569] hover:bg-[#F1F4F8] hover:text-[#0B1B34]"
+                className="w-full justify-start gap-1.5 text-[#475569] hover:bg-[#F1F4F8] hover:text-[#0B1B34]"
               >
                 <LogOut className="size-3.5" />
                 <span>{t.auth.signOut}</span>
@@ -497,7 +477,7 @@ export function PortalShell({
               <Logo compact />
             </Link>
           )}
-          <LocaleToggle />
+          <div className="w-8" aria-hidden="true" />
         </header>
         <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}

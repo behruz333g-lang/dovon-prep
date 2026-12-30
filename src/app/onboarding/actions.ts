@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const onboardingSchema = z.object({
   role: z.enum(["student", "teacher"]),
-  activeExam: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  activeExam: z.enum(["sat", "ielts"]).default("sat"),
   fullName: z.string().trim().min(2).max(120),
   username: z
     .string()
@@ -29,12 +29,6 @@ const onboardingSchema = z.object({
     .min(1)
     .max(9)
     .default(7.5),
-  targetMultilevelScore: z
-    .number()
-    .int()
-    .min(0)
-    .max(75)
-    .default(65),
 });
 
 export type OnboardingResult =
@@ -68,7 +62,6 @@ export async function completeOnboardingAction(
     p_target_score: parsed.data.targetScore,
     p_active_exam: parsed.data.activeExam,
     p_target_ielts_band: parsed.data.targetIeltsBand,
-    p_target_multilevel_score: parsed.data.targetMultilevelScore,
   });
 
   if (error) {

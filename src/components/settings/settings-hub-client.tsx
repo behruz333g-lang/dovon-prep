@@ -21,7 +21,6 @@ import {
   saveSettingsProfileAction,
   updateSettingsAvatarAction,
 } from "@/app/settings/actions";
-import { LocaleToggle } from "@/components/locale-toggle";
 import { PageContainer, PageHeader } from "@/components/layout/page-primitives";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +46,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import type { StudentAccessStatus } from "@/lib/access/types";
-import { useI18n } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
 
@@ -59,13 +57,6 @@ export interface EnrolledClassItem {
   joinedAt: string;
   providesB2bPro: boolean;
 }
-
-const MULTILEVEL_PRESETS: { label: string; score: number }[] = [
-  { label: "B1 (45)", score: 45 },
-  { label: "B2 (58)", score: 58 },
-  { label: "C1 (65)", score: 65 },
-  { label: "C1+ (72)", score: 72 },
-];
 
 export function SettingsHubClient({
   profile,
@@ -85,8 +76,6 @@ export function SettingsHubClient({
   prefillCode?: string;
 }) {
   const router = useRouter();
-  const { locale } = useI18n();
-  const isUz = locale === "uz";
 
   const allowedTabs =
     profile.role === "student"
@@ -108,21 +97,15 @@ export function SettingsHubClient({
   const [fullName, setFullName] = React.useState(profile.full_name);
   const [country, setCountry] = React.useState(profile.country ?? "");
   const [bio, setBio] = React.useState(profile.bio ?? "");
-  const [activeExam, setActiveExam] = React.useState<"sat" | "ielts" | "multilevel">(
-    profile.active_exam === "ielts" || profile.active_exam === "multilevel"
-      ? profile.active_exam
-      : "sat",
+  const [activeExam, setActiveExam] = React.useState<"sat" | "ielts">(
+    profile.active_exam === "ielts" ? "ielts" : "sat",
   );
   const [targetScore, setTargetScore] = React.useState<number>(profile.target_score ?? 1400);
   const [targetIelts, setTargetIelts] = React.useState<number>(
     Number(profile.target_ielts_band ?? 7.5),
   );
-  const [targetMultilevel, setTargetMultilevel] = React.useState<number>(
-    profile.target_multilevel_score ?? 65,
-  );
   const [satDate, setSatDate] = React.useState(profile.sat_exam_date ?? "");
   const [ieltsDate, setIeltsDate] = React.useState(profile.ielts_exam_date ?? "");
-  const [mlDate, setMlDate] = React.useState(profile.multilevel_exam_date ?? "");
   const [savingProfile, setSavingProfile] = React.useState(false);
 
   // Classes State
@@ -147,7 +130,7 @@ export function SettingsHubClient({
   async function handleCopyId() {
     await navigator.clipboard.writeText(profile.public_id);
     setCopiedId(true);
-    toast.success(isUz ? "Orbis ID nusxalandi" : "Orbis ID copied");
+    toast.success("Orbis ID copied");
     setTimeout(() => setCopiedId(false), 1800);
   }
 
@@ -156,7 +139,7 @@ export function SettingsHubClient({
     e.target.value = "";
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      toast.error(isUz ? "Rasm hajmi 2 MB dan oshmasligi kerak." : "Avatar must be 2 MB or smaller.");
+      toast.error("Avatar must be 2 MB or smaller.");
       return;
     }
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -182,7 +165,7 @@ export function SettingsHubClient({
         return;
       }
       setAvatarUrl(urlData.publicUrl);
-      toast.success(isUz ? "Profil rasmi yangilandi" : "Avatar updated");
+      toast.success("Avatar updated");
       router.refresh();
     } finally {
       setUploadingAvatar(false);
@@ -198,7 +181,7 @@ export function SettingsHubClient({
         return;
       }
       setAvatarUrl(null);
-      toast.success(isUz ? "Rasm olib tashlandi" : "Avatar removed");
+      toast.success("Avatar removed");
       router.refresh();
     } finally {
       setUploadingAvatar(false);
@@ -216,16 +199,14 @@ export function SettingsHubClient({
         activeExam,
         targetScore,
         targetIeltsBand: targetIelts,
-        targetMultilevelScore: targetMultilevel,
         satExamDate: satDate || null,
         ieltsExamDate: ieltsDate || null,
-        multilevelExamDate: mlDate || null,
       });
       if (!res.ok) {
         toast.error(res.error ?? "Could not save profile");
         return;
       }
-      toast.success(isUz ? "Sozlamalar saqlandi" : "Account settings saved");
+      toast.success("Account settings saved");
       router.refresh();
     } finally {
       setSavingProfile(false);
@@ -242,11 +223,7 @@ export function SettingsHubClient({
         toast.error(res.error);
         return;
       }
-      toast.success(
-        isUz
-          ? `${res.className} sinfiga qo‘shildingiz!`
-          : `Joined ${res.className} (${res.teacherName})!`,
-      );
+      toast.success(`Joined ${res.className} (${res.teacherName})!`);
       setJoinCode("");
       router.refresh();
     } finally {
@@ -263,9 +240,7 @@ export function SettingsHubClient({
         toast.error(res.error ?? "Could not leave class");
         return;
       }
-      toast.success(
-        isUz ? `${leaveTarget.name} sinfidan chiqdingiz` : `Left ${leaveTarget.name}`,
-      );
+      toast.success(`Left ${leaveTarget.name}`);
       setLeaveTarget(null);
       router.refresh();
     } finally {
@@ -276,11 +251,11 @@ export function SettingsHubClient({
   async function handlePasswordChange(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword.length < 8) {
-      toast.error(isUz ? "Parol kamida 8 ta belgidan iborat bo‘lishi kerak." : "Password must be at least 8 characters.");
+      toast.error("Password must be at least 8 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error(isUz ? "Parollar mos kelmadi." : "Passwords do not match.");
+      toast.error("Passwords do not match.");
       return;
     }
     setUpdatingPassword(true);
@@ -291,7 +266,7 @@ export function SettingsHubClient({
         toast.error(error.message);
         return;
       }
-      toast.success(isUz ? "Parol yangilandi" : "Password updated");
+      toast.success("Password updated");
       setNewPassword("");
       setConfirmPassword("");
     } finally {
@@ -318,33 +293,29 @@ export function SettingsHubClient({
   return (
     <PageContainer inShell size="default">
       <PageHeader
-        title={isUz ? "Hisob va Sozlamalar" : "Account & Settings"}
-        subtitle={
-          isUz
-            ? "Orbis ID raqamingiz, shaxsiy ma’lumotlar, sinflar va xavfsizlik boshqaruvi."
-            : "Manage your permanent Orbis Account ID, study profile, class enrollments, plan access, and security."
-        }
+        title="Account & Settings"
+        subtitle="Manage your permanent Orbis Account ID, study profile, class enrollments, plan access, and security."
       />
 
       <Tabs defaultValue={defaultTab} className="space-y-6">
         <TabsList className="h-auto flex-wrap rounded-lg border border-[#E2E8F0] bg-[#F1F4F8] p-1">
           <TabsTrigger value="profile" className="gap-1.5 rounded-md">
             <UserIcon className="size-3.5" />
-            <span>{isUz ? "Profil va ID" : "Identity & Profile"}</span>
+            <span>Identity &amp; Profile</span>
           </TabsTrigger>
           {profile.role === "student" && (
             <TabsTrigger value="classes" className="gap-1.5 rounded-md">
               <Users className="size-3.5" />
-              <span>{isUz ? `Sinflarim (${enrolledClasses.length})` : `My Classes (${enrolledClasses.length})`}</span>
+              <span>{`My Classes (${enrolledClasses.length})`}</span>
             </TabsTrigger>
           )}
           <TabsTrigger value="plan" className="gap-1.5 rounded-md">
             <Crown className="size-3.5" />
-            <span>{isUz ? "Tarif va Ruxsat" : "Plan & Access"}</span>
+            <span>Plan &amp; Access</span>
           </TabsTrigger>
           <TabsTrigger value="security" className="gap-1.5 rounded-md">
             <ShieldCheck className="size-3.5" />
-            <span>{isUz ? "Xavfsizlik" : "Security & Session"}</span>
+            <span>Security &amp; Session</span>
           </TabsTrigger>
         </TabsList>
 
@@ -355,7 +326,7 @@ export function SettingsHubClient({
             <CardContent className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <p className="text-[11px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
-                  {isUz ? "Doimiy Orbis Hisob ID" : "Orbis Account ID"}
+                  Orbis Account ID
                 </p>
                 <div className="flex items-center gap-3">
                   <span className="orbis-mono text-2xl font-semibold tracking-wider text-[#0B1B34]">
@@ -366,9 +337,7 @@ export function SettingsHubClient({
                   </Badge>
                 </div>
                 <p className="text-xs text-[#475569]">
-                  {isUz
-                    ? "Sinfga qo‘shilish uchun ushbu ID raqamini o‘qituvchingizga yuboring."
-                    : "Share this ID with your teacher to join a class."}
+                  Share this ID with your instructor to join a class.
                 </p>
               </div>
               <Button
@@ -378,7 +347,7 @@ export function SettingsHubClient({
                 className="h-9 shrink-0 gap-2 rounded-lg border-[#CBD5E1] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]"
               >
                 {copiedId ? <Check className="size-4 text-[#15623B]" /> : <Copy className="size-4" />}
-                <span>{copiedId ? (isUz ? "Nusxalandi" : "Copied") : (isUz ? "ID ni nusxalash" : "Copy ID")}</span>
+                <span>{copiedId ? "Copied" : "Copy ID"}</span>
               </Button>
             </CardContent>
           </Card>
@@ -387,7 +356,7 @@ export function SettingsHubClient({
           <Card className="orbis-card">
             <CardHeader className="border-b border-[#E2E8F0]">
               <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                {isUz ? "Profil ma’lumotlari" : "Profile Details"}
+                Profile Details
               </CardTitle>
               <CardDescription className="text-xs text-[#64748B]">
                 {email || "—"} {profile.username ? `· @${profile.username}` : ""}
@@ -420,7 +389,7 @@ export function SettingsHubClient({
                       className="h-8 gap-1.5 rounded-lg border-[#CBD5E1]"
                     >
                       <Upload className="size-3.5" />
-                      <span>{uploadingAvatar ? "Uploading..." : (isUz ? "Rasm yuklash" : "Upload Avatar")}</span>
+                      <span>{uploadingAvatar ? "Uploading..." : "Upload Avatar"}</span>
                     </Button>
                     {avatarUrl && (
                       <Button
@@ -432,7 +401,7 @@ export function SettingsHubClient({
                         className="h-8 gap-1 rounded-lg text-[#9B2226] hover:bg-[#FDF0F0]"
                       >
                         <Trash2 className="size-3.5" />
-                        <span>{isUz ? "O‘chirish" : "Remove"}</span>
+                        <span>Remove</span>
                       </Button>
                     )}
                   </div>
@@ -443,7 +412,7 @@ export function SettingsHubClient({
               <form onSubmit={handleSaveProfile} className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="set-name">{isUz ? "To‘liq ism" : "Full Name"}</Label>
+                    <Label htmlFor="set-name">Full Name</Label>
                     <Input
                       id="set-name"
                       required
@@ -453,12 +422,12 @@ export function SettingsHubClient({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="set-country">{isUz ? "Mamlakat" : "Country"}</Label>
+                    <Label htmlFor="set-country">Country</Label>
                     <Input
                       id="set-country"
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                      placeholder="Uzbekistan"
+                      placeholder="United States"
                       className="rounded-lg border-[#CBD5E1]"
                     />
                   </div>
@@ -468,10 +437,10 @@ export function SettingsHubClient({
                   <>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <Label>{isUz ? "Asosiy imtihon" : "Primary Exam Track"}</Label>
+                        <Label>Primary Exam Track</Label>
                         <Select
                           value={activeExam}
-                          onValueChange={(v) => setActiveExam(v as "sat" | "ielts" | "multilevel")}
+                          onValueChange={(v) => setActiveExam(v as "sat" | "ielts")}
                         >
                           <SelectTrigger className="rounded-lg border-[#CBD5E1]">
                             <SelectValue />
@@ -479,20 +448,12 @@ export function SettingsHubClient({
                           <SelectContent>
                             <SelectItem value="sat">Digital SAT</SelectItem>
                             <SelectItem value="ielts">IELTS Academic</SelectItem>
-                            <SelectItem value="multilevel">Multilevel (CEFR)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
-
-                      <div className="space-y-1.5">
-                        <Label>{isUz ? "Interfeys tili" : "UI Language"}</Label>
-                        <div className="flex h-9 items-center">
-                          <LocaleToggle />
-                        </div>
-                      </div>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label htmlFor="set-sat-target">SAT Target (400–1600)</Label>
                         <Input
@@ -519,47 +480,9 @@ export function SettingsHubClient({
                           className="orbis-mono rounded-lg border-[#CBD5E1]"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <Label>Multilevel Target (38–75)</Label>
-                        <div className="flex gap-1.5">
-                          <Input
-                            type="number"
-                            min={38}
-                            max={75}
-                            value={targetMultilevel}
-                            onChange={(e) => setTargetMultilevel(Number(e.target.value) || 65)}
-                            className="orbis-mono rounded-lg border-[#CBD5E1]"
-                          />
-                          <Select
-                            value={
-                              MULTILEVEL_PRESETS.some((p) => p.score === targetMultilevel)
-                                ? String(targetMultilevel)
-                                : targetMultilevel >= 70
-                                  ? "72"
-                                  : targetMultilevel >= 65
-                                    ? "65"
-                                    : targetMultilevel >= 51
-                                      ? "58"
-                                      : "45"
-                            }
-                            onValueChange={(v) => setTargetMultilevel(Number(v))}
-                          >
-                            <SelectTrigger className="w-36 shrink-0 rounded-lg border-[#CBD5E1]">
-                              <SelectValue placeholder="CEFR" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {MULTILEVEL_PRESETS.map((p) => (
-                                <SelectItem key={p.score} value={String(p.score)}>
-                                  {p.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label htmlFor="set-sat-date">SAT Exam Date</Label>
                         <Input
@@ -577,16 +500,6 @@ export function SettingsHubClient({
                           type="date"
                           value={ieltsDate}
                           onChange={(e) => setIeltsDate(e.target.value)}
-                          className="orbis-mono rounded-lg border-[#CBD5E1]"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="set-ml-date">Multilevel Exam Date</Label>
-                        <Input
-                          id="set-ml-date"
-                          type="date"
-                          value={mlDate}
-                          onChange={(e) => setMlDate(e.target.value)}
                           className="orbis-mono rounded-lg border-[#CBD5E1]"
                         />
                       </div>
@@ -611,7 +524,7 @@ export function SettingsHubClient({
                   disabled={savingProfile}
                   className="h-9 rounded-lg bg-[#0B1B34] px-5 text-white hover:bg-[#13294B]"
                 >
-                  {savingProfile ? "Saving..." : (isUz ? "O‘zgarishlarni saqlash" : "Save Changes")}
+                  {savingProfile ? "Saving..." : "Save Changes"}
                 </Button>
               </form>
             </CardContent>
@@ -624,12 +537,10 @@ export function SettingsHubClient({
             <Card className="orbis-card">
               <CardHeader className="border-b border-[#E2E8F0]">
                 <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                  {isUz ? "Sinfga qo‘shilish" : "Join a Class"}
+                  Join a Class
                 </CardTitle>
                 <CardDescription className="text-xs text-[#64748B]">
-                  {isUz
-                    ? "O‘qituvchingiz bergan 6 belgili taklif kodini kiriting yoki Orbis ID raqamingizni bering."
-                    : "Enter the 6-character invite code shared by your teacher, or share your Orbis ID so they can add you."}
+                  Enter the 6-character invite code shared by your instructor, or share your Orbis ID so they can add you.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-5">
@@ -649,7 +560,7 @@ export function SettingsHubClient({
                     disabled={joining || joinCode.trim().length !== 6}
                     className="h-9 rounded-lg bg-[#0B1B34] px-5 text-white hover:bg-[#13294B]"
                   >
-                    {joining ? "Joining..." : (isUz ? "Sinfga qo‘shilish" : "Join Class")}
+                    {joining ? "Joining..." : "Join Class"}
                   </Button>
                 </form>
               </CardContent>
@@ -658,15 +569,13 @@ export function SettingsHubClient({
             <Card className="orbis-card">
               <CardHeader className="border-b border-[#E2E8F0]">
                 <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                  {isUz ? "A’zo bo‘lgan sinflar" : "Enrolled Classes"}
+                  Enrolled Classes
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-5">
                 {enrolledClasses.length === 0 ? (
                   <p className="py-8 text-center text-sm text-[#64748B]">
-                    {isUz
-                      ? "Hozircha birorta sinfga qo‘shilmagansiz."
-                      : "You are not enrolled in any active classes yet."}
+                    You are not enrolled in any active classes yet.
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -688,15 +597,14 @@ export function SettingsHubClient({
                             )}
                           </div>
                           <p className="text-xs text-[#475569]">
-                            {isUz ? "Ustoz:" : "Teacher:"} {cls.teacherName} ·{" "}
-                            {isUz ? "Qo‘shilgan sana:" : "Joined"}{" "}
+                            Instructor: {cls.teacherName} · Joined{" "}
                             {new Date(cls.joinedAt).toLocaleDateString()}
                           </p>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <Button variant="outline" size="sm" asChild className="h-8 rounded-lg border-[#CBD5E1] bg-white">
-                            <Link href="/classes">{isUz ? "Sinfni ochish" : "Open Class"}</Link>
+                            <Link href="/classroom">Open Class</Link>
                           </Button>
                           <Button
                             type="button"
@@ -705,7 +613,7 @@ export function SettingsHubClient({
                             onClick={() => setLeaveTarget(cls)}
                             className="h-8 rounded-lg border-[#F2C6C7] bg-white text-[#9B2226] hover:bg-[#FDF0F0]"
                           >
-                            {isUz ? "Sinfdan chiqish" : "Leave Class"}
+                            Leave Class
                           </Button>
                         </div>
                       </div>
@@ -722,14 +630,14 @@ export function SettingsHubClient({
           <Card className="orbis-card">
             <CardHeader className="border-b border-[#E2E8F0]">
               <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                {isUz ? "Joriy tarif va kirish huquqi" : "Current Plan & Access"}
+                Current Plan &amp; Access
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold tracking-wider text-[#64748B] uppercase">
-                    {isUz ? "Kirish darajasi" : "Access Tier"}
+                    Access Tier
                   </p>
                   <p className="text-lg font-semibold text-[#0B1B34]">
                     {access.access_source === "b2b_class"
@@ -777,7 +685,7 @@ export function SettingsHubClient({
           <Card className="orbis-card">
             <CardHeader className="border-b border-[#E2E8F0]">
               <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                {isUz ? "Kirish usuli va Parol" : "Sign-in Method & Password"}
+                Sign-in Method &amp; Password
               </CardTitle>
               <CardDescription className="text-xs text-[#64748B]">
                 Signed in via <strong className="uppercase text-[#0B1B34]">{authProvider}</strong> · {email || "—"}
@@ -787,7 +695,7 @@ export function SettingsHubClient({
               {authProvider === "email" ? (
                 <form onSubmit={handlePasswordChange} className="max-w-md space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="new-pw">{isUz ? "Yangi parol" : "New Password"}</Label>
+                    <Label htmlFor="new-pw">New Password</Label>
                     <Input
                       id="new-pw"
                       type="password"
@@ -800,7 +708,7 @@ export function SettingsHubClient({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="conf-pw">{isUz ? "Parolni tasdiqlang" : "Confirm New Password"}</Label>
+                    <Label htmlFor="conf-pw">Confirm New Password</Label>
                     <Input
                       id="conf-pw"
                       type="password"
@@ -816,20 +724,18 @@ export function SettingsHubClient({
                     disabled={updatingPassword}
                     className="h-9 rounded-lg bg-[#0B1B34] px-4 text-white hover:bg-[#13294B]"
                   >
-                    {updatingPassword ? "Updating..." : (isUz ? "Parolni yangilash" : "Change Password")}
+                    {updatingPassword ? "Updating..." : "Change Password"}
                   </Button>
                 </form>
               ) : (
                 <p className="text-sm text-[#475569]">
-                  {isUz
-                    ? "Siz Google hisobi orqali kirgansiz. Parol Google Security sozlamalari orqali boshqariladi."
-                    : "Your account is authenticated via Google OAuth. Password management is handled by your Google account."}
+                  Your account is authenticated via Google OAuth. Password management is handled by your Google account.
                 </p>
               )}
 
               <div className="border-t border-[#E2E8F0] pt-5">
                 <p className="mb-3 text-xs font-semibold tracking-wider text-[#64748B] uppercase">
-                  {isUz ? "Sessiyalar" : "Active Sessions"}
+                  Active Sessions
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <Button
@@ -840,7 +746,7 @@ export function SettingsHubClient({
                     className="h-9 gap-2 rounded-lg border-[#CBD5E1] text-[#0B1B34]"
                   >
                     <LogOut className="size-4" />
-                    <span>{isUz ? "Chiqish" : "Sign Out"}</span>
+                    <span>Sign Out</span>
                   </Button>
                   <Button
                     type="button"
@@ -850,7 +756,7 @@ export function SettingsHubClient({
                     className="h-9 gap-2 rounded-lg border-[#F2C6C7] text-[#9B2226] hover:bg-[#FDF0F0]"
                   >
                     <LogOut className="size-4" />
-                    <span>{isUz ? "Barcha qurilmalardan chiqish" : "Sign Out All Devices"}</span>
+                    <span>Sign Out All Devices</span>
                   </Button>
                 </div>
               </div>
@@ -863,22 +769,16 @@ export function SettingsHubClient({
       <Dialog open={Boolean(leaveTarget)} onOpenChange={(o) => !o && setLeaveTarget(null)}>
         <DialogContent className="rounded-xl border-[#E2E8F0] bg-white">
           <DialogHeader>
-            <DialogTitle className="text-[#0B1B34]">
-              {isUz ? "Sinfdan chiqishni tasdiqlang" : "Leave Class?"}
-            </DialogTitle>
+            <DialogTitle className="text-[#0B1B34]">Leave Class?</DialogTitle>
             <DialogDescription className="text-sm text-[#475569]">
               {leavingEndsB2bPro
-                ? isUz
-                  ? `"${leaveTarget?.name}" sinfidan chiqsangiz, B2B Pro ruxsatingiz tugaydi va hisobingiz Free tarifiga qaytadi.`
-                  : `Leaving "${leaveTarget?.name}" will end your Classroom B2B Pro access and return your account to Free tier.`
-                : isUz
-                  ? `"${leaveTarget?.name}" sinfidan chiqmoqchimisiz? Oldingi mock natijalaringiz va XP ballaringiz saqlanib qoladi.`
-                  : `Are you sure you want to leave "${leaveTarget?.name}"? Your past mock attempts and XP will be preserved.`}
+                ? `Leaving "${leaveTarget?.name}" will end your Classroom B2B Pro access and return your account to Free tier.`
+                : `Are you sure you want to leave "${leaveTarget?.name}"? Your past mock attempts and XP will be preserved.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={() => setLeaveTarget(null)} className="rounded-lg">
-              {isUz ? "Bekor qilish" : "Cancel"}
+              Cancel
             </Button>
             <Button
               type="button"
@@ -886,7 +786,7 @@ export function SettingsHubClient({
               onClick={() => void confirmLeaveClass()}
               className="rounded-lg bg-[#9B2226] text-white hover:bg-[#7F1D1D]"
             >
-              {leaving ? "Leaving..." : (isUz ? "Ha, chiqish" : "Confirm Leave")}
+              {leaving ? "Leaving..." : "Confirm Leave"}
             </Button>
           </DialogFooter>
         </DialogContent>

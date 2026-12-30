@@ -13,7 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DESMOS_TOP_20_HACKS,
   IELTS_TEMPLATES,
-  MULTILEVEL_TEMPLATES,
   SAT_GOLDEN_GRAMMAR_RULES,
   SAT_MATH_FORMULAS,
 } from "@/lib/content/cheat-sheets-data";
@@ -23,12 +22,7 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
   const { t } = useI18n();
   const cs = t.portal.ecosystem.cheatSheets;
 
-  const defaultTab =
-    activeExam === "ielts"
-      ? "ielts"
-      : activeExam === "multilevel"
-        ? "multilevel"
-        : "sat-math";
+  const defaultTab = activeExam === "ielts" ? "ielts" : "sat-math";
 
   const [search, setSearch] = React.useState("");
   const [desmosOpen, setDesmosOpen] = React.useState(false);
@@ -87,19 +81,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
     [q],
   );
 
-  const filteredMultilevel = React.useMemo(
-    () =>
-      MULTILEVEL_TEMPLATES.filter(
-        (item) =>
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.section.toLowerCase().includes(q) ||
-          item.structure.some((s) => s.toLowerCase().includes(q)) ||
-          item.phrases.some((p) => p.toLowerCase().includes(q)),
-      ),
-    [q],
-  );
-
   async function copyExpression(id: string, text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -147,7 +128,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
           <TabsTrigger value="sat-math">{cs.tabSatMath}</TabsTrigger>
           <TabsTrigger value="sat-rw">{cs.tabSatRw}</TabsTrigger>
           <TabsTrigger value="ielts">{cs.tabIelts}</TabsTrigger>
-          <TabsTrigger value="multilevel">{cs.tabMultilevel}</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: SAT MATH & TOP 20 DESMOS HACKS */}
@@ -280,39 +260,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
                   <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       High-Band Phrasebook
-                    </p>
-                    <ul className="space-y-1 text-xs">
-                      {item.phrases.map((p, idx) => (
-                        <li key={idx}>• “{p}”</li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-
-        {/* TAB 4: MULTILEVEL TEMPLATES */}
-        <TabsContent value="multilevel">
-          <div className="grid gap-4 lg:grid-cols-2">
-            {filteredMultilevel.map((item) => (
-              <Card key={item.id}>
-                <CardHeader>
-                  <CardDescription>{item.section}</CardDescription>
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm">
-                  <ol className="list-decimal space-y-1.5 pl-4 text-muted-foreground">
-                    {item.structure.map((s, idx) => (
-                      <li key={idx} className="text-foreground">
-                        {s}
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      B2–C1 Key Phrases
                     </p>
                     <ul className="space-y-1 text-xs">
                       {item.phrases.map((p, idx) => (

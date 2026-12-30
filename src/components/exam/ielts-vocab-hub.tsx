@@ -157,8 +157,6 @@ export function IeltsVocabHub({
         const hay = [
           e.word,
           e.definition,
-          e.uzbek_translation,
-          e.russian_translation ?? "",
           ...(e.collocations ?? []),
         ]
           .join(" ")
@@ -239,7 +237,7 @@ export function IeltsVocabHub({
               20-Unit Thematic IELTS Vocabulary Bank
             </h1>
             <p className="mt-1 max-w-2xl text-muted-foreground">
-              {entries.length} high-impact academic words & collocations across 20 Collins-style IELTS units with Uzbek & Russian translations, Band 8–9 context sentences, flashcards, and collocation quizzes.
+              {entries.length} high-impact academic words &amp; collocations across 20 thematic IELTS units with Band 8–9 context sentences, flashcards, and collocation quizzes.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -474,18 +472,6 @@ export function IeltsVocabHub({
 
                   <CardContent className="space-y-2.5 text-sm">
                     <p>{item.definition}</p>
-                    <div className="grid gap-1 rounded-lg bg-muted/50 p-2.5 text-xs">
-                      <p>
-                        <span className="font-semibold text-muted-foreground">UZ:</span>{" "}
-                        {item.uzbek_translation}
-                      </p>
-                      {item.russian_translation && (
-                        <p>
-                          <span className="font-semibold text-muted-foreground">RU:</span>{" "}
-                          {item.russian_translation}
-                        </p>
-                      )}
-                    </div>
                     <p className="text-xs italic text-muted-foreground">
                       “{item.context_sentence}”
                     </p>
@@ -543,10 +529,6 @@ export function IeltsVocabHub({
               ) : (
                 <div className="space-y-3 text-left">
                   <p className="text-base font-medium">{activePool[cardIndex].definition}</p>
-                  <p className="text-xs text-muted-foreground">
-                    <strong>UZ:</strong> {activePool[cardIndex].uzbek_translation} ·{" "}
-                    <strong>RU:</strong> {activePool[cardIndex].russian_translation}
-                  </p>
                   <p className="text-xs italic text-muted-foreground">
                     “{activePool[cardIndex].context_sentence}”
                   </p>

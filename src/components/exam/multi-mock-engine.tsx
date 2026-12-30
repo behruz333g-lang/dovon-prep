@@ -38,7 +38,7 @@ export function StartMultiMockButton({
 }: {
   mockId: string;
   mockTitle: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   isFree: boolean;
   hasFullAccess: boolean;
   hasInProgress: boolean;
@@ -105,7 +105,7 @@ export function MultiMockEngine({
   initialAnswers,
 }: {
   attemptId: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   title: string;
   listeningQuestions: SafeExamQuestion[];
   readingQuestions: SafeExamQuestion[];
@@ -194,7 +194,7 @@ export function MultiMockEngine({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
         <div>
           <Badge variant="outline" className="mb-1 uppercase">
-            {examType === "ielts" ? "IELTS Computer-Delivered Mock" : "Multilevel CEFR Mock"}
+            IELTS Computer-Delivered Mock
           </Badge>
           <h1 className="text-xl font-semibold">{title}</h1>
         </div>
@@ -321,7 +321,6 @@ export function MultiMockEngine({
 }
 
 export function MultiMockResultsView({
-  examType,
   title,
   listeningScore,
   readingScore,
@@ -329,7 +328,7 @@ export function MultiMockResultsView({
   cefrLevel,
   items,
 }: {
-  examType: "ielts" | "multilevel";
+  examType?: "ielts";
   title: string;
   listeningScore: number | null;
   readingScore: number | null;
@@ -343,7 +342,7 @@ export function MultiMockResultsView({
       <Card>
         <CardHeader>
           <Badge variant="outline" className="w-fit uppercase">
-            {examType === "ielts" ? "IELTS Official Score Report" : "Multilevel CEFR Report"}
+            IELTS Official Score Report
           </Badge>
           <CardTitle className="mt-2 text-2xl">{title}</CardTitle>
           <CardDescription>
@@ -401,7 +400,7 @@ export function MultiMockResultsView({
               </p>
               <div className="flex justify-end">
                 <AskAiDrawer
-                  examType={examType}
+                  examType="ielts"
                   contextType="exam_question"
                   contextId={item.question.id}
                   questionPreview={item.question.question_text}

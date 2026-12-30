@@ -224,9 +224,7 @@ export default async function TeacherClassDetailPage({
           ? `${sSat[0].total_score} / 1600`
           : "—"
         : sMulti[0]?.overall_score !== null && sMulti[0]?.overall_score !== undefined
-          ? sMulti[0].exam_type === "ielts"
-            ? `Band ${sMulti[0].overall_score}`
-            : `${sMulti[0].overall_score} (${sMulti[0].cefr_level ?? "CEFR"})`
+          ? `Band ${sMulti[0].overall_score}`
           : "—";
     const lb = lbMap.get(st.id);
     return {

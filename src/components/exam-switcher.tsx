@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 const OPTIONS: { value: ExamTrack; label: string }[] = [
   { value: "sat", label: "SAT" },
   { value: "ielts", label: "IELTS" },
-  { value: "multilevel", label: "Multilevel" },
 ];
 
 export function ExamSwitcher({

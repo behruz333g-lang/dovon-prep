@@ -51,7 +51,7 @@ export async function loadStudentProgressReport(input: {
   const { data: studentProfile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, username, active_exam, target_score, target_ielts_band, target_multilevel_score, xp, streak_days",
+      "id, full_name, username, active_exam, target_score, target_ielts_band, xp, streak_days",
     )
     .eq("id", input.studentId)
     .maybeSingle();
@@ -129,10 +129,7 @@ export async function loadStudentProgressReport(input: {
       completedAt: r.completed_at,
     }));
   } else {
-    targetDisplay =
-      input.examType === "ielts"
-        ? `Band ${Number(studentProfile.target_ielts_band ?? 7.5).toFixed(1)}`
-        : `${studentProfile.target_multilevel_score ?? 65} / 75`;
+    targetDisplay = `Band ${Number(studentProfile.target_ielts_band ?? 7.5).toFixed(1)}`;
 
     const rows = (multiRes.data ?? []) as {
       id: string;
@@ -144,12 +141,7 @@ export async function loadStudentProgressReport(input: {
       multi_exam_mocks: { title?: string } | null;
     }[];
     const best = rows.reduce((max, r) => Math.max(max, Number(r.overall_score ?? 0)), 0);
-    bestScoreDisplay =
-      best > 0
-        ? input.examType === "ielts"
-          ? `Band ${best.toFixed(1)}`
-          : `${best} / 75`
-        : "—";
+    bestScoreDisplay = best > 0 ? `Band ${best.toFixed(1)}` : "—";
     scoreTrend = rows.map((r, idx) => ({
       label: r.completed_at
         ? new Date(r.completed_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
@@ -158,13 +150,8 @@ export async function loadStudentProgressReport(input: {
     }));
     recentMocks = [...rows].reverse().slice(0, 8).map((r) => ({
       id: r.id,
-      title: r.multi_exam_mocks?.title ?? `${input.examType.toUpperCase()} Mock`,
-      scoreDisplay:
-        r.overall_score !== null
-          ? input.examType === "ielts"
-            ? `Band ${Number(r.overall_score).toFixed(1)}`
-            : `${r.overall_score} / 75`
-          : "—",
+      title: r.multi_exam_mocks?.title ?? "IELTS Mock",
+      scoreDisplay: r.overall_score !== null ? `Band ${Number(r.overall_score).toFixed(1)}` : "—",
       subScores: `L ${r.listening_score ?? "—"} · R ${r.reading_score ?? "—"} (${r.cefr_level ?? "—"})`,
       completedAt: r.completed_at,
     }));

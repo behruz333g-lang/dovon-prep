@@ -14,8 +14,7 @@ export function AdaptivePlanBanner({
   hasRoadmap: boolean;
   progressPct?: number;
 }) {
-  const examLabel =
-    examType === "sat" ? "Digital SAT" : examType === "ielts" ? "IELTS Academic" : "Multilevel CEFR";
+  const examLabel = examType === "ielts" ? "IELTS Academic" : "Digital SAT";
 
   return (
     <Card className="orbis-card">

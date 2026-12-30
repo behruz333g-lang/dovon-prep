@@ -113,7 +113,7 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
           <Sparkles className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <p className="font-medium text-foreground">
-              Free Starter Plan — 10 Free SAT Mocks (#1–#5 IELTS/Multilevel) +{" "}
+              Free Starter Plan — 10 Free SAT Mocks &amp; 10 Free IELTS Mocks +{" "}
               {Math.max(0, 2 - access.ai_total_lifetime_used)}/2 Free AI Trials Left
             </p>
             <p className="text-xs text-muted-foreground">
@@ -203,7 +203,7 @@ export function UpgradeModal({
             <ul className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-primary" />
-                <span>All Pro Mock Exams across SAT, IELTS &amp; Multilevel</span>
+                <span>All Pro Mock Exams across SAT &amp; IELTS Academic</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-primary" />
@@ -244,7 +244,7 @@ export function UpgradeModal({
                     className="h-6 gap-1 px-2 text-[11px]"
                     onClick={async () => {
                       await navigator.clipboard.writeText(BILLING_CONFIG.paymentCardNumber);
-                      toast.success("Card number copied! / Karta raqami nusxalandi!");
+                      toast.success("Card number copied to clipboard.");
                     }}
                   >
                     <Copy className="size-3" />
@@ -253,7 +253,7 @@ export function UpgradeModal({
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-muted-foreground">Support Telegram:</span>
+                <span className="text-muted-foreground">Verify Payment:</span>
                 <a
                   href={buildTelegramReceiptUrl({
                     planLabel: plan === "student_all_access" ? "All-Access Pass" : "Student Pro",
@@ -265,7 +265,7 @@ export function UpgradeModal({
                   className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2"
                 >
                   <Send className="size-3" />
-                  <span>Send Receipt on Telegram ({BILLING_CONFIG.supportTelegram})</span>
+                  <span>Send Receipt to Support ({BILLING_CONFIG.supportTelegram})</span>
                 </a>
               </div>
               <p className="pt-0.5 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
@@ -283,7 +283,7 @@ export function UpgradeModal({
                 <SelectContent>
                   <SelectItem value="student_pro">Student Pro (1 Exam) — 79,000 UZS / mo</SelectItem>
                   <SelectItem value="student_all_access">
-                    All-Access Pass (SAT + IELTS + Multilevel) — 119,000 UZS / mo
+                    All-Access Pass (SAT + IELTS Academic) — 119,000 UZS / mo
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -291,7 +291,7 @@ export function UpgradeModal({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="stu-tg">Telegram Username</Label>
+                <Label htmlFor="stu-tg">Contact Handle</Label>
                 <Input
                   id="stu-tg"
                   required
@@ -305,7 +305,7 @@ export function UpgradeModal({
                 <Input
                   id="stu-phone"
                   required
-                  placeholder="+998 90 123 45 67"
+                  placeholder="+1 (555) 234-5678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                 />
@@ -360,8 +360,8 @@ export function ProGateCard({
         </div>
         <CardTitle className="text-2xl">Pro Mock Test Locked</CardTitle>
         <CardDescription>
-          <strong>{mockTitle}</strong> is part of the Pro exam bank. First 10 Full SAT Mocks (#1–#5 on
-          IELTS &amp; Multilevel) are free.
+          <strong>{mockTitle}</strong> is part of the Pro exam bank. The first 10 Full SAT Mocks
+          and 10 Full IELTS Mocks are free.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

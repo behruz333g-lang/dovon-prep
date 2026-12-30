@@ -11,14 +11,14 @@ export const BILLING_CONFIG = {
   paymentCardNumber:
     process.env.NEXT_PUBLIC_PAYMENT_CARD_NUMBER?.trim() ||
     process.env.NEXT_PUBLIC_PAYMENT_CARD?.trim() ||
-    "8600 •••• •••• 0000 (Uzcard / Humo)",
+    "8600 •••• •••• 0000",
   paymentCardHolder:
     process.env.NEXT_PUBLIC_PAYMENT_CARD_HOLDER?.trim() ||
     process.env.NEXT_PUBLIC_PAYMENT_HOLDER?.trim() ||
     "Orbis Education",
   paymentInstructions:
     process.env.NEXT_PUBLIC_PAYMENT_INSTRUCTIONS?.trim() ||
-    "Send your receipt screenshot to our support Telegram after transfer. Paid seats are activated within 15 minutes.",
+    "Send your payment receipt screenshot to Support after transfer. Paid seats are activated within 15 minutes.",
 } as const;
 
 export function buildTelegramReceiptUrl(params: {
@@ -28,6 +28,6 @@ export function buildTelegramReceiptUrl(params: {
 }): string {
   const base = BILLING_CONFIG.supportTelegramUrl;
   const userPart = params.telegramHandle?.trim() ? ` (${params.telegramHandle.trim()})` : "";
-  const text = `Assalomu alaykum! Orbis ${params.planLabel} (${params.amountUzs}) uchun to'lov chekini yuboryapman.${userPart}`;
+  const text = `Hello! I am sending the payment receipt for Orbis ${params.planLabel} (${params.amountUzs}).${userPart}`;
   return `${base}?text=${encodeURIComponent(text)}`;
 }

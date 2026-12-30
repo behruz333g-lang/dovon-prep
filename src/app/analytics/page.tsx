@@ -26,10 +26,9 @@ export default async function AnalyticsPage() {
 
   const initialExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
 
-  const [{ data: sat }, { data: ielts }, { data: ml }] = await Promise.all([
+  const [{ data: sat }, { data: ielts }] = await Promise.all([
     supabase.rpc("get_student_deep_analytics", { p_exam_type: "sat" }),
     supabase.rpc("get_student_deep_analytics", { p_exam_type: "ielts" }),
-    supabase.rpc("get_student_deep_analytics", { p_exam_type: "multilevel" }),
   ]);
 
   return (
@@ -39,12 +38,10 @@ export default async function AnalyticsPage() {
         dataByExam={{
           sat: (sat as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
           ielts: (ielts as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
-          multilevel: (ml as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
         }}
         targetsByExam={{
           sat: profile.target_score ?? 1450,
           ielts: Number(profile.target_ielts_band ?? 7.5),
-          multilevel: profile.target_multilevel_score ?? 65,
         }}
       />
     </PortalShell>

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Orbis — SAT, IELTS & Multilevel (CEFR) Prep";
+export const alt = "Orbis — Digital SAT & IELTS Academic Prep";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -84,7 +84,7 @@ export default function OpenGraphImage() {
                 letterSpacing: "0.1em",
               }}
             >
-              SAT · IELTS · MULTILEVEL
+              SAT · IELTS ACADEMIC
             </div>
           </div>
 
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
                 color: "#FFFFFF",
               }}
             >
-              91 Full Mocks &amp; Assessment Studio
+              61 Full Mocks &amp; Assessment Studio
             </div>
             <div
               style={{
@@ -107,7 +107,7 @@ export default function OpenGraphImage() {
                 lineHeight: 1.45,
               }}
             >
-              4,538 verified questions, 2,793 curated vocabulary entries, Desmos Math,
+              3,400+ verified questions, 1,990+ curated vocabulary entries, Desmos Math,
               AI Writing &amp; Speaking evaluation, Feynman AI, and live timed contests.
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function OpenGraphImage() {
                 border: "1px solid #1C3357",
               }}
             >
-              30 Multilevel CEFR Mocks
+              Digital Classroom &amp; Analytics
             </div>
           </div>
         </div>

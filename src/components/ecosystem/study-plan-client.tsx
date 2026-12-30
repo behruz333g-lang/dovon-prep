@@ -61,7 +61,6 @@ export interface ExistingRoadmap {
 const DEFAULT_FOCUS_BY_EXAM: Record<ExamTrack, string[]> = {
   sat: ["Algebra", "Advanced Math", "Information and Ideas", "Standard English Conventions"],
   ielts: ["Reading TFNG", "Listening Part 3 & 4", "Writing Task 1 & 2", "Speaking Fluency"],
-  multilevel: ["Reading Part 1 & 4 (TFNI)", "Listening Map & Lecture", "Writing 1.1 & 1.2", "Speaking Part 1.2 & 3"],
 };
 
 const UPCOMING_SAT_DATES = ["2027-03-13", "2027-05-01", "2027-06-05"];
@@ -144,7 +143,7 @@ function generateRoadmap(
         });
         tasks.push({
           id: `w${w}-d${d}-sprint`,
-          title: examType === "ielts" || examType === "multilevel" ? "Timed Writing / Speaking Practice" : "Timed Speed Drill",
+          title: examType === "ielts" ? "Timed Writing / Speaking Practice" : "Timed Speed Drill",
           href: examType === "sat" ? "/practice" : `/${examType}/writing`,
           minutes: remMins,
         });
@@ -299,7 +298,7 @@ export function StudyPlanClient({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts", "multilevel"] as ExamTrack[]).map((ex) => (
+          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
             <Button
               key={ex}
               type="button"

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useI18n } from "@/lib/i18n/provider";
 import type { ExamTrack } from "@/lib/questions";
 
 export function GreetingBanner({
@@ -19,7 +18,6 @@ export function GreetingBanner({
   daysLeft?: number | null;
   readinessPct?: number | null;
 }) {
-  const { locale } = useI18n();
   const [now, setNow] = React.useState<Date>(() => new Date());
 
   React.useEffect(() => {
@@ -30,20 +28,14 @@ export function GreetingBanner({
   const hour = now.getHours();
 
   const greeting =
-    locale === "uz"
-      ? hour < 12
-        ? `Xayrli tong, ${firstName}`
-        : hour < 18
-          ? `Xayrli kun, ${firstName}`
-          : `Xayrli kech, ${firstName}`
-      : hour < 12
-        ? `Good Morning, ${firstName}`
-        : hour < 18
-          ? `Good Afternoon, ${firstName}`
-          : `Good Evening, ${firstName}`;
+    hour < 12
+      ? `Good Morning, ${firstName}`
+      : hour < 18
+        ? `Good Afternoon, ${firstName}`
+        : `Good Evening, ${firstName}`;
 
   const dateLabel = now
-    .toLocaleDateString(locale === "uz" ? "uz-UZ" : "en-US", {
+    .toLocaleDateString("en-US", {
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -52,12 +44,7 @@ export function GreetingBanner({
     .toUpperCase();
 
   const examLabel =
-    targetBadge ??
-    (examType === "sat"
-      ? "DIGITAL SAT"
-      : examType === "ielts"
-        ? "IELTS ACADEMIC"
-        : "MULTILEVEL CEFR");
+    targetBadge ?? (examType === "ielts" ? "IELTS ACADEMIC" : "DIGITAL SAT");
 
   return (
     <div className="orbis-navy-banner relative overflow-hidden rounded-xl px-6 py-6 text-white sm:px-7">
@@ -92,7 +79,7 @@ export function GreetingBanner({
         <div className="grid grid-cols-3 divide-x divide-[#1E3A5F] rounded-lg border border-[#1E3A5F] bg-[#0F2342]/80">
           <div className="px-4 py-2.5">
             <p className="text-[10px] font-semibold tracking-[0.08em] text-[#94A3B8] uppercase">
-              {locale === "uz" ? "Maqsad" : "Target"}
+              Target
             </p>
             <p className="orbis-mono mt-0.5 text-sm font-semibold text-white">
               {targetValue ?? "—"}
@@ -100,7 +87,7 @@ export function GreetingBanner({
           </div>
           <div className="px-4 py-2.5">
             <p className="text-[10px] font-semibold tracking-[0.08em] text-[#94A3B8] uppercase">
-              {locale === "uz" ? "Qolgan kun" : "Days Left"}
+              Days Left
             </p>
             <p className="orbis-mono mt-0.5 text-sm font-semibold text-white">
               {daysLeft !== null && daysLeft !== undefined ? `${Math.max(0, daysLeft)}d` : "—"}
@@ -108,7 +95,7 @@ export function GreetingBanner({
           </div>
           <div className="px-4 py-2.5">
             <p className="text-[10px] font-semibold tracking-[0.08em] text-[#94A3B8] uppercase">
-              {locale === "uz" ? "Tayyorlik" : "Readiness"}
+              Readiness
             </p>
             <p className="orbis-mono mt-0.5 text-sm font-semibold text-white">
               {readinessPct !== null && readinessPct !== undefined ? `${readinessPct}%` : "0%"}

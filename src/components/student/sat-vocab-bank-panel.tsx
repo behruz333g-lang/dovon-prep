@@ -210,10 +210,9 @@ export function SatVocabBankPanel({
       if (letterFilter !== "all" && !w.word.toUpperCase().startsWith(letterFilter)) return false;
       if (q) {
         const matchesWord = w.word.toLowerCase().includes(q);
-        const matchesUz = w.uzbek_translation.toLowerCase().includes(q);
-        const matchesRu = (w.russian_translation ?? "").toLowerCase().includes(q);
+        const matchesDef = w.definition.toLowerCase().includes(q);
         const matchesSyn = w.synonyms.some((s) => s.toLowerCase().includes(q));
-        if (!matchesWord && !matchesUz && !matchesRu && !matchesSyn) return false;
+        if (!matchesWord && !matchesDef && !matchesSyn) return false;
       }
       return true;
     });
@@ -256,7 +255,7 @@ export function SatVocabBankPanel({
     const res = await upsertSavedWordAction({
       word: entry.word,
       definition: entry.definition,
-      translation: entry.uzbek_translation,
+      translation: entry.synonyms.join(", ") || entry.definition,
       contextSentence: entry.context_sentence,
     });
     setBusySaveId(null);
@@ -618,10 +617,7 @@ export function SatVocabBankPanel({
                       <p className="text-sm text-muted-foreground">
                         <strong className="text-foreground">{currentQuizQuestion.entry.word}</strong>{" "}
                         ({currentQuizQuestion.entry.part_of_speech}):{" "}
-                        {currentQuizQuestion.entry.definition} —{" "}
-                        <span className="font-medium text-primary">
-                          {currentQuizQuestion.entry.uzbek_translation}
-                        </span>
+                        {currentQuizQuestion.entry.definition}
                       </p>
                       <div className="flex justify-end">
                         <Button
@@ -723,16 +719,6 @@ export function SatVocabBankPanel({
                   ) : (
                     <div className="space-y-3 text-left sm:text-center">
                       <p className="text-lg font-medium">{currentFlashcard.definition}</p>
-                      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-                        <Badge variant="outline" className="border-primary/30 text-primary">
-                          {vh.uzLabel}: {currentFlashcard.uzbek_translation}
-                        </Badge>
-                        {currentFlashcard.russian_translation && (
-                          <Badge variant="outline">
-                            {vh.ruLabel}: {currentFlashcard.russian_translation}
-                          </Badge>
-                        )}
-                      </div>
                       {currentFlashcard.synonyms.length > 0 && (
                         <p className="text-xs text-muted-foreground">
                           <span className="font-semibold text-foreground">{vh.synonymsLabel}:</span>{" "}
@@ -921,17 +907,6 @@ export function SatVocabBankPanel({
 
                   <CardContent className="space-y-3 text-sm">
                     <p className="leading-relaxed text-foreground">{entry.definition}</p>
-
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="rounded-md bg-primary/10 px-2 py-1 font-medium text-primary">
-                        {vh.uzLabel}: {entry.uzbek_translation}
-                      </span>
-                      {entry.russian_translation && (
-                        <span className="rounded-md bg-muted px-2 py-1 font-medium text-muted-foreground">
-                          {vh.ruLabel}: {entry.russian_translation}
-                        </span>
-                      )}
-                    </div>
 
                     <p className="rounded-lg border bg-muted/40 p-2.5 text-xs leading-relaxed text-muted-foreground">
                       “{renderHighlightedSentence(entry.context_sentence, entry.word)}”

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extractJsonObject, generateGeminiContent } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
-import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
@@ -38,31 +37,13 @@ export interface IeltsAiFeedback {
   evaluator_mode: "gemini" | "anthropic" | "rubric";
 }
 
-export interface MultilevelAiFeedback {
-  exam_type: "multilevel";
-  score_out_of_75: number;
-  cefr_level: "Below B1" | "B1" | "B2" | "C1";
-  criteria: {
-    task_completion: number;
-    organization: number;
-    vocabulary: number;
-    grammar: number;
-  };
-  strengths: string[];
-  weaknesses: string[];
-  grammar_corrections: AiGrammarCorrection[];
-  improved_paragraph: string;
-  evaluator_mode: "gemini" | "anthropic" | "rubric";
-}
-
-export type AiWritingFeedback = IeltsAiFeedback | MultilevelAiFeedback;
+export type AiWritingFeedback = IeltsAiFeedback;
 
 function roundHalf(val: number): number {
   return Math.min(9.0, Math.max(1.0, Math.round(val * 2) / 2));
 }
 
 function buildHeuristicEvaluation(input: {
-  examType: "ielts" | "multilevel";
   taskType: string;
   promptText: string;
   essayText: string;
@@ -180,51 +161,25 @@ function buildHeuristicEvaluation(input: {
       ? `${sampleFirst}`
       : input.sampleAnswer.slice(0, 280);
 
-  if (input.examType === "ielts") {
-    const taskAchievement = roundHalf(4.5 + lengthRatio * 2.5 + (wordCount >= input.minWords ? 0.5 : 0));
-    const coherenceCohesion = roundHalf(4.5 + structureScore * 1.5 + cohesionScore * 1.5);
-    const lexicalResource = roundHalf(4.5 + lexicalScore * 2.5);
-    const grammaticalRange = roundHalf(4.5 + grammarComplexity * 2.5);
-    const overall = roundHalf(
-      (taskAchievement + coherenceCohesion + lexicalResource + grammaticalRange) / 4,
-    );
-    const cefr =
-      overall >= 8.5 ? "C2" : overall >= 7.0 ? "C1" : overall >= 5.5 ? "B2" : "B1";
-
-    return {
-      exam_type: "ielts",
-      overall_band: overall,
-      cefr_level: cefr,
-      criteria: {
-        task_achievement: taskAchievement,
-        coherence_cohesion: coherenceCohesion,
-        lexical_resource: lexicalResource,
-        grammatical_range: grammaticalRange,
-      },
-      strengths,
-      weaknesses,
-      grammar_corrections: grammarCorrections,
-      improved_paragraph: improvedParagraph,
-      evaluator_mode: "rubric",
-    };
-  }
-
-  const scaleCriterion = (ratio: number) => Math.min(18, Math.max(7, Math.round(7 + ratio * 10)));
-  const taskCompletion = scaleCriterion((lengthRatio / 1.2 + structureScore) / 2);
-  const organization = scaleCriterion((structureScore + cohesionScore) / 2);
-  const vocabulary = scaleCriterion(lexicalScore);
-  const grammar = scaleCriterion(grammarComplexity);
-  const total75 = Math.min(75, Math.max(25, taskCompletion + organization + vocabulary + grammar));
+  const taskAchievement = roundHalf(4.5 + lengthRatio * 2.5 + (wordCount >= input.minWords ? 0.5 : 0));
+  const coherenceCohesion = roundHalf(4.5 + structureScore * 1.5 + cohesionScore * 1.5);
+  const lexicalResource = roundHalf(4.5 + lexicalScore * 2.5);
+  const grammaticalRange = roundHalf(4.5 + grammarComplexity * 2.5);
+  const overall = roundHalf(
+    (taskAchievement + coherenceCohesion + lexicalResource + grammaticalRange) / 4,
+  );
+  const cefr =
+    overall >= 8.5 ? "C2" : overall >= 7.0 ? "C1" : overall >= 5.5 ? "B2" : "B1";
 
   return {
-    exam_type: "multilevel",
-    score_out_of_75: total75,
-    cefr_level: multilevelScoreToCefr(total75),
+    exam_type: "ielts",
+    overall_band: overall,
+    cefr_level: cefr,
     criteria: {
-      task_completion: taskCompletion,
-      organization,
-      vocabulary,
-      grammar,
+      task_achievement: taskAchievement,
+      coherence_cohesion: coherenceCohesion,
+      lexical_resource: lexicalResource,
+      grammatical_range: grammaticalRange,
     },
     strengths,
     weaknesses,
@@ -323,7 +278,7 @@ export async function POST(request: Request) {
     }
 
     const promptRow = submission.writing_prompts as unknown as {
-      exam_type: "ielts" | "multilevel";
+      exam_type: "ielts";
       task_type: string;
       title: string;
       prompt_text: string;
@@ -337,7 +292,7 @@ export async function POST(request: Request) {
 
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
       p_feature: "writing",
-      p_exam_type: promptRow.exam_type,
+      p_exam_type: "ielts",
     });
     if (quotaErr) {
       return NextResponse.json({ error: "Unable to verify AI quota." }, { status: 500 });
@@ -353,8 +308,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: upgradeRequired
-            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a teacher's class for 5/day."
-            : "Daily limit of 5 AI Writing evaluations reached. Resets at midnight Tashkent time.",
+            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a class for 5/day."
+            : "Daily limit of 5 AI Writing evaluations reached. Resets at midnight UTC.",
           reason: quota.reason ?? "limit_reached",
           upgradeRequired,
           remaining: 0,
@@ -363,9 +318,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const isIelts = promptRow.exam_type === "ielts";
-    const systemPrompt = isIelts
-      ? `You are a certified IELTS Academic Writing Examiner. Evaluate the student's essay strictly and return ONLY valid JSON matching:
+    const systemPrompt = `You are a certified IELTS Academic Writing Examiner. Evaluate the student's essay strictly and return ONLY valid JSON matching:
 {
   "overall_band": number (1.0 to 9.0 in 0.5 steps),
   "criteria": {
@@ -378,21 +331,6 @@ export async function POST(request: Request) {
   "weaknesses": string[] (2-4 actionable bullets),
   "grammar_corrections": [{ "original": string, "corrected": string, "explanation": string }] (2-4 concrete fixes from the essay),
   "improved_paragraph": string (rewrite one body/intro paragraph at Band 8.5 level preserving the student's ideas)
-}`
-      : `You are an official Uzbekistan Multilevel (CEFR) Writing Assessor. Score out of 75 (<38 Below B1, 38-50 B1, 51-64 B2, 65-75 C1) and return ONLY valid JSON matching:
-{
-  "score_out_of_75": integer (0-75),
-  "cefr_level": "Below B1" | "B1" | "B2" | "C1",
-  "criteria": {
-    "task_completion": number (0-19),
-    "organization": number (0-19),
-    "vocabulary": number (0-19),
-    "grammar": number (0-18)
-  },
-  "strengths": string[] (2-4 bullets),
-  "weaknesses": string[] (2-4 bullets),
-  "grammar_corrections": [{ "original": string, "corrected": string, "explanation": string }],
-  "improved_paragraph": string (rewrite one paragraph at C1 level preserving the student's ideas)
 }`;
 
     const userPrompt = `Task Type: ${promptRow.task_type} (Recommended minimum: ${promptRow.min_words} words)
@@ -405,10 +343,38 @@ ${submission.essay_text}`;
 
     try {
       const gem = await callGeminiEvaluator(systemPrompt, userPrompt);
-      if (gem) {
-        if (isIelts && typeof gem.overall_band === "number") {
-          const band = roundHalf(gem.overall_band);
-          const crit = (gem.criteria ?? {}) as Record<string, number>;
+      if (gem && typeof gem.overall_band === "number") {
+        const band = roundHalf(gem.overall_band);
+        const crit = (gem.criteria ?? {}) as Record<string, number>;
+        feedback = {
+          exam_type: "ielts",
+          overall_band: band,
+          cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
+          criteria: {
+            task_achievement: roundHalf(Number(crit.task_achievement ?? band)),
+            coherence_cohesion: roundHalf(Number(crit.coherence_cohesion ?? band)),
+            lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
+            grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
+          },
+          strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
+          weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
+          grammar_corrections: Array.isArray(gem.grammar_corrections)
+            ? (gem.grammar_corrections as AiGrammarCorrection[])
+            : [],
+          improved_paragraph: String(gem.improved_paragraph ?? ""),
+          evaluator_mode: "gemini",
+        };
+      }
+    } catch {
+      feedback = null;
+    }
+
+    if (!feedback) {
+      try {
+        const claude = await callAnthropicEvaluator(systemPrompt, userPrompt);
+        if (claude && typeof claude.overall_band === "number") {
+          const band = roundHalf(claude.overall_band);
+          const crit = (claude.criteria ?? {}) as Record<string, number>;
           feedback = {
             exam_type: "ielts",
             overall_band: band,
@@ -419,88 +385,14 @@ ${submission.essay_text}`;
               lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
               grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
             },
-            strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
-            weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
-            grammar_corrections: Array.isArray(gem.grammar_corrections)
-              ? (gem.grammar_corrections as AiGrammarCorrection[])
+            strengths: Array.isArray(claude.strengths) ? claude.strengths.map(String) : [],
+            weaknesses: Array.isArray(claude.weaknesses) ? claude.weaknesses.map(String) : [],
+            grammar_corrections: Array.isArray(claude.grammar_corrections)
+              ? (claude.grammar_corrections as AiGrammarCorrection[])
               : [],
-            improved_paragraph: String(gem.improved_paragraph ?? ""),
-            evaluator_mode: "gemini",
+            improved_paragraph: String(claude.improved_paragraph ?? ""),
+            evaluator_mode: "anthropic",
           };
-        } else if (!isIelts && typeof gem.score_out_of_75 === "number") {
-          const score75 = Math.min(75, Math.max(0, Math.round(gem.score_out_of_75)));
-          const crit = (gem.criteria ?? {}) as Record<string, number>;
-          feedback = {
-            exam_type: "multilevel",
-            score_out_of_75: score75,
-            cefr_level: multilevelScoreToCefr(score75),
-            criteria: {
-              task_completion: Number(crit.task_completion ?? Math.round(score75 / 4)),
-              organization: Number(crit.organization ?? Math.round(score75 / 4)),
-              vocabulary: Number(crit.vocabulary ?? Math.round(score75 / 4)),
-              grammar: Number(crit.grammar ?? Math.round(score75 / 4)),
-            },
-            strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
-            weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
-            grammar_corrections: Array.isArray(gem.grammar_corrections)
-              ? (gem.grammar_corrections as AiGrammarCorrection[])
-              : [],
-            improved_paragraph: String(gem.improved_paragraph ?? ""),
-            evaluator_mode: "gemini",
-          };
-        }
-      }
-    } catch {
-      feedback = null;
-    }
-
-    if (!feedback) {
-      try {
-        const claude = await callAnthropicEvaluator(systemPrompt, userPrompt);
-        if (claude) {
-          if (isIelts && typeof claude.overall_band === "number") {
-            const band = roundHalf(claude.overall_band);
-            const crit = (claude.criteria ?? {}) as Record<string, number>;
-            feedback = {
-              exam_type: "ielts",
-              overall_band: band,
-              cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
-              criteria: {
-                task_achievement: roundHalf(Number(crit.task_achievement ?? band)),
-                coherence_cohesion: roundHalf(Number(crit.coherence_cohesion ?? band)),
-                lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
-                grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
-              },
-              strengths: Array.isArray(claude.strengths) ? claude.strengths.map(String) : [],
-              weaknesses: Array.isArray(claude.weaknesses) ? claude.weaknesses.map(String) : [],
-              grammar_corrections: Array.isArray(claude.grammar_corrections)
-                ? (claude.grammar_corrections as AiGrammarCorrection[])
-                : [],
-              improved_paragraph: String(claude.improved_paragraph ?? ""),
-              evaluator_mode: "anthropic",
-            };
-          } else if (!isIelts && typeof claude.score_out_of_75 === "number") {
-            const score75 = Math.min(75, Math.max(0, Math.round(claude.score_out_of_75)));
-            const crit = (claude.criteria ?? {}) as Record<string, number>;
-            feedback = {
-              exam_type: "multilevel",
-              score_out_of_75: score75,
-              cefr_level: multilevelScoreToCefr(score75),
-              criteria: {
-                task_completion: Number(crit.task_completion ?? Math.round(score75 / 4)),
-                organization: Number(crit.organization ?? Math.round(score75 / 4)),
-                vocabulary: Number(crit.vocabulary ?? Math.round(score75 / 4)),
-                grammar: Number(crit.grammar ?? Math.round(score75 / 4)),
-              },
-              strengths: Array.isArray(claude.strengths) ? claude.strengths.map(String) : [],
-              weaknesses: Array.isArray(claude.weaknesses) ? claude.weaknesses.map(String) : [],
-              grammar_corrections: Array.isArray(claude.grammar_corrections)
-                ? (claude.grammar_corrections as AiGrammarCorrection[])
-                : [],
-              improved_paragraph: String(claude.improved_paragraph ?? ""),
-              evaluator_mode: "anthropic",
-            };
-          }
         }
       } catch {
         feedback = null;
@@ -509,7 +401,6 @@ ${submission.essay_text}`;
 
     if (!feedback) {
       feedback = buildHeuristicEvaluation({
-        examType: promptRow.exam_type,
         taskType: promptRow.task_type,
         promptText: promptRow.prompt_text,
         essayText: submission.essay_text,
@@ -518,10 +409,7 @@ ${submission.essay_text}`;
       });
     }
 
-    const aiScore =
-      feedback.exam_type === "ielts"
-        ? feedback.overall_band
-        : feedback.score_out_of_75;
+    const aiScore = feedback.overall_band;
 
     const { error: updateErr } = await supabase
       .from("writing_submissions")

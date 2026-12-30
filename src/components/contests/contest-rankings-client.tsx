@@ -74,7 +74,7 @@ export function ContestRankingsClient({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts", "multilevel"] as ExamTrack[]).map((ex) => (
+          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
             <Button
               key={ex}
               type="button"
@@ -197,7 +197,7 @@ export function ContestRankingsClient({
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
-                        {r.country ?? "Uzbekistan"}
+                        {r.country ?? "United States"}
                       </td>
                       <td className="px-4 py-3 font-mono whitespace-nowrap">{r.contests_played}</td>
                       <td className="px-4 py-3 font-mono whitespace-nowrap">{r.accuracy_pct}%</td>

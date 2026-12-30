@@ -6,7 +6,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { importedQuestionSchema, type ImportedQuestionInput } from "@/lib/import/question-parser";
 import { createClient } from "@/lib/supabase/server";
 
-const examTrackSchema = z.enum(["sat", "ielts", "multilevel"]).default("sat");
+const examTrackSchema = z.enum(["sat", "ielts"]).default("sat");
 
 const saveBankSchema = z.object({
   examTrack: examTrackSchema,
@@ -31,7 +31,7 @@ const saveLiveSchema = z.object({
 
 async function insertImportedQuestions(
   userId: string,
-  examTrack: "sat" | "ielts" | "multilevel",
+  examTrack: "sat" | "ielts",
   questions: ImportedQuestionInput[],
 ): Promise<{ ok: true; ids: string[] } | { ok: false; error: string }> {
   const supabase = await createClient();
@@ -63,7 +63,7 @@ async function insertImportedQuestions(
     return { ok: true, ids: data.map((row) => row.id) };
   }
 
-  // IELTS or Multilevel -> public.exam_questions
+  // IELTS -> public.exam_questions
   const rows = questions.map((q) => {
     const skill: "listening" | "reading" =
       q.skill?.toLowerCase().includes("listen") ? "listening" : "reading";
@@ -121,8 +121,6 @@ export async function saveImportedQuestionsAction(
   revalidatePath("/practice");
   revalidatePath("/ielts/reading");
   revalidatePath("/ielts/listening");
-  revalidatePath("/multilevel/reading");
-  revalidatePath("/multilevel/listening");
   return { ok: true, count: inserted.ids.length, ids: inserted.ids };
 }
 

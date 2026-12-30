@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Radio } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ExamSwitcher } from "@/components/exam-switcher";
-import { LocaleToggle } from "@/components/locale-toggle";
 import { Button } from "@/components/ui/button";
 import { getHomeForRole, getSessionContext } from "@/lib/auth/session";
 import { getI18n } from "@/lib/i18n/server";
@@ -42,7 +41,6 @@ export async function SiteHeader() {
             <span>{t.portal.nav.liveJoin}</span>
           </Link>
         </Button>
-        <LocaleToggle />
         {portalHref ? (
           <Button size="sm" asChild>
             <Link href={portalHref}>{t.portal.header.openPortal}</Link>

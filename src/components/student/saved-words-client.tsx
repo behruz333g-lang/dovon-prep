@@ -184,7 +184,7 @@ export function SavedWordsClient({
                   user_id: "",
                   word: entry.word,
                   definition: entry.definition,
-                  translation: entry.uzbek_translation,
+                  translation: entry.synonyms.join(", ") || entry.definition,
                   context_sentence: entry.context_sentence,
                   is_mastered: false,
                   created_at: new Date().toISOString(),
@@ -243,10 +243,10 @@ export function SavedWordsClient({
                       <Input id="word-input" placeholder="ubiquitous" {...form.register("word")} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="trans-input">Translation (Uzbek / Note)</Label>
+                      <Label htmlFor="trans-input">Memory Cue / Synonym</Label>
                       <Input
                         id="trans-input"
-                        placeholder="hamma joyda uchraydigan"
+                        placeholder="omnipresent, pervasive"
                         {...form.register("translation")}
                       />
                     </div>

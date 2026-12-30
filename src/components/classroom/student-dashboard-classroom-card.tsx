@@ -17,7 +17,6 @@ import { joinClassByCodeAction } from "@/app/classes/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useI18n } from "@/lib/i18n/provider";
 
 export interface StudentClassroomPreview {
   id: string;
@@ -34,8 +33,6 @@ export function StudentDashboardClassroomCard({
   classroom: StudentClassroomPreview | null;
   totalClassCount: number;
 }) {
-  const { locale } = useI18n();
-  const isUz = locale === "uz";
   const router = useRouter();
   const [code, setCode] = React.useState("");
   const [joining, setJoining] = React.useState(false);
@@ -44,7 +41,7 @@ export function StudentDashboardClassroomCard({
     e.preventDefault();
     const cleaned = code.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(cleaned) || joining) {
-      toast.error(isUz ? "6 xonali sinf kodini kiriting." : "Enter a valid 6-character class code.");
+      toast.error("Enter a valid 6-character class code.");
       return;
     }
     setJoining(true);
@@ -54,11 +51,7 @@ export function StudentDashboardClassroomCard({
         toast.error(res.error);
         return;
       }
-      toast.success(
-        isUz
-          ? `"${res.className}" sinfiga qo‘shildingiz! Full Pro ochildi.`
-          : `Joined "${res.className}"! Full Pro Access unlocked.`,
-      );
+      toast.success(`Joined "${res.className}"! Full Pro Access unlocked.`);
       setCode("");
       router.push(`/classroom/${res.classId}`);
       router.refresh();
@@ -77,39 +70,39 @@ export function StudentDashboardClassroomCard({
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
-                {isUz ? "MENING SINFIM" : "MY CLASSROOM"}
+                MY CLASSROOM
               </span>
               <Badge className="rounded-md bg-[#0B1B34] font-mono text-[10px] text-white uppercase">
                 {classroom.examType}
               </Badge>
               <span className="inline-flex items-center gap-1 rounded-md border border-[#C3E4D1] bg-[#EDF7F1] px-2 py-0.5 text-[11px] font-medium text-[#15623B]">
                 <Crown className="size-3" />
-                <span>{isUz ? "Pro faol" : "Pro Unlocked"}</span>
+                <span>Pro Unlocked</span>
               </span>
             </div>
             <h3 className="truncate text-base font-semibold text-[#0A1220]">
               {classroom.name}
               {totalClassCount > 1 && (
                 <span className="ml-2 text-xs font-normal text-[#64748B]">
-                  (+{totalClassCount - 1} {isUz ? "boshqa sinf" : "more"})
+                  (+{totalClassCount - 1} more)
                 </span>
               )}
             </h3>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
               <span className="inline-flex items-center gap-1">
                 <Users className="size-3.5 text-[#64748B]" />
-                {isUz ? "Ustoz:" : "Teacher:"} <strong className="text-[#0B1B34]">{classroom.teacherName}</strong>
+                Instructor: <strong className="text-[#0B1B34]">{classroom.teacherName}</strong>
               </span>
               <span className="inline-flex items-center gap-1">
                 <ClipboardList className="size-3.5 text-[#8F7448]" />
                 {classroom.pendingCount > 0 ? (
                   <strong className="text-[#92560E]">
-                    {classroom.pendingCount} {isUz ? "ta faol vazifa" : "due assignment(s)"}
+                    {classroom.pendingCount} due assignment(s)
                   </strong>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[#15623B]">
                     <CheckCircle2 className="size-3" />
-                    {isUz ? "Barcha vazifalar bajarilgan" : "All caught up"}
+                    All caught up
                   </span>
                 )}
               </span>
@@ -122,7 +115,7 @@ export function StudentDashboardClassroomCard({
           className="min-h-[42px] shrink-0 gap-2 rounded-lg bg-[#0B1B34] px-5 text-white hover:bg-[#13294B]"
         >
           <Link href={`/classroom/${classroom.id}`}>
-            <span>{isUz ? "Sinfga kirish" : "Enter Classroom"}</span>
+            <span>Enter Classroom</span>
             <ArrowRight className="size-4" />
           </Link>
         </Button>
@@ -138,14 +131,10 @@ export function StudentDashboardClassroomCard({
         </div>
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-[#0A1220]">
-            {isUz
-              ? "Ustoz bilan tayyorlanyapsizmi?"
-              : "Studying with a teacher or learning center?"}
+            Studying with an instructor or learning center?
           </h3>
           <p className="text-xs leading-relaxed text-[#475569]">
-            {isUz
-              ? "6 xonali sinf kodini kiriting — uy vazifalari, sinf reytingi va Full Pro kirish darhol ochiladi."
-              : "Enter your 6-character class code to unlock homework, class rankings, and Full Pro Access."}
+            Enter your 6-character class code to unlock homework, class rankings, and Full Pro Access.
           </p>
         </div>
       </div>
@@ -156,7 +145,7 @@ export function StudentDashboardClassroomCard({
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
             maxLength={6}
-            placeholder={isUz ? "SINF KODI" : "CODE"}
+            placeholder="CODE"
             className="orbis-mono h-10 w-32 rounded-lg border-[#CBD5E1] bg-[#F7F8FA] text-center text-sm font-semibold tracking-[0.18em] uppercase"
           />
           <Button
@@ -164,14 +153,14 @@ export function StudentDashboardClassroomCard({
             disabled={joining || code.trim().length !== 6}
             className="min-h-[40px] rounded-lg bg-[#0B1B34] px-4 text-white hover:bg-[#13294B]"
           >
-            {joining ? "..." : isUz ? "Qo‘shilish" : "Join Class"}
+            {joining ? "..." : "Join Class"}
           </Button>
         </form>
         <Link
           href="/pricing"
           className="text-center text-[11px] font-medium text-[#64748B] underline-offset-4 hover:text-[#0B1B34] hover:underline sm:pl-2"
         >
-          {isUz ? "O‘qituvchimisiz? Sinf ochish →" : "Are you a teacher? Open a class →"}
+          Are you an instructor? Open a class →
         </Link>
       </div>
     </div>

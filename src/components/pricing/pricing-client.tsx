@@ -92,14 +92,14 @@ const TEACHER_PLANS: TeacherPlanTier[] = [
     perStudent: "40,000 UZS / student",
     features: [
       "Up to 25 active students",
-      "SAT, IELTS & Multilevel classes combined",
+      "SAT & IELTS Academic classes combined",
       "Adaptive mocks unlocked for every student",
       "Priority onboarding support",
     ],
   },
   {
     id: "markaz",
-    name: "Markaz",
+    name: "Academy",
     seats: 50,
     priceUzs: "1,750,000+ UZS",
     perStudent: "35,000 UZS / student",
@@ -116,11 +116,11 @@ const STUDENT_PLANS: StudentPlanTier[] = [
   {
     id: "free",
     name: "Free Starter",
-    subtitle: "Explore every exam track",
+    subtitle: "Explore both exam tracks",
     priceUzs: "0 UZS",
     features: [
-      "30 Free Full Mocks (#1–#10 on SAT, IELTS & Multilevel)",
-      "4,400+ Practice Questions & 2,700+ Curated Vocabulary Words",
+      "20 Free Full Mocks (#1–#10 on SAT & IELTS)",
+      "3,300+ Practice Questions & 1,990+ Curated Vocabulary Words",
       "Mistake Bank, Score Calculator, Cheat-Sheets & 5/day Ask AI",
       "2 free AI Writing / Speaking trials",
     ],
@@ -128,26 +128,26 @@ const STUDENT_PLANS: StudentPlanTier[] = [
   {
     id: "student_pro",
     name: "Student Pro",
-    subtitle: "Single-exam serious prep",
+    subtitle: "Single-exam intensive prep",
     priceUzs: "79,000 UZS",
     popular: true,
     features: [
-      "All 90 Full Mocks unlocked (30 SAT + 30 IELTS + 30 Multilevel)",
+      "All 60+ Full Mocks unlocked (30 SAT + 30 IELTS)",
       "5 AI Writing + 5 AI Speaking + 25 Ask AI evaluations per day",
-      "4,400+ Questions, 2,700+ Vocab Words (SAT + 20 IELTS + 20 Multilevel Units)",
-      "Parent-ready PDF Progress Reports & full analytics",
+      "3,300+ Questions, 1,990+ Vocab Words (SAT + 20 IELTS Units)",
+      "Printable PDF Progress Reports & full analytics",
     ],
   },
   {
     id: "student_all_access",
     name: "All-Access Pass",
-    subtitle: "SAT + IELTS + Multilevel",
+    subtitle: "SAT + IELTS Academic",
     priceUzs: "119,000 UZS",
     features: [
-      "All 3 exam tracks & all 90 Full Mocks (SAT, IELTS & Multilevel) unlocked",
+      "Both exam tracks & all 60+ Full Mocks (SAT & IELTS) unlocked",
       "5 AI Writing + 5 AI Speaking + 25 Ask AI per day",
       "Audio pronunciation & grammar corrections",
-      "Priority Telegram support",
+      "Priority billing & technical support",
     ],
   },
 ];
@@ -217,10 +217,10 @@ export function PricingClient({
       <div className="mx-auto max-w-2xl text-center">
         <Badge variant="secondary" className="mb-3 gap-1">
           <Sparkles className="size-3.5 text-summit" />
-          <span>SAT® · IELTS Academic · Multilevel (CEFR)</span>
+          <span>Digital SAT® · IELTS Academic</span>
         </Badge>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          Simple Pricing in UZS
+          Simple, Transparent Plans
         </h1>
         <p className="mt-3 text-muted-foreground">
           Choose independent B2C Student Pro prep or scale your academy with unified B2B teacher seats (your enrolled students get Full Pro Access automatically).
@@ -449,7 +449,7 @@ export function PricingClient({
                   className="h-6 gap-1 px-2 text-[11px]"
                   onClick={async () => {
                     await navigator.clipboard.writeText(BILLING_CONFIG.paymentCardNumber);
-                    toast.success("Card number copied! / Karta raqami nusxalandi!");
+                    toast.success("Card number copied to clipboard.");
                   }}
                 >
                   <Copy className="size-3" />
@@ -458,7 +458,7 @@ export function PricingClient({
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-muted-foreground">Support Telegram:</span>
+              <span className="text-muted-foreground">Verify Payment:</span>
               <a
                 href={buildTelegramReceiptUrl({
                   planLabel: activeModalPlan?.replaceAll("_", " ") ?? "Pro",
@@ -475,14 +475,14 @@ export function PricingClient({
                 className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2"
               >
                 <Send className="size-3" />
-                <span>Send Receipt on Telegram ({BILLING_CONFIG.supportTelegram})</span>
+                <span>Send Receipt to Support ({BILLING_CONFIG.supportTelegram})</span>
               </a>
             </div>
             <p className="pt-0.5 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="req-tg">Telegram Username</Label>
+              <Label htmlFor="req-tg">Contact Handle</Label>
               <Input
                 id="req-tg"
                 required
@@ -496,7 +496,7 @@ export function PricingClient({
               <Input
                 id="req-phone"
                 required
-                placeholder="+998 90 123 45 67"
+                placeholder="+1 (555) 234-5678"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -508,8 +508,8 @@ export function PricingClient({
                 rows={3}
                 placeholder={
                   selectedTeacherPlan
-                    ? "Center name or custom seat count..."
-                    : "Preferred exam track (SAT / IELTS / Multilevel)..."
+                    ? "School / academy name or custom seat count..."
+                    : "Preferred exam track (SAT / IELTS)..."
                 }
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}

@@ -14,9 +14,9 @@ export const maxDuration = 60;
 const MAX_IMAGE_BASE64_CHARS = 4_200_000; // ~3 MB binary base64
 
 const askSchema = z.object({
-  examType: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  examType: z.enum(["sat", "ielts"]).default("sat"),
   message: z.string().trim().max(3000).default(""),
-  language: z.enum(["uz", "en"]).optional(),
+  language: z.enum(["en"]).optional(),
   mode: z.enum(["standard", "deep", "socratic"]).default("standard"),
   quickAction: z
     .enum(["how_am_i_doing", "marked_questions", "teach_skill", "vocab_check"])
@@ -48,49 +48,29 @@ export interface TutorThreadMessage {
 
 const QUICK_ACTION_PROMPTS: Record<
   "how_am_i_doing" | "marked_questions" | "teach_skill" | "vocab_check",
-  { en: string; uz: string; title: string }
+  { en: string; title: string }
 > = {
   how_am_i_doing: {
     en: "How am I doing overall? Summarize my recent mock scores, weakest areas, and study consistency.",
-    uz: "Natijalarim qanday? So'nggi mock ballarim, eng zaif mavzularim va o'qish faolligimni tahlil qilib ber.",
     title: "Progress Review",
   },
   marked_questions: {
     en: "Show my marked and missed questions so we can solve them step-by-step.",
-    uz: "Belgilagan va xato qilgan savollarimni chiqarib ber, birga yechaylik.",
     title: "Marked Questions",
   },
   teach_skill: {
     en: "Teach me my #1 weakest skill with a 3-step micro-lesson and 1 practice check question.",
-    uz: "Eng zaif mavzuyimni 3 bosqichli qisqa dars va 1 ta mashq savol bilan o'rgat.",
     title: "Targeted Micro-Lesson",
   },
   vocab_check: {
     en: "Quiz me on 5 high-impact vocabulary words for my active exam.",
-    uz: "Imtihonim uchun eng muhim 5 ta lug'at so'zidan tezkor test o'tkaz.",
     title: "Vocabulary Check",
   },
 };
 
-function detectLanguage(
-  explicit: "uz" | "en" | undefined,
-  text: string,
-): "uz" | "en" {
-  if (explicit) return explicit;
-  const lower = text.toLowerCase();
-  if (
-    /[o‘g‘]|nima|qanday|tushuntir|savol|javob|mashq|kerak|uchun|mening|hisob|ball|yordam/.test(
-      lower,
-    )
-  ) {
-    return "uz";
-  }
-  return "en";
-}
-
 async function buildStudentContextSnapshot(
   userId: string,
-  examType: "sat" | "ielts" | "multilevel",
+  examType: "sat" | "ielts",
   quickAction: string | null | undefined,
 ): Promise<string> {
   const supabase = await createClient();
@@ -150,7 +130,7 @@ async function buildStudentContextSnapshot(
   if (quickAction === "vocab_check") {
     const { data: words } = await supabase
       .from("vocabulary_bank")
-      .select("word, part_of_speech, definition, uzbek_translation, context_sentence")
+      .select("word, part_of_speech, definition, context_sentence")
       .eq("exam_type", examType)
       .limit(5);
     blocks.push(`VOCABULARY DECK SAMPLE (${examType.toUpperCase()}): ${JSON.stringify(words ?? []).slice(0, 1600)}`);
@@ -196,27 +176,19 @@ async function callGeminiMultimodal(input: {
 }
 
 function buildFallbackReply(input: {
-  examType: "sat" | "ielts" | "multilevel";
-  language: "uz" | "en";
+  examType: "sat" | "ielts";
   message: string;
   quickAction?: string | null;
   studentSnapshot: string;
   verifiedExplanation: string | null;
 }): string {
-  const isUz = input.language === "uz";
   if (input.verifiedExplanation) {
-    return isUz
-      ? `**Bosqichma-bosqich tahlil:**\n\n${input.verifiedExplanation}`
-      : `**Step-by-Step Breakdown:**\n\n${input.verifiedExplanation}`;
+    return `**Step-by-Step Breakdown:**\n\n${input.verifiedExplanation}`;
   }
   if (input.quickAction === "how_am_i_doing") {
-    return isUz
-      ? `Sizning ${input.examType.toUpperCase()} ko'rsatkichlaringiz tizimda saqlanmoqda. Eng zaif mavzularingizni **Weakness Drill** va **Results** sahifasida ko'rib chiqib, kunlik 20 ta savol bilan ballingizni tez oshirishingiz mumkin.`
-      : `Your ${input.examType.toUpperCase()} performance history is tracked live. Focus on your lowest-accuracy domains in **Results** and **Weakness Drill**, aiming for 20 focused questions per day.`;
+    return `Your ${input.examType.toUpperCase()} performance history is tracked live. Focus on your lowest-accuracy domains in **Results** and **Weakness Drill**, aiming for 20 focused questions per day.`;
   }
-  return isUz
-    ? `**Orbis AI (${input.examType.toUpperCase()}) ko'rsatmasi:**\n\nSavolingiz qabul qilindi: *"${input.message}"*. Asosiy shart va kalit so'zlarni ajratib olib bosqichma-bosqich tekshiring.`
-    : `**Orbis AI (${input.examType.toUpperCase()} Coach):**\n\nLet's break down *"${input.message}"* step by step. Isolate the key constraint first, eliminate distractors systematically, and verify your logic.`;
+  return `**Orbis AI (${input.examType.toUpperCase()} Coach):**\n\nLet's break down *"${input.message}"* step by step. Isolate the key constraint first, eliminate distractors systematically, and verify your logic.`;
 }
 
 export async function GET(request: Request) {
@@ -295,9 +267,9 @@ export async function GET(request: Request) {
       })),
       ...(examBms ?? []).map((q) => ({
         id: q.id,
-        examType: (q.exam_type === "multilevel" ? "multilevel" : "ielts") as "ielts" | "multilevel",
+        examType: "ielts" as const,
         contextType: "exam_question" as const,
-        label: `${q.exam_type.toUpperCase()} · ${q.skill} P${q.part_number}`,
+        label: `IELTS · ${q.skill} P${q.part_number}`,
         preview: q.question_text.slice(0, 120),
       })),
     ];
@@ -455,7 +427,7 @@ export async function POST(request: Request) {
           error:
             quota.reason === "upgrade_required"
               ? "Free trial AI limit reached. Upgrade to Student Pro for 25/day."
-              : "Daily Ask AI limit reached. Resets at midnight Tashkent time.",
+              : "Daily Ask AI limit reached. Resets at midnight UTC.",
           reason: quota.reason ?? "limit_reached",
           upgradeRequired: quota.reason === "upgrade_required",
           remainingQuota: 0,
@@ -465,11 +437,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const lang = detectLanguage(input.language, input.message);
     const effectiveMessage =
       input.message.trim() ||
       (input.quickAction
-        ? QUICK_ACTION_PROMPTS[input.quickAction][lang]
+        ? QUICK_ACTION_PROMPTS[input.quickAction].en
         : "Help me review my active exam.");
 
     // Context lookup for specific questions
@@ -582,10 +553,7 @@ export async function POST(request: Request) {
           ? "DEEP MODE: Give a thorough conceptual breakdown, distractor/trap-answer analysis, and Desmos or exam-day shortcuts."
           : "STANDARD MODE: Clear, direct, well-structured step-by-step explanation.";
 
-    const langDirective =
-      lang === "uz"
-        ? "Reply in natural, accurate Uzbek (Latin script). Keep SAT/IELTS/Multilevel terms and KaTeX math formulas exact."
-        : "Reply in crisp, encouraging Academic English.";
+    const langDirective = "Reply in crisp, encouraging American Academic English.";
 
     const answerGuard =
       input.contextId && !hasAnsweredContext && input.mode !== "deep"
@@ -617,7 +585,6 @@ export async function POST(request: Request) {
     if (!reply) {
       reply = buildFallbackReply({
         examType: input.examType,
-        language: lang,
         message: effectiveMessage,
         quickAction: input.quickAction,
         studentSnapshot,

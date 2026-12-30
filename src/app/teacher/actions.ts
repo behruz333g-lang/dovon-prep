@@ -10,7 +10,7 @@ import type { Json } from "@/types/database";
 const classSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).optional(),
-  examType: z.enum(["sat", "ielts", "multilevel", "all"]).default("sat"),
+  examType: z.enum(["sat", "ielts", "all"]).default("sat"),
 });
 
 export async function createClassAction(
@@ -197,7 +197,7 @@ export async function regenerateClassInviteCodeAction(
 
 const assignmentSchema = z.object({
   classId: z.string().uuid(),
-  examType: z.enum(["sat", "ielts", "multilevel"]).default("sat"),
+  examType: z.enum(["sat", "ielts"]).default("sat"),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000),
   questionIds: z.array(z.string().uuid()).max(200).default([]),
@@ -303,7 +303,6 @@ export async function gradeWritingSubmissionAction(input: {
   revalidatePath("/teacher");
   revalidatePath("/teacher/grading");
   revalidatePath("/ielts/writing");
-  revalidatePath("/multilevel/writing");
   return { ok: true };
 }
 
@@ -334,7 +333,6 @@ export async function gradeSpeakingAttemptAction(input: {
   revalidatePath("/teacher");
   revalidatePath("/teacher/grading");
   revalidatePath("/ielts/speaking");
-  revalidatePath("/multilevel/speaking");
   return { ok: true };
 }
 
@@ -430,7 +428,7 @@ export async function deleteAnnouncementAction(
 const classroomAssignmentSchema = z.object({
   classId: z.string().uuid(),
   assignmentKind: z.enum(["mock", "practice", "writing", "speaking"]),
-  examType: z.enum(["sat", "ielts", "multilevel"]),
+  examType: z.enum(["sat", "ielts"]),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000).default(""),
   deadline: z.string().nullable(),

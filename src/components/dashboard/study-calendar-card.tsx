@@ -4,7 +4,6 @@ import * as React from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useI18n } from "@/lib/i18n/provider";
 import type { ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -33,7 +32,6 @@ export function StudyCalendarCard({
   examType: ExamTrack;
   initialData: StudyCalendarData;
 }) {
-  const { locale } = useI18n();
   const now = React.useMemo(() => new Date(), []);
   const [year, setYear] = React.useState(now.getFullYear());
   const [month, setMonth] = React.useState(now.getMonth() + 1); // 1..12
@@ -76,7 +74,7 @@ export function StudyCalendarCard({
   }, [cal.daily_breakdown]);
 
   const monthTitle = new Date(year, month - 1, 1).toLocaleDateString(
-    locale === "uz" ? "uz-UZ" : "en-US",
+    "en-US",
     { month: "long", year: "numeric" },
   );
 
@@ -86,7 +84,7 @@ export function StudyCalendarCard({
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[#0B1B34] uppercase">
             <Clock className="size-3.5 text-[#475569]" />
-            {locale === "uz" ? "O‘qish faolligi" : "Study Time"}
+            Study Time
           </CardTitle>
           <div className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="icon-xs" onClick={handlePrev} aria-label="Previous month">
@@ -107,7 +105,7 @@ export function StudyCalendarCard({
               {formatDuration(cal.today_seconds)}
             </p>
             <p className="mt-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
-              {locale === "uz" ? "Bugun o‘qildi" : "Study Time Today"}
+              Study Time Today
             </p>
           </div>
           <div>
@@ -115,7 +113,7 @@ export function StudyCalendarCard({
               {formatDuration(cal.month_seconds)}
             </p>
             <p className="mt-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#64748B] uppercase">
-              {locale === "uz" ? "Shu oy" : "This Month"}
+              This Month
             </p>
           </div>
         </div>
@@ -157,7 +155,7 @@ export function StudyCalendarCard({
         <div className="flex items-center justify-between text-[11px] text-[#64748B]">
           <span className="flex items-center gap-1">
             <CalendarIcon className="size-3 text-[#475569]" />
-            {cal.active_dates.length} {locale === "uz" ? "faol kun" : "active days"}
+            {cal.active_dates.length} active days
           </span>
           <span className="orbis-mono">60s sync</span>
         </div>

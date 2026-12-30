@@ -16,7 +16,7 @@ interface DrawerMessage {
 }
 
 interface AskAiDrawerProps {
-  examType: "sat" | "ielts" | "multilevel";
+  examType: "sat" | "ielts";
   contextType: "sat_question" | "exam_question";
   contextId: string;
   questionPreview: string;
@@ -38,13 +38,10 @@ export function AskAiDrawer({
   buttonVariant = "outline",
   buttonSize = "sm",
 }: AskAiDrawerProps) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const aiCopy = t.portal.ecosystem.askAi;
 
   const [open, setOpen] = React.useState(false);
-  const [replyLang, setReplyLang] = React.useState<"uz" | "en">(
-    locale === "uz" ? "uz" : "en",
-  );
   const [messages, setMessages] = React.useState<DrawerMessage[]>([]);
   const [threadId, setThreadId] = React.useState<string | null>(null);
   const [input, setInput] = React.useState("");
@@ -56,12 +53,9 @@ export function AskAiDrawer({
     setThreadId(null);
   }, [contextId]);
 
-  async function sendPrompt(promptText: string, overrideLang?: "uz" | "en") {
+  async function sendPrompt(promptText: string) {
     const trimmed = promptText.trim();
     if (!trimmed || loading) return;
-
-    const lang = overrideLang ?? replyLang;
-    if (overrideLang) setReplyLang(overrideLang);
 
     setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setInput("");
@@ -74,7 +68,7 @@ export function AskAiDrawer({
         body: JSON.stringify({
           examType,
           message: trimmed,
-          language: lang,
+          language: "en",
           mode: "standard",
           contextType,
           contextId,
@@ -112,28 +106,24 @@ export function AskAiDrawer({
 
   const chips = [
     {
-      label: aiCopy.chipExplainUz,
-      prompt: "Shu savolni o‘zbek tilida juda sodda va tushunarli qilib tushuntirib ber.",
-      lang: "uz" as const,
+      label: aiCopy.chipExplainSimple,
+      prompt: "Explain this question clearly step by step in plain English.",
     },
     {
       label: aiCopy.chipWhyWrong,
       prompt: selectedAnswer
-        ? `Nega mening tanlagan javobim (${selectedAnswer}) xato (yoki tekshirishda nimaga e'tibor berish kerak)?`
-        : "Bu savoldagi asosiy chalg‘ituvchi (trap) variantlar nega xato?",
-      lang: replyLang,
+        ? `Why is my selected option (${selectedAnswer}) incorrect, or what key detail should I watch out for?`
+        : "Why are the main distractor options in this question incorrect?",
     },
     {
       label: isMathOrDesmos ? aiCopy.chipShortcut : aiCopy.chipEvidence,
       prompt: isMathOrDesmos
-        ? "Buni Desmos kalkulyatori yoki eng tez usul bilan qanday yechish mumkin?"
-        : "Matndan to‘g‘ri javobni tasdiqlovchi aniq dalil jumlani ko‘rsatib ber.",
-      lang: replyLang,
+        ? "How can I solve this faster using Desmos or an algebraic shortcut?"
+        : "Point me to the exact textual evidence that supports the correct answer.",
     },
     {
       label: aiCopy.chipSimilar,
-      prompt: "Shu mavzuda shunga o‘xshash 1 ta mashq savol (A-D variantlari va yechimi bilan) tuzib ber.",
-      lang: replyLang,
+      prompt: "Create one similar practice question (with A–D options and a solution) on this same concept.",
     },
   ];
 
@@ -170,23 +160,6 @@ export function AskAiDrawer({
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="flex rounded-lg border border-[#CBD5E1] bg-white p-0.5 text-xs">
-                  {(["uz", "en"] as const).map((langOpt) => (
-                    <button
-                      key={langOpt}
-                      type="button"
-                      onClick={() => setReplyLang(langOpt)}
-                      className={cn(
-                        "rounded px-2 py-0.5 font-semibold uppercase transition-colors",
-                        replyLang === langOpt
-                          ? "bg-[#0B1B34] text-[#FFFFFF]"
-                          : "text-[#475569]",
-                      )}
-                    >
-                      {langOpt}
-                    </button>
-                  ))}
-                </div>
                 <Button
                   type="button"
                   size="icon-xs"
@@ -209,7 +182,7 @@ export function AskAiDrawer({
                     key={chip.label}
                     type="button"
                     disabled={loading}
-                    onClick={() => void sendPrompt(chip.prompt, chip.lang)}
+                    onClick={() => void sendPrompt(chip.prompt)}
                     className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0B1B34] transition hover:border-[#0B1B34] hover:bg-[#EEF2F7] disabled:opacity-50"
                   >
                     {chip.label}

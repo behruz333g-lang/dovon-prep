@@ -57,9 +57,9 @@ export default async function AskAiPage() {
     })),
     ...(examBms ?? []).map((q) => ({
       id: q.id,
-      examType: (q.exam_type === "multilevel" ? "multilevel" : "ielts") as "ielts" | "multilevel",
+      examType: "ielts" as const,
       contextType: "exam_question" as const,
-      label: `${q.exam_type.toUpperCase()} · ${q.skill} P${q.part_number}`,
+      label: `IELTS · ${q.skill} P${q.part_number}`,
       preview: q.question_text.slice(0, 120),
     })),
   ];

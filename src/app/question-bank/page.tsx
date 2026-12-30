@@ -12,9 +12,7 @@ export default async function QuestionBankPage() {
   const title =
     examType === "sat"
       ? "Digital SAT® Question Bank"
-      : examType === "ielts"
-        ? "IELTS Academic Question Bank"
-        : "Multilevel CEFR Question Bank";
+      : "IELTS Academic Question Bank";
 
   return (
     <PortalShell profile={profile}>

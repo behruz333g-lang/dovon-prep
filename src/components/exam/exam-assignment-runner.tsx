@@ -20,7 +20,7 @@ export function ExamAssignmentRunner({
   questions,
 }: {
   assignmentId: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   title: string;
   instructions: string;
   questions: SafeExamQuestion[];

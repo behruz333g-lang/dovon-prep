@@ -88,12 +88,12 @@ export function LeaderboardsClient({
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Global &amp; Class Leaderboards</h1>
           <p className="mt-1 text-muted-foreground">
-            Compare XP, active study hours, best mock scores, and study streaks across Uzbekistan and your classes.
+            Compare XP, active study hours, best mock scores, and study streaks across peers and your classes.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts", "multilevel"] as ExamTrack[]).map((ex) => (
+          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
             <Button
               key={ex}
               type="button"
@@ -157,7 +157,7 @@ export function LeaderboardsClient({
           {(
             [
               { k: "global", label: "Global", icon: Globe2 },
-              { k: "country", label: "Uzbekistan", icon: Globe2 },
+              { k: "country", label: "United States", icon: Globe2 },
               { k: "my_class", label: "My Class", icon: Users },
             ] as { k: Scope; label: string; icon: React.ComponentType<{ className?: string }> }[]
           ).map((s) => (
@@ -260,7 +260,7 @@ export function LeaderboardsClient({
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
-                        {e.country ?? "Uzbekistan"}
+                        {e.country ?? "United States"}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">{e.streak_days}d</td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">

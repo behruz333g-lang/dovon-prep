@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Award, Calculator, CheckCircle2, Gauge, Sparkles } from "lucide-react";
+import { Calculator, Gauge } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,10 +16,6 @@ import {
   ieltsBandToCefr,
   rawToIeltsBand,
 } from "@/lib/scoring/ielts-scoring";
-import {
-  calculateMultilevelOverall,
-  multilevelScoreToCefr,
-} from "@/lib/scoring/multilevel-scoring";
 import {
   calculateSectionScore,
   calculateTotalSatScore,
@@ -58,14 +54,12 @@ interface ScoreCalculatorClientProps {
   defaultExam: string | null | undefined;
   satTarget: number;
   ieltsTarget: number;
-  multilevelTarget: number;
 }
 
 export function ScoreCalculatorClient({
   defaultExam,
   satTarget,
   ieltsTarget,
-  multilevelTarget,
 }: ScoreCalculatorClientProps) {
   const { t } = useI18n();
   const c = t.portal.ecosystem.calculator;
@@ -107,21 +101,6 @@ export function ScoreCalculatorClient({
   const ieltsCefr = ieltsBandToCefr(ieltsOverall);
   const ieltsDelta = Number((ieltsOverall - ieltsTarget).toFixed(1));
 
-  // Multilevel state
-  const [mlListening, setMlListening] = React.useState(56);
-  const [mlReading, setMlReading] = React.useState(54);
-  const [mlWriting, setMlWriting] = React.useState(52);
-  const [mlSpeaking, setMlSpeaking] = React.useState(58);
-
-  const mlOverall = calculateMultilevelOverall([
-    mlListening,
-    mlReading,
-    mlWriting,
-    mlSpeaking,
-  ]);
-  const mlCefr = multilevelScoreToCefr(mlOverall);
-  const mlDelta = mlOverall - multilevelTarget;
-
   return (
     <div className="space-y-6">
       <div>
@@ -133,10 +112,9 @@ export function ScoreCalculatorClient({
       </div>
 
       <Tabs defaultValue={initialTab} className="space-y-5">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
+        <TabsList className="grid w-full max-w-sm grid-cols-2">
           <TabsTrigger value="sat">{c.satTab}</TabsTrigger>
           <TabsTrigger value="ielts">{c.ieltsTab}</TabsTrigger>
-          <TabsTrigger value="multilevel">{c.multilevelTab}</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: DIGITAL SAT */}
@@ -457,102 +435,6 @@ export function ScoreCalculatorClient({
                     </span>
                   </div>
                   <Progress value={Math.min(100, Math.round((ieltsOverall / 9) * 100))} />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* TAB 3: MULTILEVEL (CEFR) */}
-        <TabsContent value="multilevel" className="space-y-5">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{c.multilevelTab}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {(
-                  [
-                    { id: "ml-l", label: c.mlListening, value: mlListening, setter: setMlListening },
-                    { id: "ml-r", label: c.mlReading, value: mlReading, setter: setMlReading },
-                    { id: "ml-w", label: c.mlWriting, value: mlWriting, setter: setMlWriting },
-                    { id: "ml-s", label: c.mlSpeaking, value: mlSpeaking, setter: setMlSpeaking },
-                  ] as const
-                ).map((item) => (
-                  <div key={item.id} className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <Label htmlFor={item.id}>{item.label}</Label>
-                      <Input
-                        id={item.id}
-                        type="number"
-                        min={0}
-                        max={75}
-                        value={item.value}
-                        onChange={(e) => item.setter(clampInt(Number(e.target.value), 0, 75))}
-                        className="h-8 w-20 text-right font-mono"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={75}
-                      value={item.value}
-                      onChange={(e) => item.setter(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card className="h-fit border-primary/25">
-              <CardHeader>
-                <CardDescription>{c.mlOverall}</CardDescription>
-                <CardTitle className="font-mono text-5xl font-bold text-primary">
-                  {mlOverall} <span className="text-xl font-normal text-muted-foreground">/ 75</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border bg-muted/30 px-4 py-3 text-sm">
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <Award className="size-4 text-primary" />
-                    <span>{c.mlCertBadge}</span>
-                  </span>
-                  <Badge className="font-mono text-sm">{mlCefr}</Badge>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      {c.targetCompare.replace("{target}", String(multilevelTarget))}
-                    </span>
-                    <span
-                      className={`font-mono font-semibold ${
-                        mlDelta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
-                      }`}
-                    >
-                      {mlDelta >= 0 ? `+${mlDelta}` : mlDelta}
-                    </span>
-                  </div>
-                  <Progress value={Math.min(100, Math.round((mlOverall / 75) * 100))} />
-                </div>
-
-                <div
-                  className={`rounded-xl border p-3.5 text-xs leading-relaxed ${
-                    mlOverall >= 51
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                      : "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200"
-                  }`}
-                >
-                  <p className="mb-1 flex items-center gap-1.5 font-semibold">
-                    {mlOverall >= 51 ? (
-                      <CheckCircle2 className="size-4 shrink-0" />
-                    ) : (
-                      <Sparkles className="size-4 shrink-0" />
-                    )}
-                    <span>{c.mlUniNoteTitle}</span>
-                  </p>
-                  <p>{mlOverall >= 51 ? c.mlUniNoteB2 : c.mlUniNoteBelow}</p>
                 </div>
               </CardContent>
             </Card>

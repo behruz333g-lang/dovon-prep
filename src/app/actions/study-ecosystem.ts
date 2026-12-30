@@ -6,7 +6,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 const saveDateSchema = z.object({
-  examType: z.enum(["sat", "ielts", "multilevel"]),
+  examType: z.enum(["sat", "ielts"]),
   examDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format")
@@ -14,7 +14,7 @@ const saveDateSchema = z.object({
 });
 
 export async function saveExamDateAction(
-  examType: "sat" | "ielts" | "multilevel",
+  examType: "sat" | "ielts",
   examDate: string | null,
 ): Promise<{ ok: boolean; error?: string }> {
   const parsed = saveDateSchema.safeParse({ examType, examDate });
@@ -31,9 +31,7 @@ export async function saveExamDateAction(
   const updatePayload =
     parsed.data.examType === "sat"
       ? { sat_exam_date: parsed.data.examDate }
-      : parsed.data.examType === "ielts"
-        ? { ielts_exam_date: parsed.data.examDate }
-        : { multilevel_exam_date: parsed.data.examDate };
+      : { ielts_exam_date: parsed.data.examDate };
 
   const { error } = await supabase
     .from("profiles")
@@ -46,17 +44,16 @@ export async function saveExamDateAction(
 
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   return { ok: true };
 }
 
 const completeTaskSchema = z.object({
-  examType: z.enum(["sat", "ielts", "multilevel"]),
+  examType: z.enum(["sat", "ielts"]),
   taskId: z.string().trim().min(1).max(64),
 });
 
 export async function completeDailyStudyTaskAction(
-  examType: "sat" | "ielts" | "multilevel",
+  examType: "sat" | "ielts",
   taskId: string,
 ): Promise<
   | {
@@ -97,7 +94,6 @@ export async function completeDailyStudyTaskAction(
 
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   revalidatePath("/reports/progress");
 
   return {

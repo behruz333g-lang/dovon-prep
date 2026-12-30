@@ -22,7 +22,6 @@ import { toast } from "sonner";
 import { StructuredMarkdown } from "@/components/shared/structured-markdown";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useI18n } from "@/lib/i18n/provider";
 import { isExamTrack, type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -101,7 +100,6 @@ export function AskAiChatClient({
   initialThreads: Tables<"ai_tutor_threads">[];
   markedQuestions: MarkedQuestionRef[];
 }) {
-  const { locale } = useI18n();
   const [examType, setExamType] = React.useState<ExamTrack>(
     isExamTrack(activeExam) ? activeExam : "sat",
   );
@@ -251,7 +249,6 @@ export function AskAiChatClient({
         body: JSON.stringify({
           examType: markedPayload?.examType ?? examType,
           message: text,
-          language: locale === "uz" ? "uz" : undefined,
           mode,
           quickAction: opts.quickAction ?? null,
           contextType: markedPayload ? markedPayload.contextType : "general",
@@ -519,7 +516,7 @@ export function AskAiChatClient({
             value={input}
             disabled={sending}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={locale === "uz" ? "Istalgan savolingizni bering..." : "Ask me anything"}
+            placeholder="Ask me anything"
             className="min-w-0 flex-1 bg-transparent text-sm text-[#0A1220] outline-none placeholder:text-[#64748B]"
           />
 
@@ -614,7 +611,7 @@ export function AskAiChatClient({
               {activeTitle}
             </span>
             <div className="hidden items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-[11px] sm:flex">
-              {(["sat", "ielts", "multilevel"] as const).map((tr) => (
+              {(["sat", "ielts"] as const).map((tr) => (
                 <button
                   key={tr}
                   type="button"
@@ -663,10 +660,10 @@ export function AskAiChatClient({
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center">
             <h1 className="text-2xl font-semibold tracking-tight text-[#0A1220] md:text-3xl">
-              {locale === "uz" ? "Bugun nima ustida ishlaymiz?" : "What should we work on today?"}
+              What should we work on today?
             </h1>
             <p className="mt-2 max-w-xl text-sm text-[#475569]">
-              Review your practice tests, get any SAT, IELTS, or Multilevel question explained, upload a screenshot, or study vocabulary.
+              Review your practice tests, get any SAT or IELTS question explained, upload a screenshot, or study vocabulary.
             </p>
 
             <div className="mt-7 w-full">
@@ -679,10 +676,10 @@ export function AskAiChatClient({
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {(
                 [
-                  { id: "how_am_i_doing", label: locale === "uz" ? "Natijalarim qanday?" : "How am I doing?", icon: TrendingUp },
-                  { id: "marked_questions", label: locale === "uz" ? "Belgilangan savollarim" : "My marked questions", icon: Bookmark },
-                  { id: "teach_skill", label: locale === "uz" ? "Mavzu o‘rgat" : "Teach me a skill", icon: BookOpen },
-                  { id: "vocab_check", label: locale === "uz" ? "Lug‘at sinovi" : "Vocabulary check", icon: Languages },
+                  { id: "how_am_i_doing", label: "How am I doing?", icon: TrendingUp },
+                  { id: "marked_questions", label: "My marked questions", icon: Bookmark },
+                  { id: "teach_skill", label: "Teach me a skill", icon: BookOpen },
+                  { id: "vocab_check", label: "Vocabulary check", icon: Languages },
                 ] as const
               ).map(({ id, label, icon: Icon }) => (
                 <button

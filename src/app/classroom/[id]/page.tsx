@@ -188,14 +188,10 @@ export default async function StudentClassroomDetailPage({
     ...(multiMocks ?? []).map((m) => ({
       id: m.id,
       kind: "mock" as const,
-      title: (m.multi_exam_mocks as { title?: string } | null)?.title ?? `${m.exam_type.toUpperCase()} Mock`,
+      title: (m.multi_exam_mocks as { title?: string } | null)?.title ?? "IELTS Mock",
       examType: m.exam_type,
       scoreLabel:
-        m.overall_score !== null
-          ? m.exam_type === "ielts"
-            ? `Band ${m.overall_score}`
-            : `${m.overall_score} (${m.cefr_level ?? "CEFR"})`
-          : "Completed",
+        m.overall_score !== null ? `Band ${m.overall_score}` : "Completed",
       teacherFeedback: null,
       status: "completed",
       date: m.completed_at ?? new Date().toISOString(),

@@ -29,7 +29,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 export interface StudentAssignmentItem {
@@ -57,11 +56,11 @@ export interface StudentFeedbackItem {
   date: string;
 }
 
-function getDueBadge(deadline: string | null, status: string, isUz: boolean) {
+function getDueBadge(deadline: string | null, status: string) {
   if (status === "completed") {
     return (
       <Badge className="border border-[#C3E4D1] bg-[#EDF7F1] text-[10px] text-[#15623B]">
-        {isUz ? "Bajarildi" : "Completed"}
+        Completed
       </Badge>
     );
   }
@@ -71,42 +70,39 @@ function getDueBadge(deadline: string | null, status: string, isUz: boolean) {
   if (diffDays < 0) {
     return (
       <Badge className="border border-[#F2C6C7] bg-[#FDF0F0] text-[10px] text-[#9B2226]">
-        {isUz ? "Muddati o‘tgan" : "Overdue"}
+        Overdue
       </Badge>
     );
   }
   if (diffDays === 0) {
     return (
       <Badge className="border border-[#F0D9B5] bg-[#FDF6EA] text-[10px] text-[#92560E]">
-        {isUz ? "Bugun oxirgi kun" : "Due Today"}
+        Due Today
       </Badge>
     );
   }
   return (
     <Badge variant="outline" className="font-mono text-[10px] text-[#475569]">
-      {isUz ? `${diffDays} kun qoldi` : `Due in ${diffDays}d`}
+      {`Due in ${diffDays}d`}
     </Badge>
   );
 }
 
 function getAssignmentLaunchHref(a: StudentAssignmentItem): string {
   if (a.assignmentKind === "writing") {
-    return a.examType === "multilevel" ? "/multilevel/writing" : "/ielts/writing";
+    return "/ielts/writing";
   }
   if (a.assignmentKind === "speaking") {
-    return a.examType === "multilevel" ? "/multilevel/speaking" : "/ielts/speaking";
+    return "/ielts/speaking";
   }
   if (a.assignmentKind === "mock") {
     if (a.examType === "ielts") return "/ielts/mock-tests";
-    if (a.examType === "multilevel") return "/multilevel/mock-tests";
     return "/mock-tests";
   }
   return `/classes/assignment/${a.id}`;
 }
 
 export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string }) {
-  const { locale } = useI18n();
-  const isUz = locale === "uz";
   const router = useRouter();
   const [code, setCode] = React.useState((prefillCode ?? "").toUpperCase());
   const [joining, setJoining] = React.useState(false);
@@ -115,7 +111,7 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
     e.preventDefault();
     const cleaned = code.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(cleaned) || joining) {
-      toast.error(isUz ? "6 xonali sinf kodini kiriting." : "Enter a valid 6-character class code.");
+      toast.error("Enter a valid 6-character class code.");
       return;
     }
     setJoining(true);
@@ -125,11 +121,7 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
         toast.error(res.error);
         return;
       }
-      toast.success(
-        isUz
-          ? `"${res.className}" sinfiga qo‘shildingiz! Pro kirish ochildi.`
-          : `Welcome to "${res.className}"! Full Pro Access unlocked.`,
-      );
+      toast.success(`Welcome to "${res.className}"! Full Pro Access unlocked.`);
       router.push(`/classroom/${res.classId}`);
       router.refresh();
     } finally {
@@ -143,15 +135,13 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
         <div className="border-b border-[#1E3A5F] bg-[#0B1B34] px-6 py-8 text-white sm:px-8">
           <div className="inline-flex items-center gap-1.5 rounded-md border border-[#8F7448]/50 bg-[#13294B] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E5CFA3] uppercase">
             <GraduationCap className="size-3.5" />
-            <span>{isUz ? "Orbis Raqamli Sinfi" : "Orbis Classroom"}</span>
+            <span>Orbis Classroom</span>
           </div>
           <h1 className="orbis-serif mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {isUz ? "Sinfingizga qo‘shiling" : "Join Your Classroom"}
+            Join Your Classroom
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[#CBD5E1]">
-            {isUz
-              ? "Ustozingiz bergan 6 xonali sinf kodini kiriting — barcha uy vazifalari, ustoz baholari, sinf reytingi va Full Pro Mock testlar darhol ochiladi."
-              : "Enter the 6-character code from your teacher to unlock assigned homework, personal teacher feedback, class rankings, and Full Pro Access."}
+            Enter the 6-character code from your instructor to unlock assigned homework, personal feedback, class rankings, and Full Pro Access.
           </p>
         </div>
 
@@ -172,7 +162,7 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
               disabled={joining || code.trim().length !== 6}
               className="min-h-[48px] gap-2 rounded-lg bg-[#0B1B34] px-6 text-white hover:bg-[#13294B]"
             >
-              <span>{joining ? "..." : isUz ? "Sinfga qo‘shilish" : "Join Class"}</span>
+              <span>{joining ? "..." : "Join Class"}</span>
               <ArrowRight className="size-4" />
             </Button>
           </form>
@@ -181,34 +171,28 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
               <Crown className="size-5 text-[#8F7448]" />
               <h3 className="mt-2.5 text-sm font-semibold text-[#0B1B34]">
-                {isUz ? "Full Pro ochiladi" : "Full Pro Access"}
+                Full Pro Access
               </h3>
               <p className="mt-1 text-xs text-[#475569]">
-                {isUz
-                  ? "Barcha 60+ Pro Mock testlar va AI studiyalar sinf orqali bepul ochiladi."
-                  : "Unlock all 90+ Mock Exams and daily AI evaluations included with your class."}
+                Unlock all 60+ Mock Exams and daily AI evaluations included with your class.
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
               <ClipboardList className="size-5 text-[#0B1B34]" />
               <h3 className="mt-2.5 text-sm font-semibold text-[#0B1B34]">
-                {isUz ? "Vazifa va Ustoz bahosi" : "Homework & Feedback"}
+                Homework &amp; Feedback
               </h3>
               <p className="mt-1 text-xs text-[#475569]">
-                {isUz
-                  ? "Ustoz bergan vazifalarni bajaring va Writing/Speaking bo‘yicha shaxsiy izoh oling."
-                  : "Complete targeted assignments and receive direct teacher grades and notes."}
+                Complete targeted assignments and receive direct instructor grades and notes.
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
               <Trophy className="size-5 text-[#8F7448]" />
               <h3 className="mt-2.5 text-sm font-semibold text-[#0B1B34]">
-                {isUz ? "Sinf reytingi va Battle" : "Rankings & Live Battle"}
+                Rankings &amp; Live Battle
               </h3>
               <p className="mt-1 text-xs text-[#475569]">
-                {isUz
-                  ? "Sinfdoshlar bilan natijalarni taqqoslang va jonli viktorinalarda qatnashing."
-                  : "Compete cleanly on your class leaderboard and join live classroom battles."}
+                Compete cleanly on your class leaderboard and join live classroom battles.
               </p>
             </div>
           </div>
@@ -243,9 +227,6 @@ export function StudentClassroomClient({
   leaderboard: ClassLeaderboardEntry[];
   activeLivePin: string | null;
 }) {
-  const { locale } = useI18n();
-  const isUz = locale === "uz";
-
   const pendingAssignments = assignments.filter((a) => a.status !== "completed");
   const completedAssignments = assignments.filter((a) => a.status === "completed");
 
@@ -261,7 +242,7 @@ export function StudentClassroomClient({
               </Badge>
               <span className="inline-flex items-center gap-1 rounded-md border border-[#15623B] bg-[#15623B]/25 px-2.5 py-0.5 text-[11px] font-medium text-[#A7F3D0]">
                 <Crown className="size-3 text-[#D4B982]" />
-                <span>{isUz ? "Sinf orqali Pro faol" : "Pro Access Unlocked via Classroom"}</span>
+                <span>Pro Access Unlocked via Classroom</span>
               </span>
             </div>
             <h1 className="orbis-serif truncate text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -270,7 +251,7 @@ export function StudentClassroomClient({
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#CBD5E1] sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <Users className="size-3.5 text-[#D4B982]" />
-                {isUz ? "Ustoz:" : "Teacher:"} <strong className="text-white">{classroom.teacherName}</strong>
+                Instructor: <strong className="text-white">{classroom.teacherName}</strong>
               </span>
               {classroom.description && <span>· {classroom.description}</span>}
             </p>
@@ -299,7 +280,7 @@ export function StudentClassroomClient({
             )}
             <JoinClassButton
               size="sm"
-              label={isUz ? "+ Boshqa sinf" : "+ Join Another Class"}
+              label="+ Join Another Class"
               className="border-[#3B5985] bg-[#13294B] text-white hover:bg-[#1A3661] hover:text-white"
             />
           </div>
@@ -310,13 +291,11 @@ export function StudentClassroomClient({
             <div className="flex items-center gap-2 text-xs font-medium text-[#E5CFA3] sm:text-sm">
               <Radio className="size-4 animate-pulse" />
               <span>
-                {isUz
-                  ? `Ustozingiz Jonli Bellashuv boshladi! PIN: ${activeLivePin}`
-                  : `Your teacher started a Live Battle! Game PIN: ${activeLivePin}`}
+                {`Your instructor started a Live Battle! Game PIN: ${activeLivePin}`}
               </span>
             </div>
             <Button size="sm" asChild className="rounded-lg bg-white text-[#0B1B34] hover:bg-[#F1F4F8]">
-              <Link href="/live">{isUz ? "Hoziroq qo‘shilish →" : "Join Live Battle →"}</Link>
+              <Link href="/live">Join Live Battle →</Link>
             </Button>
           </div>
         )}
@@ -328,19 +307,19 @@ export function StudentClassroomClient({
           <TabsList className="inline-flex w-max min-w-full justify-start sm:w-auto">
             <TabsTrigger value="assignments" className="gap-1.5">
               <ClipboardList className="size-3.5" />
-              <span>{isUz ? "Vazifalar" : "Assignments"} ({pendingAssignments.length})</span>
+              <span>Assignments ({pendingAssignments.length})</span>
             </TabsTrigger>
             <TabsTrigger value="announcements" className="gap-1.5">
               <Megaphone className="size-3.5" />
-              <span>{isUz ? "E’lonlar" : "Announcements"} ({announcements.length})</span>
+              <span>Announcements ({announcements.length})</span>
             </TabsTrigger>
             <TabsTrigger value="feedback" className="gap-1.5">
               <MessageSquareText className="size-3.5" />
-              <span>{isUz ? "Ustoz baholari" : "My Feedback"} ({feedbackItems.length})</span>
+              <span>My Feedback ({feedbackItems.length})</span>
             </TabsTrigger>
             <TabsTrigger value="leaderboard" className="gap-1.5">
               <Trophy className="size-3.5" />
-              <span>{isUz ? "Reyting" : "Leaderboard"}</span>
+              <span>Leaderboard</span>
             </TabsTrigger>
           </TabsList>
         </div>
@@ -349,19 +328,17 @@ export function StudentClassroomClient({
         <TabsContent value="assignments" className="mt-5 space-y-6">
           <div className="space-y-3">
             <h2 className="text-sm font-semibold tracking-wider text-[#475569] uppercase">
-              {isUz ? `Bajarilishi kerak (${pendingAssignments.length})` : `Pending Tasks (${pendingAssignments.length})`}
+              {`Pending Tasks (${pendingAssignments.length})`}
             </h2>
             {pendingAssignments.length === 0 ? (
               <Card className="orbis-card">
                 <CardContent className="flex flex-col items-center py-10 text-center">
                   <CheckCircle2 className="size-8 text-[#15623B]" />
                   <p className="mt-2 text-sm font-semibold text-[#0A1220]">
-                    {isUz ? "Barcha vazifalar bajarilgan!" : "All assignments completed!"}
+                    All assignments completed!
                   </p>
                   <p className="mt-1 text-xs text-[#64748B]">
-                    {isUz
-                      ? "Yangi topshiriqlar kelganda shu yerda ko‘rinadi."
-                      : "New homework or mocks assigned by your teacher will appear here."}
+                    New homework or mocks assigned by your instructor will appear here.
                   </p>
                 </CardContent>
               </Card>
@@ -379,7 +356,7 @@ export function StudentClassroomClient({
                             {a.assignmentKind}
                           </Badge>
                         </div>
-                        {getDueBadge(a.deadline, a.status, isUz)}
+                        {getDueBadge(a.deadline, a.status)}
                       </div>
                       <CardTitle className="mt-2 text-base text-[#0A1220]">{a.title}</CardTitle>
                       {a.instructions && (
@@ -389,11 +366,11 @@ export function StudentClassroomClient({
                     <CardContent className="flex items-center justify-between gap-2 pt-3">
                       <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
                         <Clock className="size-3.5" />
-                        {a.deadline ? new Date(a.deadline).toLocaleDateString() : isUz ? "Muddatsiz" : "No deadline"}
+                        {a.deadline ? new Date(a.deadline).toLocaleDateString() : "No deadline"}
                       </span>
                       <Button asChild className="min-h-[40px] gap-1.5 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]">
                         <Link href={getAssignmentLaunchHref(a)}>
-                          <span>{isUz ? "Boshlash" : "Start Assignment"}</span>
+                          <span>Start Assignment</span>
                           <ArrowRight className="size-4" />
                         </Link>
                       </Button>
@@ -407,7 +384,7 @@ export function StudentClassroomClient({
           {completedAssignments.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-sm font-semibold tracking-wider text-[#475569] uppercase">
-                {isUz ? `Bajarilganlar (${completedAssignments.length})` : `Completed (${completedAssignments.length})`}
+                {`Completed (${completedAssignments.length})`}
               </h2>
               <div className="grid gap-3 md:grid-cols-2">
                 {completedAssignments.map((a) => (
@@ -416,7 +393,7 @@ export function StudentClassroomClient({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <Badge className="bg-[#EDF7F1] text-[10px] text-[#15623B] border border-[#C3E4D1]">
-                            {isUz ? "Bajarildi" : "Completed"}
+                            Completed
                           </Badge>
                           <span className="truncate text-sm font-semibold text-[#0A1220]">{a.title}</span>
                         </div>
@@ -440,7 +417,7 @@ export function StudentClassroomClient({
           {announcements.length === 0 ? (
             <Card className="orbis-card">
               <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                {isUz ? "Hozircha sinf e’lonlari yo‘q." : "No classroom announcements yet."}
+                No classroom announcements yet.
               </CardContent>
             </Card>
           ) : (
@@ -458,7 +435,7 @@ export function StudentClassroomClient({
                       {a.is_pinned && (
                         <Badge variant="outline" className="gap-1 border-[#D4B982] bg-white text-[10px] text-[#8F7448]">
                           <Pin className="size-3" />
-                          {isUz ? "Qadalgan" : "Pinned"}
+                          Pinned
                         </Badge>
                       )}
                       <CardTitle className="text-base text-[#0A1220]">{a.title}</CardTitle>
@@ -483,9 +460,7 @@ export function StudentClassroomClient({
           {feedbackItems.length === 0 ? (
             <Card className="orbis-card">
               <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                {isUz
-                  ? "Hali Writing, Speaking yoki Mock bo‘yicha baholar yo‘q."
-                  : "No graded Writing, Speaking, or Mock attempts yet."}
+                No graded Writing, Speaking, or Mock attempts yet.
               </CardContent>
             </Card>
           ) : (
@@ -509,13 +484,13 @@ export function StudentClassroomClient({
                     <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-3 text-sm text-[#0A1220]">
                       <p className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-[#8F7448] uppercase">
                         <Award className="size-3.5" />
-                        {isUz ? "Ustoz izohi" : "Teacher Comment"}
+                        Instructor Comment
                       </p>
                       <p>{fb.teacherFeedback}</p>
                     </div>
                   ) : (
                     <p className="text-xs text-[#64748B]">
-                      {isUz ? "Holati:" : "Status:"} {fb.status.replace("_", " ")} ·{" "}
+                      Status: {fb.status.replace("_", " ")} ·{" "}
                       {new Date(fb.date).toLocaleDateString()}
                     </p>
                   )}
@@ -531,12 +506,10 @@ export function StudentClassroomClient({
             <CardHeader className="border-b border-[#E2E8F0]">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Sparkles className="size-4 text-[#8F7448]" />
-                <span>{isUz ? "Sinfdoshlar reytingi" : "Class Leaderboard"}</span>
+                <span>Class Leaderboard</span>
               </CardTitle>
               <CardDescription className="text-xs">
-                {isUz
-                  ? "Sinfingizdagi o‘quvchilarning faolligi va natijalari"
-                  : "Live standings across your classroom cohort"}
+                Live standings across your classroom cohort
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5 pt-4">
@@ -574,7 +547,7 @@ export function StudentClassroomClient({
                             {entry.full_name}{" "}
                             {isMe && (
                               <span className="ml-1 text-xs font-medium text-[#0B1B34]">
-                                ({isUz ? "Siz" : "You"})
+                                (You)
                               </span>
                             )}
                           </p>

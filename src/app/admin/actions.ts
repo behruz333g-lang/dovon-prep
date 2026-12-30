@@ -111,7 +111,6 @@ export async function updateStudentSubscriptionAction(
   revalidatePath("/admin");
   revalidatePath("/mock-tests");
   revalidatePath("/ielts/mock-tests");
-  revalidatePath("/multilevel/mock-tests");
   return { ok: true };
 }
 

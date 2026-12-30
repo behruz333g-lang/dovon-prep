@@ -11,7 +11,7 @@ const settingsProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   country: z.string().trim().max(80).optional(),
   bio: z.string().trim().max(1000).optional(),
-  activeExam: z.enum(["sat", "ielts", "multilevel"]),
+  activeExam: z.enum(["sat", "ielts"]),
   targetScore: z
     .number()
     .int()
@@ -23,10 +23,8 @@ const settingsProfileSchema = z.object({
     .min(4.0)
     .max(9.0)
     .refine((v) => Math.round(v * 2) === v * 2, "IELTS band must be in 0.5 steps"),
-  targetMultilevelScore: z.number().int().min(38).max(75),
   satExamDate: z.string().nullable().optional(),
   ieltsExamDate: z.string().nullable().optional(),
-  multilevelExamDate: z.string().nullable().optional(),
 });
 
 export async function saveSettingsProfileAction(
@@ -53,10 +51,8 @@ export async function saveSettingsProfileAction(
       active_exam: d.activeExam,
       target_score: d.targetScore,
       target_ielts_band: d.targetIeltsBand,
-      target_multilevel_score: d.targetMultilevelScore,
       sat_exam_date: d.satExamDate ? d.satExamDate : null,
       ielts_exam_date: d.ieltsExamDate ? d.ieltsExamDate : null,
-      multilevel_exam_date: d.multilevelExamDate ? d.multilevelExamDate : null,
     })
     .eq("id", user.id);
 
@@ -74,7 +70,6 @@ export async function saveSettingsProfileAction(
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   revalidatePath("/", "layout");
   return { ok: true };
 }

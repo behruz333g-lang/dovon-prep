@@ -94,7 +94,7 @@ export function AnalyticsHubClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(["sat", "ielts", "multilevel"] as ExamTrack[]).map((ex) => (
+          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
             <Button
               key={ex}
               type="button"

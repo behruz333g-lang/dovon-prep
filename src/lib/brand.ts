@@ -4,7 +4,7 @@
  */
 export const BRAND = {
   name: "Orbis",
-  fullTitle: "Orbis — SAT, IELTS & Multilevel Prep",
+  fullTitle: "Orbis — SAT & IELTS Prep",
   /** Used where space is tight (browser tab of the test screen, small badges). */
   shortName: "Orbis",
   /** Required on every public page (contract rule 9). Kept in English on purpose. */

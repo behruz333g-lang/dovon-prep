@@ -1,10 +1,10 @@
 import type { Tables } from "@/types/database";
 
-export type ExamTrack = "sat" | "ielts" | "multilevel";
+export type ExamTrack = "sat" | "ielts";
 
-export const ACTIVE_EXAM_COOKIE = "dovon_active_exam";
+export const ACTIVE_EXAM_COOKIE = "orbis_active_exam";
 
-export const EXAM_TRACKS: readonly ExamTrack[] = ["sat", "ielts", "multilevel"];
+export const EXAM_TRACKS: readonly ExamTrack[] = ["sat", "ielts"];
 
 export function isExamTrack(value: unknown): value is ExamTrack {
   return typeof value === "string" && (EXAM_TRACKS as readonly string[]).includes(value);
@@ -12,13 +12,11 @@ export function isExamTrack(value: unknown): value is ExamTrack {
 
 export function getExamHomeRoute(exam: ExamTrack | string | null | undefined): string {
   if (exam === "ielts") return "/ielts/dashboard";
-  if (exam === "multilevel") return "/multilevel/dashboard";
   return "/dashboard";
 }
 
 export function getExamLabel(exam: ExamTrack | string | null | undefined): string {
   if (exam === "ielts") return "IELTS";
-  if (exam === "multilevel") return "Multilevel";
   return "SAT";
 }
 
@@ -30,7 +28,7 @@ export const SAFE_QUESTION_COLUMNS =
   "id,section,domain,skill,difficulty,passage,question_text,options_json,is_math" as const;
 
 /**
- * Column projection required for browser/user-scoped reads of `public.exam_questions` (IELTS / Multilevel).
+ * Column projection required for browser/user-scoped reads of `public.exam_questions` (IELTS).
  * Answer keys (`correct_answer`, `explanation`) are hidden from direct SELECTs.
  */
 export const SAFE_EXAM_QUESTION_COLUMNS =
@@ -66,10 +64,10 @@ export interface VisualMapData {
 
 export interface SafeExamQuestion {
   id: string;
-  exam_type: "ielts" | "multilevel";
+  exam_type: "ielts";
   skill: "listening" | "reading";
   part_number: number;
-  question_type: "mcq" | "tfng" | "tfni" | "gap_fill" | "matching";
+  question_type: "mcq" | "tfng" | "gap_fill" | "matching";
   passage_or_transcript: string;
   audio_url: string | null;
   question_text: string;
@@ -174,12 +172,11 @@ export function normalizeSafeExamQuestion(
 
   return {
     id: row.id,
-    exam_type: row.exam_type === "multilevel" ? "multilevel" : "ielts",
+    exam_type: "ielts",
     skill: row.skill === "listening" ? "listening" : "reading",
     part_number: row.part_number,
     question_type:
       row.question_type === "tfng" ||
-      row.question_type === "tfni" ||
       row.question_type === "gap_fill" ||
       row.question_type === "matching"
         ? row.question_type

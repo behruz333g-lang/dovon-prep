@@ -16,7 +16,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useI18n } from "@/lib/i18n/provider";
 import type { ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -75,7 +74,6 @@ export function QotdCard({
   examType: ExamTrack;
   initialData: QotdData | null;
 }) {
-  const { locale } = useI18n();
   const [data, setData] = React.useState<QotdData | null>(initialData);
   const [activeSlot, setActiveSlot] = React.useState<"slot_1" | "slot_2" | null>(null);
   const [answer, setAnswer] = React.useState("");
@@ -160,9 +158,7 @@ export function QotdCard({
                 Question of the Day
               </CardTitle>
               <CardDescription className="mt-0.5 text-xs text-[#475569]">
-                {locale === "uz"
-                  ? "Har kuni 2 ta savol yeching va +15 XP oling"
-                  : "Solve today's 2 daily challenges for +15 XP each"}
+                Solve today&apos;s 2 daily challenges for +15 XP each
               </CardDescription>
             </div>
             <Badge
@@ -231,7 +227,7 @@ export function QotdCard({
                     : "border-[#0B1B34] bg-white text-[#0B1B34] hover:bg-[#0B1B34] hover:text-white",
                 )}
               >
-                {att ? (locale === "uz" ? "Yechimni ko‘rish" : "View Solution") : locale === "uz" ? "Javob berish" : "Answer"}
+                {att ? "View Solution" : "Answer"}
               </Button>
             </div>
           ))}
@@ -248,7 +244,7 @@ export function QotdCard({
                   {activeQuestion.domain && <Badge variant="outline">{activeQuestion.domain}</Badge>}
                 </div>
                 <DialogTitle className="pt-1 text-lg">
-                  {locale === "uz" ? "Kun savoli" : "Question of the Day"}
+                  Question of the Day
                 </DialogTitle>
                 <DialogDescription>
                   {activeAttempt

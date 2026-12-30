@@ -34,11 +34,8 @@ export async function submitExamPracticeAction(input: {
   };
 
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   revalidatePath("/ielts/listening");
   revalidatePath("/ielts/reading");
-  revalidatePath("/multilevel/listening");
-  revalidatePath("/multilevel/reading");
 
   return {
     ok: true,
@@ -50,7 +47,7 @@ export async function submitExamPracticeAction(input: {
 
 export async function submitWritingEssayAction(input: {
   promptId: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   essayText: string;
   timeSpentSec: number;
   assignmentId?: string | null;
@@ -103,7 +100,7 @@ export async function submitWritingEssayAction(input: {
 
 export async function submitSpeakingAttemptAction(input: {
   promptId: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   audioUrl: string | null;
   notes: string;
   selfScore: number | null;
@@ -137,7 +134,7 @@ export async function submitSpeakingAttemptAction(input: {
 
 export async function startMultiExamAttemptAction(
   mockId: string,
-  examType: "ielts" | "multilevel",
+  examType: "ielts",
 ): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
@@ -207,7 +204,7 @@ export async function saveMultiExamProgressAction(
 
 export async function completeMultiExamAttemptAction(input: {
   attemptId: string;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   answers: { examQuestionId: string; submittedAnswer: string; timeSpentSec: number }[];
 }): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["student"]);
@@ -300,6 +297,5 @@ export async function submitExamAssignmentAnswersAction(input: {
 
   revalidatePath("/classes");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   return { ok: true };
 }

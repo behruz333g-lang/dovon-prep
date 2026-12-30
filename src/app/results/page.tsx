@@ -116,11 +116,9 @@ export default async function ResultsPage() {
     },
   };
 
-  // 2. IELTS & Multilevel Overviews
+  // 2. IELTS Overview
   const ieltsL: { key: string; isCorrect: boolean }[] = [];
   const ieltsR: { key: string; isCorrect: boolean }[] = [];
-  const mlL: { key: string; isCorrect: boolean }[] = [];
-  const mlR: { key: string; isCorrect: boolean }[] = [];
   const multiWrongSetByAttempt = new Map<string, Set<string>>();
 
   for (const a of examAnswers ?? []) {
@@ -139,9 +137,6 @@ export default async function ResultsPage() {
     if (eq.exam_type === "ielts") {
       if (eq.skill === "listening") ieltsL.push({ key: lbl, isCorrect: a.is_correct });
       else ieltsR.push({ key: lbl, isCorrect: a.is_correct });
-    } else if (eq.exam_type === "multilevel") {
-      if (eq.skill === "listening") mlL.push({ key: lbl, isCorrect: a.is_correct });
-      else mlR.push({ key: lbl, isCorrect: a.is_correct });
     }
   }
 
@@ -172,32 +167,6 @@ export default async function ResultsPage() {
         : 0,
       color: "#8F7448",
       domains: calcDomainBars(ieltsR, ["Part 1", "Part 2", "Part 3"]),
-    },
-  };
-
-  const latestMl = (multiAttempts ?? []).find((a) => a.exam_type === "multilevel");
-  const mlOverview: TrackOverviewData = {
-    examType: "multilevel",
-    estimatedScoreLabel: latestMl?.overall_score
-      ? `${latestMl.overall_score} / 75 (${latestMl.cefr_level ?? "CEFR"})`
-      : "—",
-    row1: {
-      sectionLabel: "LISTENING",
-      scoreDisplay: latestMl?.listening_score ? `${latestMl.listening_score}/75` : "—",
-      ringPct: latestMl?.listening_score
-        ? Math.round((Number(latestMl.listening_score) / 75) * 100)
-        : 0,
-      color: "#0B1B34",
-      domains: calcDomainBars(mlL, ["Part 1", "Part 2", "Part 3", "Part 4", "Part 5", "Part 6"]),
-    },
-    row2: {
-      sectionLabel: "READING",
-      scoreDisplay: latestMl?.reading_score ? `${latestMl.reading_score}/75` : "—",
-      ringPct: latestMl?.reading_score
-        ? Math.round((Number(latestMl.reading_score) / 75) * 100)
-        : 0,
-      color: "#15623B",
-      domains: calcDomainBars(mlR, ["Part 1", "Part 2", "Part 3", "Part 4", "Part 5"]),
     },
   };
 
@@ -238,6 +207,7 @@ export default async function ResultsPage() {
   }
 
   for (const att of multiAttempts ?? []) {
+    if (att.exam_type !== "ielts") continue;
     const mk = att.multi_exam_mocks as unknown as {
       title?: string;
       listening_question_ids?: string[];
@@ -247,18 +217,15 @@ export default async function ResultsPage() {
     const wrongSet = multiWrongSetByAttempt.get(att.id) ?? new Set<string>();
     const findMissed = (ids: string[]) =>
       ids.map((id, i) => (wrongSet.has(id) ? i + 1 : -1)).filter((n) => n > 0);
-    const exType: ExamTrack = att.exam_type === "ielts" ? "ielts" : "multilevel";
+    const exType: ExamTrack = "ielts";
 
     mockCards.push({
       attemptId: att.id,
       examType: exType,
-      title: mk.title ?? `${exType.toUpperCase()} Mock`,
+      title: mk.title ?? "IELTS Mock",
       completedAt: att.completed_at,
-      scoreBadge:
-        exType === "ielts"
-          ? `Band ${formatIeltsBand(Number(att.overall_score ?? 0))}`
-          : `${att.overall_score ?? 0}/75 (${att.cefr_level ?? "B1"})`,
-      reviewHref: `/${exType}/mock-tests/${att.id}`,
+      scoreBadge: `Band ${formatIeltsBand(Number(att.overall_score ?? 0))}`,
+      reviewHref: `/ielts/mock-tests/${att.id}`,
       modules: [
         { label: "Listening", missedNumbers: findMissed(mk.listening_question_ids ?? []) },
         { label: "Reading", missedNumbers: findMissed(mk.reading_question_ids ?? []) },
@@ -275,7 +242,7 @@ export default async function ResultsPage() {
     <PortalShell profile={profile}>
       <ResultsOverviewClient
         activeExam={activeExam}
-        overviews={{ sat: satOverview, ielts: ieltsOverview, multilevel: mlOverview }}
+        overviews={{ sat: satOverview, ielts: ieltsOverview }}
         mocks={mockCards}
       />
     </PortalShell>

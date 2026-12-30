@@ -10,11 +10,7 @@ export default async function PracticePage() {
   const { items, bookmarkedIds } = await loadQuestionBankData(user.id, examType);
 
   const title =
-    examType === "sat"
-      ? "SAT Question Bank"
-      : examType === "ielts"
-        ? "IELTS Question Bank"
-        : "Multilevel Question Bank";
+    examType === "sat" ? "SAT Question Bank" : "IELTS Question Bank";
 
   return (
     <PortalShell profile={profile}>

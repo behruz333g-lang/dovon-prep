@@ -64,7 +64,7 @@ export function ContestsHubClient({
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Contests &amp; Challenges</h1>
           <p className="mt-1 text-muted-foreground">
-            Compete in timed sprints and monthly olympiads across SAT, IELTS, and Multilevel for XP prizes and national rankings.
+            Compete in timed sprints and monthly olympiads across SAT and IELTS for XP prizes and global rankings.
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export function ContestsHubClient({
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {(["all", "sat", "ielts", "multilevel"] as const).map((ex) => (
+          {(["all", "sat", "ielts"] as const).map((ex) => (
             <Button
               key={ex}
               type="button"

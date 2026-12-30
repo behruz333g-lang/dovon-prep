@@ -21,7 +21,7 @@ export function ExamDashboardCharts({
   examType,
   skillPoints,
 }: {
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   skillPoints: { skill: string; score: number; accuracy: number }[];
 }) {
   return (
@@ -29,12 +29,10 @@ export function ExamDashboardCharts({
       <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-base">
-            {examType === "ielts" ? "4-Skill Band Profile" : "4-Skill CEFR Radar (0–75)"}
+            4-Skill Band Profile
           </CardTitle>
           <CardDescription>
-            {examType === "ielts"
-              ? "Estimated band across Listening, Reading, Writing, and Speaking"
-              : "Estimated points across Listening, Reading, Writing, and Speaking"}
+            Estimated band across Listening, Reading, Writing, and Speaking
           </CardDescription>
         </CardHeader>
         <CardContent className="h-[280px] w-full min-w-0">

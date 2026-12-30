@@ -10,7 +10,7 @@ export default async function StudyPlanPage() {
 
   const initialExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
 
-  const [{ data: roadmapRows }, { data: satWeak }, { data: ieltsWeak }, { data: mlWeak }] =
+  const [{ data: roadmapRows }, { data: satWeak }, { data: ieltsWeak }] =
     await Promise.all([
       supabase
         .from("adaptive_study_roadmaps")
@@ -18,7 +18,6 @@ export default async function StudyPlanPage() {
         .eq("user_id", user.id),
       supabase.rpc("get_student_weakness_profile", { p_exam_type: "sat" }),
       supabase.rpc("get_student_weakness_profile", { p_exam_type: "ielts" }),
-      supabase.rpc("get_student_weakness_profile", { p_exam_type: "multilevel" }),
     ]);
 
   const initialRoadmaps: Partial<Record<ExamTrack, ExistingRoadmap>> = {};
@@ -45,7 +44,6 @@ export default async function StudyPlanPage() {
         weakDomainsByExam={{
           sat: extractDomains(satWeak),
           ielts: extractDomains(ieltsWeak),
-          multilevel: extractDomains(mlWeak),
         }}
       />
     </PortalShell>

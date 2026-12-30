@@ -12,9 +12,9 @@ export const maxDuration = 60;
 
 const feynmanSchema = z.object({
   action: z.enum(["turn", "grade"]),
-  examType: z.enum(["sat", "ielts", "multilevel"]),
+  examType: z.enum(["sat", "ielts"]),
   topicTitle: z.string().trim().min(2).max(300),
-  language: z.enum(["en", "uz"]).default("en"),
+  language: z.enum(["en"]).default("en"),
   message: z.string().trim().max(3000).optional(),
   sessionId: z.string().uuid().nullable().optional(),
   sourceQuestionId: z.string().uuid().nullable().optional(),
@@ -63,12 +63,7 @@ async function callGemini(systemPrompt: string, userPrompt: string, jsonMode = f
   });
 }
 
-function buildFallbackTurn(topic: string, language: "en" | "uz", turnNum: number): string {
-  if (language === "uz") {
-    return turnNum <= 1
-      ? `Zo‘r boshladingiz! "${topic}" haqida tushundim, lekin bir narsani aniqlashtirib bering: bu qoida qaysi holatlarda ishlamaydi yoki eng ko‘p uchraydigan xato nima?`
-      : `Tushunarli! Endi menga bitta aniq misol keltira olasizmi? Misol orqali "${topic}" ni eslab qolishim osonroq bo‘ladi.`;
-  }
+function buildFallbackTurn(topic: string, turnNum: number): string {
   return turnNum <= 1
     ? `That makes sense so far! About "${topic}", could you clarify one thing for me: what is the most common exception or trap students fall into here?`
     : `Got it! Can you walk me through one concrete example of "${topic}" so I can be sure I understand how to apply it on exam day?`;
@@ -133,7 +128,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
     }
 
-    const { action, examType, topicTitle, language, message, sessionId, sourceQuestionId } = parsed.data;
+    const { action, examType, topicTitle, message, sessionId, sourceQuestionId } = parsed.data;
     const supabase = await createClient();
 
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
@@ -180,15 +175,12 @@ export async function POST(req: Request) {
     };
     const nextHistory = [...existingMessages, userMsg];
 
-    const sysPrompt =
-      language === "uz"
-        ? `Siz Aziz — qiziquvchan o‘quvchisiz. Foydalanuvchi sizga "${topicTitle}" (${examType.toUpperCase()}) mavzusini Feynman usulida sodda tilda tushuntiryapti. Qisqa (2-3 jumla) o‘zbek tilida javob bering: tushungan joyingizni tasdiqlang va bitta aqlli aniqlashtiruvchi savol bering.`
-        : `You are Aziz, a curious student learning "${topicTitle}" (${examType.toUpperCase()}) via the Feynman Technique. Respond concisely in 2-3 sentences: acknowledge what the user explained well, point out any vague step, and ask 1 sharp probing question (e.g. about an edge case or exam trap).`;
+    const sysPrompt = `You are Alex, a curious student learning "${topicTitle}" (${examType.toUpperCase()}) via the Feynman Technique. Respond concisely in 2-3 sentences: acknowledge what the user explained well, point out any vague step, and ask 1 sharp probing question (e.g. about an edge case or exam trap).`;
 
-    const transcript = nextHistory.map((m) => `${m.role === "user" ? "Teacher" : "Aziz"}: ${m.content}`).join("\n");
+    const transcript = nextHistory.map((m) => `${m.role === "user" ? "Teacher" : "Alex"}: ${m.content}`).join("\n");
     const aiReply =
       (await callGemini(sysPrompt, transcript, false)) ??
-      buildFallbackTurn(topicTitle, language, existingMessages.length);
+      buildFallbackTurn(topicTitle, existingMessages.length);
 
     const aiMsg: FeynmanMessage = {
       role: "assistant",
@@ -228,10 +220,10 @@ export async function POST(req: Request) {
 
   // action === "grade"
   const transcript = existingMessages
-    .map((m) => `${m.role === "user" ? "Student-Teacher" : "Aziz (AI)"}: ${m.content}`)
+    .map((m) => `${m.role === "user" ? "Student-Teacher" : "Alex (AI)"}: ${m.content}`)
     .join("\n");
 
-  const gradePrompt = `Evaluate this Feynman Technique teaching session on "${topicTitle}" (${examType.toUpperCase()}) in ${language === "uz" ? "Uzbek (Latin)" : "English"}.
+  const gradePrompt = `Evaluate this Feynman Technique teaching session on "${topicTitle}" (${examType.toUpperCase()}) in American Academic English.
 Return strict JSON with keys:
 - mastery_score (integer 0-100)
 - clarity_score (integer 0-100)

@@ -26,7 +26,7 @@ export function SpeakingStudioClient({
   initialAttempts,
   initialAccess = DEFAULT_FREE_ACCESS,
 }: {
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   userId: string;
   prompts: Tables<"speaking_prompts">[];
   initialAttempts: Tables<"speaking_attempts">[];
@@ -246,10 +246,7 @@ export function SpeakingStudioClient({
       }
 
       setActiveFeedback(json.feedback);
-      const aiScore =
-        json.feedback.exam_type === "ielts"
-          ? json.feedback.overall_band
-          : json.feedback.score_out_of_75;
+      const aiScore = json.feedback.overall_band;
 
       setAttempts((prev) =>
         prev.map((a) =>
@@ -296,7 +293,7 @@ export function SpeakingStudioClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Badge variant="outline" className="mb-2 uppercase">
-            {examType === "ielts" ? "IELTS Speaking Studio" : "Multilevel CEFR Speaking Studio"}
+            IELTS Speaking Studio
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Speaking Practice &amp; AI Grader</h1>
           <p className="mt-1 text-muted-foreground">

@@ -21,7 +21,7 @@ export function DailyStudyPlanCard({
   examType: ExamTrack;
   initialPlan: DailyStudyPlanRecord;
 }) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const sp = t.portal.ecosystem.studyPlan;
 
   const [tasks, setTasks] = React.useState(initialPlan.tasks);
@@ -119,7 +119,7 @@ export function DailyStudyPlanCard({
                   task.completed && "line-through text-muted-foreground",
                 )}
               >
-                {locale === "uz" ? task.titleUz : task.titleEn}
+                {task.titleEn}
               </span>
             </div>
 

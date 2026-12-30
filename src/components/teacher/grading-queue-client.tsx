@@ -24,7 +24,7 @@ export interface TeacherWritingGradeItem {
   id: string;
   studentName: string;
   studentUsername: string | null;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   promptTitle: string;
   taskType: string;
   essayText: string;
@@ -42,7 +42,7 @@ export interface TeacherSpeakingGradeItem {
   id: string;
   studentName: string;
   studentUsername: string | null;
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   partLabel: string;
   topic: string;
   notes: string;
@@ -235,14 +235,12 @@ export function GradingQueueClient({
 
                   <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-12">
                     <div className="space-y-1.5 sm:col-span-3">
-                      <Label>
-                        Teacher Score ({item.examType === "ielts" ? "Band 1.0–9.0" : "0–75"})
-                      </Label>
+                      <Label>Teacher Score (Band 1.0–9.0)</Label>
                       <Input
                         type="number"
-                        step={item.examType === "ielts" ? 0.5 : 1}
-                        min={item.examType === "ielts" ? 1 : 0}
-                        max={item.examType === "ielts" ? 9 : 75}
+                        step={0.5}
+                        min={1}
+                        max={9}
                         value={scores[item.id] ?? (item.teacherScore ?? item.aiScore ?? "").toString()}
                         onChange={(e) => setScores((p) => ({ ...p, [item.id]: e.target.value }))}
                       />
@@ -338,14 +336,12 @@ export function GradingQueueClient({
                   {item.aiFeedback && <SpeakingAiFeedbackPanel feedback={item.aiFeedback} />}
                   <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-12">
                     <div className="space-y-1.5 sm:col-span-3">
-                      <Label>
-                        Teacher Score ({item.examType === "ielts" ? "Band 1.0–9.0" : "0–75"})
-                      </Label>
+                      <Label>Teacher Score (Band 1.0–9.0)</Label>
                       <Input
                         type="number"
-                        step={item.examType === "ielts" ? 0.5 : 1}
-                        min={item.examType === "ielts" ? 1 : 0}
-                        max={item.examType === "ielts" ? 9 : 75}
+                        step={0.5}
+                        min={1}
+                        max={9}
                         value={
                           scores[item.id] ??
                           (item.teacherScore ?? item.aiScore ?? item.selfScore ?? "").toString()

@@ -14,7 +14,6 @@ const STUDENT_PREFIXES = [
   "/classes",
   "/classroom",
   "/ielts",
-  "/multilevel",
   "/calculator",
   "/ask-ai",
   "/cheat-sheets",
@@ -38,7 +37,6 @@ function getHomeForRole(
   if (role === "admin") return "/admin";
   if (role === "student") {
     if (activeExam === "ielts") return "/ielts/dashboard";
-    if (activeExam === "multilevel") return "/multilevel/dashboard";
     return "/dashboard";
   }
   return "/onboarding";

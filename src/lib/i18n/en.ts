@@ -11,7 +11,7 @@ import { profileEn } from "./messages/profile.en";
 export const en = {
   meta: {
     description:
-      "Digital practice for the SAT® exam, classes for tutors and live quiz battles, in English and Uzbek.",
+      "Institutional-grade Digital SAT® and IELTS Academic test preparation, live classroom workspaces, and AI evaluation.",
   },
   localeToggle: {
     label: "Language",

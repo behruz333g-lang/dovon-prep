@@ -38,7 +38,7 @@ export default async function PublicProfilePage({
         streak_days: Number(s.streak_days ?? 0),
         active_exam: String(s.active_exam ?? "sat"),
         target_ielts_band: Number(s.target_ielts_band ?? 7.5),
-        target_multilevel_score: Number(s.target_multilevel_score ?? 65),
+        target_multilevel_score: 0,
         created_at: String(s.created_at ?? new Date().toISOString()),
         updated_at: String(s.created_at ?? new Date().toISOString()),
         last_active_date: null,

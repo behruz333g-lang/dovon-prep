@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extractJsonObject, generateGeminiContent, type GeminiPart } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
-import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
@@ -41,32 +40,13 @@ export interface IeltsSpeakingAiFeedback {
   evaluator_mode: "gemini" | "rubric";
 }
 
-export interface MultilevelSpeakingAiFeedback {
-  exam_type: "multilevel";
-  score_out_of_75: number;
-  cefr_level: "Below B1" | "B1" | "B2" | "C1";
-  criteria: {
-    fluency: number;
-    vocabulary: number;
-    grammar: number;
-    pronunciation: number;
-  };
-  transcript: string;
-  strengths: string[];
-  weaknesses: string[];
-  pronunciation_tips: string[];
-  improved_response: string;
-  evaluator_mode: "gemini" | "rubric";
-}
-
-export type AiSpeakingFeedback = IeltsSpeakingAiFeedback | MultilevelSpeakingAiFeedback;
+export type AiSpeakingFeedback = IeltsSpeakingAiFeedback;
 
 function roundHalf(val: number): number {
   return Math.min(9.0, Math.max(1.0, Math.round(val * 2) / 2));
 }
 
 function buildSpeakingFallback(input: {
-  examType: "ielts" | "multilevel";
   topic: string;
   partLabel: string;
   notes: string;
@@ -108,48 +88,22 @@ function buildSpeakingFallback(input: {
     input.sampleAnswer.trim().slice(0, 650) ||
     `Speaking about ${input.topic}, I would begin with a clear direct answer, share a vivid personal example, and conclude with why the experience remained memorable.`;
 
-  if (input.examType === "ielts") {
-    const fc = roundHalf(4.5 + fluencyRatio * 2.5);
-    const lr = roundHalf(4.5 + vocabRatio * 2.5);
-    const gr = roundHalf(4.5 + grammarRatio * 2.5);
-    const pr = roundHalf(4.5 + pronRatio * 2.5);
-    const band = roundHalf((fc + lr + gr + pr) / 4);
-    const cefr = band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1";
-
-    return {
-      exam_type: "ielts",
-      overall_band: band,
-      cefr_level: cefr,
-      criteria: {
-        fluency_coherence: fc,
-        lexical_resource: lr,
-        grammatical_range: gr,
-        pronunciation: pr,
-      },
-      transcript,
-      strengths,
-      weaknesses,
-      pronunciation_tips: pronunciationTips,
-      improved_response: improvedResponse,
-      evaluator_mode: "rubric",
-    };
-  }
-
-  const fluency = Math.round(9 + fluencyRatio * 7);
-  const vocabulary = Math.round(9 + vocabRatio * 7);
-  const grammar = Math.round(9 + grammarRatio * 7);
-  const pronunciation = Math.round(9 + pronRatio * 6);
-  const total75 = Math.min(75, Math.max(25, fluency + vocabulary + grammar + pronunciation));
+  const fc = roundHalf(4.5 + fluencyRatio * 2.5);
+  const lr = roundHalf(4.5 + vocabRatio * 2.5);
+  const gr = roundHalf(4.5 + grammarRatio * 2.5);
+  const pr = roundHalf(4.5 + pronRatio * 2.5);
+  const band = roundHalf((fc + lr + gr + pr) / 4);
+  const cefr = band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1";
 
   return {
-    exam_type: "multilevel",
-    score_out_of_75: total75,
-    cefr_level: multilevelScoreToCefr(total75),
+    exam_type: "ielts",
+    overall_band: band,
+    cefr_level: cefr,
     criteria: {
-      fluency,
-      vocabulary,
-      grammar,
-      pronunciation,
+      fluency_coherence: fc,
+      lexical_resource: lr,
+      grammatical_range: gr,
+      pronunciation: pr,
     },
     transcript,
     strengths,
@@ -220,8 +174,7 @@ export async function POST(request: Request) {
         if (audioEntry.size > MAX_AUDIO_BYTES) {
           return NextResponse.json(
             {
-              error:
-                "Audio recording exceeds 4 MB limit. / Audio yozuv hajmi 4 MB dan oshmasligi kerak.",
+              error: "Audio recording exceeds the 4 MB limit.",
             },
             { status: 400 },
           );
@@ -266,7 +219,7 @@ export async function POST(request: Request) {
     }
 
     const promptRow = attempt.speaking_prompts as unknown as {
-      exam_type: "ielts" | "multilevel";
+      exam_type: "ielts";
       part_label: string;
       topic: string;
       cue_card_bullets_json: unknown;
@@ -280,7 +233,7 @@ export async function POST(request: Request) {
     // Check daily/trial AI limit BEFORE invoking Gemini
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
       p_feature: "speaking",
-      p_exam_type: promptRow.exam_type,
+      p_exam_type: "ielts",
     });
 
     if (quotaErr) {
@@ -299,8 +252,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: upgradeRequired
-            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a teacher's class for 5/day."
-            : "Daily limit of 5 AI Speaking evaluations reached. Resets at midnight Tashkent time.",
+            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a class for 5/day."
+            : "Daily limit of 5 AI Speaking evaluations reached. Resets at midnight UTC.",
           reason: quota.reason ?? "limit_reached",
           upgradeRequired,
           remaining: 0,
@@ -334,9 +287,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const isIelts = promptRow.exam_type === "ielts";
-    const systemPrompt = isIelts
-      ? `You are a certified IELTS Speaking Examiner. Listen closely to the student's audio recording (and consider their preparation notes if provided) and return ONLY valid JSON matching:
+    const systemPrompt = `You are a certified IELTS Speaking Examiner. Listen closely to the student's audio recording (and consider their preparation notes if provided) and return ONLY valid JSON matching:
 {
   "overall_band": number (1.0 to 9.0 in 0.5 steps),
   "criteria": {
@@ -350,28 +301,12 @@ export async function POST(request: Request) {
   "weaknesses": string[] (2-4 actionable bullets),
   "pronunciation_tips": string[] (2-3 concrete delivery/intonation/phoneme tips),
   "improved_response": string (a natural Band 8.5 model response keeping the student's main ideas)
-}`
-      : `You are an official Uzbekistan Multilevel (CEFR) Speaking Assessor. Listen to the student's response and score out of 75 (<38 Below B1, 38-50 B1, 51-64 B2, 65-75 C1). Return ONLY valid JSON matching:
-{
-  "score_out_of_75": integer (0-75),
-  "cefr_level": "Below B1" | "B1" | "B2" | "C1",
-  "criteria": {
-    "fluency": number (0-19),
-    "vocabulary": number (0-19),
-    "grammar": number (0-19),
-    "pronunciation": number (0-18)
-  },
-  "transcript": string (accurate verbatim transcript of what the speaker said),
-  "strengths": string[] (2-4 concise bullets),
-  "weaknesses": string[] (2-4 actionable bullets),
-  "pronunciation_tips": string[] (2-3 concrete delivery/intonation/phoneme tips),
-  "improved_response": string (a natural C1 model response keeping the student's main ideas)
 }`;
 
     const bullets = Array.isArray(promptRow.cue_card_bullets_json)
       ? (promptRow.cue_card_bullets_json as string[]).join("; ")
       : "";
-    const textPrompt = `Exam: ${promptRow.exam_type.toUpperCase()} | Part: ${promptRow.part_label}
+    const textPrompt = `Exam: IELTS Academic | Part: ${promptRow.part_label}
 Topic: ${promptRow.topic}
 ${bullets ? `Cue card points: ${bullets}` : ""}
 Student notes: ${attempt.notes || "None"}`;
@@ -387,52 +322,28 @@ Student notes: ${attempt.notes || "None"}`;
           mimeType: uploadedMimeType,
         });
 
-        if (gem) {
-          if (isIelts && typeof gem.overall_band === "number") {
-            const band = roundHalf(gem.overall_band);
-            const crit = (gem.criteria ?? {}) as Record<string, number>;
-            feedback = {
-              exam_type: "ielts",
-              overall_band: band,
-              cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
-              criteria: {
-                fluency_coherence: roundHalf(Number(crit.fluency_coherence ?? band)),
-                lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
-                grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
-                pronunciation: roundHalf(Number(crit.pronunciation ?? band)),
-              },
-              transcript: String(gem.transcript ?? ""),
-              strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
-              weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
-              pronunciation_tips: Array.isArray(gem.pronunciation_tips)
-                ? gem.pronunciation_tips.map(String)
-                : [],
-              improved_response: String(gem.improved_response ?? ""),
-              evaluator_mode: "gemini",
-            };
-          } else if (!isIelts && typeof gem.score_out_of_75 === "number") {
-            const score75 = Math.min(75, Math.max(0, Math.round(gem.score_out_of_75)));
-            const crit = (gem.criteria ?? {}) as Record<string, number>;
-            feedback = {
-              exam_type: "multilevel",
-              score_out_of_75: score75,
-              cefr_level: multilevelScoreToCefr(score75),
-              criteria: {
-                fluency: Number(crit.fluency ?? Math.round(score75 / 4)),
-                vocabulary: Number(crit.vocabulary ?? Math.round(score75 / 4)),
-                grammar: Number(crit.grammar ?? Math.round(score75 / 4)),
-                pronunciation: Number(crit.pronunciation ?? Math.round(score75 / 4)),
-              },
-              transcript: String(gem.transcript ?? ""),
-              strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
-              weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
-              pronunciation_tips: Array.isArray(gem.pronunciation_tips)
-                ? gem.pronunciation_tips.map(String)
-                : [],
-              improved_response: String(gem.improved_response ?? ""),
-              evaluator_mode: "gemini",
-            };
-          }
+        if (gem && typeof gem.overall_band === "number") {
+          const band = roundHalf(gem.overall_band);
+          const crit = (gem.criteria ?? {}) as Record<string, number>;
+          feedback = {
+            exam_type: "ielts",
+            overall_band: band,
+            cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
+            criteria: {
+              fluency_coherence: roundHalf(Number(crit.fluency_coherence ?? band)),
+              lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
+              grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
+              pronunciation: roundHalf(Number(crit.pronunciation ?? band)),
+            },
+            transcript: String(gem.transcript ?? ""),
+            strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
+            weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
+            pronunciation_tips: Array.isArray(gem.pronunciation_tips)
+              ? gem.pronunciation_tips.map(String)
+              : [],
+            improved_response: String(gem.improved_response ?? ""),
+            evaluator_mode: "gemini",
+          };
         }
       } catch {
         feedback = null;
@@ -441,7 +352,6 @@ Student notes: ${attempt.notes || "None"}`;
 
     if (!feedback) {
       feedback = buildSpeakingFallback({
-        examType: promptRow.exam_type,
         topic: promptRow.topic,
         partLabel: promptRow.part_label,
         notes: attempt.notes,
@@ -450,10 +360,7 @@ Student notes: ${attempt.notes || "None"}`;
       });
     }
 
-    const aiScore =
-      feedback.exam_type === "ielts"
-        ? feedback.overall_band
-        : feedback.score_out_of_75;
+    const aiScore = feedback.overall_band;
 
     const { error: updateErr } = await supabase
       .from("speaking_attempts")

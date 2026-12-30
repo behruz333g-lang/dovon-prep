@@ -9,7 +9,6 @@ const TRACKED_PREFIXES = [
   "/practice",
   "/mock-tests",
   "/ielts",
-  "/multilevel",
   "/saved-words",
   "/lessons",
   "/ask-ai",

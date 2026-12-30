@@ -41,7 +41,7 @@ export default async function StudentAssignmentRunnerPage({
     redirect("/classes");
   }
 
-  if (assignment.exam_type === "ielts" || assignment.exam_type === "multilevel") {
+  if (assignment.exam_type === "ielts") {
     if (assignment.writing_prompt_id) {
       const { data: prompt } = await supabase
         .from("writing_prompts")

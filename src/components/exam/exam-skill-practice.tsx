@@ -54,7 +54,7 @@ export function ExamSkillPractice({
   questions,
   answeredIds,
 }: {
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   skill: "listening" | "reading";
   title: string;
   subtitle: string;
@@ -300,7 +300,7 @@ export function ExamSkillPractice({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Badge variant="outline" className="mb-2 uppercase">
-            {examType === "ielts" ? "IELTS Academic" : "Multilevel CEFR"} · {skill}
+            {examType === "ielts" ? "IELTS Academic" : "IELTS"} · {skill}
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-1 text-muted-foreground">{subtitle}</p>

@@ -24,9 +24,7 @@ import { ExamDashboardCharts } from "@/components/exam/exam-dashboard-charts";
 import { ExamSkillPractice } from "@/components/exam/exam-skill-practice";
 import { IeltsVocabHub } from "@/components/exam/ielts-vocab-hub";
 import { MultiMockCatalog } from "@/components/exam/multi-mock-catalog";
-import { MultilevelVocabHub } from "@/components/exam/multilevel-vocab-hub";
 import { IeltsCbtSimulator } from "@/components/exam/ielts-cbt/ielts-cbt-simulator";
-import { MultilevelCbtSimulator } from "@/components/exam/multilevel-cbt/multilevel-cbt-simulator";
 import {
   MultiMockResultsView,
 } from "@/components/exam/multi-mock-engine";
@@ -52,16 +50,11 @@ import {
   formatIeltsBand,
   rawToIeltsBand,
 } from "@/lib/scoring/ielts-scoring";
-import {
-  calculateMultilevelOverall,
-  multilevelScoreToCefr,
-  rawToMultilevelScore,
-} from "@/lib/scoring/multilevel-scoring";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
-export async function renderExamDashboard(examType: "ielts" | "multilevel") {
+export async function renderExamDashboard(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -126,30 +119,15 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
   const latestWriting = scopedWritings[0]?.teacher_score ?? scopedWritings[0]?.ai_score ?? null;
   const latestSpeaking = scopedSpeakings[0]?.teacher_score ?? scopedSpeakings[0]?.self_score ?? null;
 
-  const isIelts = examType === "ielts";
-  const lScore =
-    listeningAns.length > 0
-      ? isIelts
-        ? rawToIeltsBand(lCorrect, listeningAns.length)
-        : rawToMultilevelScore(lCorrect, listeningAns.length)
-      : 0;
-  const rScore =
-    readingAns.length > 0
-      ? isIelts
-        ? rawToIeltsBand(rCorrect, readingAns.length)
-        : rawToMultilevelScore(rCorrect, readingAns.length)
-      : 0;
+  const lScore = listeningAns.length > 0 ? rawToIeltsBand(lCorrect, listeningAns.length) : 0;
+  const rScore = readingAns.length > 0 ? rawToIeltsBand(rCorrect, readingAns.length) : 0;
   const wScore = Number(latestWriting ?? 0);
   const sScore = Number(latestSpeaking ?? 0);
 
-  const overall = isIelts
-    ? calculateIeltsOverallBand([lScore, rScore, wScore, sScore])
-    : calculateMultilevelOverall([lScore, rScore, wScore, sScore].filter((x) => x > 0));
+  const overall = calculateIeltsOverallBand([lScore, rScore, wScore, sScore]);
 
-  const targetVal = isIelts ? Number(profile.target_ielts_band ?? 7.5) : profile.target_multilevel_score ?? 65;
-  const progressPct = isIelts
-    ? Math.min(100, Math.round((overall / Math.max(1, targetVal)) * 100))
-    : Math.min(100, Math.round((overall / Math.max(1, targetVal)) * 100));
+  const targetVal = Number(profile.target_ielts_band ?? 7.5);
+  const progressPct = Math.min(100, Math.round((overall / Math.max(1, targetVal)) * 100));
 
   const classIds = (memberships ?? []).map((m) => m.class_id);
   const [{ data: assignments }, { data: activeClasses }] = await Promise.all([
@@ -192,11 +170,11 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
   const skillPoints = [
     { skill: "Listening", score: lScore, accuracy: lAcc },
     { skill: "Reading", score: rScore, accuracy: rAcc },
-    { skill: "Writing", score: wScore, accuracy: isIelts ? Math.round((wScore / 9) * 100) : Math.round((wScore / 75) * 100) },
-    { skill: "Speaking", score: sScore, accuracy: isIelts ? Math.round((sScore / 9) * 100) : Math.round((sScore / 75) * 100) },
+    { skill: "Writing", score: wScore, accuracy: Math.round((wScore / 9) * 100) },
+    { skill: "Speaking", score: sScore, accuracy: Math.round((sScore / 9) * 100) },
   ];
 
-  const examDate = isIelts ? profile.ielts_exam_date : profile.multilevel_exam_date;
+  const examDate = profile.ielts_exam_date;
   const daysLeft = examDate
     ? Math.round((new Date(`${examDate}T00:00:00Z`).getTime() - Date.now()) / 86400000)
     : null;
@@ -211,7 +189,7 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
         <GreetingBanner
           fullName={profile.full_name || profile.username || "Student"}
           examType={examType}
-          targetValue={isIelts ? targetVal.toFixed(1) : String(targetVal)}
+          targetValue={targetVal.toFixed(1)}
           daysLeft={daysLeft}
           readinessPct={progressPct}
         />
@@ -273,18 +251,16 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-1.5">
                 <Target className="size-4 text-primary" />
-                {isIelts ? "Estimated Band" : "Estimated Score"}
+                Estimated Band
               </CardDescription>
               <CardTitle className="font-mono text-2xl">
-                {isIelts
-                  ? `${formatIeltsBand(overall)} / ${targetVal.toFixed(1)}`
-                  : `${overall || "—"} / ${targetVal}`}
+                {`${formatIeltsBand(overall)} / ${targetVal.toFixed(1)}`}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Progress value={progressPct} />
               <p className="mt-2 text-xs text-muted-foreground">
-                {isIelts ? "Target Band progress" : `Level: ${multilevelScoreToCefr(overall)}`}
+                Target Band progress
               </p>
             </CardContent>
           </Card>
@@ -298,7 +274,7 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
               <CardTitle className="font-mono text-2xl">{profile.streak_days} days</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">Daily Asia/Tashkent consistency</p>
+              <p className="text-xs text-muted-foreground">Daily study consistency</p>
             </CardContent>
           </Card>
 
@@ -407,7 +383,7 @@ export async function renderExamDashboard(examType: "ielts" | "multilevel") {
 }
 
 export async function renderExamSkillPage(
-  examType: "ielts" | "multilevel",
+  examType: "ielts",
   skill: "listening" | "reading",
 ) {
   const { user, profile } = await requireOnboardedUser(["student"]);
@@ -427,13 +403,9 @@ export async function renderExamSkillPage(
   ]);
 
   const title =
-    examType === "ielts"
-      ? skill === "listening"
-        ? "IELTS Academic Listening (Parts 1–4)"
-        : "IELTS Academic Reading (Passages 1–3)"
-      : skill === "listening"
-        ? "Multilevel CEFR Listening (Parts 1–6)"
-        : "Multilevel CEFR Reading (Parts 1–5)";
+    skill === "listening"
+      ? "IELTS Academic Listening (Parts 1–4)"
+      : "IELTS Academic Reading (Passages 1–3)";
 
   const subtitle =
     skill === "listening"
@@ -454,7 +426,7 @@ export async function renderExamSkillPage(
   );
 }
 
-export async function renderExamWritingPage(examType: "ielts" | "multilevel") {
+export async function renderExamWritingPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -486,7 +458,7 @@ export async function renderExamWritingPage(examType: "ielts" | "multilevel") {
   );
 }
 
-export async function renderExamSpeakingPage(examType: "ielts" | "multilevel") {
+export async function renderExamSpeakingPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -519,7 +491,7 @@ export async function renderExamSpeakingPage(examType: "ielts" | "multilevel") {
   );
 }
 
-export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel") {
+export async function renderMultiMockCatalogPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -572,7 +544,7 @@ export async function renderMultiMockCatalogPage(examType: "ielts" | "multilevel
 }
 
 export async function renderMultiMockAttemptPage(
-  examType: "ielts" | "multilevel",
+  examType: "ielts",
   attemptId: string,
 ) {
   const { user, profile } = await requireOnboardedUser(["student"]);
@@ -701,25 +673,8 @@ export async function renderMultiMockAttemptPage(
   const savedAnswers = savedProgress.answers ?? {};
   const savedWritingTexts = savedProgress.writingTexts ?? {};
 
-  if (examType === "ielts") {
-    return (
-      <IeltsCbtSimulator
-        attemptId={attempt.id}
-        userId={user.id}
-        candidateName={profile.full_name || profile.username || "Candidate"}
-        title={mock.title}
-        listeningQuestions={listeningQs}
-        readingQuestions={readingQs}
-        writingPrompts={writingPrompts}
-        speakingPrompts={speakingPrompts}
-        initialAnswers={savedAnswers}
-        initialWritingTexts={savedWritingTexts}
-      />
-    );
-  }
-
   return (
-    <MultilevelCbtSimulator
+    <IeltsCbtSimulator
       attemptId={attempt.id}
       userId={user.id}
       candidateName={profile.full_name || profile.username || "Candidate"}
@@ -734,7 +689,7 @@ export async function renderMultiMockAttemptPage(
   );
 }
 
-export async function renderExamVocabularyPage(examType: "ielts" | "multilevel") {
+export async function renderExamVocabularyPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -766,16 +721,12 @@ export async function renderExamVocabularyPage(examType: "ielts" | "multilevel")
 
   return (
     <PortalShell profile={profile}>
-      {examType === "ielts" ? (
-        <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
-      ) : (
-        <MultilevelVocabHub entries={entries ?? []} initialProgress={initialProgress} />
-      )}
+      <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
     </PortalShell>
   );
 }
 
-export async function renderExamLessonsPage(examType: "ielts" | "multilevel") {
+export async function renderExamLessonsPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
@@ -792,7 +743,7 @@ export async function renderExamLessonsPage(examType: "ielts" | "multilevel") {
     <PortalShell profile={profile}>
       <div className="space-y-4">
         <Badge variant="outline" className="uppercase">
-          {examType === "ielts" ? "IELTS Strategy Guides" : "Multilevel CEFR Strategy Guides"}
+          IELTS Strategy Guides
         </Badge>
         <LessonsClient
           lessons={lessons ?? []}

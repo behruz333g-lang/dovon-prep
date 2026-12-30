@@ -9,27 +9,25 @@ import { Progress } from "@/components/ui/progress";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function HomePage() {
-  const { t, locale } = await getI18n();
-  const isUz = locale === "uz";
-
+  const { t: en } = await getI18n();
   const pillars = [
-    { icon: GraduationCap, ...t.home.pillars.students },
-    { icon: Presentation, ...t.home.pillars.teachers },
-    { icon: Zap, ...t.home.pillars.live },
+    { icon: GraduationCap, ...en.home.pillars.students },
+    { icon: Presentation, ...en.home.pillars.teachers },
+    { icon: Zap, ...en.home.pillars.live },
   ];
 
   const metricsStrip = [
-    { value: "91", label: isUz ? "To‘liq sinov testlari" : "Full-Length Mocks" },
-    { value: "4,538", label: isUz ? "Tasdiqlangan savollar" : "Verified Questions" },
-    { value: "2,793", label: isUz ? "Akademik lug‘at" : "Vocabulary Entries" },
-    { value: "3", label: "SAT · IELTS · Multilevel" },
+    { value: "61", label: "Full-Length Mocks" },
+    { value: "3,438", label: "Verified Questions" },
+    { value: "1,993", label: "Vocabulary Entries" },
+    { value: "2", label: "SAT · IELTS Academic" },
   ];
 
-  const uzsPreview = [
+  const planPreview = [
     { name: "Starter", seats: "10", price: "500,000 UZS" },
     { name: "Pro", seats: "15", price: "675,000 UZS" },
     { name: "Center", seats: "25", price: "1,000,000 UZS" },
-    { name: "Markaz", seats: "50+", price: "1,750,000+ UZS" },
+    { name: "Academy", seats: "50+", price: "1,750,000+ UZS" },
   ];
 
   return (
@@ -42,13 +40,13 @@ export default async function HomePage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1 font-mono text-xs font-medium text-[#475569]">
                 <span className="size-1.5 rounded-full bg-[#0B1B34]" />
-                <span>{t.home.eyebrow}</span>
+                <span>{en.home.eyebrow}</span>
               </div>
               <h1 className="orbis-serif mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-[#0A1220] text-balance sm:text-5xl lg:text-6xl">
-                {t.home.title}
+                {en.home.title}
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#475569] text-pretty sm:text-lg">
-                {t.home.lead}
+                {en.home.lead}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button
@@ -58,7 +56,7 @@ export default async function HomePage() {
                 >
                   <Link href="/signup">
                     <GraduationCap className="size-4 text-[#D4B982]" />
-                    <span>{isUz ? "Sinf ochish (O‘qituvchilar)" : "Open a Class (For Teachers)"}</span>
+                    <span>Open a Class (For Instructors)</span>
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -70,7 +68,7 @@ export default async function HomePage() {
                 >
                   <Link href="/classroom">
                     <KeyRound className="size-4 text-[#8F7448]" />
-                    <span>{isUz ? "Sinf kodi bilan kirish" : "Join with Class Code"}</span>
+                    <span>Join with Class Code</span>
                   </Link>
                 </Button>
                 <Button
@@ -81,7 +79,7 @@ export default async function HomePage() {
                 >
                   <Link href="/live">
                     <Radio className="size-4 text-[#0B1B34]" />
-                    <span>{isUz ? "Jonli o‘yin" : "Live Battle"}</span>
+                    <span>Live Battle</span>
                   </Link>
                 </Button>
               </div>
@@ -114,7 +112,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-xs text-[#475569]">
-                    <span>{isUz ? "Adaptiv ball: 400–1600" : "Adaptive Scale: 400–1600"}</span>
+                    <span>Adaptive Scale: 400–1600</span>
                     <span className="orbis-mono font-semibold text-[#0B1B34]">1480 / 1600</span>
                   </div>
                 </CardContent>
@@ -140,17 +138,13 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="space-y-4 lg:col-span-5">
               <div className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#8F7448] uppercase">
-                <span>{isUz ? "Raqamli Sinf Tizimi" : "Built for Real Classrooms"}</span>
+                <span>Built for Real Classrooms</span>
               </div>
               <h2 className="orbis-serif text-3xl font-semibold tracking-tight text-[#0A1220]">
-                {isUz
-                  ? "Ustozlar va o‘quvchilar uchun yagona akademik sinf"
-                  : "One institutional workspace for tutors and students"}
+                One institutional workspace for instructors and students
               </h2>
               <p className="text-sm leading-relaxed text-[#475569]">
-                {isUz
-                  ? "6 xonali kod bilan sinf oching, uy vazifalari va Mock testlarni bering, ota-onaga bir bosishda hisobot tayyorlang va o‘quvchilarga Full Pro imkoniyatini oching."
-                  : "Open a cohort with a 6-character code, assign full mocks or targeted drills, generate 1-click parent summaries, and automatically unlock Full Pro access for enrolled students."}
+                Open a cohort with a 6-character code, assign full mocks or targeted drills, generate 1-click academic progress summaries, and automatically unlock Full Pro access for enrolled students.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Button
@@ -159,7 +153,7 @@ export default async function HomePage() {
                 >
                   <Link href="/signup">
                     <GraduationCap className="size-4 text-[#D4B982]" />
-                    <span>{isUz ? "Sinf ochish" : "Open a Class"}</span>
+                    <span>Open a Class</span>
                   </Link>
                 </Button>
                 <Button
@@ -169,7 +163,7 @@ export default async function HomePage() {
                 >
                   <Link href="/classroom">
                     <KeyRound className="size-4 text-[#8F7448]" />
-                    <span>{isUz ? "Sinfga qo‘shilish" : "Join with Code"}</span>
+                    <span>Join with Code</span>
                   </Link>
                 </Button>
               </div>
@@ -195,7 +189,7 @@ export default async function HomePage() {
                     <div className="flex items-center justify-between text-xs font-semibold text-[#0B1B34]">
                       <span className="inline-flex items-center gap-1.5">
                         <ClipboardList className="size-3.5 text-[#8F7448]" />
-                        {isUz ? "Haftalik vazifa" : "Weekly Mock Assignment"}
+                        Weekly Mock Assignment
                       </span>
                       <span className="orbis-mono">15 / 18</span>
                     </div>
@@ -208,15 +202,15 @@ export default async function HomePage() {
                   <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1B34]">
                       <Trophy className="size-3.5 text-[#8F7448]" />
-                      {isUz ? "Sinf reytingi" : "Class Leaderboard"}
+                      Class Leaderboard
                     </p>
                     <div className="space-y-1.5 text-xs">
                       <div className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-[#E2E8F0]">
-                        <span className="font-medium text-[#0A1220]">1. Madina R.</span>
+                        <span className="font-medium text-[#0A1220]">1. Elena R.</span>
                         <span className="orbis-mono font-semibold text-[#0B1B34]">1530 · 2,420 XP</span>
                       </div>
                       <div className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-[#E2E8F0]">
-                        <span className="font-medium text-[#0A1220]">2. Sardor K.</span>
+                        <span className="font-medium text-[#0A1220]">2. Marcus K.</span>
                         <span className="orbis-mono font-semibold text-[#0B1B34]">1490 · 2,180 XP</span>
                       </div>
                     </div>
@@ -245,37 +239,35 @@ export default async function HomePage() {
           </ol>
         </section>
 
-        {/* UZS Pricing Teaser */}
+        {/* Plans Teaser */}
         <section className="bg-[#F7F8FA] py-16">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#0A1220] sm:text-3xl">
-                  {isUz ? "O‘quv markazlari va repetitorlar uchun tariflar" : "Built for tutors and learning centers"}
+                  Built for instructors and learning centers
                 </h2>
                 <p className="mt-1 text-sm text-[#475569]">
-                  {isUz
-                    ? "Har bir yangi repetitor 10 o‘rinli 7 kunlik bepul sinov bilan boshlaydi."
-                    : "Every new tutor starts with a 7-day free trial (10 student seats)."}
+                  Every new instructor starts with a 7-day free trial (10 student seats).
                 </p>
               </div>
               <Button variant="outline" asChild className="rounded-lg border-[#CBD5E1] bg-white text-[#0B1B34]">
-                <Link href="/pricing">{isUz ? "Barcha tariflar →" : "Compare all plans →"}</Link>
+                <Link href="/pricing">Compare all plans →</Link>
               </Button>
             </div>
 
             <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {uzsPreview.map((tier) => (
+              {planPreview.map((tier) => (
                 <Card key={tier.name} className="flex h-full flex-col justify-between rounded-xl border-[#E2E8F0] bg-white">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-base font-semibold text-[#0B1B34]">{tier.name}</CardTitle>
                     <CardDescription className="text-xs text-[#64748B]">
-                      {tier.seats} {isUz ? "o‘quvchi o‘rni" : "student seats"}
+                      {tier.seats} student seats
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <p className="orbis-mono text-xl font-semibold text-[#0B1B34]">{tier.price}</p>
-                    <p className="text-xs text-[#64748B]">{isUz ? "/ oyiga" : "/ month"}</p>
+                    <p className="text-xs text-[#64748B]">/ month</p>
                   </CardContent>
                 </Card>
               ))}

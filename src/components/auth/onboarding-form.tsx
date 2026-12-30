@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Award, BookOpen, GraduationCap, Presentation, Sparkles } from "lucide-react";
+import { BookOpen, GraduationCap, Presentation, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   role: z.enum(["student", "teacher"]),
-  activeExam: z.enum(["sat", "ielts", "multilevel"]),
+  activeExam: z.enum(["sat", "ielts"]),
   fullName: z.string().trim().min(2).max(120),
   username: z
     .string()
@@ -34,7 +34,6 @@ const formSchema = z.object({
     .max(1600)
     .refine((v) => v % 10 === 0, "Must be a multiple of 10"),
   targetIeltsBand: z.number().min(5).max(9),
-  targetMultilevelScore: z.number().int().min(38).max(75),
   bio: z.string().trim().max(1000),
 });
 
@@ -51,10 +50,9 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
       activeExam: "sat",
       fullName: defaultFullName,
       username: "",
-      country: "Uzbekistan",
+      country: "United States",
       targetScore: 1400,
       targetIeltsBand: 7.5,
-      targetMultilevelScore: 65,
       bio: "",
     },
   });
@@ -131,7 +129,7 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
 
           <div className="space-y-2">
             <Label>{t.auth.onboarding.primaryExamLabel}</Label>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {(
                 [
                   {
@@ -145,12 +143,6 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
                     title: t.auth.onboarding.examIeltsTitle,
                     desc: t.auth.onboarding.examIeltsDesc,
                     icon: Sparkles,
-                  },
-                  {
-                    id: "multilevel",
-                    title: t.auth.onboarding.examMultilevelTitle,
-                    desc: t.auth.onboarding.examMultilevelDesc,
-                    icon: Award,
                   },
                 ] as const
               ).map((exam) => {
@@ -243,25 +235,6 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
                 {form.formState.errors.targetIeltsBand && (
                   <p className="text-xs text-destructive">
                     {form.formState.errors.targetIeltsBand.message}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {selectedRole === "student" && selectedExam === "multilevel" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="onboard-target-ml">{t.auth.onboarding.targetMultilevelLabel}</Label>
-                <Input
-                  id="onboard-target-ml"
-                  type="number"
-                  min={38}
-                  max={75}
-                  step={1}
-                  {...form.register("targetMultilevelScore", { valueAsNumber: true })}
-                />
-                {form.formState.errors.targetMultilevelScore && (
-                  <p className="text-xs text-destructive">
-                    {form.formState.errors.targetMultilevelScore.message}
                   </p>
                 )}
               </div>

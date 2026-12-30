@@ -52,7 +52,7 @@ export function AssignmentsClient({
   const router = useRouter();
   const [classId, setClassId] = React.useState(classes[0]?.id ?? "");
   const activeClass = classes.find((c) => c.id === classId) ?? classes[0];
-  const activeExamType = (activeClass?.exam_type ?? "sat") as "sat" | "ielts" | "multilevel";
+  const activeExamType = (activeClass?.exam_type ?? "sat") as "sat" | "ielts";
 
   const [title, setTitle] = React.useState("");
   const [instructions, setInstructions] = React.useState("");
@@ -64,7 +64,7 @@ export function AssignmentsClient({
   const [autoCount, setAutoCount] = React.useState(5);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
-  // IELTS / Multilevel mode & picks
+  // IELTS mode & picks
   const [examTaskMode, setExamTaskMode] = React.useState<"questions" | "writing" | "speaking">(
     "questions",
   );
@@ -196,7 +196,7 @@ export function AssignmentsClient({
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Assignment Builder</h1>
         <p className="mt-1 text-muted-foreground">
-          Dynamically builds SAT, IELTS, or Multilevel homework based on the selected class track.
+          Dynamically builds SAT or IELTS Academic homework based on the selected class track.
         </p>
       </div>
 

@@ -11,20 +11,12 @@ import { Progress } from "@/components/ui/progress";
 export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeedback }) {
   const [showSample, setShowSample] = React.useState(false);
 
-  const isIelts = feedback.exam_type === "ielts";
-  const criteriaList = isIelts
-    ? [
-        { label: "Fluency & Coherence", value: feedback.criteria.fluency_coherence, max: 9 },
-        { label: "Lexical Resource", value: feedback.criteria.lexical_resource, max: 9 },
-        { label: "Grammatical Range & Accuracy", value: feedback.criteria.grammatical_range, max: 9 },
-        { label: "Pronunciation", value: feedback.criteria.pronunciation, max: 9 },
-      ]
-    : [
-        { label: "Fluency & Coherence", value: feedback.criteria.fluency, max: 19 },
-        { label: "Vocabulary Range", value: feedback.criteria.vocabulary, max: 19 },
-        { label: "Grammar Accuracy", value: feedback.criteria.grammar, max: 19 },
-        { label: "Pronunciation", value: feedback.criteria.pronunciation, max: 18 },
-      ];
+  const criteriaList = [
+    { label: "Fluency & Coherence", value: feedback.criteria.fluency_coherence, max: 9 },
+    { label: "Lexical Resource", value: feedback.criteria.lexical_resource, max: 9 },
+    { label: "Grammatical Range & Accuracy", value: feedback.criteria.grammatical_range, max: 9 },
+    { label: "Pronunciation", value: feedback.criteria.pronunciation, max: 9 },
+  ];
 
   return (
     <Card className="border-primary/30 bg-secondary/20">
@@ -45,10 +37,10 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
           <div className="flex items-center gap-2">
             <div className="rounded-xl border bg-background px-4 py-2 text-center">
               <p className="text-[10px] font-medium text-muted-foreground uppercase">
-                {isIelts ? "Band Score" : "Score / 75"}
+                Band Score
               </p>
               <p className="font-mono text-2xl font-bold text-primary">
-                {isIelts ? feedback.overall_band.toFixed(1) : `${feedback.score_out_of_75}/75`}
+                {feedback.overall_band.toFixed(1)}
               </p>
             </div>
             <Badge className="px-3 py-1 text-sm">{feedback.cefr_level}</Badge>
@@ -62,7 +54,7 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
               <div className="flex items-center justify-between text-xs font-medium">
                 <span>{c.label}</span>
                 <span className="font-mono font-semibold">
-                  {isIelts ? c.value.toFixed(1) : `${c.value}/${c.max}`}
+                  {c.value.toFixed(1)}
                 </span>
               </div>
               <Progress value={Math.min(100, Math.round((c.value / c.max) * 100))} />
@@ -129,9 +121,7 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
             >
               {showSample
                 ? "Hide Model Response"
-                : isIelts
-                  ? "Show Band 8.5 Model Response"
-                  : "Show C1 Model Response"}
+                : "Show Band 8.5 Model Response"}
             </Button>
             {showSample && (
               <div className="rounded-xl border bg-background p-4 text-sm leading-relaxed text-foreground/90">

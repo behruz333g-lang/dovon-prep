@@ -47,7 +47,7 @@ type LiveExamItem = SafeExamQuestion & { created_by: string | null };
 
 interface UnifiedLiveQuestion {
   id: string;
-  examType: "sat" | "ielts" | "multilevel";
+  examType: "sat" | "ielts";
   label: string;
   difficulty: string;
   passage: string | null;
@@ -108,7 +108,7 @@ export function LiveHostConsole({
   const [session, setSession] = React.useState<Tables<"live_sessions"> | null>(
     activeSessionInitial,
   );
-  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts" | "multilevel">("sat");
+  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts">("sat");
   const [sourceMode, setSourceMode] = React.useState<"official" | "imported" | "assignment">(
     "official",
   );
@@ -374,7 +374,7 @@ export function LiveHostConsole({
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Live Battle Host Console</h1>
           <p className="mt-1 text-muted-foreground">
-            Host real-time Kahoot-style quiz battles across SAT, IELTS, and Multilevel with a 6-digit PIN.
+            Host real-time interactive quiz battles across SAT and IELTS with a 6-digit PIN.
           </p>
         </div>
 
@@ -388,7 +388,7 @@ export function LiveHostConsole({
           <CardContent className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase text-muted-foreground">Exam Track:</span>
-              {(["sat", "ielts", "multilevel"] as const).map((tr) => (
+              {(["sat", "ielts"] as const).map((tr) => (
                 <Button
                   key={tr}
                   type="button"
@@ -396,7 +396,7 @@ export function LiveHostConsole({
                   variant={examTrack === tr ? "default" : "outline"}
                   onClick={() => setExamTrack(tr)}
                 >
-                  {tr === "sat" ? "Digital SAT®" : tr === "ielts" ? "IELTS" : "Multilevel"}
+                  {tr === "sat" ? "Digital SAT®" : "IELTS"}
                 </Button>
               ))}
             </div>

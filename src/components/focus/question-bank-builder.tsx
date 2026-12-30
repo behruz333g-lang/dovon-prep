@@ -191,13 +191,7 @@ export function QuestionBankBuilder({
   const sliderLabel =
     examType === "sat"
       ? `Max Complexity Tier: ${bandSlider} / 7`
-      : examType === "ielts"
-        ? `Target Band Ceiling: ${(4.5 + bandSlider * 0.65).toFixed(1)}`
-        : bandSlider <= 2
-          ? "Target CEFR: B1 Foundation"
-          : bandSlider <= 5
-            ? "Target CEFR: B2 Upper-Intermediate"
-            : "Target CEFR: C1 Mastery";
+      : `Target Band Ceiling: ${(4.5 + bandSlider * 0.65).toFixed(1)}`;
 
   const launchCount =
     volume === "all" ? filteredPool.length : Math.min(Number(volume), filteredPool.length);

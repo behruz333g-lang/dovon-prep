@@ -1,14 +1,14 @@
 import { en, type Dictionary } from "./en";
-import { uz } from "./uz";
 import type { Locale } from "./config";
 
 export type { Dictionary } from "./en";
 export * from "./config";
 
-export const dictionaries: Record<Locale, Dictionary> = { en, uz };
+export const dictionaries: Record<Locale, Dictionary> = { en };
 
-export function getDictionary(locale: Locale): Dictionary {
-  return dictionaries[locale];
+export function getDictionary(locale: Locale = "en"): Dictionary {
+  void locale;
+  return en;
 }
 
 /** Fills `{name}` placeholders: format("© {year}", { year: 2026 }). */

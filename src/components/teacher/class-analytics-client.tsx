@@ -84,7 +84,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useI18n } from "@/lib/i18n/provider";
 import type {
   FullExamQuestion,
   FullQuestion,
@@ -92,10 +91,6 @@ import type {
   SafeQuestion,
 } from "@/lib/questions";
 import { rawToIeltsBand } from "@/lib/scoring/ielts-scoring";
-import {
-  multilevelScoreToCefr,
-  rawToMultilevelScore,
-} from "@/lib/scoring/multilevel-scoring";
 import { cn } from "@/lib/utils";
 
 export interface MatrixSubmissionRow {
@@ -219,10 +214,6 @@ function formatExamNativeScore(
   if (examType === "ielts") {
     return `Band ${rawToIeltsBand(correctCount, totalCount).toFixed(1)} (${scorePercent}%)`;
   }
-  if (examType === "multilevel") {
-    const ml = rawToMultilevelScore(correctCount, totalCount);
-    return `${ml}/75 ${multilevelScoreToCefr(ml)} (${scorePercent}%)`;
-  }
   return `${scorePercent}%`;
 }
 
@@ -268,12 +259,10 @@ export function ClassAnalyticsClient({
   examQuestions?: SafeExamQuestion[];
   initialMessages: ChatMessageItem[];
 }) {
-  const { locale } = useI18n();
-  const isUz = locale === "uz";
   const router = useRouter();
   const examType = classInfo.examType ?? "sat";
-  const defaultAssignExam: "sat" | "ielts" | "multilevel" =
-    examType === "ielts" || examType === "multilevel" ? examType : "sat";
+  const defaultAssignExam: "sat" | "ielts" =
+    examType === "ielts" ? "ielts" : "sat";
 
   const [activeTab, setActiveTab] = React.useState("overview");
   const [selectedAssignment, setSelectedAssignment] = React.useState<string>(
@@ -297,7 +286,7 @@ export function ClassAnalyticsClient({
 
   // New Assignment Modal
   const [assignOpen, setAssignOpen] = React.useState(false);
-  const [assignExam, setAssignExam] = React.useState<"sat" | "ielts" | "multilevel">(defaultAssignExam);
+  const [assignExam, setAssignExam] = React.useState<"sat" | "ielts">(defaultAssignExam);
   const [assignKind, setAssignKind] = React.useState<"mock" | "practice" | "writing" | "speaking">("mock");
   const [assignTitle, setAssignTitle] = React.useState("");
   const [assignInstructions, setAssignInstructions] = React.useState("");
@@ -429,27 +418,21 @@ export function ClassAnalyticsClient({
       ? top5Missed[0].kind === "sat"
         ? top5Missed[0].question.domain
         : `${top5Missed[0].question.skill.toUpperCase()} Part ${top5Missed[0].question.part_number}`
-      : "vaqt boshqaruvi va murakkab matnlar";
+      : "time management & complex passages";
 
-    return isUz
-      ? `Assalomu alaykum! Orbis ("${classInfo.name}") sinfidan o‘quvchi natijasi hisoboti:\n\n` +
-          `O‘quvchi: ${st.fullName} (${st.publicId})\n` +
-          `Yakunlangan Mock testlar: ${st.mocksDone} ta\n` +
-          `So‘nggi natija: ${st.latestScore}\n` +
-          `Uy vazifalarini bajarish darajasi: ${st.assignmentsDone}/${st.totalAssignments} (${rate}%)\n` +
-          `E’tibor qaratish kerak bo‘lgan yo‘nalish: ${weakTopic}\n\n` +
-          `Doimiy nazorat va hamkorlik uchun rahmat!`
-      : `Hello! Progress summary from Orbis ("${classInfo.name}"):\n\n` +
-          `Student: ${st.fullName} (${st.publicId})\n` +
-          `Completed Mock Exams: ${st.mocksDone}\n` +
-          `Latest Score: ${st.latestScore}\n` +
-          `Homework Completion: ${st.assignmentsDone}/${st.totalAssignments} (${rate}%)\n` +
-          `Recommended Focus Area: ${weakTopic}`;
+    return (
+      `Hello! Progress summary from Orbis ("${classInfo.name}"):\n\n` +
+      `Student: ${st.fullName} (${st.publicId})\n` +
+      `Completed Mock Exams: ${st.mocksDone}\n` +
+      `Latest Score: ${st.latestScore}\n` +
+      `Homework Completion: ${st.assignmentsDone}/${st.totalAssignments} (${rate}%)\n` +
+      `Recommended Focus Area: ${weakTopic}`
+    );
   }
 
   async function handleCopyParentReport(st: ClassRosterMember) {
     await navigator.clipboard.writeText(buildParentSummaryText(st));
-    toast.success(isUz ? "Ota-onaga hisobot nusxalandi!" : "Parent report copied!");
+    toast.success("Parent report copied!");
   }
 
   function handleExportCsv() {
@@ -487,7 +470,7 @@ export function ClassAnalyticsClient({
         toast.error(res.error);
         return;
       }
-      toast.success(isUz ? "E’lon joylandi!" : "Announcement posted!");
+      toast.success("Announcement posted!");
       setAnnOpen(false);
       setAnnTitle("");
       setAnnContent("");
@@ -520,7 +503,7 @@ export function ClassAnalyticsClient({
         toast.error(res.error);
         return;
       }
-      toast.success(isUz ? "Vazifa sinfga yuborildi!" : "Assignment dispatched to class!");
+      toast.success("Assignment dispatched to class!");
       setAssignOpen(false);
       setAssignTitle("");
       setAssignInstructions("");
@@ -537,8 +520,8 @@ export function ClassAnalyticsClient({
       feedback: item.teacherFeedback ?? "",
     };
     const numeric = Number(inp.score);
-    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 75) {
-      toast.error("Enter a valid score (0–9 IELTS / 0–75 Multilevel).");
+    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 9) {
+      toast.error("Enter a valid IELTS band score (0–9.0).");
       return;
     }
     setGradingBusyId(item.id);
@@ -560,7 +543,7 @@ export function ClassAnalyticsClient({
         toast.error(res.error || "Could not save grade.");
         return;
       }
-      toast.success(isUz ? "Baho saqlandi!" : "Grade saved!");
+      toast.success("Grade saved!");
       router.refresh();
     } finally {
       setGradingBusyId(null);
@@ -646,9 +629,7 @@ export function ClassAnalyticsClient({
       ? `${window.location.origin}/classroom?code=${joinCode}`
       : `/classroom?code=${joinCode}`;
   const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(
-    isUz
-      ? `"${classInfo.name}" sinfiga qo‘shiling! Sinf kodi: ${joinCode}`
-      : `Join "${classInfo.name}" on Orbis! Class Code: ${joinCode}`,
+    `Join "${classInfo.name}" on Orbis! Class Code: ${joinCode}`,
   )}`;
 
   const filteredMocksForAssign =
@@ -672,11 +653,10 @@ export function ClassAnalyticsClient({
                 {examType}
               </Badge>
               <Badge className="rounded-md bg-[#15623B] text-[10px] text-white">
-                {classInfo.isActive !== false ? (isUz ? "Faol sinf" : "Active") : isUz ? "Arxiv" : "Archived"}
+                {classInfo.isActive !== false ? "Active" : "Archived"}
               </Badge>
               <span className="orbis-mono text-xs text-[#CBD5E1]">
-                {roster.length} {isUz ? "o‘quvchi" : "students"} · {usedSeats}/{maxSeats}{" "}
-                {isUz ? "umumiy o‘rin" : "total seats"}
+                {roster.length} students · {usedSeats}/{maxSeats} total seats
               </span>
             </div>
             <h1 className="orbis-serif truncate text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -691,7 +671,7 @@ export function ClassAnalyticsClient({
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#2B4872] bg-[#13294B] p-3">
             <div className="pr-2">
               <p className="text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
-                {isUz ? "Sinf kodi" : "Invite Code"}
+                Invite Code
               </p>
               <p className="orbis-mono text-lg font-bold tracking-[0.2em] text-[#E5CFA3]">
                 {joinCode}
@@ -701,11 +681,11 @@ export function ClassAnalyticsClient({
               type="button"
               variant="outline"
               size="xs"
-              onClick={() => copyValue(joinCode, isUz ? "Sinf kodi" : "Invite code")}
+              onClick={() => copyValue(joinCode, "Invite code")}
               className="h-8 gap-1 rounded-md border-[#3B5985] bg-[#0B1B34] text-white hover:bg-[#1A3661] hover:text-white"
             >
               <Copy className="size-3.5" />
-              <span>{isUz ? "Nusxa" : "Copy"}</span>
+              <span>Copy</span>
             </Button>
             <Button
               type="button"
@@ -727,7 +707,7 @@ export function ClassAnalyticsClient({
               className="h-8 gap-1 rounded-md text-[#CBD5E1] hover:bg-[#0B1B34] hover:text-white"
             >
               <RefreshCw className="size-3.5" />
-              <span className="hidden sm:inline">{isUz ? "Yangilash" : "Regenerate"}</span>
+              <span className="hidden sm:inline">Regenerate</span>
             </Button>
           </div>
         </div>
@@ -741,7 +721,7 @@ export function ClassAnalyticsClient({
             className="min-h-[38px] gap-1.5 rounded-lg bg-white text-[#0B1B34] hover:bg-[#F1F4F8]"
           >
             <Plus className="size-4" />
-            <span>{isUz ? "Vazifa berish" : "Assign Work"}</span>
+            <span>Assign Work</span>
           </Button>
           <Button
             type="button"
@@ -751,7 +731,7 @@ export function ClassAnalyticsClient({
             className="min-h-[38px] gap-1.5 rounded-lg border-[#2B4872] bg-[#13294B] text-white hover:bg-[#1A3661] hover:text-white"
           >
             <Megaphone className="size-4 text-[#D4B982]" />
-            <span>{isUz ? "E’lon yozish" : "Post Announcement"}</span>
+            <span>Post Announcement</span>
           </Button>
           <Button
             type="button"
@@ -762,18 +742,18 @@ export function ClassAnalyticsClient({
           >
             <Link href="/teacher/live">
               <Radio className="size-4 text-[#D4B982]" />
-              <span>{isUz ? "Live Battle boshlash" : "Launch Class Live Battle"}</span>
+              <span>Launch Class Live Battle</span>
             </Link>
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => copyValue(inviteUrl, isUz ? "Taklif havolasi" : "Invite link")}
+            onClick={() => copyValue(inviteUrl, "Invite link")}
             className="ml-auto min-h-[38px] gap-1.5 rounded-lg text-[#CBD5E1] hover:bg-[#13294B] hover:text-white"
           >
             <Link2 className="size-4" />
-            <span>{isUz ? "Havola nusxalash" : "Copy Link"}</span>
+            <span>Copy Link</span>
           </Button>
         </div>
       </div>
@@ -784,27 +764,27 @@ export function ClassAnalyticsClient({
           <TabsList className="inline-flex w-max min-w-full justify-start sm:w-auto">
             <TabsTrigger value="overview" className="gap-1.5">
               <Megaphone className="size-3.5" />
-              <span>{isUz ? "Lenta va Umumiy" : "Overview & Stream"}</span>
+              <span>Overview &amp; Stream</span>
             </TabsTrigger>
             <TabsTrigger value="assignments" className="gap-1.5">
               <ClipboardList className="size-3.5" />
-              <span>{isUz ? "Vazifalar" : "Assignments"} ({assignments.length})</span>
+              <span>Assignments ({assignments.length})</span>
             </TabsTrigger>
             <TabsTrigger value="roster" className="gap-1.5">
               <Users className="size-3.5" />
-              <span>{isUz ? "O‘quvchilar" : "Students"} ({roster.length})</span>
+              <span>Students ({roster.length})</span>
             </TabsTrigger>
             <TabsTrigger value="grading" className="gap-1.5">
               <CheckSquare className="size-3.5" />
-              <span>{isUz ? "Tekshirish" : "Grading"} ({pendingGradingCount})</span>
+              <span>Grading ({pendingGradingCount})</span>
             </TabsTrigger>
             <TabsTrigger value="leaderboard" className="gap-1.5">
               <Trophy className="size-3.5" />
-              <span>{isUz ? "Reyting" : "Leaderboard"}</span>
+              <span>Leaderboard</span>
             </TabsTrigger>
             <TabsTrigger value="chat" className="gap-1.5">
               <MessageSquare className="size-3.5" />
-              <span>{isUz ? "Sinf chati" : "Chat"}</span>
+              <span>Chat</span>
             </TabsTrigger>
           </TabsList>
         </div>
@@ -814,16 +794,16 @@ export function ClassAnalyticsClient({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card className="orbis-card">
               <CardHeader className="pb-2">
-                <CardDescription>{isUz ? "Faol o‘quvchilar" : "Active Students"}</CardDescription>
+                <CardDescription>Active Students</CardDescription>
                 <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">{roster.length}</CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-[#64748B]">
-                {isUz ? "Pro kirish avtomatik faol" : "Full Pro access unlocked"}
+                Full Pro access unlocked
               </CardContent>
             </Card>
             <Card className="orbis-card">
               <CardHeader className="pb-2">
-                <CardDescription>{isUz ? "Vazifa bajarilishi" : "Assignment Completion"}</CardDescription>
+                <CardDescription>Assignment Completion</CardDescription>
                 <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">{completionPct}%</CardTitle>
               </CardHeader>
               <CardContent>
@@ -832,18 +812,18 @@ export function ClassAnalyticsClient({
             </Card>
             <Card className="orbis-card">
               <CardHeader className="pb-2">
-                <CardDescription>{isUz ? "Sinf o‘rtacha bali" : "Class Average Score"}</CardDescription>
+                <CardDescription>Class Average Score</CardDescription>
                 <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">
                   {classAvgPct !== null ? `${classAvgPct}%` : "—"}
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-[#64748B]">
-                {isUz ? "Yakunlangan mocklar asosida" : "Across completed mock exams"}
+                Across completed mock exams
               </CardContent>
             </Card>
             <Card className="orbis-card">
               <CardHeader className="pb-2">
-                <CardDescription>{isUz ? "Tekshirish navbati" : "Pending Reviews"}</CardDescription>
+                <CardDescription>Pending Reviews</CardDescription>
                 <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">{pendingGradingCount}</CardTitle>
               </CardHeader>
               <CardContent>
@@ -852,7 +832,7 @@ export function ClassAnalyticsClient({
                   onClick={() => setActiveTab("grading")}
                   className="text-xs font-medium text-[#0B1B34] hover:underline"
                 >
-                  {isUz ? "Navbatni ochish →" : "Open grading queue →"}
+                  Open grading queue →
                 </button>
               </CardContent>
             </Card>
@@ -863,22 +843,20 @@ export function ClassAnalyticsClient({
             <Card className="orbis-card lg:col-span-7">
               <CardHeader className="flex flex-row items-center justify-between border-b border-[#E2E8F0]">
                 <div>
-                  <CardTitle className="text-base">{isUz ? "E’lonlar lentasi" : "Class Announcements"}</CardTitle>
+                  <CardTitle className="text-base">Class Announcements</CardTitle>
                   <CardDescription className="text-xs">
-                    {isUz ? "Barcha o‘quvchilarning sinf sahifasida ko‘rinadi" : "Visible immediately to all enrolled students"}
+                    Visible immediately to all enrolled students
                   </CardDescription>
                 </div>
                 <Button size="sm" onClick={() => setAnnOpen(true)} className="gap-1.5 rounded-lg bg-[#0B1B34] text-white">
                   <Plus className="size-3.5" />
-                  <span>{isUz ? "Yangi e’lon" : "Post"}</span>
+                  <span>Post</span>
                 </Button>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
                 {announcements.length === 0 ? (
                   <p className="py-8 text-center text-sm text-[#64748B]">
-                    {isUz
-                      ? "Hali e’lon yo‘q. Imtihon sanasi yoki muhim ko‘rsatmalarni joylang."
-                      : "No announcements yet. Post exam dates, study links, or reminders for your class."}
+                    No announcements yet. Post exam dates, study links, or reminders for your class.
                   </p>
                 ) : (
                   announcements.map((a) => (
@@ -895,7 +873,7 @@ export function ClassAnalyticsClient({
                             {a.is_pinned && (
                               <Badge variant="outline" className="gap-1 border-[#D4B982] bg-white text-[10px] text-[#8F7448]">
                                 <Pin className="size-2.5" />
-                                {isUz ? "Qadalgan" : "Pinned"}
+                                Pinned
                               </Badge>
                             )}
                             <h4 className="text-sm font-semibold text-[#0A1220]">{a.title}</h4>
@@ -926,7 +904,7 @@ export function ClassAnalyticsClient({
                               const r = await deleteAnnouncementAction(classInfo.id, a.id);
                               if (!r.ok) toast.error(r.error || "Failed");
                               else {
-                                toast.success(isUz ? "E’lon o‘chirildi" : "Announcement removed");
+                                toast.success("Announcement removed");
                                 router.refresh();
                               }
                             }}
@@ -950,10 +928,10 @@ export function ClassAnalyticsClient({
               <CardHeader className="border-b border-[#E2E8F0]">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <AlertTriangle className="size-4 text-[#92560E]" />
-                  <span>{isUz ? "E’tibor talab o‘quvchilar" : "Needs Attention"}</span>
+                  <span>Needs Attention</span>
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  {isUz ? "Muddati o‘tgan vazifa yoki past ball olganlar" : "Overdue assignments or mock average below 60%"}
+                  Overdue assignments or mock average below 60%
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
@@ -961,10 +939,10 @@ export function ClassAnalyticsClient({
                   <div className="flex flex-col items-center py-8 text-center">
                     <CheckCircle2 className="size-8 text-[#15623B]" />
                     <p className="mt-2 text-sm font-medium text-[#0A1220]">
-                      {isUz ? "Hamma o‘quvchilar me’yorda!" : "All students are on track!"}
+                      All students are on track!
                     </p>
                     <p className="text-xs text-[#64748B]">
-                      {isUz ? "Muddati o‘tgan vazifalar yo‘q." : "No overdue tasks or risk alerts right now."}
+                      No overdue tasks or risk alerts right now.
                     </p>
                   </div>
                 ) : (
@@ -989,7 +967,7 @@ export function ClassAnalyticsClient({
                         onClick={() => setParentTarget(student)}
                         className="shrink-0 border-[#CBD5E1] bg-white text-xs"
                       >
-                        {isUz ? "Hisobot" : "Parent Note"}
+                        Parent Note
                       </Button>
                     </div>
                   ))
@@ -1004,22 +982,22 @@ export function ClassAnalyticsClient({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-[#0A1220]">
-                {isUz ? "Sinf vazifalari" : "Assignments & Homework"}
+                Assignments &amp; Homework
               </h2>
               <p className="text-xs text-[#64748B]">
-                {isUz ? "Mock test, mashq yoki insho topshirig‘ini yuboring" : "Dispatch Full Mocks, Targeted Drills, or Writing/Speaking tasks"}
+                Dispatch Full Mocks, Targeted Drills, or Writing/Speaking tasks
               </p>
             </div>
             <Button onClick={() => setAssignOpen(true)} className="gap-1.5 rounded-lg bg-[#0B1B34] text-white">
               <Plus className="size-4" />
-              <span>{isUz ? "Yangi vazifa" : "+ New Assignment"}</span>
+              <span>+ New Assignment</span>
             </Button>
           </div>
 
           {assignments.length === 0 ? (
             <Card className="orbis-card">
               <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                {isUz ? "Hali vazifa berilmagan." : "No assignments yet. Click '+ New Assignment' to create one."}
+                No assignments yet. Click &apos;+ New Assignment&apos; to create one.
               </CardContent>
             </Card>
           ) : (
@@ -1057,7 +1035,7 @@ export function ClassAnalyticsClient({
                     <CardContent className="space-y-3">
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs text-[#475569]">
-                          <span>{isUz ? "Topshirish holati" : "Completion"}</span>
+                          <span>Completion</span>
                           <span className="orbis-mono font-semibold text-[#0B1B34]">
                             {a.completedCount} / {a.totalStudents} ({pct}%)
                           </span>
@@ -1072,7 +1050,7 @@ export function ClassAnalyticsClient({
                         onClick={() => setExpandedAssignId(expanded ? null : a.id)}
                         className="w-full justify-between rounded-lg border-[#CBD5E1]"
                       >
-                        <span>{isUz ? "Topshiriqlarni ko‘rish" : "View Submissions"}</span>
+                        <span>View Submissions</span>
                         {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                       </Button>
 
@@ -1265,10 +1243,10 @@ export function ClassAnalyticsClient({
             <CardHeader className="flex flex-col justify-between gap-3 border-b border-[#E2E8F0] sm:flex-row sm:items-center">
               <div>
                 <CardTitle className="text-base font-semibold text-[#0B1B34]">
-                  {isUz ? `O‘quvchilar ro‘yxati (${roster.length})` : `Students Roster (${roster.length})`}
+                  {`Students Roster (${roster.length})`}
                 </CardTitle>
                 <CardDescription className="text-xs text-[#64748B]">
-                  {usedSeats} / {maxSeats} {isUz ? "o‘rin band · Barcha o‘quvchilarda Pro faol" : "teacher seats used · Full Access active for enrolled students"}
+                  {usedSeats} / {maxSeats} teacher seats used · Full Access active for enrolled students
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1277,7 +1255,7 @@ export function ClassAnalyticsClient({
                   <Input
                     value={rosterSearch}
                     onChange={(e) => setRosterSearch(e.target.value)}
-                    placeholder={isUz ? "Ism yoki ORB-ID..." : "Search name or ORB-ID..."}
+                    placeholder="Search name or ORB-ID..."
                     className="h-9 rounded-lg border-[#CBD5E1] pl-8 text-xs"
                   />
                 </div>
@@ -1292,7 +1270,7 @@ export function ClassAnalyticsClient({
                   className="h-9 gap-1.5 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
                 >
                   <UserPlus className="size-4" />
-                  <span>{isUz ? "O‘quvchi qo‘shish" : "Add Student"}</span>
+                  <span>Add Student</span>
                 </Button>
               </div>
             </CardHeader>
@@ -1357,7 +1335,7 @@ export function ClassAnalyticsClient({
                             className="h-9 flex-1 border-[#CBD5E1] bg-white"
                           >
                             <Copy className="mr-1 size-3.5" />
-                            {isUz ? "Ota-onaga" : "Parent Report"}
+                            Parent Report
                           </Button>
                           <Button
                             type="button"
@@ -1437,7 +1415,7 @@ export function ClassAnalyticsClient({
                                   className="h-8 gap-1 rounded-md border-[#CBD5E1]"
                                 >
                                   <Copy className="size-3.5" />
-                                  <span>{isUz ? "Ota-onaga hisobot" : "Parent Report"}</span>
+                                  <span>Parent Report</span>
                                 </Button>
                                 <Button
                                   type="button"
@@ -1466,9 +1444,7 @@ export function ClassAnalyticsClient({
           {gradingItems.length === 0 ? (
             <Card className="orbis-card">
               <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                {isUz
-                  ? "Bu sinf o‘quvchilaridan hali Writing yoki Speaking javoblari kelmagan."
-                  : "No Writing or Speaking submissions from students in this class yet."}
+                No Writing or Speaking submissions from students in this class yet.
               </CardContent>
             </Card>
           ) : (
@@ -1488,7 +1464,7 @@ export function ClassAnalyticsClient({
                             {item.examType} · {item.kind}
                           </Badge>
                           <Badge variant={isGraded ? "secondary" : "outline"} className="text-[10px]">
-                            {isGraded ? (isUz ? "Ustoz baholagan" : "Teacher Graded") : isUz ? "Kutilmoqda" : "Needs Review"}
+                            {isGraded ? "Teacher Graded" : "Needs Review"}
                           </Badge>
                           <span className="orbis-mono text-xs text-[#64748B]">
                             {item.studentName} ({item.studentPublicId})
@@ -1512,7 +1488,7 @@ export function ClassAnalyticsClient({
                     </div>
                     <div className="grid gap-3 sm:grid-cols-12">
                       <div className="space-y-1 sm:col-span-3">
-                        <Label className="text-xs">{isUz ? "Ustoz bali" : "Teacher Score"}</Label>
+                        <Label className="text-xs">Teacher Score</Label>
                         <Input
                           type="number"
                           step="0.5"
@@ -1529,7 +1505,7 @@ export function ClassAnalyticsClient({
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-7">
-                        <Label className="text-xs">{isUz ? "Izoh" : "Feedback Note"}</Label>
+                        <Label className="text-xs">Feedback Note</Label>
                         <Input
                           value={cur.feedback}
                           onChange={(e) =>
@@ -1538,7 +1514,7 @@ export function ClassAnalyticsClient({
                               [item.id]: { ...cur, feedback: e.target.value },
                             }))
                           }
-                          placeholder={isUz ? "Kuchli tomonlar va tavsiyalar..." : "Strengths and priority fixes..."}
+                          placeholder="Strengths and priority fixes..."
                           className="h-9 rounded-lg border-[#CBD5E1]"
                         />
                       </div>
@@ -1549,7 +1525,7 @@ export function ClassAnalyticsClient({
                           onClick={() => void handleGradeItem(item)}
                           className="h-9 w-full rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
                         >
-                          {gradingBusyId === item.id ? "..." : isUz ? "Saqlash" : "Save"}
+                          {gradingBusyId === item.id ? "..." : "Save"}
                         </Button>
                       </div>
                     </div>
@@ -1566,9 +1542,9 @@ export function ClassAnalyticsClient({
             <div className="flex flex-wrap items-center gap-2">
               {(
                 [
-                  { id: "score", label: isUz ? "O‘rtacha Mock" : "Avg Mock Score" },
-                  { id: "assignments", label: isUz ? "Vazifalar" : "Assignments Done" },
-                  { id: "xp", label: isUz ? "Haftalik XP" : "Activity / XP" },
+                  { id: "score", label: "Avg Mock Score" },
+                  { id: "assignments", label: "Assignments Done" },
+                  { id: "xp", label: "Activity / XP" },
                 ] as const
               ).map((opt) => (
                 <Button
@@ -1585,7 +1561,7 @@ export function ClassAnalyticsClient({
             <Button size="sm" asChild className="gap-1.5 rounded-lg bg-[#0B1B34] text-white">
               <Link href="/teacher/live">
                 <Radio className="size-4 text-[#D4B982]" />
-                <span>{isUz ? "Live Battle boshlash" : "Start Class Live Battle"}</span>
+                <span>Start Class Live Battle</span>
               </Link>
             </Button>
           </div>
@@ -1678,31 +1654,31 @@ export function ClassAnalyticsClient({
           <form onSubmit={handleCreateAnnouncement} className="space-y-4">
             <DialogHeader>
               <DialogTitle className="text-[#0B1B34]">
-                {isUz ? "Yangi sinf e’loni" : "Post Class Announcement"}
+                Post Class Announcement
               </DialogTitle>
               <DialogDescription className="text-xs text-[#475569]">
-                {isUz ? "E’lon barcha o‘quvchilar lentasida ko‘rinadi." : "All enrolled students will see this in their classroom stream."}
+                All enrolled students will see this in their classroom stream.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
-              <Label htmlFor="ann-title">{isUz ? "Sarlavha" : "Title"}</Label>
+              <Label htmlFor="ann-title">Title</Label>
               <Input
                 id="ann-title"
                 required
                 value={annTitle}
                 onChange={(e) => setAnnTitle(e.target.value)}
-                placeholder={isUz ? "Shanba kungi Mock imtihon jadvali" : "Saturday Mock Exam Schedule"}
+                placeholder="Saturday Mock Exam Schedule"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ann-body">{isUz ? "Matn" : "Message"}</Label>
+              <Label htmlFor="ann-body">Message</Label>
               <Textarea
                 id="ann-body"
                 rows={4}
                 required
                 value={annContent}
                 onChange={(e) => setAnnContent(e.target.value)}
-                placeholder={isUz ? "Muhim ko‘rsatmalar, havolalar..." : "Instructions, reminders, or exam links..."}
+                placeholder="Instructions, reminders, or exam links..."
               />
             </div>
             <label className="flex items-center gap-2 text-xs font-medium text-[#0B1B34]">
@@ -1712,14 +1688,14 @@ export function ClassAnalyticsClient({
                 onChange={(e) => setAnnPinned(e.target.checked)}
                 className="size-4 accent-[#0B1B34]"
               />
-              <span>{isUz ? "Lentaning eng yuqorisiga qadash" : "Pin to top of stream"}</span>
+              <span>Pin to top of stream</span>
             </label>
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setAnnOpen(false)}>
-                {isUz ? "Bekor qilish" : "Cancel"}
+                Cancel
               </Button>
               <Button type="submit" disabled={annBusy} className="bg-[#0B1B34] text-white">
-                {annBusy ? "..." : isUz ? "Joylashtirish" : "Publish"}
+                {annBusy ? "..." : "Publish"}
               </Button>
             </DialogFooter>
           </form>
@@ -1732,20 +1708,20 @@ export function ClassAnalyticsClient({
           <form onSubmit={handleCreateAssignment} className="space-y-4">
             <DialogHeader>
               <DialogTitle className="text-[#0B1B34]">
-                {isUz ? "Yangi vazifa berish" : "Create Classroom Assignment"}
+                Create Classroom Assignment
               </DialogTitle>
               <DialogDescription className="text-xs text-[#475569]">
-                {isUz ? "To‘liq Mock, Mashq to‘plami yoki Writing/Speaking vazifasini tanlang." : "Assign a Full Mock, Practice Drill, or Writing/Speaking task."}
+                Assign a Full Mock, Practice Drill, or Writing/Speaking task.
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Imtihon turi" : "Exam Track"}</Label>
+                <Label className="text-xs">Exam Track</Label>
                 <Select
                   value={assignExam}
                   onValueChange={(v) => {
-                    const next = v as "sat" | "ielts" | "multilevel";
+                    const next = v as "sat" | "ielts";
                     setAssignExam(next);
                     if (next === "sat") {
                       setAssignMockId(resources.satMocks[0]?.id ?? "");
@@ -1761,12 +1737,11 @@ export function ClassAnalyticsClient({
                   <SelectContent>
                     <SelectItem value="sat">Digital SAT</SelectItem>
                     <SelectItem value="ielts">IELTS Academic</SelectItem>
-                    <SelectItem value="multilevel">Multilevel (CEFR)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Vazifa turi" : "Task Type"}</Label>
+                <Label className="text-xs">Task Type</Label>
                 <Select
                   value={assignKind}
                   onValueChange={(v) => {
@@ -1800,7 +1775,7 @@ export function ClassAnalyticsClient({
 
             {assignKind === "mock" && (
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Mock imtihonni tanlang" : "Select Mock Exam"}</Label>
+                <Label className="text-xs">Select Mock Exam</Label>
                 <Select value={assignMockId} onValueChange={setAssignMockId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Choose mock exam..." />
@@ -1818,7 +1793,7 @@ export function ClassAnalyticsClient({
 
             {(assignKind === "writing" || assignKind === "speaking") && (
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Mavzuni tanlang" : "Select Prompt"}</Label>
+                <Label className="text-xs">Select Prompt</Label>
                 <Select value={assignPromptId} onValueChange={setAssignPromptId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Choose prompt..." />
@@ -1836,7 +1811,7 @@ export function ClassAnalyticsClient({
 
             {assignKind === "practice" && (
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Savollar soni" : "Number of Questions"}</Label>
+                <Label className="text-xs">Number of Questions</Label>
                 <Input
                   type="number"
                   min={5}
@@ -1848,18 +1823,18 @@ export function ClassAnalyticsClient({
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-xs">{isUz ? "Vazifa sarlavhasi" : "Assignment Title"}</Label>
+              <Label className="text-xs">Assignment Title</Label>
               <Input
                 required
                 value={assignTitle}
                 onChange={(e) => setAssignTitle(e.target.value)}
-                placeholder={isUz ? "Masalan: Haftalik SAT Mock #3" : "e.g., Weekly SAT Mock #3"}
+                placeholder="e.g., Weekly SAT Mock #3"
               />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Muddat (ixtiyoriy)" : "Due Date"}</Label>
+                <Label className="text-xs">Due Date</Label>
                 <Input
                   type="date"
                   value={assignDeadline}
@@ -1867,21 +1842,21 @@ export function ClassAnalyticsClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">{isUz ? "Ko‘rsatma" : "Instructions"}</Label>
+                <Label className="text-xs">Instructions</Label>
                 <Input
                   value={assignInstructions}
                   onChange={(e) => setAssignInstructions(e.target.value)}
-                  placeholder={isUz ? "Vaqtni nazorat qiling..." : "Complete in timed mode..."}
+                  placeholder="Complete in timed mode..."
                 />
               </div>
             </div>
 
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setAssignOpen(false)}>
-                {isUz ? "Bekor qilish" : "Cancel"}
+                Cancel
               </Button>
               <Button type="submit" disabled={assignBusy} className="bg-[#0B1B34] text-white">
-                {assignBusy ? "..." : isUz ? "Yuborish" : "Create Assignment"}
+                {assignBusy ? "..." : "Create Assignment"}
               </Button>
             </DialogFooter>
           </form>
@@ -1894,7 +1869,7 @@ export function ClassAnalyticsClient({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[#0B1B34]">
               <Award className="size-4 text-[#8F7448]" />
-              <span>{isUz ? "Ota-onaga hisobot" : "Parent Progress Report"}</span>
+              <span>Parent Progress Report</span>
             </DialogTitle>
             <DialogDescription className="text-xs">
               {parentTarget?.fullName} ({parentTarget?.publicId})
@@ -1913,14 +1888,16 @@ export function ClassAnalyticsClient({
                   className="gap-1.5 rounded-lg border-[#CBD5E1]"
                 >
                   <a
-                    href={`https://t.me/share/url?url=${encodeURIComponent("https://dovon-prep.vercel.app")}&text=${encodeURIComponent(
+                    href={`https://t.me/share/url?url=${encodeURIComponent(
+                      typeof window !== "undefined" ? window.location.origin : "https://orbis-prep.vercel.app",
+                    )}&text=${encodeURIComponent(
                       buildParentSummaryText(parentTarget),
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     <Send className="size-3.5" />
-                    <span>{isUz ? "Telegramda yuborish" : "Send via Telegram"}</span>
+                    <span>Send via Telegram</span>
                   </a>
                 </Button>
                 <Button
@@ -1929,7 +1906,7 @@ export function ClassAnalyticsClient({
                   className="gap-1.5 rounded-lg bg-[#0B1B34] text-white"
                 >
                   <Copy className="size-3.5" />
-                  <span>{isUz ? "Matnni nusxalash" : "Copy Report"}</span>
+                  <span>Copy Report</span>
                 </Button>
               </div>
             </div>

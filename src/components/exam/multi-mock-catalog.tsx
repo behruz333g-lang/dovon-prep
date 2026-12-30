@@ -50,15 +50,13 @@ export function MultiMockCatalog({
   attempts,
   access,
 }: {
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   mocks: CatalogMultiMock[];
   attempts: CatalogMultiAttempt[];
   access: StudentAccessStatus;
 }) {
   const [filter, setFilter] = React.useState<FilterTab>("all");
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
-
-  const isIelts = examType === "ielts";
 
   const { inProgressByMock, completedByMock } = React.useMemo(() => {
     const inProg = new Map<string, CatalogMultiAttempt>();
@@ -126,15 +124,13 @@ export function MultiMockCatalog({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Badge variant="outline" className="mb-2 uppercase">
-            {isIelts ? "IELTS Academic Mock Exams" : "Multilevel CEFR Mock Exams"}
+            IELTS Academic Mock Exams
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">
-            {isIelts ? "30 Full-Length IELTS Academic Mocks" : "30 Full-Length Multilevel (CEFR) Mocks"}
+            30 Full-Length IELTS Academic Mocks
           </h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">
-            {isIelts
-              ? "30 computer-delivered IELTS Academic papers (#1–#10 Free, #11–#30 Pro) with 40 Listening + 40 Reading questions, Writing Task 1 & 2, Speaking Parts 1–3, and instant Band 1.0–9.0 scoring."
-              : "30 official BBA/DTM Multilevel CEFR papers (#1–#10 Free, #11–#30 Pro) with 35 Listening (Parts 1–6) + 35 Reading (Parts 1–5), Writing (1.1, 1.2 & 2), Speaking (4 Parts), and 0–75 B1–C1 scoring."}
+            30 computer-delivered IELTS Academic papers (#1–#10 Free, #11–#30 Pro) with 40 Listening + 40 Reading questions, Writing Task 1 &amp; 2, Speaking Parts 1–3, and instant Band 1.0–9.0 scoring.
           </p>
         </div>
 
@@ -198,9 +194,7 @@ export function MultiMockCatalog({
                     {comp ? (
                       <Badge className="gap-1 bg-emerald-600 text-white hover:bg-emerald-600">
                         <Award className="size-3" />
-                        {isIelts
-                          ? `Band ${comp.overall_score ?? "—"}`
-                          : `${comp.overall_score ?? "—"} (${comp.cefr_level ?? "—"})`}
+                        Band {comp.overall_score ?? "—"}
                       </Badge>
                     ) : inProg ? (
                       <Badge variant="secondary" className="gap-1">
@@ -296,9 +290,7 @@ export function MultiMockCatalog({
                   </span>
                   <Badge className="gap-1">
                     <Sparkles className="size-3" />
-                    {isIelts
-                      ? `Band ${att.overall_score ?? "—"} (${att.cefr_level ?? "—"})`
-                      : `Overall ${att.overall_score ?? "—"} (${att.cefr_level ?? "—"})`}
+                    Band {att.overall_score ?? "—"} ({att.cefr_level ?? "—"})
                   </Badge>
                 </Link>
               ))}

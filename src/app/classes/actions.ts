@@ -50,7 +50,6 @@ export async function joinClassByCodeAction(
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   return {
     ok: true,
     classId: payload.class_id,
@@ -76,6 +75,5 @@ export async function leaveClassAction(
   revalidatePath("/settings");
   revalidatePath("/dashboard");
   revalidatePath("/ielts/dashboard");
-  revalidatePath("/multilevel/dashboard");
   return { ok: true };
 }

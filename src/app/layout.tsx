@@ -31,14 +31,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: `${BRAND.name} — SAT, IELTS & Multilevel Prep`,
+      default: `${BRAND.name} — SAT & IELTS Prep`,
       template: `%s · ${BRAND.name}`,
     },
     description: t.meta.description,
     applicationName: BRAND.name,
     openGraph: {
       siteName: BRAND.name,
-      title: `${BRAND.name} — SAT, IELTS & Multilevel Prep`,
+      title: `${BRAND.name} — SAT & IELTS Prep`,
       description: t.meta.description,
       type: "website",
     },
@@ -49,12 +49,11 @@ export const viewport: Viewport = {
   themeColor: "#F7F8FA",
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { locale } = await getI18n();
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={locale} className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable}`}>
+    <html lang="en" className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable}`}>
       <body className="min-h-dvh bg-[#F7F8FA] text-[#0A1220]">
-        <I18nProvider locale={locale}>
+        <I18nProvider locale="en">
           <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
           <Toaster position="top-right" offset={72} richColors closeButton />
         </I18nProvider>

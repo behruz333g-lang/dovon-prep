@@ -41,7 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local content / logs
+# local content / logs / archives
 /books
+/backups
 *.pdf
 *.log

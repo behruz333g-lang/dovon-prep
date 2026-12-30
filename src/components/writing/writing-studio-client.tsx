@@ -43,7 +43,7 @@ export function WritingStudioClient({
   initialSubmissions,
   initialAccess = DEFAULT_FREE_ACCESS,
 }: {
-  examType: "ielts" | "multilevel";
+  examType: "ielts";
   prompts: Tables<"writing_prompts">[];
   initialSubmissions: Tables<"writing_submissions">[];
   initialAccess?: StudentAccessStatus;
@@ -191,10 +191,7 @@ export function WritingStudioClient({
             ? {
                 ...s,
                 status: "ai_graded",
-                ai_score:
-                  json.feedback!.exam_type === "ielts"
-                    ? json.feedback!.overall_band
-                    : json.feedback!.score_out_of_75,
+                ai_score: json.feedback!.overall_band,
                 ai_cefr_level: json.feedback!.cefr_level,
               }
             : s,
@@ -217,7 +214,7 @@ export function WritingStudioClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Badge variant="outline" className="mb-2 uppercase">
-            {examType === "ielts" ? "IELTS Writing Studio" : "Multilevel CEFR Writing Studio"}
+            IELTS Writing Studio
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Writing Practice & AI Grader</h1>
           <p className="mt-1 text-muted-foreground">

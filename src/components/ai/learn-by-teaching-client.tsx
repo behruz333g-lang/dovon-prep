@@ -39,13 +39,6 @@ const CONCEPT_DECKS: Record<ExamTrack, string[]> = {
     "Writing Task 2: Hedging & Given-to-New Cohesion",
     "Speaking Part 2: 4-Box Narrative Structure",
   ],
-  multilevel: [
-    "Reading Part 1: Solving Open Cloze Without a Word Bank",
-    "Reading Part 4: Distinguishing False vs. No Information (TFNI)",
-    "Writing Task 1.1 Informal vs. Task 1.2 Formal Register",
-    "Speaking Part 1.2: Picture Comparison Using Contrast & Speculation",
-    "Speaking Part 3: Balancing FOR & AGAINST Arguments",
-  ],
 };
 
 export interface FeynmanSessionSummary {
@@ -70,7 +63,7 @@ export function LearnByTeachingClient({
   mistakeTopics: { id: string; title: string }[];
 }) {
   const [examType, setExamType] = React.useState<ExamTrack>(initialExam);
-  const [language, setLanguage] = React.useState<"en" | "uz">("en");
+  const language = "en" as const;
   const [topic, setTopic] = React.useState<string>(CONCEPT_DECKS[initialExam][0]);
   const [sourceQuestionId, setSourceQuestionId] = React.useState<string | null>(null);
 
@@ -118,7 +111,7 @@ export function LearnByTeachingClient({
       onend: () => void;
       start: () => void;
     })();
-    rec.lang = language === "uz" ? "uz-UZ" : "en-US";
+    rec.lang = "en-US";
     rec.interimResults = false;
     rec.onresult = (ev) => {
       const text = ev.results?.[0]?.[0]?.transcript ?? "";
@@ -241,18 +234,6 @@ export function LearnByTeachingClient({
             <Sparkles className="size-3.5" />
             <span>{remaining} turns left today</span>
           </Badge>
-          {(["en", "uz"] as const).map((lang) => (
-            <Button
-              key={lang}
-              type="button"
-              size="xs"
-              variant={language === lang ? "default" : "outline"}
-              onClick={() => setLanguage(lang)}
-              className="uppercase"
-            >
-              {lang}
-            </Button>
-          ))}
         </div>
       </div>
 
@@ -263,7 +244,7 @@ export function LearnByTeachingClient({
             <CardHeader className="pb-3">
               <CardTitle className="text-base">1. Choose Topic to Teach</CardTitle>
               <div className="flex gap-1.5 pt-2">
-                {(["sat", "ielts", "multilevel"] as ExamTrack[]).map((ex) => (
+                {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
                   <Button
                     key={ex}
                     type="button"
@@ -377,9 +358,7 @@ export function LearnByTeachingClient({
                 <div className="flex gap-2.5 rounded-xl border bg-muted/40 p-3 text-sm">
                   <Bot className="mt-0.5 size-4 shrink-0 text-[#8F7448]" />
                   <p>
-                    {language === "uz"
-                      ? `Salom! Men Azizman. "${topic}" mavzusini birinchi marta o‘rganayotgan o‘quvchidek sodda qilib tushuntirib bera olasizmi?`
-                      : `Hi! I'm Aziz. Can you explain "${topic}" to me in simple words like I'm learning it for the first time?`}
+                    {`Hi! I'm Aziz. Can you explain "${topic}" to me in simple words like I'm learning it for the first time?`}
                   </p>
                 </div>
 
@@ -404,11 +383,7 @@ export function LearnByTeachingClient({
                     rows={4}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={
-                      language === "uz"
-                        ? "Tushuntirishingizni yozing yoki mikrofon tugmasini bosing..."
-                        : "Type your explanation in simple words, or use the mic..."
-                    }
+                    placeholder="Type your explanation in simple words, or use the mic..."
                   />
                   <div className="flex items-center justify-between gap-2">
                     <Button

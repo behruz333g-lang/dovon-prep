@@ -32,32 +32,16 @@ const SAT_2027_DATES = [
 ];
 
 const MOTIVATION_QUOTES = [
-  {
-    en: "Every mistake reviewed today is 20 points saved on test day.",
-    uz: "Bugun tahlil qilingan har bir xato imtihon kuni saqlab qolingan +20 ball demakdir.",
-  },
-  {
-    en: "Consistency beats intensity: 25 focused minutes every day builds 1500+ confidence.",
-    uz: "Muntazamlik shoshilishdan kuchli: har kuni 25 daqiqa fokusli mashq 1500+ darajaga olib chiqadi.",
-  },
-  {
-    en: "Top scorers don't just practice what they already know — they drill their weakest domains first.",
-    uz: "Eng yuqori ball oluvchilar bilganini emas, avvalo eng zaif mavzularini mashq qiladi.",
-  },
-  {
-    en: "Master the trap patterns, and the right answer jumps off the screen.",
-    uz: "Chalg‘ituvchi tuzoqlarni tushunsangiz, to‘g‘ri javobning o‘zi ko‘zga tashlanadi.",
-  },
-  {
-    en: "Small daily streaks compound into university scholarships.",
-    uz: "Kundalik kichik streaklar universitet grantlariga aylanadi.",
-  },
+  "Every mistake reviewed today is 20 points saved on test day.",
+  "Consistency beats intensity: 25 focused minutes every day builds 1500+ confidence.",
+  "Top scorers don't just practice what they already know — they drill their weakest domains first.",
+  "Master the trap patterns, and the right answer jumps off the screen.",
+  "Small daily streaks compound into top university admissions.",
 ];
 
 function computeDaysLeft(examDate: string | null): number | null {
   if (!examDate) return null;
   const nowStr = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Tashkent",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -77,7 +61,7 @@ export function ExamCountdownCard({
   initialDate: string | null;
 }) {
   const router = useRouter();
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const cd = t.portal.ecosystem.countdown;
 
   const [examDate, setExamDate] = React.useState<string | null>(initialDate);
@@ -201,7 +185,7 @@ export function ExamCountdownCard({
           <Sparkles className="mt-0.5 size-3.5 shrink-0 text-summit" />
           <div>
             <span className="mr-1.5 font-semibold text-foreground">{cd.motivationLabel}:</span>
-            <span>{locale === "uz" ? quote.uz : quote.en}</span>
+            <span>{quote}</span>
           </div>
         </div>
       </CardContent>

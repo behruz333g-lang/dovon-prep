@@ -11,7 +11,6 @@ export default async function CalculatorPage() {
         defaultExam={profile.active_exam}
         satTarget={profile.target_score ?? 1400}
         ieltsTarget={Number(profile.target_ielts_band ?? 7.5)}
-        multilevelTarget={profile.target_multilevel_score ?? 65}
       />
     </PortalShell>
   );

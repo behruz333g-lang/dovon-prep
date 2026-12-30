@@ -109,7 +109,7 @@ export function ImportClient({
   const copy = t.portal.teacherImport;
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts" | "multilevel">("sat");
+  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts">("sat");
   const [rawText, setRawText] = React.useState("");
   const [sourceFilename, setSourceFilename] = React.useState<string | undefined>(undefined);
   const [extractingPdf, setExtractingPdf] = React.useState(false);
@@ -309,7 +309,7 @@ export function ImportClient({
             <span className="text-xs font-semibold uppercase text-muted-foreground">
               Target Exam Track:
             </span>
-            {(["sat", "ielts", "multilevel"] as const).map((track) => (
+            {(["sat", "ielts"] as const).map((track) => (
               <Button
                 key={track}
                 type="button"
@@ -317,7 +317,7 @@ export function ImportClient({
                 variant={examTrack === track ? "default" : "outline"}
                 onClick={() => setExamTrack(track)}
               >
-                {track === "sat" ? "Digital SAT®" : track === "ielts" ? "IELTS" : "Multilevel"}
+                {track === "sat" ? "Digital SAT®" : "IELTS"}
               </Button>
             ))}
           </div>

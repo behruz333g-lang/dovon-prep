@@ -120,9 +120,7 @@ export function ResultsOverviewClient({
   const firstMockHref =
     selectedTrack === "sat"
       ? "/mock-tests"
-      : selectedTrack === "ielts"
-        ? "/ielts/mock-tests"
-        : "/multilevel/mock-tests";
+      : "/ielts/mock-tests";
 
   return (
     <div className="space-y-8">
@@ -135,7 +133,7 @@ export function ResultsOverviewClient({
                 Score Overview
               </CardTitle>
               <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-xs">
-                {(["sat", "ielts", "multilevel"] as const).map((tr) => (
+                {(["sat", "ielts"] as const).map((tr) => (
                   <button
                     key={tr}
                     type="button"
@@ -228,7 +226,7 @@ export function ResultsOverviewClient({
             PRACTICE REVIEW
           </h2>
           <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-xs">
-            {(["all", "sat", "ielts", "multilevel"] as const).map((f) => (
+            {(["all", "sat", "ielts"] as const).map((f) => (
               <button
                 key={f}
                 type="button"
