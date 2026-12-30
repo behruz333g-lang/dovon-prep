@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { extractJsonObject, generateGeminiContent } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
 import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -234,32 +235,13 @@ function buildHeuristicEvaluation(input: {
 }
 
 async function callGeminiEvaluator(systemPrompt: string, userPrompt: string): Promise<Record<string, unknown> | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-        },
-      }),
-    },
-  );
-
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) return null;
-  return JSON.parse(rawText) as Record<string, unknown>;
+  const rawText = await generateGeminiContent({
+    systemPrompt,
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    temperature: 0.2,
+    jsonMode: true,
+  });
+  return extractJsonObject(rawText);
 }
 
 async function callAnthropicEvaluator(systemPrompt: string, userPrompt: string): Promise<Record<string, unknown> | null> {

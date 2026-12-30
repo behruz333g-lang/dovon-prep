@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { extractJsonObject, generateGeminiContent, type GeminiPart } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
 import { multilevelScoreToCefr } from "@/lib/scoring/multilevel-scoring";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -162,16 +163,10 @@ function buildSpeakingFallback(input: {
 async function callGeminiSpeakingEvaluator(input: {
   systemPrompt: string;
   textPrompt: string;
-  audioBase64: string | null;
+  audioBase64?: string | null;
   mimeType: string;
 }): Promise<Record<string, unknown> | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const userParts: Array<
-    { text: string } | { inline_data: { mime_type: string; data: string } }
-  > = [{ text: input.textPrompt }];
-
+  const userParts: GeminiPart[] = [{ text: input.textPrompt }];
   if (input.audioBase64) {
     userParts.push({
       inline_data: {
@@ -181,29 +176,13 @@ async function callGeminiSpeakingEvaluator(input: {
     });
   }
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: input.systemPrompt }] },
-        contents: [{ role: "user", parts: userParts }],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-        },
-      }),
-    },
-  );
-
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) return null;
-  return JSON.parse(rawText) as Record<string, unknown>;
+  const rawText = await generateGeminiContent({
+    systemPrompt: input.systemPrompt,
+    contents: [{ role: "user", parts: userParts }],
+    temperature: 0.2,
+    jsonMode: true,
+  });
+  return extractJsonObject(rawText);
 }
 
 export async function POST(request: Request) {

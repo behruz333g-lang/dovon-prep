@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getStudentAccess } from "@/lib/access/student-access";
+import { generateGeminiContent, type GeminiPart } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
 import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -165,10 +166,7 @@ async function callGeminiMultimodal(input: {
   imageBase64?: string | null;
   imageMimeType?: string | null;
 }): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const latestParts: Record<string, unknown>[] = [{ text: input.latestPrompt }];
+  const latestParts: GeminiPart[] = [{ text: input.latestPrompt }];
   if (input.imageBase64 && input.imageMimeType) {
     latestParts.push({
       inline_data: {
@@ -180,36 +178,21 @@ async function callGeminiMultimodal(input: {
 
   const contents = [
     ...input.history.slice(-10).map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
+      role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
       parts: [{ text: m.content }],
     })),
     {
-      role: "user",
+      role: "user" as const,
       parts: latestParts,
     },
   ];
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: input.systemPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 1600,
-        },
-      }),
-    },
-  );
-
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+  return generateGeminiContent({
+    systemPrompt: input.systemPrompt,
+    contents,
+    temperature: 0.35,
+    maxOutputTokens: 1600,
+  });
 }
 
 function buildFallbackReply(input: {

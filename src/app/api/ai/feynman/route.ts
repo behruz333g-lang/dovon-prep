@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { generateGeminiContent } from "@/lib/ai/gemini";
 import { getSessionContext } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
@@ -53,30 +54,13 @@ function parseMessages(raw: Json | null | undefined): FeynmanMessage[] {
 }
 
 async function callGemini(systemPrompt: string, userPrompt: string, jsonMode = false): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 1200,
-          ...(jsonMode ? { responseMimeType: "application/json" } : {}),
-        },
-      }),
-    },
-  );
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? null;
+  return generateGeminiContent({
+    systemPrompt,
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    temperature: 0.35,
+    maxOutputTokens: 1200,
+    jsonMode,
+  });
 }
 
 function buildFallbackTurn(topic: string, language: "en" | "uz", turnNum: number): string {
