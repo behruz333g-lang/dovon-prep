@@ -133,6 +133,8 @@ export function LessonsClient({
           {lessons.map((lesson) => {
             const done = completedIds.has(lesson.id);
             const summary = lesson.content_markdown
+              .replace(/\$\$/g, "")
+              .replace(/\$/g, "")
               .replace(/[#>*_`|-]/g, " ")
               .replace(/\s+/g, " ")
               .trim();

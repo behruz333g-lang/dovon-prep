@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { FeynmanGradeReport, FeynmanMessage } from "@/app/api/ai/feynman/route";
+import { MathText } from "@/components/math/math-text";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -392,7 +393,7 @@ export function LearnByTeachingClient({
                         : "mr-8 border bg-muted/40",
                     )}
                   >
-                    {m.content}
+                    <MathText text={m.content} />
                   </div>
                 ))}
               </div>
@@ -461,7 +462,7 @@ export function LearnByTeachingClient({
                       </p>
                       <ul className="space-y-1 text-muted-foreground">
                         {report.strengths.map((s, i) => (
-                          <li key={i}>• {s}</li>
+                          <li key={i}>• <MathText text={s} /></li>
                         ))}
                       </ul>
                     </div>
@@ -471,13 +472,15 @@ export function LearnByTeachingClient({
                       </p>
                       <ul className="space-y-1 text-muted-foreground">
                         {report.gaps.map((g, i) => (
-                          <li key={i}>• {g}</li>
+                          <li key={i}>• <MathText text={g} /></li>
                         ))}
                       </ul>
                     </div>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-muted-foreground">{report.summary}</p>
+                  <div className="text-sm leading-relaxed text-muted-foreground">
+                    <MathText text={report.summary} />
+                  </div>
 
                   <Button type="button" variant="outline" onClick={resetSession}>
                     Teach Another Concept

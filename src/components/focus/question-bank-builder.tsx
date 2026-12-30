@@ -482,7 +482,7 @@ export function QuestionBankBuilder({
                     }
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue />
+                      <SelectValue placeholder="All Questions" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Questions</SelectItem>
@@ -504,7 +504,7 @@ export function QuestionBankBuilder({
                     }
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue />
+                      <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All</SelectItem>
@@ -523,7 +523,7 @@ export function QuestionBankBuilder({
                     onValueChange={(v) => setRedoFilter(v as "all" | "mistake_bank")}
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue />
+                      <SelectValue placeholder="Include Entire Pool" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Include Entire Pool</SelectItem>

@@ -471,7 +471,7 @@ export function PortalShell({
         </div>
       )}
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-clip">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <Button
             variant="outline"

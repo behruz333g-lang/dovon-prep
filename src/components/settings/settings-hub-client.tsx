@@ -544,7 +544,7 @@ export function SettingsHubClient({
                             }
                             onValueChange={(v) => setTargetMultilevel(Number(v))}
                           >
-                            <SelectTrigger className="w-28 rounded-lg border-[#CBD5E1]">
+                            <SelectTrigger className="w-36 shrink-0 rounded-lg border-[#CBD5E1]">
                               <SelectValue placeholder="CEFR" />
                             </SelectTrigger>
                             <SelectContent>

@@ -367,7 +367,7 @@ export function FocusQuestionSolver({
   const attemptsTotal = attemptCounts[q.id] ?? 0;
 
   return (
-    <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#F7F8FA] text-[#0A1220]">
+    <div className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#F7F8FA] text-[#0A1220]">
       {/* Zone 1: Compact Floating Top Utility Bar */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#FFFFFF] px-3 sm:px-6">
         {/* Left Group */}
