@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 const updateSubscriptionSchema = z.object({
@@ -46,7 +47,7 @@ export async function updateTeacherSubscriptionAction(
       { onConflict: "teacher_id" },
     );
 
-  if (subErr) return { ok: false, error: subErr.message };
+  if (subErr) return { ok: false, error: "Could not update teacher subscription." };
 
   if (parsed.data.requestId) {
     await supabase
@@ -63,13 +64,14 @@ export async function rejectSubscriptionRequestAction(
   requestId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["admin"]);
+  if (!isValidUuid(requestId)) return { ok: false, error: "Invalid request ID." };
   const supabase = await createClient();
   const { error } = await supabase
     .from("subscription_requests")
     .update({ status: "rejected" })
     .eq("id", requestId);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not reject request." };
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -97,7 +99,7 @@ export async function updateStudentSubscriptionAction(
       { onConflict: "student_id" },
     );
 
-  if (subErr) return { ok: false, error: subErr.message };
+  if (subErr) return { ok: false, error: "Could not update student subscription." };
 
   if (parsed.data.requestId) {
     await supabase
@@ -117,13 +119,14 @@ export async function rejectStudentSubscriptionRequestAction(
   requestId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["admin"]);
+  if (!isValidUuid(requestId)) return { ok: false, error: "Invalid request ID." };
   const supabase = await createClient();
   const { error } = await supabase
     .from("student_subscription_requests")
     .update({ status: "rejected" })
     .eq("id", requestId);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not reject student request." };
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -137,6 +140,7 @@ export async function adminManageAccountAction(input: {
   planName?: string;
 }): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["admin"]);
+  if (!isValidUuid(input.targetUserId)) return { ok: false, error: "Invalid user ID." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_manage_account", {
     p_target_user_id: input.targetUserId,
@@ -159,6 +163,9 @@ export async function adminManageClassMembershipAction(input: {
   studentId: string;
 }): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["admin"]);
+  if (!isValidUuid(input.classId) || !isValidUuid(input.studentId)) {
+    return { ok: false, error: "Invalid class or student ID." };
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_manage_class_membership", {
     p_action: input.action,

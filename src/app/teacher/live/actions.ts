@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 const createLiveSchema = z.object({
@@ -50,6 +51,7 @@ export async function updateLiveSessionStateAction(input: {
   questionStartedAt: string | null;
 }): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(input.sessionId)) return { ok: false, error: "Invalid session ID." };
   const supabase = await createClient();
 
   const { error } = await supabase
@@ -62,7 +64,7 @@ export async function updateLiveSessionStateAction(input: {
     .eq("id", input.sessionId)
     .eq("host_id", user.id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not update live session." };
   return { ok: true };
 }
 
@@ -71,6 +73,9 @@ export async function kickLiveParticipantAction(
   participantId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(sessionId) || !isValidUuid(participantId)) {
+    return { ok: false, error: "Invalid session or participant ID." };
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("kick_live_participant", {
     p_session_id: sessionId,

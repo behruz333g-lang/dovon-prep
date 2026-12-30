@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -44,6 +45,7 @@ export async function toggleClassActiveAction(
   isActive: boolean,
 ): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(classId)) return { ok: false, error: "Invalid class ID." };
   const supabase = await createClient();
 
   const { error } = await supabase
@@ -52,7 +54,7 @@ export async function toggleClassActiveAction(
     .eq("id", classId)
     .eq("teacher_id", user.id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not update class status." };
   revalidatePath("/teacher");
   revalidatePath("/teacher/classes");
   revalidatePath(`/teacher/classes/${classId}`);
@@ -64,6 +66,9 @@ export async function removeStudentFromClassAction(
   studentId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(classId) || !isValidUuid(studentId)) {
+    return { ok: false, error: "Invalid class or student ID." };
+  }
   const supabase = await createClient();
 
   const { error } = await supabase.rpc("remove_student_from_class", {
@@ -99,9 +104,14 @@ export async function lookupStudentForClassAction(
   error?: string;
 }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(classId)) {
+    return { ok: false, found: false, error: "Invalid class ID." };
+  }
+  const cleanId = identifier.trim().slice(0, 120);
+  if (!cleanId) return { ok: true, found: false };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lookup_student_for_class", {
-    p_identifier: identifier.trim(),
+    p_identifier: cleanId,
     p_class_id: classId,
   });
 
@@ -135,11 +145,18 @@ export async function addStudentToClassAction(
   identifier: string,
 ): Promise<{ ok: true; fullName: string; publicId: string } | { ok: false; error: string }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(classId)) {
+    return { ok: false, error: "Invalid class ID." };
+  }
+  const cleanId = identifier.trim().slice(0, 120);
+  if (!cleanId) {
+    return { ok: false, error: "Enter a student ID or email." };
+  }
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc("add_student_to_class", {
     p_class_id: classId,
-    p_identifier: identifier.trim(),
+    p_identifier: cleanId,
   });
 
   if (error || !data || typeof data !== "object") {
@@ -163,6 +180,9 @@ export async function regenerateClassInviteCodeAction(
   classId: string,
 ): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(classId)) {
+    return { ok: false, error: "Invalid class ID." };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("regenerate_class_invite_code", {
     p_class_id: classId,
@@ -240,6 +260,7 @@ export async function deleteAssignmentAction(
   assignmentId: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const { user } = await requireOnboardedUser(["teacher"]);
+  if (!isValidUuid(assignmentId)) return { ok: false, error: "Invalid assignment ID." };
   const supabase = await createClient();
   const { error } = await supabase
     .from("assignments")
@@ -247,7 +268,7 @@ export async function deleteAssignmentAction(
     .eq("id", assignmentId)
     .eq("teacher_id", user.id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not delete assignment." };
   revalidatePath("/teacher");
   revalidatePath("/teacher/assignments");
   return { ok: true };
@@ -260,19 +281,25 @@ export async function gradeWritingSubmissionAction(input: {
   rubricScores: Record<string, number>;
 }): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(input.submissionId)) {
+    return { ok: false, error: "Invalid submission ID." };
+  }
+  if (!Number.isFinite(input.teacherScore) || input.teacherScore < 0 || input.teacherScore > 75) {
+    return { ok: false, error: "Score must be between 0 and 75." };
+  }
   const supabase = await createClient();
 
   const { error } = await supabase
     .from("writing_submissions")
     .update({
-      teacher_score: input.teacherScore,
-      teacher_feedback: input.teacherFeedback.trim(),
+      teacher_score: Math.round(input.teacherScore * 10) / 10,
+      teacher_feedback: input.teacherFeedback.trim().slice(0, 5000),
       rubric_scores_json: input.rubricScores as Json,
       status: "teacher_graded",
     })
     .eq("id", input.submissionId);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save writing grade." };
   revalidatePath("/teacher");
   revalidatePath("/teacher/grading");
   revalidatePath("/ielts/writing");
@@ -286,18 +313,24 @@ export async function gradeSpeakingAttemptAction(input: {
   teacherFeedback: string;
 }): Promise<{ ok: boolean; error?: string }> {
   await requireOnboardedUser(["teacher", "admin"]);
+  if (!isValidUuid(input.attemptId)) {
+    return { ok: false, error: "Invalid speaking attempt ID." };
+  }
+  if (!Number.isFinite(input.teacherScore) || input.teacherScore < 0 || input.teacherScore > 75) {
+    return { ok: false, error: "Score must be between 0 and 75." };
+  }
   const supabase = await createClient();
 
   const { error } = await supabase
     .from("speaking_attempts")
     .update({
-      teacher_score: input.teacherScore,
-      teacher_feedback: input.teacherFeedback.trim(),
+      teacher_score: Math.round(input.teacherScore * 10) / 10,
+      teacher_feedback: input.teacherFeedback.trim().slice(0, 5000),
       status: "teacher_graded",
     })
     .eq("id", input.attemptId);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save speaking grade." };
   revalidatePath("/teacher");
   revalidatePath("/teacher/grading");
   revalidatePath("/ielts/speaking");
