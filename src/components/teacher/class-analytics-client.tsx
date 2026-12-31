@@ -88,6 +88,7 @@ import type {
   SafeQuestion,
 } from "@/lib/questions";
 import { cn } from "@/lib/utils";
+import { useSiteOrigin } from "@/lib/use-site-origin";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 
 export interface MatrixSubmissionRow {
@@ -213,6 +214,7 @@ export function ClassAnalyticsClient({
   initialMessages: ChatMessageItem[];
 }) {
   const router = useRouter();
+  const siteOrigin = useSiteOrigin();
   const examType = classInfo.examType ?? "sat";
 
   const [activeTab, setActiveTab] = React.useState("overview");
@@ -523,10 +525,7 @@ export function ClassAnalyticsClient({
     toast.success(`${label} copied`);
   }
 
-  const inviteUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/classroom?code=${joinCode}`
-      : `/classroom?code=${joinCode}`;
+  const inviteUrl = `${siteOrigin}/classroom?code=${joinCode}`;
   const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(
     `Join "${classInfo.name}" on Orbis! Class Code: ${joinCode}`,
   )}`;
@@ -595,6 +594,7 @@ export function ClassAnalyticsClient({
               type="button"
               variant="ghost"
               size="xs"
+              aria-label="Regenerate invite code"
               onClick={() => setRegenOpen(true)}
               className="h-8 gap-1 rounded-md text-[#CBD5E1] hover:bg-[#0B1B34] hover:text-white"
             >
@@ -1620,7 +1620,7 @@ export function ClassAnalyticsClient({
                 >
                   <a
                     href={`https://t.me/share/url?url=${encodeURIComponent(
-                      typeof window !== "undefined" ? window.location.origin : "https://orbis-prep.vercel.app",
+                      siteOrigin,
                     )}&text=${encodeURIComponent(
                       buildParentSummaryText(parentTarget),
                     )}`}

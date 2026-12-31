@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+// The worker entry must come first: it brings the canvas and worker files into the serverless bundle.
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { getSessionContext } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -52,7 +54,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const parser = new PDFParse({ data: buffer });
+    const parser = new PDFParse({ data: buffer, CanvasFactory });
     try {
       const result = await parser.getText();
       return NextResponse.json({ ok: true, text: result.text ?? "" });

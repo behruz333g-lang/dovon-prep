@@ -33,6 +33,7 @@ import { formatQuota } from "@/lib/access/types";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { daysBetween } from "@/lib/format-date";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
@@ -48,13 +49,7 @@ export interface MarkedQuestionRef {
 }
 
 function getDateBucket(iso: string): "Today" | "Yesterday" | "Older" {
-  const d = new Date(iso);
-  const now = new Date();
-  const diffDays = Math.floor(
-    (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
-      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) /
-    86_400_000,
-  );
+  const diffDays = daysBetween(iso, Date.now());
   if (diffDays <= 0) return "Today";
   if (diffDays === 1) return "Yesterday";
   return "Older";

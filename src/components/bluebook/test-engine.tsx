@@ -494,7 +494,7 @@ export function TestEngine({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               Break Time Remaining
             </p>
-            <p className="mt-1 font-mono text-4xl font-bold text-[#0B1B34]">
+            <p className="mt-1 font-mono text-4xl font-bold text-[#0B1B34]" suppressHydrationWarning>
               {formatCountdown(breakSecondsLeft)}
             </p>
           </div>
@@ -586,7 +586,7 @@ export function TestEngine({
             {!store.timerHidden ? (
               <div className={cn("flex items-center gap-1.5 font-mono text-base font-bold sm:text-lg", timerUrgency)}>
                 <Clock className="size-4" />
-                <span>{formatCountdown(secondsLeft)}</span>
+                <span suppressHydrationWarning>{formatCountdown(secondsLeft)}</span>
               </div>
             ) : (
               <span className="text-xs font-medium text-[#64748B]">Timer Hidden</span>

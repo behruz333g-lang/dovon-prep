@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { dayKey } from "@/lib/format-date";
 import { CalendarDays, Pencil, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { saveExamDateAction } from "@/app/actions/study-ecosystem";
@@ -32,14 +33,8 @@ const MOTIVATION_QUOTES = [
 
 function computeDaysLeft(examDate: string | null): number | null {
   if (!examDate) return null;
-  const nowStr = new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-
-  const target = new Date(`${examDate}T00:00:00Z`).getTime();
-  const today = new Date(`${nowStr}T00:00:00Z`).getTime();
+  const target = Date.parse(examDate);
+  const today = Date.parse(dayKey());
   if (!Number.isFinite(target) || !Number.isFinite(today)) return null;
   return Math.round((target - today) / (1000 * 60 * 60 * 24));
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSiteOrigin } from "@/lib/use-site-origin";
 import {
   Archive,
   ArrowRight,
@@ -41,6 +42,7 @@ export function TeacherClassesClient({
   maxSeats: number;
 }) {
   const router = useRouter();
+  const siteOrigin = useSiteOrigin();
 
   function copyText(value: string, label: string) {
     void navigator.clipboard.writeText(value);
@@ -91,10 +93,7 @@ export function TeacherClassesClient({
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {initialClasses.map((cls) => {
-            const inviteUrl =
-              typeof window !== "undefined"
-                ? `${window.location.origin}/classroom?code=${cls.join_code}`
-                : `/classroom?code=${cls.join_code}`;
+            const inviteUrl = `${siteOrigin}/classroom?code=${cls.join_code}`;
             const tgText = `Join "${cls.name}" on Orbis! Class Code: ${cls.join_code}`;
 
             return (

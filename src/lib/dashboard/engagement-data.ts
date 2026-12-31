@@ -2,6 +2,7 @@ import "server-only";
 import type { QotdData } from "@/components/dashboard/qotd-card";
 import type { StudyCalendarData } from "@/components/dashboard/study-calendar-card";
 import type { ExamTrack } from "@/lib/questions";
+import { dayKey } from "@/lib/format-date";
 import { createClient } from "@/lib/supabase/server";
 
 export interface DashboardEngagementBundle {
@@ -16,9 +17,7 @@ export async function getDashboardEngagementBundle(
   examType: ExamTrack,
 ): Promise<DashboardEngagementBundle> {
   const supabase = await createClient();
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+  const [year, month] = dayKey().split("-").map(Number);
 
   const [{ data: qotdData }, { data: calData }, { data: roadmap }] = await Promise.all([
     supabase.rpc("get_question_of_the_day", { p_exam_type: examType }),

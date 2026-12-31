@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useSiteOrigin } from "@/lib/use-site-origin";
 
 type ClassExamTrack = "sat";
 
@@ -103,9 +104,9 @@ export function OpenClassButton({
     }
   }
 
+  const siteOrigin = useSiteOrigin();
   function getInviteUrl(code: string) {
-    if (typeof window === "undefined") return `/classroom?code=${code}`;
-    return `${window.location.origin}/classroom?code=${code}`;
+    return `${siteOrigin}/classroom?code=${code}`;
   }
 
   function getTelegramShareUrl(clsName: string, code: string) {

@@ -127,7 +127,7 @@ export const portalEn = {
   },
   vocabHub: {
     pageTitle: "SAT Vocabulary Hub",
-    pageSubtitle: "Master high-frequency and 1500+ rare Digital SAT words with precise definitions, context sentences, flashcards, and Words-in-Context quizzes.",
+    pageSubtitle: "Master high-frequency and rare Digital SAT words with precise definitions, context sentences, flashcards, and Words-in-Context quizzes.",
     tabOfficial: "SAT Word Bank ({count})",
     tabPersonal: "My Saved Words ({count})",
     searchPlaceholder: "Search word, definition, or synonym...",

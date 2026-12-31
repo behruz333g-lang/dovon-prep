@@ -23,7 +23,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatShortDate } from "@/lib/format-date";
+import { dayKey, formatDate, formatShortDate } from "@/lib/format-date";
 
 export default async function StudentDashboardPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
@@ -139,7 +139,7 @@ export default async function StudentDashboardPage() {
   );
 
   const satDaysLeft = profile.sat_exam_date
-    ? Math.round((new Date(`${profile.sat_exam_date}T00:00:00Z`).getTime() - Date.now()) / 86400000)
+    ? Math.round((Date.parse(profile.sat_exam_date) - Date.parse(dayKey())) / 86_400_000)
     : null;
   const [todayPlan, engagement] = await Promise.all([
     ensureTodayStudyPlan(user.id, "sat", satDaysLeft),

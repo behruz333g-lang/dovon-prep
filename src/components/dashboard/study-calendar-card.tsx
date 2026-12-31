@@ -5,6 +5,7 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock } from "luci
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ExamTrack } from "@/lib/questions";
+import { dayKey } from "@/lib/format-date";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -32,9 +33,9 @@ export function StudyCalendarCard({
   examType: ExamTrack;
   initialData: StudyCalendarData;
 }) {
-  const now = React.useMemo(() => new Date(), []);
-  const [year, setYear] = React.useState(now.getFullYear());
-  const [month, setMonth] = React.useState(now.getMonth() + 1); // 1..12
+  const todayStr = dayKey();
+  const [year, setYear] = React.useState(Number(todayStr.slice(0, 4)));
+  const [month, setMonth] = React.useState(Number(todayStr.slice(5, 7))); // 1..12
   const [cal, setCal] = React.useState<StudyCalendarData>(initialData);
 
   async function loadMonth(nextYear: number, nextMonth: number) {
@@ -63,7 +64,6 @@ export function StudyCalendarCard({
 
   const firstDayOfMonth = new Date(year, month - 1, 1).getDay();
   const daysInMonth = new Date(year, month, 0).getDate();
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   const secondsByDate = React.useMemo(() => {
     const map = new Map<string, number>();
