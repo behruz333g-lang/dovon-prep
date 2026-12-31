@@ -9,9 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 export default async function PricingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string }>;
+  searchParams: Promise<{ canceled?: string }>;
 }) {
-  const { checkout } = await searchParams;
+  const { canceled } = await searchParams;
   let viewerRole: string | null = null;
   let currentPlan: string | null = null;
   let studentAccessSource: StudentAccessSource | null = null;
@@ -49,7 +49,7 @@ export default async function PricingPage({
           currentPlan={currentPlan}
           studentAccessSource={studentAccessSource}
           hasPaidSubscription={hasPaidSubscription}
-          checkoutSucceeded={checkout === "success"}
+          checkoutCanceled={canceled === "1"}
         />
       </main>
       <SiteFooter />

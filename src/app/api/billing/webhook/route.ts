@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const rawBody = await request.text();
   if (!verifyPolarSignature(rawBody, request.headers, secret)) {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 403 });
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
   let event: ReturnType<typeof parsePolarEvent>;

@@ -37,6 +37,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBillingPortal } from "@/components/pricing/use-checkout";
 import { Textarea } from "@/components/ui/textarea";
 import { formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { createClient } from "@/lib/supabase/client";
@@ -70,6 +71,7 @@ export function SettingsHubClient({
   prefillCode?: string;
 }) {
   const router = useRouter();
+  const { busy: billingBusy, openPortal } = useBillingPortal();
 
   const allowedTabs =
     profile.role === "student"
@@ -596,11 +598,23 @@ export function SettingsHubClient({
                   )}
                 </div>
 
-                <Button asChild className="h-9 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]">
-                  <Link href="/pricing">
-                    {access.has_full_access ? "View Plans" : "Upgrade to Pro"}
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {access.has_paid_subscription && (
+                    <Button
+                      variant="outline"
+                      className="min-h-11 rounded-lg border-[#CBD5E1]"
+                      disabled={billingBusy}
+                      onClick={() => void openPortal()}
+                    >
+                      Manage Subscription
+                    </Button>
+                  )}
+                  <Button asChild className="min-h-11 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]">
+                    <Link href="/pricing">
+                      {access.has_full_access ? "View Plans" : "Upgrade to Pro"}
+                    </Link>
+                  </Button>
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

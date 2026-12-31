@@ -24,7 +24,7 @@ const PLAN_LABEL: Record<StudentPlanId, string> = { pro: "Pro", max: "Max" };
 const PLAN_SUMMARY: Record<StudentPlanId, string[]> = {
   pro: [
     "Every Pro mock",
-    "35 Ask AI questions per day",
+    "40 Ask AI questions per day",
     "Weakness drill, mistake bank, analytics and PDF reports",
   ],
   max: [

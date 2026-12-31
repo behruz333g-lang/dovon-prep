@@ -14,7 +14,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const LIMIT_MESSAGES: Record<AiFeature, { upgrade: string; paid: string }> = {
   ask_ai: {
-    upgrade: "You have used today's free Ask AI questions. Upgrade to Pro for 35 per day.",
+    upgrade: "You have used today's free Ask AI questions. Upgrade to Pro for 40 per day.",
     paid: "You have used today's Ask AI questions. The limit resets at midnight UTC.",
   },
   feynman: {

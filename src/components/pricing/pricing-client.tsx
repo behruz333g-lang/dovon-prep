@@ -57,7 +57,7 @@ const STUDENT_TIERS: StudentTier[] = [
       "Every Pro mock",
       "All lessons and the full question bank",
       "Weakness drill, mistake bank, analytics and PDF reports",
-      "35 Ask AI questions and 10 Feynman turns per day",
+      "40 Ask AI questions and 10 Feynman turns per day",
     ],
   },
   {
@@ -67,7 +67,8 @@ const STUDENT_TIERS: StudentTier[] = [
     features: [
       "Everything in Pro",
       "Every Elite mock, starting with #9–#12",
-      "Unlimited Ask AI and Feynman",
+      "Unlimited Ask AI and Feynman, screenshots included",
+      "The strongest AI model on every question",
     ],
   },
 ];
@@ -154,13 +155,13 @@ export function PricingClient({
   currentPlan,
   studentAccessSource,
   hasPaidSubscription,
-  checkoutSucceeded,
+  checkoutCanceled,
 }: {
   viewerRole: string | null;
   currentPlan: string | null;
   studentAccessSource: StudentAccessSource | null;
   hasPaidSubscription: boolean;
-  checkoutSucceeded: boolean;
+  checkoutCanceled: boolean;
 }) {
   const { t } = useI18n();
   const [interval, setInterval] = React.useState<BillingInterval>("month");
@@ -226,15 +227,10 @@ export function PricingClient({
         </p>
       </div>
 
-      {checkoutSucceeded && (
-        <div
-          role="status"
-          className="mx-auto max-w-3xl rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-sm"
-        >
-          {hasPaidSubscription
-            ? "Payment received. Your plan is active."
-            : "Thank you! We are confirming your payment. Your plan usually activates within a minute; refresh this page to check."}
-        </div>
+      {checkoutCanceled && !hasPaidSubscription && (
+        <p role="status" className="mx-auto max-w-3xl rounded-xl border bg-white p-4 text-center text-sm">
+          Checkout was closed and you were not charged. You can pick a plan again any time.
+        </p>
       )}
       {hasPaidSubscription && (
         <div className="flex justify-center">

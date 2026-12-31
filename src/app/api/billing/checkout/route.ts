@@ -18,6 +18,11 @@ function fail(status: number, code: string, error: string) {
   return NextResponse.json({ code, error }, { status });
 }
 
+/** Expected before the payment keys are added, so it is a normal answer and not an error. */
+function checkoutNotOpen() {
+  return NextResponse.json({ url: null, code: "billing_not_configured" });
+}
+
 export async function POST(request: Request) {
   if (!verifySameOrigin(request)) return fail(403, "forbidden", "Forbidden");
 
@@ -37,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   if (!isBillingConfigured()) {
-    return fail(503, "billing_not_configured", "Online checkout is not open yet.");
+    return checkoutNotOpen();
   }
 
   // A second checkout would start a second subscription; plan changes belong in the portal.
@@ -48,7 +53,7 @@ export async function POST(request: Request) {
 
   try {
     const url = await createPolarCheckout({ userId: user.id, email: user.email, plan, interval });
-    if (!url) return fail(503, "billing_not_configured", "Online checkout is not open yet.");
+    if (!url) return checkoutNotOpen();
     return NextResponse.json({ url });
   } catch (error) {
     console.error("[billing] checkout failed:", error instanceof Error ? error.message : "unknown");

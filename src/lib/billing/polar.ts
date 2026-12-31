@@ -18,6 +18,8 @@ const RENEWAL_GRACE_MS = DAY_MS;
 /** How long access stays on while Polar retries a failed renewal payment. */
 const PAST_DUE_GRACE_MS = 7 * DAY_MS;
 const SIGNATURE_TOLERANCE_SEC = 5 * 60;
+/** Pinned, because Polar changes its default version every quarter. */
+const API_VERSION = "2026-10";
 
 function env(name: string): string | null {
   return process.env[name]?.trim() || null;
@@ -37,6 +39,11 @@ function getPlanByProductId(productId: string): BillingPlanId | null {
   return null;
 }
 
+/** POLAR_ENV is the name in our docs; POLAR_SERVER is its older name. */
+function isSandbox(): boolean {
+  return (env("POLAR_ENV") ?? env("POLAR_SERVER")) === "sandbox";
+}
+
 /**
  * Checkout stays closed unless a payment could also be turned into access:
  * the webhook needs its secret and the service-role key.
@@ -51,13 +58,13 @@ export function isBillingConfigured(): boolean {
 }
 
 async function polarPost(path: string, body: unknown): Promise<unknown> {
-  const base =
-    env("POLAR_SERVER") === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
+  const base = isSandbox() ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
   const res = await fetch(`${base}${path}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env("POLAR_ACCESS_TOKEN")}`,
       "Content-Type": "application/json",
+      "Polar-Version": API_VERSION,
     },
     body: JSON.stringify(body),
     cache: "no-store",
@@ -81,9 +88,9 @@ export async function createPolarCheckout(input: {
     products: [productId],
     external_customer_id: input.userId,
     ...(input.email ? { customer_email: input.email } : {}),
-    metadata: { user_id: input.userId, target_tier: input.plan },
-    success_url: `${site}/pricing?checkout=success`,
-    return_url: `${site}/pricing`,
+    metadata: { user_id: input.userId, target_tier: input.plan, billing_cycle: input.interval },
+    success_url: `${site}/billing/success?tier=${input.plan}`,
+    return_url: `${site}/pricing?canceled=1`,
   });
   return z.object({ url: z.string().url() }).parse(data).url;
 }
@@ -92,13 +99,24 @@ export async function createPolarCheckout(input: {
 export async function createPolarPortalUrl(userId: string): Promise<string> {
   const data = await polarPost("/v1/customer-sessions/", {
     external_customer_id: userId,
-    return_url: `${getSiteUrl()}/pricing`,
+    return_url: `${getSiteUrl()}/settings?tab=plan`,
   });
   return z.object({ customer_portal_url: z.string().url() }).parse(data).customer_portal_url;
 }
 
 /**
- * Standard Webhooks signature check. Polar signs with the raw UTF-8 bytes of the secret.
+ * Endpoints created since 8 September 2026 follow Standard Webhooks: the key is the base64 text
+ * after "whsec_". Older ones sign with the UTF-8 bytes of the whole secret. Both are accepted.
+ */
+function signingKeys(secret: string): Buffer[] {
+  const keys = [Buffer.from(secret, "utf8")];
+  const standard = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  if (secret.startsWith("whsec_") && standard.length > 0) keys.push(standard);
+  return keys;
+}
+
+/**
+ * Standard Webhooks signature check.
  * https://polar.sh/docs/integrate/webhooks/delivery
  */
 export function verifyPolarSignature(
@@ -113,14 +131,14 @@ export function verifyPolarSignature(
   if (!id || !timestamp || !signatures || !/^\d+$/.test(timestamp)) return false;
   if (Math.abs(nowMs / 1000 - Number(timestamp)) > SIGNATURE_TOLERANCE_SEC) return false;
 
-  const expected = createHmac("sha256", Buffer.from(secret, "utf8"))
-    .update(`${id}.${timestamp}.${rawBody}`)
-    .digest();
+  const expected = signingKeys(secret).map((key) =>
+    createHmac("sha256", key).update(`${id}.${timestamp}.${rawBody}`).digest(),
+  );
   return signatures.split(" ").some((entry) => {
     const [version, value] = entry.split(",", 2);
     if (version !== "v1" || !value) return false;
     const given = Buffer.from(value, "base64");
-    return given.length === expected.length && timingSafeEqual(given, expected);
+    return expected.some((e) => given.length === e.length && timingSafeEqual(given, e));
   });
 }
 
