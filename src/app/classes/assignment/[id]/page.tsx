@@ -1,9 +1,13 @@
 import { notFound, redirect } from "next/navigation";
+import { StartMockButton } from "@/components/bluebook/start-mock-button";
 import { TestEngine } from "@/components/bluebook/test-engine";
 import { ExamAssignmentRunner } from "@/components/exam/exam-assignment-runner";
+import { StartMultiMockButton } from "@/components/exam/multi-mock-engine";
 import { PortalShell } from "@/components/portal/portal-shell";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { WritingStudioClient } from "@/components/writing/writing-studio-client";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
   normalizeSafeExamQuestion,
@@ -44,6 +48,70 @@ export default async function StudentAssignmentRunnerPage({
     !assignment.speaking_prompt_id
   ) {
     redirect("/classes");
+  }
+
+  if (assignment.assignment_kind === "mock") {
+    const isSat = assignment.exam_type === "sat";
+    const mockId = isSat ? assignment.mock_exam_id : assignment.multi_mock_id;
+    if (!mockId) notFound();
+    const [{ data: mock }, { data: running }, access] = await Promise.all([
+      isSat
+        ? supabase.from("mock_exams").select("id,title,is_free").eq("id", mockId).maybeSingle()
+        : supabase.from("multi_exam_mocks").select("id,title,is_free").eq("id", mockId).maybeSingle(),
+      isSat
+        ? supabase
+            .from("mock_attempts")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("mock_exam_id", mockId)
+            .eq("status", "in_progress")
+            .limit(1)
+        : supabase
+            .from("multi_exam_attempts")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("mock_id", mockId)
+            .eq("status", "in_progress")
+            .limit(1),
+      getStudentAccess(user.id),
+    ]);
+    if (!mock) notFound();
+    const inProgress = Boolean(running?.length);
+
+    return (
+      <PortalShell profile={profile}>
+        <Card className="mx-auto max-w-xl">
+          <CardHeader>
+            <CardTitle className="text-xl">{assignment.title}</CardTitle>
+            <CardDescription>{mock.title}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            {assignment.instructions && <p>{assignment.instructions}</p>}
+            <p className="text-muted-foreground">
+              This homework is marked completed when you finish the full mock exam.
+            </p>
+            {isSat ? (
+              <StartMockButton
+                mockExamId={mock.id}
+                mockTitle={mock.title}
+                isFree={mock.is_free}
+                hasFullAccess={access.has_full_access}
+                label={inProgress ? "Resume Exam" : "Start Exam"}
+              />
+            ) : (
+              <StartMultiMockButton
+                mockId={mock.id}
+                mockTitle={mock.title}
+                examType="ielts"
+                isFree={mock.is_free}
+                hasFullAccess={access.has_full_access}
+                hasInProgress={inProgress}
+              />
+            )}
+          </CardContent>
+        </Card>
+      </PortalShell>
+    );
   }
 
   if (assignment.exam_type === "ielts") {

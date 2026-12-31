@@ -280,6 +280,7 @@ export default async function TeacherClassDetailPage({
         avgTimeSec:
           studentAns.length > 0 ? Math.round(totalTime / studentAns.length) : null,
         completedAt: sub?.completed_at ?? null,
+        isMock: a.assignment_kind === "mock",
       });
     }
   }

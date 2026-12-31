@@ -458,6 +458,10 @@ export async function createClassroomAssignmentAction(
     .maybeSingle();
   if (!cls) return { ok: false, error: "Class not found." };
 
+  if (d.assignmentKind === "mock" && !(d.examType === "sat" ? d.mockExamId : d.multiMockId)) {
+    return { ok: false, error: "Select a mock exam." };
+  }
+
   let questionIds: string[] = [];
   let examQuestionIds: string[] = [];
 

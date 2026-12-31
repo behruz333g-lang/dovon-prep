@@ -88,14 +88,6 @@ function getDueBadge(deadline: string | null, status: string) {
   );
 }
 
-function getAssignmentLaunchHref(a: StudentAssignmentItem): string {
-  if (a.assignmentKind === "mock") {
-    if (a.examType === "ielts") return "/ielts/mock-tests";
-    return "/mock-tests";
-  }
-  return `/classes/assignment/${a.id}`;
-}
-
 export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string }) {
   const router = useRouter();
   const [code, setCode] = React.useState((prefillCode ?? "").toUpperCase());
@@ -363,7 +355,7 @@ export function StudentClassroomClient({
                         {a.deadline ? new Date(a.deadline).toLocaleDateString() : "No deadline"}
                       </span>
                       <Button asChild className="min-h-[40px] gap-1.5 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]">
-                        <Link href={getAssignmentLaunchHref(a)}>
+                        <Link href={`/classes/assignment/${a.id}`}>
                           <span>Start Assignment</span>
                           <ArrowRight className="size-4" />
                         </Link>

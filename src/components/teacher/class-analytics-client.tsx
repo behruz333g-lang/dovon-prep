@@ -104,6 +104,7 @@ export interface MatrixSubmissionRow {
   totalCount: number;
   avgTimeSec: number | null;
   completedAt: string | null;
+  isMock: boolean;
 }
 
 export type MissedQuestionStat =
@@ -209,9 +210,11 @@ function formatExamNativeScore(
   correctCount: number,
   totalCount: number,
   scorePercent: number | null,
+  isMock: boolean,
 ): string {
   if (scorePercent === null) return "—";
-  if (examType === "ielts") {
+  // A full mock mixes Listening and Reading, so one raw-to-band lookup would be wrong.
+  if (examType === "ielts" && !isMock) {
     return `Band ${rawToIeltsBand(correctCount, totalCount).toFixed(1)} (${scorePercent}%)`;
   }
   return `${scorePercent}%`;
@@ -440,7 +443,7 @@ export function ClassAnalyticsClient({
     const lines = visibleRows.map((r) => [
       `"${r.studentName.replace(/"/g, '""')}"`,
       r.status,
-      `"${formatExamNativeScore(examType, r.correctCount, r.totalCount, r.scorePercent)}"`,
+      `"${formatExamNativeScore(examType, r.correctCount, r.totalCount, r.scorePercent, r.isMock)}"`,
       `${r.correctCount}/${r.totalCount}`,
       r.avgTimeSec !== null ? String(r.avgTimeSec) : "",
       r.completedAt ? new Date(r.completedAt).toISOString() : "",
@@ -1165,6 +1168,7 @@ export function ClassAnalyticsClient({
                             row.correctCount,
                             row.totalCount,
                             row.scorePercent,
+                            row.isMock,
                           )}
                         </TableCell>
                         <TableCell className="orbis-mono">
