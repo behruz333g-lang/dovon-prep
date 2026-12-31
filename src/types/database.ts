@@ -1198,8 +1198,88 @@ export type Database = {
           },
         ]
       }
+      lesson_quizzes: {
+        Row: {
+          lesson_id: string
+          questions: Json
+        }
+        ComputedFields: never
+        Insert: {
+          lesson_id: string
+          questions: Json
+        }
+        Update: {
+          lesson_id?: string
+          questions?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_quizzes_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: true
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_lesson_progress: {
+        Row: {
+          attempts: number
+          best_score: number
+          completed_at: string | null
+          last_score: number
+          lesson_id: string
+          updated_at: string
+          user_id: string
+          xp_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          best_score?: number
+          completed_at?: string | null
+          last_score?: number
+          lesson_id: string
+          updated_at?: string
+          user_id: string
+          xp_awarded?: number
+        }
+        Update: {
+          attempts?: number
+          best_score?: number
+          completed_at?: string | null
+          last_score?: number
+          lesson_id?: string
+          updated_at?: string
+          user_id?: string
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_lesson_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
+          is_published: boolean
+          outline: string[]
+          reading_minutes: number
+          required_plan: string
+          slug: string | null
+          summary: string
+          track: string | null
           content_markdown: string
           domain: string
           exam_type: string
@@ -1210,6 +1290,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          is_published?: boolean
+          outline?: string[]
+          reading_minutes?: number
+          required_plan?: string
+          slug?: string | null
+          summary?: string
+          track?: string | null
           content_markdown: string
           domain: string
           exam_type?: string
@@ -1219,6 +1306,13 @@ export type Database = {
           title: string
         }
         Update: {
+          is_published?: boolean
+          outline?: string[]
+          reading_minutes?: number
+          required_plan?: string
+          slug?: string | null
+          summary?: string
+          track?: string | null
           content_markdown?: string
           domain?: string
           exam_type?: string
@@ -2842,6 +2936,8 @@ export type Database = {
         Returns: Json
       }
       get_question_of_the_day: { Args: { p_exam_type: string }; Returns: Json }
+      get_lesson: { Args: { p_slug: string }; Returns: Json }
+      submit_lesson_quiz: { Args: { p_answers: number[]; p_lesson_id: string }; Returns: Json }
       get_student_access_status: { Args: { p_user_id?: string }; Returns: Json }
       get_student_deep_analytics: {
         Args: { p_exam_type: string }

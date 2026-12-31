@@ -31,7 +31,6 @@ import {
 import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
-import { LessonsClient } from "@/components/student/lessons-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -743,34 +742,6 @@ export async function renderExamVocabularyPage(examType: "ielts") {
   return (
     <PortalShell profile={profile}>
       <IeltsVocabHub entries={entries ?? []} initialProgress={initialProgress} />
-    </PortalShell>
-  );
-}
-
-export async function renderExamLessonsPage(examType: "ielts") {
-  const { user, profile } = await requireOnboardedUser(["student"]);
-  const supabase = await createClient();
-
-  const [{ data: lessons }, { data: progress }] = await Promise.all([
-    supabase
-      .from("lessons")
-      .select("*")
-      .eq("exam_type", examType)
-      .order("order_index", { ascending: true }),
-    supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
-  ]);
-
-  return (
-    <PortalShell profile={profile}>
-      <div className="space-y-4">
-        <Badge variant="outline" className="uppercase">
-          IELTS Strategy Guides
-        </Badge>
-        <LessonsClient
-          lessons={lessons ?? []}
-          initialCompletedIds={(progress ?? []).map((p) => p.lesson_id)}
-        />
-      </div>
     </PortalShell>
   );
 }

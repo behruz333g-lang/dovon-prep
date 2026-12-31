@@ -1,30 +1,35 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { QUIZ_LENGTH, quizResultSchema, type QuizResult } from "@/lib/lessons/types";
 import { createClient } from "@/lib/supabase/server";
 
-export async function toggleLessonProgressAction(
-  lessonId: string,
-  completed: boolean,
-): Promise<{ ok: boolean; error?: string }> {
-  const { user } = await requireOnboardedUser(["student"]);
-  const supabase = await createClient();
+const inputSchema = z.object({
+  lessonId: z.uuid(),
+  answers: z.array(z.number().int().min(0).max(3)).length(QUIZ_LENGTH),
+});
 
-  if (completed) {
-    const { error } = await supabase
-      .from("lesson_progress")
-      .upsert({ user_id: user.id, lesson_id: lessonId }, { onConflict: "user_id,lesson_id" });
-    if (error) return { ok: false, error: error.message };
-  } else {
-    const { error } = await supabase
-      .from("lesson_progress")
-      .delete()
-      .eq("user_id", user.id)
-      .eq("lesson_id", lessonId);
-    if (error) return { ok: false, error: error.message };
+export async function submitLessonQuizAction(
+  lessonId: string,
+  answers: number[],
+): Promise<{ ok: true; result: QuizResult } | { ok: false; error: string }> {
+  await requireOnboardedUser(["student"]);
+  const input = inputSchema.safeParse({ lessonId, answers });
+  if (!input.success) return { ok: false, error: "Answer all five questions first." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submit_lesson_quiz", {
+    p_lesson_id: input.data.lessonId,
+    p_answers: input.data.answers,
+  });
+  const result = quizResultSchema.safeParse(data);
+  if (error || !result.success) {
+    return { ok: false, error: "Your answers could not be checked. Please try again." };
   }
 
   revalidatePath("/lessons");
-  return { ok: true };
+  revalidatePath("/ielts/lessons");
+  return { ok: true, result: result.data };
 }

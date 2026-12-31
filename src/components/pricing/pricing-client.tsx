@@ -43,6 +43,7 @@ const STUDENT_TIERS: StudentTier[] = [
     subtitle: "Try both exams",
     features: [
       "6 full mocks: #1–#3 for SAT and for IELTS",
+      "4 full lessons: the first in each track",
       "Question bank preview",
       "5 Ask AI questions and 2 Feynman turns per day",
       "2 AI Writing and 2 AI Speaking trials",

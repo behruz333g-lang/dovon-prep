@@ -1,4 +1,5 @@
-import { renderExamLessonsPage } from "@/lib/multi-exam/loaders";
+import { renderLessonCatalogPage } from "@/lib/lessons/pages";
+
 export default async function IeltsLessonsPage() {
-  return renderExamLessonsPage("ielts");
+  return renderLessonCatalogPage("ielts");
 }
