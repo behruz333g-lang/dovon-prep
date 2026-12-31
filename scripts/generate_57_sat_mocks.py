@@ -592,6 +592,7 @@ RW_RULES = """Reading and Writing formats:
 - Transitions: 40-90 words with "______" where the transition goes; question "Which choice completes the text with the most logical transition?". The options are close rivals, such as However / Instead / Conversely, or Therefore / Indeed / Specifically.
 - Rhetorical Synthesis: passage starts "While researching a topic, a student has taken the following notes:" then 4-5 lines each starting "- "; question "The student wants to [specific goal]. Which choice most effectively uses relevant information from the notes to accomplish this goal?". All four choices are true to the notes; three miss the goal.
 Passages are dense, factual and self-contained, with university-level vocabulary.
+Facts are checked. Prefer invented researchers with modest, plausible findings. Never credit an invented person with a real discovery, never give a real person, place or work a doubtful detail, and use real names and dates only for facts you are certain of.
 """
 
 
