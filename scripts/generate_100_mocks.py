@@ -155,21 +155,21 @@ class Gemini:
         self.busy: dict[str, int] = {}
         self.calls: dict[str, int] = {}
 
-    def pick(self, models: list[str], avoid: str | None) -> str | None:
-        """A free model, None when all are cooling down, QuotaPause when all are spent."""
+    def pick(self, models: list[str], avoid: set[str]) -> str | None:
+        """A free model, None when all are cooling down, QuotaPause when all are spent.
+        A model in `avoid` is never used: nobody checks their own questions."""
         now = time.time()
         with self.lock:
-            alive = [m for m in models if self.spent.get(m, 0) < now]
+            alive = [m for m in models if self.spent.get(m, 0) < now and m not in avoid]
             if not alive:
                 raise QuotaPause()
             ready = [m for m in alive if self.wait.get(m, 0) < now and self.busy.get(m, 0) < 2]
-            others = [m for m in ready if m != avoid]
-            choice = (others or (ready if len(alive) == 1 or avoid not in alive else []) or [None])[0]
+            choice = ready[0] if ready else None
             if choice:
                 self.busy[choice] = self.busy.get(choice, 0) + 1
             return choice
 
-    def ask(self, prompt: str, models: list[str], check, avoid: str | None = None):
+    def ask(self, prompt: str, models: list[str], check, avoid: set[str] = frozenset()):
         """Returns (value, model); `check` turns parsed JSON into a value or raises ValueError."""
         failures = 0
         while True:
@@ -536,7 +536,7 @@ Return ONLY a JSON array of objects: {"id": string, "answer": ..., "flaw": null 
 """
 
 
-def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: str) -> tuple[dict, str]:
+def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str]) -> tuple[dict, str]:
     parts = []
     for s, q in qs:
         body = (q["passage"] + "\n\n" if q.get("passage") else "") + q["question"]
@@ -592,20 +592,22 @@ def run_rounds(label: str, items: list[dict], path: str, chunk, write, faults, s
         ready = [(s, state["draft"][s["key"]]) for s in batch if s["key"] in state["draft"]]
         if not ready:
             return
-        answers, solver = solve(ready, ready[0][1]["writer"])
-        with lock:
-            for s, q in ready:
-                del state["draft"][s["key"]]
-                a = answers[s["key"]]
-                if a.get("flaw"):
-                    state["notes"][s["key"]] = f"checker found a flaw: {str(a['flaw'])[:300]}"
-                elif not agree(q, s, a.get("answer")):
-                    state["notes"][s["key"]] = f"an independent solver answered {str(a.get('answer'))[:80]!r}, so the key is wrong or the question is ambiguous"
-                else:
-                    q["solver"] = solver
-                    state["done"][s["key"]] = q
-                    state["notes"].pop(s["key"], None)
-            save()
+        for writer in sorted({q["writer"] for _, q in ready}):
+            group = [(s, q) for s, q in ready if q["writer"] == writer]
+            answers, solver = solve(group, {writer})
+            with lock:
+                for s, q in group:
+                    del state["draft"][s["key"]]
+                    a = answers[s["key"]]
+                    if a.get("flaw"):
+                        state["notes"][s["key"]] = f"checker found a flaw: {str(a['flaw'])[:300]}"
+                    elif not agree(q, s, a.get("answer")):
+                        state["notes"][s["key"]] = f"an independent solver answered {str(a.get('answer'))[:80]!r}, so the key is wrong or the question is ambiguous"
+                    else:
+                        q["solver"] = solver
+                        state["done"][s["key"]] = q
+                        state["notes"].pop(s["key"], None)
+                save()
 
     while True:
         left = [s for s in items if s["key"] not in state["done"]]
@@ -672,6 +674,8 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
                 if why:
                     del state[part][s["key"]]
                     state["notes"][s["key"]] = why
+                elif part == "done" and q.get("solver") == q["writer"]:
+                    state["draft"][s["key"]] = state["done"].pop(s["key"])  # needs a different checker
         if state:
             state["rounds"] = min(state["rounds"], MAX_ROUNDS)
             write_json(path, state)
@@ -826,7 +830,7 @@ def ielts_blocks(d: dict) -> str:
     return "\n\n".join(f"Paragraph {'ABCDEFG'[i]}\n{p}" for i, p in enumerate(d["paragraphs"]))
 
 
-def solve_ielts(g: Gemini, d: dict, part: str, avoid: str) -> list[str]:
+def solve_ielts(g: Gemini, d: dict, part: str, avoid: set[str]) -> list[str]:
     """Blind check of one part; returns the problems found."""
     rows = []
     for i, q in enumerate(d["questions"]):
@@ -905,7 +909,7 @@ def build_ielts_part(g: Gemini, n: int, part: str, lib: Library) -> None:
                 return d
             st["data"], st["data"]["writer"] = g.ask(ielts_text_prompt(n, part, st["note"]), WRITERS, check)
             write_json(path, st)
-        problems = solve_ielts(g, st["data"], part, st["data"]["writer"])
+        problems = solve_ielts(g, st["data"], part, {st["data"]["writer"], st["data"].get("fixer") or ""})
         log(f"IELTS #{n} {part}: {len(st['data']['questions']) - len(problems)}/{len(st['data']['questions'])} verified")
         if not problems:
             st["ok"], st["note"] = True, None
@@ -913,8 +917,8 @@ def build_ielts_part(g: Gemini, n: int, part: str, lib: Library) -> None:
             st["data"], st["note"] = None, "; ".join(problems)[:600]
         else:
             writer = st["data"]["writer"]
-            st["data"], _ = fix_ielts(g, st["data"], part, problems)
-            st["data"]["writer"] = writer
+            st["data"], fixer = fix_ielts(g, st["data"], part, problems)
+            st["data"]["writer"], st["data"]["fixer"] = writer, fixer
         write_json(path, st)
 
 
