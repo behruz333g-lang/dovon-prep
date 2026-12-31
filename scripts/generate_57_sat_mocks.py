@@ -455,6 +455,8 @@ def boundary_fault(q: dict) -> str | None:
         found = re.search(r"[;:—]|\.\s+[A-Z]|\.$", o)
         return found.group(0)[0] if found else None
     key = mark(q["options"][q["correct_index"]])
+    if key == "—" and q["passage"].count("—") == 1:
+        return None  # it closes a pair of dashes, which no other mark can do
     others = {mark(o) for i, o in enumerate(q["options"]) if i != q["correct_index"]} - {None}
     if key and others - {key}:
         return "two options use marks that can both join these clauses (; : — or a period)"
@@ -480,6 +482,8 @@ def sat_faults(q: dict, slot: dict) -> str | None:
         if not lo <= n <= hi:
             return f"passage has {n} words"
         blank = slot["skill"] in ("Words in Context", "Boundaries", "Form, Structure, and Sense", "Transitions", "Inferences")
+        # The official test also asks which data from a table completes the text.
+        blank = blank or slot["skill"] == "Command of Evidence" and "complete the text" in q["question"]
         if blank != ("______" in q["passage"]):
             return "blank missing or unexpected"
         if slot["skill"] == "Cross-Text Connections" and not ("Text 1" in q["passage"] and "Text 2" in q["passage"]):
@@ -979,7 +983,8 @@ def run_order() -> list[int]:
     while pro or elite:
         order += [pro.pop(0)] if pro else []
         order += [elite.pop(0)] if elite else []
-    return order
+    # Written questions that only need a check go first.
+    return sorted(order, key=lambda n: -len((read_json(os.path.join(CACHE, f"sat_{n:02d}.json")) or {}).get("draft", {})))
 
 
 def report(ready: list[int]) -> None:
