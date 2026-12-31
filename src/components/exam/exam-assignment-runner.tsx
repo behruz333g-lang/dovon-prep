@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { Headphones, Send } from "lucide-react";
 import { toast } from "sonner";
 import { submitExamAssignmentAnswersAction } from "@/app/actions/multi-exam";
+import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { speakEnglish } from "@/lib/audio/tts-voice";
 import type { SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -28,14 +30,6 @@ export function ExamAssignmentRunner({
   const router = useRouter();
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [submitting, setSubmitting] = React.useState(false);
-
-  function speakTranscript(text: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-GB";
-    window.speechSynthesis.speak(utter);
-  }
 
   async function handleSubmit() {
     if (questions.some((q) => !(answers[q.id] ?? "").trim())) {
@@ -86,12 +80,12 @@ export function ExamAssignmentRunner({
                 <CardTitle className="text-base">
                   Q{idx + 1} · {q.skill.toUpperCase()} Part {q.part_number}
                 </CardTitle>
-                {q.skill === "listening" && (
+                {q.skill === "listening" && !q.audio_url && (
                   <Button
                     type="button"
                     size="xs"
                     variant="outline"
-                    onClick={() => speakTranscript(q.passage_or_transcript)}
+                    onClick={() => speakEnglish(q.passage_or_transcript)}
                     className="gap-1"
                   >
                     <Headphones className="size-3.5" /> Play Audio
@@ -100,6 +94,12 @@ export function ExamAssignmentRunner({
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
+              {/* One player per recording: its questions follow each other. */}
+              {q.skill === "listening" &&
+                q.audio_url &&
+                q.audio_url !== questions[idx - 1]?.audio_url && (
+                  <ExamAudioPlayer src={q.audio_url} />
+                )}
               {q.skill === "reading" && (
                 <div className="max-h-48 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
                   {q.passage_or_transcript}

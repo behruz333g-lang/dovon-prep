@@ -67,3 +67,43 @@ export function highlightTranscriptClues(
     };
   });
 }
+
+const ROLE_LABEL =
+  /^(speaker|student|man|woman|male|female|narrator|announcer|examiner|candidate|tutor|lecturer|professor|receptionist|caller|customer|agent|advisor|assistant|staff|guide|interviewer|presenter)\b(\s+([A-Z]|\d+))?(\s*\(.*\))?$/i;
+const LINE_LABEL = /^\s*\[?([A-Z][A-Za-z0-9 .'’-]{0,28}(?:\s*\([^)]*\))?)\]?\s*:\s+/;
+const STAGE_DIRECTION =
+  /\[[^\]]*\]|\((?:laugh|sigh|pause|cough|chuckle|phone|door|music|background|inaudible|clears)[^)]*\)/gi;
+
+/** Removes "Speaker A:", "Tutor:", names used as labels and stage directions, so they are never read aloud. */
+export function stripSpeakerLabels(text: string): string {
+  const lines = text.split("\n").filter((line) => line.trim());
+  const labels = lines.map((line) => LINE_LABEL.exec(line)?.[1].trim() ?? null);
+  return lines
+    .map((line, i) => {
+      const label = labels[i];
+      const isLabel =
+        label !== null &&
+        (i === 0 || ROLE_LABEL.test(label) || labels.indexOf(label) !== labels.lastIndexOf(label));
+      return (isLabel ? line.replace(LINE_LABEL, "") : line).replace(STAGE_DIRECTION, " ").trim();
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Browser voice, used only where no recording exists. Returns false when the browser has none. */
+export function speakEnglish(
+  text: string,
+  options: { rate?: number; volume?: number; onEnd?: () => void } = {},
+): boolean {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(stripSpeakerLabels(text));
+  const voice = selectPreferredEnglishVoice(window.speechSynthesis.getVoices());
+  if (voice) utter.voice = voice;
+  utter.lang = voice?.lang ?? "en-GB";
+  utter.rate = options.rate ?? 1;
+  utter.volume = options.volume ?? 1;
+  utter.onend = () => options.onEnd?.();
+  window.speechSynthesis.speak(utter);
+  return true;
+}

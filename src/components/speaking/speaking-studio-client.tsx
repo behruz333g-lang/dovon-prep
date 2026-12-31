@@ -7,12 +7,14 @@ import { submitSpeakingAttemptAction } from "@/app/actions/multi-exam";
 import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { SpeakingAiFeedbackPanel } from "@/components/speaking/speaking-ai-feedback-panel";
+import { PlayClipButton } from "@/components/exam/play-clip-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { parseTranscriptSegments } from "@/lib/audio/transcript";
 import { DEFAULT_FREE_ACCESS, formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
@@ -276,6 +278,7 @@ export function SpeakingStudioClient({
   const bullets = Array.isArray(activePrompt?.cue_card_bullets_json)
     ? (activePrompt.cue_card_bullets_json as string[])
     : [];
+  const examinerLines = parseTranscriptSegments(activePrompt?.transcript_segments);
   const followUps = Array.isArray(activePrompt?.follow_up_questions_json)
     ? (activePrompt.follow_up_questions_json as string[])
     : [];
@@ -354,6 +357,16 @@ export function SpeakingStudioClient({
                     </div>
                   </div>
                   <CardTitle className="mt-2 text-xl">{activePrompt.topic}</CardTitle>
+                  {activePrompt.prep_sec > 0 && (
+                    <PlayClipButton
+                      key={activePrompt.id}
+                      src={activePrompt.audio_url}
+                      segments={examinerLines}
+                      text={activePrompt.topic}
+                      label="Hear the examiner"
+                      fromStart
+                    />
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {bullets.length > 0 && (
@@ -363,7 +376,16 @@ export function SpeakingStudioClient({
                       </p>
                       <ul className="space-y-1.5 text-sm">
                         {bullets.map((b, i) => (
-                          <li key={i}>• {String(b)}</li>
+                          <li key={i}>
+                            <span className="mr-2">• {String(b)}</span>
+                            <PlayClipButton
+                              key={activePrompt.id}
+                              src={activePrompt.audio_url}
+                              segments={examinerLines}
+                              text={String(b)}
+                              label="Listen"
+                            />
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -377,7 +399,16 @@ export function SpeakingStudioClient({
                       <ul className="space-y-1.5 text-sm text-muted-foreground">
                         {followUps.map((f, i) => (
                           <li key={i}>
-                            {i + 1}. {String(f)}
+                            <span className="mr-2">
+                              {i + 1}. {String(f)}
+                            </span>
+                            <PlayClipButton
+                              key={activePrompt.id}
+                              src={activePrompt.audio_url}
+                              segments={examinerLines}
+                              text={String(f)}
+                              label="Listen"
+                            />
                           </li>
                         ))}
                       </ul>

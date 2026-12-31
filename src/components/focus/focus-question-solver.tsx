@@ -30,6 +30,7 @@ import {
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { DesmosModal } from "@/components/bluebook/desmos-modal";
 import { ReferenceSheetModal } from "@/components/bluebook/reference-sheet-modal";
+import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +48,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import {
   highlightTranscriptClues,
-  selectPreferredEnglishVoice,
+  speakEnglish,
 } from "@/lib/audio/tts-voice";
 import type { ExamTrack, VisualMapData } from "@/lib/questions";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ export interface FocusQuestion {
   partNumber?: number;
   questionType?: string;
   passage: string | null;
+  audioUrl?: string | null;
   questionText: string;
   options: { key: string; label: string }[];
   visualMap?: VisualMapData | null;
@@ -289,19 +291,9 @@ export function FocusQuestionSolver({
   }
 
   function handlePlayAudio() {
-    if (!q?.passage || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(q.passage);
-    const voice = selectPreferredEnglishVoice(window.speechSynthesis.getVoices());
-    if (voice) {
-      utter.voice = voice;
-      utter.lang = voice.lang;
-    } else {
-      utter.lang = "en-GB";
+    if (q?.passage && speakEnglish(q.passage, { onEnd: () => setSpeaking(false) })) {
+      setSpeaking(true);
     }
-    utter.onend = () => setSpeaking(false);
-    window.speechSynthesis.speak(utter);
-    setSpeaking(true);
   }
 
   // Keyboard shortcuts
@@ -558,8 +550,9 @@ export function FocusQuestionSolver({
 
               {q.isListening && (
                 <div className="mb-4 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/60 p-4">
+                  {q.audioUrl && <ExamAudioPlayer key={q.audioUrl} src={q.audioUrl} />}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    {speaking ? (
+                    {q.audioUrl ? null : speaking ? (
                       <Button
                         type="button"
                         size="sm"
@@ -613,7 +606,7 @@ export function FocusQuestionSolver({
 
               {q.isListening && !showTranscript && !q.visualMap && (
                 <p className="text-sm leading-relaxed text-[#475569]">
-                  Press <strong>Play Listening Audio</strong> above to hear the recording. After checking your answer, you can reveal the highlighted evidence transcript here.
+                  Press <strong>Play</strong> above to hear the recording. After checking your answer, you can reveal the highlighted evidence transcript here.
                 </p>
               )}
             </div>

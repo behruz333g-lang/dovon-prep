@@ -1,4 +1,5 @@
 import type { Tables } from "@/types/database";
+import { parseTranscriptSegments, type TranscriptSegment } from "@/lib/audio/transcript";
 
 export type ExamTrack = "sat" | "ielts";
 
@@ -33,6 +34,14 @@ export const SAFE_QUESTION_COLUMNS =
  */
 export const SAFE_EXAM_QUESTION_COLUMNS =
   "id,exam_type,skill,part_number,question_type,passage_or_transcript,audio_url,question_text,options_json,difficulty,visual_map_json,passage_group_id,passage_title,created_by,created_at" as const;
+
+/**
+ * A listening script answers its own questions. Where a real recording exists the browser
+ * does not need the script, so it is never sent before the answers are submitted.
+ */
+export function hideListeningScript<T extends SafeExamQuestion>(q: T): T {
+  return q.skill === "listening" && q.audio_url ? { ...q, passage_or_transcript: "" } : q;
+}
 
 export type OptionKey = "A" | "B" | "C" | "D";
 
@@ -91,6 +100,8 @@ export interface FullExamQuestion extends SafeExamQuestion {
   /** Exact sentence of the passage or transcript that proves the answer. */
   evidence_quote: string | null;
   mistake_trap_type: string | null;
+  /** Synced listening transcript; stored on the first question of a recording only. */
+  transcript: TranscriptSegment[];
 }
 
 export function normalizeSafeQuestion(
@@ -215,5 +226,6 @@ export function normalizeFullExamQuestion(row: Tables<"exam_questions">): FullEx
     explanation: row.explanation,
     evidence_quote: row.evidence_quote,
     mistake_trap_type: row.mistake_trap_type,
+    transcript: parseTranscriptSegments(row.transcript_segments),
   };
 }

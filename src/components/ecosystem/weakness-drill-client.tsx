@@ -79,6 +79,7 @@ export function WeaknessDrillClient({
       partNumber: q.part_number,
       questionType: q.question_type,
       passage: q.passage_or_transcript,
+      audioUrl: q.audio_url,
       questionText: q.question_text,
       options: q.options_json
         ? Object.entries(q.options_json).map(([key, label]) => ({ key, label }))

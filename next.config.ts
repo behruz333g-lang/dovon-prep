@@ -21,7 +21,7 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   `img-src 'self' data: blob: https://*.supabase.co ${supabaseOrigin} https://lh3.googleusercontent.com https://www.desmos.com`,
-  "media-src 'self' blob: https://*.supabase.co",
+  `media-src 'self' blob: https://*.supabase.co ${supabaseOrigin}`,
   `connect-src 'self' ${supabaseOrigin} ${supabaseWsOrigin} https://*.supabase.co wss://*.supabase.co https://www.desmos.com https://accounts.google.com`,
   "frame-src 'self' https://www.desmos.com https://accounts.google.com",
   "object-src 'none'",

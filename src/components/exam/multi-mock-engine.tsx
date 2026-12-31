@@ -18,6 +18,8 @@ import {
   startMultiExamAttemptAction,
 } from "@/app/actions/multi-exam";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
+import { PlayClipButton } from "@/components/exam/play-clip-button";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +27,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { canAccessPlan, isAccessRequiredError, type PlanTier } from "@/lib/access/types";
-import { selectPreferredEnglishVoice } from "@/lib/audio/tts-voice";
+import type { TranscriptSegment } from "@/lib/audio/transcript";
+import { speakEnglish } from "@/lib/audio/tts-voice";
 import type { FullExamQuestion, SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -139,20 +142,11 @@ export function MultiMockEngine({
   }, [attemptId, answers]);
 
   function handlePlayTts(q: SafeExamQuestion) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(q.passage_or_transcript);
-    const preferredVoice = selectPreferredEnglishVoice(window.speechSynthesis.getVoices());
-    if (preferredVoice) {
-      utter.voice = preferredVoice;
-      utter.lang = preferredVoice.lang;
-    } else {
-      utter.lang = "en-GB";
-    }
-    utter.rate = speechRate;
-    utter.onend = () => setPlayingAudioId(null);
-    window.speechSynthesis.speak(utter);
-    setPlayingAudioId(q.id);
+    const spoken = speakEnglish(q.passage_or_transcript, {
+      rate: speechRate,
+      onEnd: () => setPlayingAudioId(null),
+    });
+    if (spoken) setPlayingAudioId(q.id);
   }
 
   function handleStopTts() {
@@ -321,7 +315,15 @@ function answerText(q: FullExamQuestion, answer: string): string {
 }
 
 /** Quotes the proving sentence and marks it inside the passage or transcript. */
-function EvidenceNote({ question: q, missed }: { question: FullExamQuestion; missed: boolean }) {
+function EvidenceNote({
+  question: q,
+  missed,
+  transcript,
+}: {
+  question: FullExamQuestion;
+  missed: boolean;
+  transcript: TranscriptSegment[];
+}) {
   if (!q.evidence_quote) return null;
   const at = q.passage_or_transcript.toLowerCase().indexOf(q.evidence_quote.toLowerCase());
   const end = at + q.evidence_quote.length;
@@ -330,6 +332,14 @@ function EvidenceNote({ question: q, missed }: { question: FullExamQuestion; mis
       <p>
         <span className="font-semibold">Evidence: </span>“{q.evidence_quote}”
       </p>
+      {q.skill === "listening" && (
+        <PlayClipButton
+          src={q.audio_url}
+          segments={transcript}
+          text={q.evidence_quote}
+          label="Hear this moment"
+        />
+      )}
       {q.mistake_trap_type && (
         <p>
           <span className="font-semibold">{missed ? "Likely trap: " : "Trap to know: "}</span>
@@ -380,6 +390,36 @@ export function MultiMockResultsView({
 }) {
   const correctCount = items.filter((i) => i.isCorrect).length;
   const fourSkills = writingScore !== null && speakingScore !== null;
+
+  // One recording per listening part, with the questions it answers.
+  const recordings = React.useMemo(() => {
+    const byGroup = new Map<
+      string,
+      {
+        part: number;
+        title: string;
+        src: string | null;
+        segments: TranscriptSegment[];
+        evidence: { label: string; quote: string | null }[];
+      }
+    >();
+    items.forEach(({ question: q }, idx) => {
+      if (q.skill !== "listening") return;
+      const id = q.passage_group_id ?? `part-${q.part_number}`;
+      const rec = byGroup.get(id) ?? {
+        part: q.part_number,
+        title: q.passage_title ?? "",
+        src: q.audio_url,
+        segments: [],
+        evidence: [],
+      };
+      if (q.transcript.length > 0) rec.segments = q.transcript;
+      rec.evidence.push({ label: `Q${idx + 1}`, quote: q.evidence_quote });
+      byGroup.set(id, rec);
+    });
+    return byGroup;
+  }, [items]);
+  const playable = [...recordings].filter(([, r]) => r.src || r.segments.length > 0);
   return (
     <div className="space-y-6">
       <Card>
@@ -426,6 +466,26 @@ export function MultiMockResultsView({
         </CardContent>
       </Card>
 
+      {playable.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Listening Recordings and Transcripts</h2>
+          <p className="text-sm text-muted-foreground">
+            Click any line to hear it. Highlighted lines contain an answer.
+          </p>
+          {playable.map(([id, rec]) => (
+            <details key={id} className="rounded-xl border bg-card p-4">
+              <summary className="cursor-pointer font-medium">
+                Part {rec.part}
+                {rec.title && ` · ${rec.title}`}
+              </summary>
+              <div className="mt-3">
+                <ExamAudioPlayer src={rec.src} segments={rec.segments} evidence={rec.evidence} />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">Detailed Answer Review</h2>
         {items.map((item, idx) => (
@@ -456,7 +516,15 @@ export function MultiMockResultsView({
               <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
                 {item.question.explanation}
               </p>
-              <EvidenceNote question={item.question} missed={!item.isCorrect} />
+              <EvidenceNote
+                question={item.question}
+                missed={!item.isCorrect}
+                transcript={
+                  recordings.get(
+                    item.question.passage_group_id ?? `part-${item.question.part_number}`,
+                  )?.segments ?? []
+                }
+              />
               <div className="flex justify-end">
                 <AskAiDrawer
                   examType="ielts"

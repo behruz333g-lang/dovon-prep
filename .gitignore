@@ -50,3 +50,7 @@ next-env.d.ts
 # generated mock drafts (contain answer keys)
 scripts/.gen_cache/
 __pycache__/
+
+# generated exam recordings (published to Supabase Storage)
+/audio-output/
+/audio-imports/

@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { saveWordQuickAction } from "@/app/mock-tests/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +35,7 @@ import {
 } from "@/components/ui/select";
 import {
   highlightTranscriptClues,
-  selectPreferredEnglishVoice,
+  speakEnglish,
 } from "@/lib/audio/tts-voice";
 import { useI18n } from "@/lib/i18n/provider";
 import type { SafeExamQuestion } from "@/lib/questions";
@@ -107,6 +108,7 @@ export function ExamSkillPractice({
         partNumber: q.part_number,
         questionType: q.question_type,
         passage: q.passage_or_transcript,
+        audioUrl: q.audio_url,
         questionText: q.question_text,
         options: q.options_json
           ? Object.entries(q.options_json).map(([key, label]) => ({ key, label }))
@@ -157,27 +159,13 @@ export function ExamSkillPractice({
       toast.error("Browser text-to-speech is not supported here.");
       return;
     }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(activeQuestion.passage_or_transcript);
-    const preferredVoice = selectPreferredEnglishVoice(
-      window.speechSynthesis.getVoices(),
-    );
-    if (preferredVoice) {
-      utter.voice = preferredVoice;
-      utter.lang = preferredVoice.lang;
-    } else {
-      utter.lang = "en-GB";
-    }
-    utter.rate = rateOverride ?? speechRate;
-    utter.onend = () => {
-      setSpeaking(false);
-      setPaused(false);
-    };
-    utter.onerror = () => {
-      setSpeaking(false);
-      setPaused(false);
-    };
-    window.speechSynthesis.speak(utter);
+    speakEnglish(activeQuestion.passage_or_transcript, {
+      rate: rateOverride ?? speechRate,
+      onEnd: () => {
+        setSpeaking(false);
+        setPaused(false);
+      },
+    });
     setSpeaking(true);
     setPaused(false);
   }
@@ -436,9 +424,10 @@ export function ExamSkillPractice({
                   {skill === "listening" ? (
                     <div className="space-y-4">
                       {activeQuestion.audio_url && (
-                        <audio controls className="w-full" src={activeQuestion.audio_url} />
+                        <ExamAudioPlayer src={activeQuestion.audio_url} />
                       )}
 
+                      {!activeQuestion.audio_url && (
                       <div className="rounded-xl border bg-muted/40 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-xs font-semibold">
@@ -536,26 +525,28 @@ export function ExamSkillPractice({
                               <span>Stop</span>
                             </Button>
                           )}
-                          {activeResult && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => setShowTranscript((v) => !v)}
-                              className="ml-auto gap-1.5"
-                            >
-                              {showTranscript ? (
-                                <EyeOff className="size-3.5" />
-                              ) : (
-                                <Eye className="size-3.5" />
-                              )}
-                              <span>
-                                {showTranscript ? listeningCopy.hideClues : listeningCopy.showClues}
-                              </span>
-                            </Button>
-                          )}
                         </div>
                       </div>
+                      )}
+
+                      {activeResult && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setShowTranscript((v) => !v)}
+                          className="gap-1.5"
+                        >
+                          {showTranscript ? (
+                            <EyeOff className="size-3.5" />
+                          ) : (
+                            <Eye className="size-3.5" />
+                          )}
+                          <span>
+                            {showTranscript ? listeningCopy.hideClues : listeningCopy.showClues}
+                          </span>
+                        </Button>
+                      )}
 
                       {activeQuestion.visual_map_json && (
                         <VisualMapCard map={activeQuestion.visual_map_json} />

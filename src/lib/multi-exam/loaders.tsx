@@ -43,6 +43,7 @@ import {
   normalizeFullExamQuestion,
   normalizeSafeExamQuestion,
   SAFE_EXAM_QUESTION_COLUMNS,
+  hideListeningScript,
   type FullExamQuestion,
 } from "@/lib/questions";
 import {
@@ -666,7 +667,9 @@ export async function renderMultiMockAttemptPage(
       : Promise.resolve({ data: [] as Tables<"speaking_prompts">[] }),
   ]);
 
-  const qMap = new Map((rawQs ?? []).map((q) => [q.id, normalizeSafeExamQuestion(q)]));
+  const qMap = new Map(
+    (rawQs ?? []).map((q) => [q.id, hideListeningScript(normalizeSafeExamQuestion(q))]),
+  );
   const listeningQs = mock.listening_question_ids
     .map((id) => qMap.get(id))
     .filter((q): q is NonNullable<typeof q> => Boolean(q));

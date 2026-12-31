@@ -31,6 +31,8 @@ import {
   formatMmSs,
   type CbtTextHighlight,
 } from "@/components/exam/shared-cbt-helpers";
+import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
+import { PlayClipButton } from "@/components/exam/play-clip-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +44,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { selectPreferredEnglishVoice } from "@/lib/audio/tts-voice";
+import { parseTranscriptSegments } from "@/lib/audio/transcript";
+import { speakEnglish } from "@/lib/audio/tts-voice";
 import type { SafeExamQuestion } from "@/lib/questions";
 import {
   IELTS_SECTION_SECONDS,
@@ -67,6 +70,7 @@ interface PassageGroup {
   groupId: string;
   title: string;
   text: string;
+  audioUrl: string | null;
   questions: SafeExamQuestion[];
   startIdx: number;
 }
@@ -128,6 +132,7 @@ function groupIntoPassages(questions: SafeExamQuestion[]): PassageGroup[] {
         groupId: gid,
         title: q.passage_title ?? `Part ${q.part_number}`,
         text: q.passage_or_transcript,
+        audioUrl: q.audio_url,
         questions: [q],
         startIdx: i,
       });
@@ -235,6 +240,11 @@ export function IeltsCbtSimulator({
   const [volume, setVolume] = React.useState(0.95);
   const [speechRate, setSpeechRate] = React.useState(1.0);
   const [isPlayingAudio, setIsPlayingAudio] = React.useState(false);
+  const [strictStarted, setStrictStarted] = React.useState(false);
+  const audioRef = React.useRef<HTMLAudioElement>(null);
+  const playingRef = React.useRef({ groupIdx: 0, cascadeStrict: false });
+  const resumeRef = React.useRef({ part: 0, sec: 0 });
+  const playbackKey = `orbis-listening-${attemptId}`;
 
   // Reading state
   const [activeReadPart, setActiveReadPart] = React.useState(1);
@@ -274,6 +284,24 @@ export function IeltsCbtSimulator({
     () => groupIntoPassages(readingQuestions),
     [readingQuestions],
   );
+
+  // Continue a strict play that a reload interrupted.
+  React.useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(window.localStorage.getItem(playbackKey) ?? "null");
+      if (!saved || typeof saved !== "object" || !("part" in saved) || !("sec" in saved)) return;
+      if (typeof saved.part !== "number" || typeof saved.sec !== "number") return;
+      resumeRef.current = { part: saved.part, sec: saved.sec };
+      setStrictStarted(true);
+      if (saved.part >= listeningGroups.length) setStrictPlaybackDone(true);
+    } catch {
+      // Nothing usable stored: start from the beginning.
+    }
+  }, [playbackKey, listeningGroups.length]);
+
+  React.useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
 
   // Section clock tick (every started section keeps running, as on the server)
   React.useEffect(() => {
@@ -412,6 +440,7 @@ export function IeltsCbtSimulator({
   }, [speakingPhase, speakingTimer, speakingPrompts, activeSpeakingIdx]);
 
   function stopTts() {
+    audioRef.current?.pause();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -419,13 +448,23 @@ export function IeltsCbtSimulator({
     setStrictPlaybackPart(null);
   }
 
-  function speakGroupIndex(groupIdx: number, cascadeStrict: boolean) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  /** Remembers how far the single exam play has got, so a reload continues instead of replaying. */
+  function rememberPlayback(part: number, sec: number) {
+    resumeRef.current = { part, sec };
+    try {
+      window.localStorage.setItem(playbackKey, JSON.stringify({ part, sec }));
+    } catch {
+      // Private browsing: the exam still works, only without resuming after a reload.
+    }
+  }
+
+  function playGroup(groupIdx: number, cascadeStrict: boolean, fromSec = 0) {
     const grp = listeningGroups[groupIdx];
     if (!grp) {
       setIsPlayingAudio(false);
       setStrictPlaybackPart(null);
       if (cascadeStrict) {
+        rememberPlayback(listeningGroups.length, 0);
         setStrictPlaybackDone(true);
         setReviewCheckSeconds(120);
         toast.info("Listening audio complete. 2-minute answer review started.");
@@ -433,30 +472,38 @@ export function IeltsCbtSimulator({
       return;
     }
 
-    window.speechSynthesis.cancel();
     setActiveListenPart(grp.partNumber);
     setActiveListenIdx(grp.startIdx);
-    const utter = new SpeechSynthesisUtterance(grp.text);
-    const voice = selectPreferredEnglishVoice(window.speechSynthesis.getVoices());
-    if (voice) {
-      utter.voice = voice;
-      utter.lang = voice.lang;
-    } else {
-      utter.lang = "en-GB";
-    }
-    utter.volume = volume;
-    utter.rate = cascadeStrict ? 1.0 : speechRate;
-    setIsPlayingAudio(true);
     setStrictPlaybackPart(grp.partNumber);
-    utter.onend = () => {
-      if (cascadeStrict) {
-        speakGroupIndex(groupIdx + 1, true);
-      } else {
-        setIsPlayingAudio(false);
-        setStrictPlaybackPart(null);
-      }
-    };
-    window.speechSynthesis.speak(utter);
+    if (cascadeStrict) {
+      setStrictStarted(true);
+      rememberPlayback(groupIdx, fromSec);
+    }
+
+    const audio = audioRef.current;
+    if (grp.audioUrl && audio) {
+      playingRef.current = { groupIdx, cascadeStrict };
+      audio.src = grp.audioUrl;
+      audio.currentTime = fromSec;
+      audio.volume = volume;
+      audio.play().catch(() => setIsPlayingAudio(false)); // a failed load is reported by onError
+      return;
+    }
+    // No recording for this part yet: the browser voice reads the script without speaker labels.
+    const spoken = speakEnglish(grp.text, {
+      volume,
+      rate: cascadeStrict ? 1 : speechRate,
+      onEnd: () => {
+        if (cascadeStrict) {
+          playGroup(groupIdx + 1, true);
+        } else {
+          setIsPlayingAudio(false);
+          setStrictPlaybackPart(null);
+        }
+      },
+    });
+    setIsPlayingAudio(spoken);
+    if (!spoken) toast.error("This browser cannot play the listening audio.");
   }
 
   function toggleReviewed(qid: string) {
@@ -692,6 +739,31 @@ export function IeltsCbtSimulator({
 
   return (
     <div className={cn("fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden", themeClasses)}>
+      {/* The one-play exam recording: no controls, so there is nothing to rewind. */}
+      <audio
+        ref={audioRef}
+        preload="none"
+        onPlay={() => setIsPlayingAudio(true)}
+        onPause={() => setIsPlayingAudio(false)}
+        onTimeUpdate={(e) => {
+          const { groupIdx, cascadeStrict } = playingRef.current;
+          const sec = e.currentTarget.currentTime;
+          const saved = resumeRef.current;
+          if (cascadeStrict && saved.part === groupIdx && sec - saved.sec >= 2) {
+            rememberPlayback(groupIdx, sec);
+          }
+        }}
+        onEnded={() => {
+          const { groupIdx, cascadeStrict } = playingRef.current;
+          if (cascadeStrict) playGroup(groupIdx + 1, true);
+        }}
+        onError={() => {
+          setIsPlayingAudio(false);
+          toast.error(
+            "The recording could not be loaded. Check your connection and press Resume.",
+          );
+        }}
+      />
       {/* IDP CD-IELTS Top Header Bar */}
       <header
         className={cn(
@@ -887,8 +959,10 @@ export function IeltsCbtSimulator({
                       stopTts();
                       setListeningMode("practice");
                     }}
+                    disabled={strictStarted}
+                    title={strictStarted ? "The exam recording has already started." : undefined}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-xs font-semibold",
+                      "rounded-md px-2.5 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40",
                       listeningMode === "practice"
                         ? "bg-[#0B1B34] text-[#FFFFFF]"
                         : "border border-current/20 opacity-75",
@@ -905,7 +979,7 @@ export function IeltsCbtSimulator({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {listeningMode === "practice" && (
+                  {listeningMode === "practice" && !activeListeningGroup.audioUrl && (
                     <select
                       aria-label="Audio speed"
                       value={speechRate}
@@ -919,7 +993,7 @@ export function IeltsCbtSimulator({
                     </select>
                   )}
 
-                  {isPlayingAudio ? (
+                  {listeningMode === "practice" && activeListeningGroup.audioUrl ? null : isPlayingAudio ? (
                     listeningMode === "practice" ? (
                       <Button type="button" size="sm" variant="destructive" onClick={stopTts}>
                         <Square className="mr-1.5 size-3.5" /> Stop Audio
@@ -937,12 +1011,13 @@ export function IeltsCbtSimulator({
                       disabled={listeningMode === "strict" && strictPlaybackDone}
                       onClick={() => {
                         if (listeningMode === "strict") {
-                          speakGroupIndex(0, true);
+                          const { part, sec } = resumeRef.current;
+                          playGroup(part, true, sec);
                         } else {
                           const idx = listeningGroups.findIndex(
                             (g) => g.partNumber === activeListenPart,
                           );
-                          speakGroupIndex(Math.max(0, idx), false);
+                          playGroup(Math.max(0, idx), false);
                         }
                       }}
                       className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
@@ -952,7 +1027,9 @@ export function IeltsCbtSimulator({
                         {listeningMode === "strict"
                           ? strictPlaybackDone
                             ? "Recording Finished"
-                            : "Start Listening Audio (Parts 1–4)"
+                            : strictStarted
+                              ? "Resume Listening Audio"
+                              : "Start Listening Audio (Parts 1–4)"
                           : `Play Part ${activeListenPart} Audio`}
                       </span>
                     </Button>
@@ -970,6 +1047,10 @@ export function IeltsCbtSimulator({
                   {activeListeningGroup.title}
                 </p>
               </div>
+
+              {listeningMode === "practice" && activeListeningGroup.audioUrl && (
+                <ExamAudioPlayer key={activeListeningGroup.groupId} src={activeListeningGroup.audioUrl} />
+              )}
 
               {/* Contiguous Question Blocks */}
               {buildContiguousBlocks(activeListeningGroup).map((blk, bIdx) => (
@@ -1335,6 +1416,7 @@ export function IeltsCbtSimulator({
                   const bullets = Array.isArray(sp.cue_card_bullets_json)
                     ? (sp.cue_card_bullets_json as string[])
                     : [];
+                  const examinerLines = parseTranscriptSegments(sp.transcript_segments);
                   const followUps = Array.isArray(sp.follow_up_questions_json)
                     ? (sp.follow_up_questions_json as string[])
                     : [];
@@ -1348,11 +1430,32 @@ export function IeltsCbtSimulator({
                           </Badge>
                         )}
                       </div>
-                      <h2 className=" text-xl font-semibold">{sp.topic}</h2>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-xl font-semibold">{sp.topic}</h2>
+                        {!recording && sp.prep_sec > 0 && (
+                          <PlayClipButton
+                            src={sp.audio_url}
+                            segments={examinerLines}
+                            text={sp.topic}
+                            label="Hear the examiner"
+                            fromStart
+                          />
+                        )}
+                      </div>
                       {bullets.length > 0 && (
                         <ul className="list-disc space-y-1.5 pl-5 text-sm">
                           {bullets.map((b, i) => (
-                            <li key={i}>{b}</li>
+                            <li key={i}>
+                              <span className="mr-2">{b}</span>
+                              {!recording && (
+                                <PlayClipButton
+                                  src={sp.audio_url}
+                                  segments={examinerLines}
+                                  text={b}
+                                  label="Listen"
+                                />
+                              )}
+                            </li>
                           ))}
                         </ul>
                       )}
@@ -1363,7 +1466,17 @@ export function IeltsCbtSimulator({
                           </p>
                           <ul className="list-disc space-y-1 pl-4">
                             {followUps.map((f, i) => (
-                              <li key={i}>{f}</li>
+                              <li key={i}>
+                              <span className="mr-2">{f}</span>
+                              {!recording && (
+                                <PlayClipButton
+                                  src={sp.audio_url}
+                                  segments={examinerLines}
+                                  text={f}
+                                  label="Listen"
+                                />
+                              )}
+                            </li>
                             ))}
                           </ul>
                         </div>

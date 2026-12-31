@@ -193,6 +193,7 @@ async function loadAllQuestions(userId: string, examType: ExamTrack) {
       partNumber: q.part_number,
       questionType: q.question_type,
       passage: q.passage_or_transcript,
+      audioUrl: q.audio_url,
       questionText: q.question_text,
       options: opts,
       visualMap: q.visual_map_json,

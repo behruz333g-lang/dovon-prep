@@ -10,6 +10,7 @@ import { WritingStudioClient } from "@/components/writing/writing-studio-client"
 import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
+  hideListeningScript,
   normalizeSafeExamQuestion,
   normalizeSafeQuestion,
   SAFE_EXAM_QUESTION_COLUMNS,
@@ -171,7 +172,7 @@ export default async function StudentAssignmentRunnerPage({
       .select(SAFE_EXAM_QUESTION_COLUMNS)
       .in("id", assignment.exam_question_ids);
     const examMap = new Map(
-      (rawExamQs ?? []).map((q) => [q.id, normalizeSafeExamQuestion(q)]),
+      (rawExamQs ?? []).map((q) => [q.id, hideListeningScript(normalizeSafeExamQuestion(q))]),
     );
     const orderedExam = assignment.exam_question_ids
       .map((qid) => examMap.get(qid))
