@@ -20,19 +20,19 @@ import sys
 from fractions import Fraction
 
 TIMEOUT = 40
-SYMPY = """Abs And Contains E Eq FiniteSet Ge Gt Integer Intersection Interval Le Lt Matrix Max Min Mod Ne Not Or Poly Rational
-Symbol Union acos apart asin atan binomial cancel cbrt ceiling cos deg diff discriminant div exp expand factor factorial floor
-gcd integrate lcm linsolve ln log nonlinsolve nsimplify oo pi powsimp rad radsimp ratsimp real_roots reduce_inequalities rem root roots
+SYMPY = """Abs And Contains E EmptySet Eq FiniteSet Ge Gt Integer Intersection Interval Le Lt Matrix Max Min Mod Ne Not Or Poly Rational Reals
+Symbol Union acos apart asin atan binomial cancel cbrt ceiling cos deg denom diff discriminant div exp expand factor factorial floor fraction
+gcd integrate lcm limit linsolve ln log nan nonlinsolve nsimplify numer oo pi powsimp rad radsimp ratsimp real_roots reduce_inequalities rem root roots
 simplify sin solve solve_univariate_inequality solveset sqrt symbols tan together trigsimp""".split()
 BUILTINS = {"abs": abs, "all": all, "any": any, "bool": bool, "enumerate": enumerate, "int": int, "len": len, "list": list, "max": max,
             "min": min, "range": range, "round": round, "set": set, "sorted": sorted, "sum": sum, "tuple": tuple, "zip": zip}
-METHODS = set("""all_coeffs append args as_expr cancel coeff coeffs contains count degree det discriminant doit equals eval evalf expand
-factor free_symbols has index intersect inv is_integer is_negative is_nonnegative is_positive is_real is_subset items keys lhs n p q
+METHODS = set("""LC Lopen Ropen all_coeffs append args as_expr cancel coeff coeffs contains count degree det discriminant doit equals eval evalf expand
+factor free_symbols has index intersect inv is_integer is_negative is_nonnegative is_positive is_real is_subset items keys lhs n open p q
 remove rhs simplify subs together union values""".split())
 NODES = (ast.Module, ast.Assign, ast.AugAssign, ast.Expr, ast.Call, ast.Name, ast.Load, ast.Store, ast.Constant, ast.BinOp, ast.UnaryOp,
          ast.Compare, ast.BoolOp, ast.operator, ast.unaryop, ast.cmpop, ast.boolop, ast.List, ast.Tuple, ast.Set, ast.Dict,
          ast.Subscript, ast.Slice, ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp, ast.comprehension, ast.IfExp, ast.Attribute,
-         ast.keyword, ast.For, ast.If)
+         ast.keyword, ast.For, ast.If, ast.Starred)
 PLAIN_NUMBER = re.compile(r"-?(\d+(\.\d+)?|\.\d+|\d+/\d+)")
 
 

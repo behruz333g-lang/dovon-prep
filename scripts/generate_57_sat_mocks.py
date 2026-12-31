@@ -57,6 +57,7 @@ WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-4-helium", "ge
 SOLVERS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
 MATH_WRITERS = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]
 WORKERS = 4
+WRITE_SIZE, CHECK_SIZE = (21, 8), (9, 7)  # questions per request: Reading and Writing, Math
 MAX_ROUNDS = 40
 
 RW, MATH = "reading_writing", "math"
@@ -130,7 +131,15 @@ MODULES = {  # share of easy and medium questions of each module; the rest is ha
     "m2h": {"hard": (0.0, 0.50), "elite": (0.0, 0.0)},
 }
 # Critic difficulty (1-10) that fits a slot. A sound question outside the range goes to the pool.
-FITS = {"hard": {"easy": (2, 4), "medium": (3, 6), "hard": (6, 10)}, "elite": {"easy": (2, 5), "medium": (4, 7), "hard": (7, 10)}}
+# Measured on 28 bank questions rated blind by the same critic: "hard" ones average 3.7 in Math and
+# 3.4 in Reading and Writing, and none is above 5. So a Pro hard question must beat that average, and
+# an Elite one must be at least as hard as the hardest of the bank (Math: harder).
+FITS = {
+    ("hard", MATH): {"easy": (2, 4), "medium": (3, 5), "hard": (5, 10)},
+    ("hard", RW): {"easy": (2, 4), "medium": (3, 5), "hard": (4, 10)},
+    ("elite", MATH): {"easy": (2, 5), "medium": (4, 6), "hard": (6, 10)},
+    ("elite", RW): {"easy": (2, 4), "medium": (3, 6), "hard": (5, 10)},
+}
 MIN_REALISM = 7
 
 THEMES = """lichen growth used to date rockfalls|Andean quipu record keeping|cuttlefish camouflage|Harlem Renaissance theater|tidal power in estuaries|Byzantine mosaics|sleep in migrating birds|Yoruba bronze casting|urban noise and birdsong|early cinema sound effects|soil fungi and drought|the economics of queueing|Inuit cartography|volcanic glass trade|bacterial quorum sensing|Bauhaus weaving|glacier acoustics|Swahili coastal architecture|memory and handwriting|meteorite chemistry|Mughal garden design|sign language emergence|honeybee waggle dances|public housing murals|desert ant navigation|the history of zero|coral spawning cues|Polynesian wayfinding|minimum wage studies|Japanese joinery|octopus arm neurons|letterpress typography|mangrove carbon storage|medieval tide mills|bilingual poetry|exoplanet atmospheres|street vendors and city law|tardigrade survival|Ottoman coffeehouses|ice core dust|crowd behavior in stations|African American quilting|seagrass restoration|the invention of the index|squid propulsion|labor songs|paper money in Song China|frog antifungal bacteria|open-air museums|cave pearl formation|radio drama|whale falls|Nahuatl manuscripts|behavioral nudges in savings|kelp forests and urchins|Shakespearean staging|permafrost microbes|the grammar of rumor|pigment chemistry in frescoes|rooftop runoff|chess expertise|Etruscan metalwork|plant electrical signals|libraries during wartime|mirror test in fish|jazz improvisation and the brain|dark sky reserves|sediment records of floods|early women astronomers|salt marsh migration|children's counterfactual reasoning|Sahel tree regeneration|the standardization of time zones|spider silk proteins|immigrant newspapers|stone tool wear|lake stratification|museum labels|termite mound ventilation|epistolary novels|subway tile design|carbonate caves and climate|dialect leveling|cooperative banks|pterosaur flight|woodblock prints|metabolic scaling|disability design history|cloud seeding|botanical illustration|trust games across cultures|ancient grain storage|neutrino detectors|folk tale transmission|oyster reef breakwaters|prosody in infant speech|architecture of silence|lead isotope sourcing|citizen science and moths|the canning industry|echo location in shrews|oral histories of mining|satellite archaeology|pollinator nectar chemistry|board games in antiquity|river dolphins|photographic retouching|geothermal greenhouses|census categories|sea otter tool use|poetry translation|asteroid spin|heirloom seed exchange|opera subtitles|fog harvesting|rail gauge politics|bird eggshell color|textile dyes and trade|autobiographical comics|deep sea mining rules|counting in crows|landscape painting and weather|tool sharing libraries|sourdough microbiology|cartographic silences|plate boundary tremor|garment repair economies|bamboo flowering|courtroom sketching|harbor pilots' slang|the physics of bells|quilt codes debated|sap flow in winter|rice terrace irrigation|the first public restrooms|noise maps of reefs|counterfeit antiquities|shadow puppetry|the domestication of cats|tree-ring evidence of storms|women printers of the seventeenth century|fungal networks reconsidered|early weather balloons|the auction of radio spectrum|gecko adhesion|ballads and news|urban beekeeping data|crater lakes on Mars|legal history of fishing rights|ink made from oak galls|bat migration tracking|the sociology of recipes|basalt columns|stagecoach mail contracts|the design of ballots|elephant infrasound|plague-era account books|night-blooming plants|migration novels|the measurement of longitude|soundscapes in film|parasite manipulation of hosts|the first department stores|lunar regolith|petition campaigns|marble quarry waste|cooperative hunting in fish|pocket parks|the revival of a dying language|early computing with punched cards|diet of cave bears|prices during famines|glass armonica music|seed dispersal by ants|the rhetoric of travel guides|tidal marsh sparrows|fresco restoration ethics|microfinance trials|comet chemistry|vernacular photography|river deltas and dams|the history of the footnote|sleep spindles and learning|indigo cultivation|mapping of lead pipes|gestures during speech|fossil feathers and color|toy theaters|savings clubs|the acoustics of cathedrals|wetland methane|allegory in modernist drama|venom evolution|the standardization of spelling|traffic calming|star formation rates|migration of monarch butterflies|household electrification|the ethics of museum repatriation|lichens on monuments|sonnet sequences|coffee price shocks|deep-water corals|choice overload replications|ship graveyards|the reception of early jazz critics|snow algae|cursive in archives|sand dune movement|kin recognition in plants|postwar kitchen design|cuneiform tablets on trade|the placebo effect in sport|hummingbird torpor|regional theater funding|earthquake lights|fan fiction communities|mussel glue|census takers' diaries|stellar spectra catalogs|satire in pamphlets|crop rotation experiments|parrot vocal learning|the politics of street names|zircon crystals|telegraph operators|the uncanny in short fiction|wildfire-adapted seeds|loss aversion across ages|Viking-age textiles|ocean gyres and plastic|muralists and unions|circadian rhythms in fungi|charity auctions|the invention of the pencil|amber inclusions|opera censorship|salmon and forest nitrogen|peer effects in classrooms|dry-stone huts|gravitational lensing|serial publication of novels|lead in ancient wine|electric eels|municipal bonds and parks|herbal manuscripts|rock varnish|hospital architecture|imagined maps in fantasy|squirrel caching memory|the market for patents|supernova records in chronicles|dance notation|invasive earthworms|the first photographs of snowflakes|refugee cookbooks|magnetotactic bacteria|the psychology of queues|bridge tolls and trade|unreliable narrators|sea ice thickness|community land trusts|carnivorous plant enzymes|pilgrimage economies|animation and labor""".split("|")
@@ -282,6 +291,32 @@ class Gemini:
         return "".join(text)
 
 
+class Exchange:
+    """Hands prompts to other models through files: DIR/<write|check>/NNNN.txt, answered in NNNN.json.
+    scripts/sat_exchange.py gives them out. Writers and checkers must be different models."""
+
+    def __init__(self, folder: str) -> None:
+        self.folder, self.lock, self.no, self.calls = folder, threading.Lock(), 0, {}
+        for kind in ("write", "check"):
+            os.makedirs(os.path.join(folder, kind), exist_ok=True)
+            self.no = max([self.no, *(int(f[:4]) for f in os.listdir(os.path.join(folder, kind)) if f[:4].isdigit())])
+
+    def ask(self, prompt: str, models: list[str], check, avoid: set[str] = frozenset()):
+        kind = "check" if avoid else "write"
+        with self.lock:
+            self.no += 1
+            path = os.path.join(self.folder, kind, f"{self.no:04d}")
+            self.calls[kind] = self.calls.get(kind, 0) + 1
+        with open(path + ".tmp", "w", encoding="utf-8", newline="\n") as f:
+            f.write(prompt)
+        os.replace(path + ".tmp", path + ".txt")
+        while not os.path.exists(path + ".json"):
+            if os.path.exists(os.path.join(self.folder, "stop")):
+                raise QuotaPause()
+            time.sleep(1)
+        return check(parse_json(open(path + ".json", encoding="utf-8").read())), f"claude-{kind}"
+
+
 def parse_json(text: str):
     text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
     # LaTeX commands whose first letters look like JSON escapes: \frac \theta \beta \neq \right
@@ -328,16 +363,16 @@ class Library:
         fp, sh = fingerprint(text), shingles(text)
         shape = re.sub(r"\d+(?:\.\d+)?", "#", norm(text)) if is_math else fp
         with self.lock:
+            for old in [x for x, k in self.shapes.items() if k == key]:
+                del self.shapes[old]  # the text this slot held before no longer counts
             if self.shapes.get(shape, key) != key:
                 return "repeats another generated question"
             if is_math:
                 for other, k in self.shapes.items():
-                    if k == key:
-                        continue
                     limit = 0.8 if k[:5] == key[:5] else 0.9
                     m = difflib.SequenceMatcher(None, shape, other, autojunk=False)
                     if m.real_quick_ratio() > limit and m.quick_ratio() > limit and m.ratio() > limit:
-                        return "asks the same thing as another question with new numbers"
+                        return f"asks the same thing with new numbers as this question, so test another idea of the skill: {other[:260]}"
             if fp in self.hashes:
                 return "already in the question bank"
             if sh and len(sh & self.seen) > 0.25 * len(sh):
@@ -400,6 +435,11 @@ def tidy(q: dict) -> None:
     if isinstance(q.get("options"), list):
         q["options"] = [f"${o.strip()}$" if isinstance(o, str) and "$" not in o and re.search(r"\\[a-z]|\^", o) else o
                         for o in q["options"]]
+        # In vocabulary questions the punctuation after the blank belongs to the text, not to the four words.
+        ends = {o.strip()[-1:] for o in q["options"] if isinstance(o, str)}
+        if "precise word" in str(q.get("question")) and len(ends) == 1 and ends <= set(";:,.") and re.search(r"_{3,}(?=\s)", str(q.get("passage"))):
+            q["passage"] = re.sub(r"(_{3,})(?=\s)", lambda m: m.group(1) + min(ends), q["passage"], count=1)
+            q["options"] = [o.strip()[:-1] for o in q["options"]]
 
 
 def raw_math(s: str, typed: bool = False) -> bool:
@@ -566,12 +606,26 @@ def style_examples(slots: list[dict], n: int) -> str:
     return "\nStyle examples. Match their length, register and trap style, never their content:\n" + "\n\n".join(parts) + "\n" if parts else ""
 
 
+def used_ideas(slots: list[dict]) -> str:
+    """Math questions of the same skills that other mocks already have, so that writers look for new ideas."""
+    if slots[0]["section"] == RW:
+        return ""
+    by: dict[str, list[str]] = {}
+    for path in glob.glob(os.path.join(CACHE, "sat_[0-9][0-9].json")):
+        for q in (read_json(path) or {}).get("done", {}).values():
+            if not q.get("passage"):
+                by.setdefault(q.get("skill", ""), []).append(re.sub(r"\s+", " ", q["question"]))
+    lines = [f"- {skill}: " + " | ".join(t[:130] for t in random.sample(by[skill], min(12, len(by[skill]))))
+             for skill in sorted({s["skill"] for s in slots}) if by.get(skill)]
+    return "\nIdeas already used. Do not repeat one with other numbers, names or a small change of wording; find another idea of the skill:\n" + "\n".join(lines) + "\n" if lines else ""
+
+
 def write_sat(g: Gemini, n: int, slots: list[dict], notes: dict[str, str]) -> tuple[dict, str]:
     elite = "elite " if tier_of(n) == "elite" else ""
     listing = "\n".join(
         f"- {s['key']}: {s['domain']} / {s['skill']} / {elite if s['difficulty'] == 'hard' else ''}{s['difficulty']}{' / GRID-IN' if s['spr'] else ''} / {s['theme']}"
         + (f" / previous version rejected: {notes[s['key']]}" if s["key"] in notes else "") for s in slots)
-    prompt = SAT_RULES + (RW_RULES if slots[0]["section"] == RW else "") + style_examples(slots, n) + f"\nSlots ({len(slots)}):\n{listing}\n"
+    prompt = SAT_RULES + (RW_RULES if slots[0]["section"] == RW else "") + style_examples(slots, n) + used_ideas(slots) + f"\nSlots ({len(slots)}):\n{listing}\n"
 
     def check(data):
         by = {q["slot"]: q for q in data}
@@ -588,6 +642,8 @@ Return ONLY a JSON array of objects: {"id": string, "answer": ..., "flaw": null 
 - "flaw": use it only for a real defect: no correct option, two defensible options (for grammar questions, try every option in the sentence and report it when a second one is also grammatical), contradictory or missing data, a statement about the real world that is false or physically impossible, a grammar error outside the tested point. Name the defect in one sentence. Do not report style preferences.
 - "difficulty": be strict and use the whole scale. 2 = the first questions of Module 1; 4 = a routine two-step question or a standard two-equation mixture problem; 5 = the middle of a module; 7 = the last third of the harder Module 2; 8 = missed by most students who score 700; 10 = the hardest question of a test. Long wording or awkward numbers do not make a question hard.
 - "realism": how close wording, length, tone and wrong options are to the official Digital SAT. Below 7 means a teacher would notice.
+"""
+RIVAL_RULES = """- "rival", before "answer" in each object: the strongest other option and, in 8-25 words, the exact words or rule that rule it out. Argue honestly for it first. If nothing in the text truly rules it out, the question has two right answers: say so in "flaw".
 """
 PROOF_RULES = """- "proof": a short SymPy program that solves the question again and compares. Every SymPy name is already available: no import, no print, no functions, no lambda, no text except symbol names such as symbols('x k').
   It must set answer to the exact value asked for, computed from the numbers in the question; never the option letter. solve with several unknowns returns a list of tuples such as [(x1, y1)], so read a value with [0][1], or use dict=True and [0][y]. For a grid-in with several correct values, set answer to the list of all of them.
@@ -610,7 +666,7 @@ def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str] = frozense
         if not ids <= set(by):
             raise ValueError("solver skipped questions")
         return by
-    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else "") + "\n\n" + "\n\n".join(parts), SOLVERS, check, avoid)
+    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else RIVAL_RULES) + "\n\n" + "\n\n".join(parts), SOLVERS, check, avoid)
 
 
 def order_options(q: dict, seed: str) -> None:
@@ -644,7 +700,7 @@ def from_pool(slots: list[dict], state: dict, tier: str, usable) -> int:
         for s in slots:
             if s["key"] in state["done"] or s["key"] in state["draft"]:
                 continue
-            low, high = FITS[tier][s["difficulty"]]
+            low, high = FITS[tier, s["section"]][s["difficulty"]]
             for q in pool:
                 if q["skill"] == s["skill"] and q["spr"] == s["spr"] and low <= q["critic"]["difficulty"] <= high and not usable(q, s):
                     state["done"][s["key"]] = q | {"slot": s["key"]}
@@ -719,7 +775,7 @@ def run_rounds(label: str, items: list[dict], path: str, write, faults, solve, j
         if state["rounds"] >= MAX_ROUNDS:
             raise ValueError(f"{len(left)} questions still failing: {[(s['key'], state['notes'].get(s['key'])) for s in left][:3]}")
         drafts = [s for s in left if s["key"] in state["draft"]]
-        job, batches = (check_batch, split(drafts, 9, 7)) if drafts else (write_batch, split(left, 21, 8))
+        job, batches = (check_batch, split(drafts, *CHECK_SIZE)) if drafts else (write_batch, split(left, *WRITE_SIZE))
         log(f"{label}: {len(items) - len(left)}/{len(items)} verified, {len(batches)} requests to {'check' if drafts else 'write'}")
         with cf.ThreadPoolExecutor(WORKERS) as pool:
             errors = [f.exception() for f in cf.as_completed([pool.submit(job, b) for b in batches])]
@@ -780,8 +836,12 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
             if s["spr"]:
                 forms = [f for v in out.get("exact", []) for f in grid_forms(v)]
                 q["accepted_answers"] = list(dict.fromkeys([*map(str, q["accepted_answers"]), *forms]))
+        else:
+            q["rival"] = str(a.get("rival") or "").strip()
+            if not q["rival"]:
+                return "retry", "the checker did not name the strongest other option"
         q["critic"] = {"difficulty": level, "realism": real}
-        low, high = FITS[tier_of(n)][s["difficulty"]]
+        low, high = FITS[tier_of(n), s["section"]][s["difficulty"]]
         if low <= level <= high:
             return "yes", ""
         return "move", (f"too easy: the critic gave difficulty {level:g} and this slot needs {low}; add a real extra step or a deeper idea"
@@ -805,13 +865,20 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
             f"sat{n}{s['key']}", q["question"] if s["section"] == MATH else q["passage"], s["section"] == MATH))
         if reused:
             log(f"SAT #{n}: {reused} questions taken from the pool")
+        # A checker that does not argue for the second-best option misses questions with two right answers.
+        again = [s["key"] for s in slots if s["section"] == RW and s["key"] in state["done"] and not state["done"][s["key"]].get("rival")]
+        for k in again:
+            state["draft"][k] = state["done"].pop(k)
+            state["votes"].pop(k, None)
+        if again:
+            log(f"SAT #{n}: {len(again)} Reading and Writing questions are checked again")
         state["rounds"] = 0
         write_json(path, state)
         run_rounds(f"SAT #{n}", slots, path, lambda b, notes: write_sat(g, n, b, notes), faults,
                    lambda pairs, writer: solve_sat(g, pairs, {writer}), judge)
     done = (read_json(path) or {}).get("done", {})
-    problems = [f"{s['key']}: SymPy proof or critic scores missing" for s in slots if s["key"] in done
-                and not ("critic" in done[s["key"]] and (s["section"] == RW or "proof" in done[s["key"]]))]
+    problems = [f"{s['key']}: SymPy proof, rival check or critic scores missing" for s in slots if s["key"] in done
+                and not ("critic" in done[s["key"]] and ("rival" if s["section"] == RW else "proof") in done[s["key"]])]
     problems += [f"{s['key']}: {'missing' if s['key'] not in done else sat_faults(done[s['key']], s)}" for s in slots
                 if s["key"] not in done or sat_faults(done[s["key"]], s)]
     problems += [f"{s['key']}: {w}" for s in slots if s["key"] in done
@@ -931,6 +998,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--resume", action="store_true", help="the default: finished work is never repeated")
     ap.add_argument("--only", type=int, help="one mock number")
+    ap.add_argument("--mocks", help="a list such as 34,13,35, in this order")
+    ap.add_argument("--exchange", help="folder through which other models answer, see scripts/sat_exchange.py")
+    ap.add_argument("--parallel", type=int, default=1, help="mocks at the same time")
     ap.add_argument("--status", action="store_true", help="show progress and stop")
     ap.add_argument("--publish", action="store_true", help="also write finished mocks to the live database; only after the owner agreed")
     ap.add_argument("--validate-only", action="store_true", help="check cached mocks without calling Gemini or Supabase")
@@ -945,7 +1015,10 @@ def main() -> int:
     log(f"{len(lib.hashes)} existing texts loaded for the duplicate check")
     if not a.validate_only and not os.path.exists(BLUEPRINTS):
         sys.exit("Run python scripts/extract_sat_exemplars.py first")
-    g = None if a.validate_only else Gemini()
+    g = None if a.validate_only else Exchange(a.exchange) if a.exchange else Gemini()
+    if a.exchange:
+        global WORKERS, WRITE_SIZE, CHECK_SIZE
+        WORKERS, WRITE_SIZE, CHECK_SIZE = 12, (14, 11), (20, 11)
     live = a.publish and not a.validate_only
     if live and not ENV.get("SUPABASE_SERVICE_ROLE_KEY"):
         ap.error("--publish needs SUPABASE_SERVICE_ROLE_KEY in .env.local")
@@ -960,20 +1033,21 @@ def main() -> int:
                 log(f"SAT #{n}: INVALID {m['problems'][:5]}")
             else:
                 ready.append(n)
-    for n in ([] if a.validate_only else [a.only] if a.only else run_order()):
+
+    def make(n: int) -> None:
         if n in ready and not live:
-            continue
+            return
         try:
             m = build_sat(g, n, lib)
         except QuotaPause:
             log(f"SAT #{n}: waits for the next daily quota. Nothing is lost.")
-            continue  # Math of the next mocks can still go on
+            return  # Math of the next mocks can still go on
         except ValueError as err:
             log(f"SAT #{n}: {err}")
-            continue
+            return
         if m["problems"]:
             log(f"SAT #{n}: not complete: {m['problems'][:3]}")
-            continue
+            return
         tables = sat_rows(m)
         with open(seed_path(n), "w", encoding="utf-8", newline="\n") as f:
             f.write(to_sql(f"SAT #{n}", tables))
@@ -982,6 +1056,11 @@ def main() -> int:
         if n not in ready:
             ready.append(n)
         log(f"SAT #{n}: complete" + (", published" if live else ""))
+
+    todo = [] if a.validate_only else [a.only] if a.only else [int(x) for x in a.mocks.split(",")] if a.mocks else run_order()
+    with cf.ThreadPoolExecutor(max(1, a.parallel)) as pool:
+        for f in cf.as_completed([pool.submit(make, n) for n in todo]):
+            f.result()
     report(ready)
     if g:
         print("Requests used:", json.dumps(g.calls))
