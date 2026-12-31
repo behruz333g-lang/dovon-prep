@@ -164,7 +164,13 @@ export async function generateJson<T>(
   return null;
 }
 
+/**
+ * Yields the answer text. Throws when Gemini ends the stream without finishing the answer,
+ * which it sometimes does with HTTP 200, so that nobody is charged for half an answer.
+ */
 async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+  let finishReason = "none";
+  let answer = "";
   const decoder = new TextDecoder();
   let buffer = "";
   const reader = body.getReader();
@@ -176,10 +182,21 @@ async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<string
       buffer = done ? "" : (lines.pop() ?? "");
       for (const line of lines) {
         if (!line.startsWith("data:")) continue;
-        const text = chunkText(JSON.parse(line.slice(5)) as GeminiChunk);
+        const chunk = JSON.parse(line.slice(5)) as GeminiChunk;
+        finishReason = chunk.candidates?.[0]?.finishReason ?? finishReason;
+        const text = chunkText(chunk);
+        answer += text;
         if (text) yield text;
       }
-      if (done) return;
+      if (done) {
+        const lastLine = answer.trimEnd().split("\n").pop() ?? "";
+        // A long answer cut at the token limit is still useful; one that ends on a heading is not.
+        const complete = finishReason === "STOP" || finishReason === "MAX_TOKENS";
+        if (answer && (!complete || /^#{1,6}\s/.test(lastLine))) {
+          throw new Error(`answer stopped early (${finishReason}, ${answer.length} characters)`);
+        }
+        return;
+      }
     }
   } finally {
     await reader.cancel().catch(() => undefined);
@@ -192,6 +209,8 @@ export interface AiStream {
   /** Throws when the connection breaks midway. */
   text: AsyncGenerator<string>;
 }
+
+const OPENING_CHARS = 60;
 
 /**
  * Resolves once the first words have arrived, so a caller can still answer 503
@@ -229,20 +248,28 @@ export async function streamAnswer(
         continue;
       }
       const source = readSse(res.body);
-      const first = await source.next();
-      if (first.done) {
+      // Hold the first line back: an answer that dies there goes to the next model instead.
+      let opening = "";
+      let ended = false;
+      while (opening.length < OPENING_CHARS && !ended) {
+        const next = await source.next();
+        if (next.done) ended = true;
+        else opening += next.value;
+      }
+      if (!opening) {
         clearTimeout(timer);
         logFailure(model, "empty answer");
         continue;
       }
       const text = (async function* () {
         try {
-          let next: IteratorResult<string> = first;
-          while (!next.done) {
-            yield next.value;
+          yield opening;
+          while (!ended) {
             clearTimeout(timer);
             timer = setTimeout(() => abort.abort(), 30_000);
-            next = await source.next();
+            const next = await source.next();
+            if (next.done) return;
+            yield next.value;
           }
         } finally {
           clearTimeout(timer);

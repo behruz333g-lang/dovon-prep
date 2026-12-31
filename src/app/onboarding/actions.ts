@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { z } from "zod";
+import { INVITE_COOKIE, parseInviteCode } from "@/lib/auth/invite";
 import { getHomeForRole, getSessionContext } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -68,5 +70,12 @@ export async function completeOnboardingAction(
   }
 
   revalidatePath("/", "layout");
+  // A student who came from a class invite link continues to that class.
+  const jar = await cookies();
+  const invite = parseInviteCode(jar.get(INVITE_COOKIE)?.value);
+  jar.delete(INVITE_COOKIE);
+  if (invite && data.role === "student") {
+    return { ok: true, redirectTo: `/classroom?code=${invite}` };
+  }
   return { ok: true, redirectTo: getHomeForRole(data.role) };
 }

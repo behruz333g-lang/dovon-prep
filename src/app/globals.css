@@ -165,6 +165,23 @@
   }
 }
 
+/* Finger-sized controls on phones. Kept outside the layers so it wins over h-* classes. */
+@media (max-width: 767px) and (pointer: coarse) {
+  button:not([role="checkbox"], [role="radio"], [role="switch"]),
+  a[data-size][data-variant],
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]),
+  [data-slot="select-item"] {
+    min-height: 44px;
+  }
+  [data-size^="icon"][data-variant] {
+    min-width: 44px;
+  }
+  [data-slot="tabs-list"] {
+    height: auto;
+  }
+}
+
 .orbis-card {
   background-color: #FFFFFF;
   border: 1px solid #E2E8F0;

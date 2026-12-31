@@ -26,7 +26,7 @@ const updateStudentSubSchema = z.object({
 
 const grantPlanSchema = z.object({
   studentId: z.guid(),
-  plan: z.enum(["free", "pro", "max"]),
+  plan: z.enum(["free", "pro", "max", "teacher_pro"]),
   duration: z.enum(["7d", "30d", "1y", "lifetime"]),
 });
 

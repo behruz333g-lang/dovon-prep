@@ -353,7 +353,7 @@ export default async function StudentDashboardPage() {
                           <div className="flex items-center gap-2">
                             <Badge className="font-mono">{a.total_score}</Badge>
                             <Button variant="ghost" size="icon-xs" asChild>
-                              <Link href={`/mock-tests/${a.id}`}>
+                              <Link href={`/mock-tests/${a.id}`} aria-label="Open result">
                                 <ArrowRight className="size-4" />
                               </Link>
                             </Button>

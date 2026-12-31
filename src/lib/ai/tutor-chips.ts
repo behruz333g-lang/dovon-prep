@@ -21,12 +21,11 @@ export function followUpChips(ctx: ChipContext): string[] {
   const chips: string[] = [];
   if (ctx.isMath) chips.push("Show Desmos shortcut");
   // The student's own wrong choice is the most useful trap to explain.
-  const own = ctx.isCorrect === false && ctx.submitted && ctx.wrongOptions.includes(ctx.submitted);
-  const trap = own ? ctx.submitted : ctx.wrongOptions[0];
-  if (trap) {
-    chips.push(
-      trap.length === 1 ? `Explain why Option ${trap} is a trap` : `Explain why ${trap} is a trap`,
-    );
+  const own = ctx.isCorrect === false ? ctx.submitted : null;
+  if (own && ctx.wrongOptions.includes(own)) {
+    chips.push(own.length === 1 ? `Explain why Option ${own} is a trap` : `Explain why ${own} is a trap`);
+  } else if (ctx.wrongOptions.length > 0) {
+    chips.push("Explain why other options are traps");
   } else if (!ctx.isMath) {
     chips.push("Show me the exact evidence");
   }

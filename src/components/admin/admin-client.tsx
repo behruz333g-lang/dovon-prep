@@ -121,8 +121,14 @@ const PLAN_DEFAULT_SEATS: Record<string, number> = {
   academy: TEACHER_PLANS.academy.seats,
 };
 
-type GrantPlan = "free" | "pro" | "max";
+type GrantPlan = "free" | "pro" | "max" | "teacher_pro";
 type GrantDuration = "7d" | "30d" | "1y" | "lifetime";
+
+const GRANT_LABELS: Record<Exclude<GrantPlan, "free">, string> = {
+  pro: "Pro",
+  max: "Max",
+  teacher_pro: `Teacher ${TEACHER_PLANS.pro.seats}-Seat Classroom`,
+};
 
 const GRANT_DURATIONS: { value: GrantDuration; label: string }[] = [
   { value: "7d", label: "7 Days" },
@@ -132,9 +138,11 @@ const GRANT_DURATIONS: { value: GrantDuration; label: string }[] = [
 ];
 
 function GrantPlanButton({
+  role,
   disabled,
   onGrant,
 }: {
+  role: "student" | "teacher";
   disabled: boolean;
   onGrant: (plan: GrantPlan, duration: GrantDuration) => void;
 }) {
@@ -151,9 +159,15 @@ function GrantPlanButton({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-3 p-3">
-        {(["pro", "max"] as const).map((plan) => (
+        {(role === "teacher"
+          ? (["teacher_pro"] as const)
+          : (["pro", "max", "teacher_pro"] as const)
+        ).map((plan) => (
           <div key={plan} className="space-y-1.5">
-            <p className="text-xs font-semibold">{plan === "pro" ? "Pro" : "Max"}</p>
+            <p className="text-xs font-semibold">{GRANT_LABELS[plan]}</p>
+            {role === "student" && plan === "teacher_pro" && (
+              <p className="text-xs text-muted-foreground">Changes this account to a teacher account.</p>
+            )}
             <div className="grid grid-cols-4 gap-1">
               {GRANT_DURATIONS.map((d) => (
                 <Button
@@ -177,7 +191,7 @@ function GrantPlanButton({
           className="w-full text-destructive"
           onClick={() => grant("free", "lifetime")}
         >
-          Set to Free
+          {role === "teacher" ? "End plan now" : "Set to Free"}
         </Button>
       </PopoverContent>
     </Popover>
@@ -277,11 +291,13 @@ export function AdminClient({
         toast.success(
           res.hasPaidSubscription
             ? `Grant removed. ${acc.fullName} still has a paid subscription, which must be cancelled in Polar.`
-            : `${acc.fullName} is now on Free`,
+            : acc.role === "teacher"
+              ? `${acc.fullName}'s plan has ended`
+              : `${acc.fullName} is now on Free`,
         );
       } else {
         const label = GRANT_DURATIONS.find((d) => d.value === duration)?.label;
-        toast.success(`Granted ${plan === "pro" ? "Pro" : "Max"} (${label}) to ${acc.fullName}`);
+        toast.success(`Granted ${GRANT_LABELS[plan]} (${label}) to ${acc.fullName}`);
       }
       router.refresh();
     } finally {
@@ -605,8 +621,9 @@ export function AdminClient({
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
-                            {acc.role === "student" && (
+                            {acc.role !== "admin" && (
                               <GrantPlanButton
+                                role={acc.role}
                                 disabled={busyAccountAction}
                                 onGrant={(plan, duration) => void handleGrantPlan(acc, plan, duration)}
                               />

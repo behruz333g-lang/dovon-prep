@@ -47,3 +47,13 @@ A published mock always has 54 Reading and Writing questions (27 + 27) and 44 Ma
 ## Security
 
 Every table has Row Level Security. Answer keys never reach the browser during an attempt. Roles are read from the database, not from the client. Server keys belong in `.env.local` or Vercel, never in Git.
+
+## First admin
+
+Sign in once with the account, then run this in the Supabase SQL editor (use your own address):
+
+```sql
+update public.profiles set role = 'admin', onboarding_completed_at = coalesce(onboarding_completed_at, now()) where email = 'you@example.com';
+```
+
+After that, use the Admin Panel for roles and plans. The app itself never contains an admin email.

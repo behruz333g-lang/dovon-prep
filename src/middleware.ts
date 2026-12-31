@@ -1,3 +1,4 @@
+import { INVITE_COOKIE, INVITE_MAX_AGE_SEC, parseInviteCode } from "@/lib/auth/invite";
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
@@ -61,19 +62,30 @@ export async function middleware(request: NextRequest) {
 
   const isSignedInAccount = Boolean(user && !user.is_anonymous);
 
-  const redirectTo = (targetPath: string) => {
+  const invite =
+    pathname === "/classroom" ? parseInviteCode(request.nextUrl.searchParams.get("code")) : null;
+
+  const redirectTo = (targetPath: string, next?: string) => {
     const url = request.nextUrl.clone();
     url.pathname = targetPath;
     url.search = "";
-    return applyCookies(NextResponse.redirect(url));
+    if (next) url.searchParams.set("next", next);
+    const redirect = applyCookies(NextResponse.redirect(url));
+    if (invite && (targetPath === "/login" || targetPath === "/onboarding")) {
+      redirect.cookies.set(INVITE_COOKIE, invite, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: INVITE_MAX_AGE_SEC,
+      });
+    }
+    return redirect;
   };
 
   if (!isSignedInAccount) {
     if (requiresAccount) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      url.searchParams.set("next", pathname);
-      return applyCookies(NextResponse.redirect(url));
+      return redirectTo("/login", pathname + request.nextUrl.search);
     }
     return response;
   }
