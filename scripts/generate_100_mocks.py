@@ -14,6 +14,7 @@ to Supabase when SUPABASE_SERVICE_ROLE_KEY is present in .env.local.
 from __future__ import annotations
 
 import argparse
+import difflib
 import concurrent.futures as cf
 import glob
 import hashlib
@@ -292,6 +293,14 @@ class Library:
         with self.lock:
             if self.shapes.get(shape, key) != key:
                 return "repeats another generated question"
+            if is_math:
+                for other, k in self.shapes.items():
+                    if k == key or not k.startswith("sat"):
+                        continue
+                    limit = 0.8 if k[:5] == key[:5] else 0.92
+                    m = difflib.SequenceMatcher(None, shape, other, autojunk=False)
+                    if m.real_quick_ratio() > limit and m.quick_ratio() > limit and m.ratio() > limit:
+                        return "asks the same thing as another question with new numbers"
             if fp in self.hashes:
                 return "already in the question bank"
             if sh and len(sh & self.seen) > 0.25 * len(sh):
@@ -340,6 +349,41 @@ def name_options(q: dict, original: list[str]) -> None:
         q[f] = POSITION.sub(label, q[f])
 
 
+def tidy(q: dict) -> None:
+    """Repairs harmless formatting slips before the checks."""
+    if isinstance(q.get("passage"), str):
+        # Markdown separator rows are not data, and the question must not be repeated in the passage.
+        q["passage"] = re.sub(r"(?m)^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*\n", "", q["passage"])
+        ask = str(q.get("question") or "").strip()
+        if ask and q["passage"].rstrip().endswith(ask):
+            q["passage"] = q["passage"].rstrip()[:-len(ask)].rstrip()
+    for f in ("explanation", "trap", "desmos"):  # a line break that arrived as the two characters "\\n"
+        if isinstance(q.get(f), str):
+            q[f] = re.sub(r"\\n(?=[A-Z\d\s$-]|$)", "\n", q[f])
+    if isinstance(q.get("options"), list):
+        q["options"] = [f"${o.strip()}$" if isinstance(o, str) and "$" not in o and re.search(r"\\[a-z]|\^", o) else o
+                        for o in q["options"]]
+
+
+def raw_math(s: str, typed: bool = False) -> bool:
+    """True when LaTeX would reach the student as code. `typed` text is calculator input, where x^2 is right."""
+    if "{tabular}" in s:
+        return True
+    return bool(re.search(r"\\[a-zA-Z]+" if typed else r"\\[a-zA-Z]+|\^", re.sub(r"\$\$.+?\$\$|\$[^$\n]+\$", "", s, flags=re.S)))
+
+
+def boundary_fault(q: dict) -> str | None:
+    """Two marks that can both join these clauses make two correct answers."""
+    def mark(o: str) -> str | None:
+        found = re.search(r"[;:—]|\.\s+[A-Z]|\.$", o)
+        return found.group(0)[0] if found else None
+    key = mark(q["options"][q["correct_index"]])
+    others = {mark(o) for i, o in enumerate(q["options"]) if i != q["correct_index"]} - {None}
+    if key and others - {key}:
+        return "two options use marks that can both join these clauses (; : — or a period)"
+    return None
+
+
 def sat_faults(q: dict, slot: dict) -> str | None:
     math = slot["section"] == MATH
     bad = text_faults(q, ["question", "explanation", "trap"] + (["desmos"] if math else ["passage"]))
@@ -365,6 +409,12 @@ def sat_faults(q: dict, slot: dict) -> str | None:
             return "needs Text 1 and Text 2"
         if slot["skill"] == "Rhetorical Synthesis" and "taken the following notes:" not in q["passage"]:
             return "needs the student notes format"
+        before = re.search(r"([A-Za-z]+)[ ,;:]*______", q["passage"])
+        if before and isinstance(q.get("options"), list) and any(
+                re.match(rf"{before.group(1)}\b", str(o).strip(), re.I) for o in q["options"]):
+            return "the options repeat the word before the blank"
+    if any(raw_math(q[f], f == "desmos") for f in ("passage", "question", "explanation", "trap", "desmos") if isinstance(q.get(f), str)):
+        return "LaTeX outside $...$ or an unsupported table (use $$\\begin{array}...$$ in Math)"
     if slot["spr"]:
         keys = q.get("accepted_answers")
         if q.get("options") or not isinstance(keys, list) or not keys:
@@ -378,8 +428,12 @@ def sat_faults(q: dict, slot: dict) -> str | None:
         return "needs four options"
     if any(o.count("$") % 2 for o in opts) or len({re.sub(r"\s+", "", o) for o in opts}) != 4:
         return "options are not distinct or have broken math"
+    if any(raw_math(o) for o in opts):
+        return "LaTeX outside $...$ in an option"
     if q.get("correct_index") not in (0, 1, 2, 3):
         return "correct_index must be 0-3"
+    if slot["skill"] == "Boundaries":
+        return boundary_fault(q)
     return None
 
 
@@ -441,6 +495,7 @@ Hard requirements:
 - The correct option must not stand out by length, tone or detail.
 - Difficulty: easy = direct; medium = two steps; hard = 700-800 level, needs several linked ideas and has an attractive trap.
 - All math in LaTeX inside single $...$, e.g. $\\\\frac{3}{4}x$. In JSON every LaTeX backslash is written twice. Never use a $ sign for money: write "12 dollars".
+- A Math table goes in the question as $$\\\\begin{array}{|c|c|}...\\\\end{array}$$, never tabular. Every slot must test a different idea from the other slots, not the same question with new numbers.
 - No figures or images: describe any geometry fully in words. No markdown bold, no HTML.
 - Invent people and studies where needed, but keep real-world facts accurate. Never copy a published question.
 """
@@ -451,7 +506,7 @@ RW_RULES = """Reading and Writing formats:
 - Central Ideas and Details: passage 70-130 words; main idea or a precise detail.
 - Command of Evidence: a hypothesis or claim, ask which finding or quotation most directly supports or weakens it. When the slot says quantitative, put a table in the passage as lines "| a | b | c |" (header row first, no separator row, 3-5 data rows) followed by a short text, and ask which choice most effectively uses data from the table.
 - Inferences: passage 60-120 words ending in "______"; question "Which choice most logically completes the text?".
-- Boundaries: 30-70 words with "______"; question "Which choice completes the text so that it conforms to the conventions of Standard English?"; options are the same words with different punctuation. Each option is the exact text that fills the blank.
+- Boundaries: 30-70 words with "______"; question "Which choice completes the text so that it conforms to the conventions of Standard English?"; options are the same words with different punctuation. Never offer two marks that both work: if ";" is correct, no option may use ":", a dash or a period there, and the reverse. The passage must not repeat a word that the options start with. Each option is the exact text that fills the blank.
 - Form, Structure, and Sense: same question sentence; tests agreement, tense, modifiers, pronouns, possessives or verb form. Each wrong option must be a real grammar error in this sentence, never just a less natural style: two verbs that both agree (such as "points" and "has pointed") may not appear together unless a time marker rules one out.
 - Transitions: 40-90 words with "______" where the transition goes; question "Which choice completes the text with the most logical transition?".
 - Rhetorical Synthesis: passage starts "While researching a topic, a student has taken the following notes:" then 4-5 lines each starting "- "; question "The student wants to [specific goal]. Which choice most effectively uses relevant information from the notes to accomplish this goal?".
@@ -576,8 +631,7 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
     path = os.path.join(CACHE, f"sat_{n:02d}.json")
 
     def faults(q: dict, s: dict) -> str | None:
-        if isinstance(q.get("passage"), str):  # Markdown separator rows are not data
-            q["passage"] = re.sub(r"(?m)^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*\n", "", q["passage"])
+        tidy(q)
         if isinstance(q.get("options"), list) and len(q["options"]) == 4 and all(isinstance(o, str) for o in q["options"]):
             name_options(q, list(q["options"]))
         why = sat_faults(q, s)
@@ -605,6 +659,22 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
         return out
 
     if g is not None:
+        # Checks improve over time, so verified questions go through them again.
+        state = read_json(path)
+        for s in slots if state else []:
+            for part in ("done", "draft"):
+                q = state[part].get(s["key"])
+                if q is None:
+                    continue
+                tidy(q)
+                why = sat_faults(q, s) or lib.problem(
+                    f"sat{n}{s['key']}", q["question"] if s["section"] == MATH else q["passage"], s["section"] == MATH)
+                if why:
+                    del state[part][s["key"]]
+                    state["notes"][s["key"]] = why
+        if state:
+            state["rounds"] = min(state["rounds"], MAX_ROUNDS)
+            write_json(path, state)
         run_rounds(f"SAT #{n}", slots, path, chunk, lambda b, notes: write_sat(g, n, b, notes), faults,
                    lambda ready, w: solve_sat(g, ready, w), agree)
     done = (read_json(path) or {}).get("done", {})
