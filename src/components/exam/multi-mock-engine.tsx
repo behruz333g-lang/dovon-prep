@@ -18,6 +18,7 @@ import {
   startMultiExamAttemptAction,
 } from "@/app/actions/multi-exam";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { EvidencePassage } from "@/components/exam/evidence-passage";
 import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
 import { PlayClipButton } from "@/components/exam/play-clip-button";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
@@ -27,8 +28,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { canAccessPlan, isAccessRequiredError, type PlanTier } from "@/lib/access/types";
+import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
 import type { TranscriptSegment } from "@/lib/audio/transcript";
 import { speakEnglish } from "@/lib/audio/tts-voice";
+import { classifyListeningMistake } from "@/lib/exam/listening-mistake";
 import type { FullExamQuestion, SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -314,58 +317,153 @@ function answerText(q: FullExamQuestion, answer: string): string {
   return label && label !== answer ? `${answer}. ${label}` : answer;
 }
 
-/** Quotes the proving sentence and marks it inside the passage or transcript. */
-function EvidenceNote({
-  question: q,
-  missed,
+const groupOf = (q: FullExamQuestion) => q.passage_group_id ?? `part-${q.part_number}`;
+
+type ReviewItem = { question: FullExamQuestion; submittedAnswer: string; isCorrect: boolean };
+
+function ReviewCard({
+  item,
+  number,
   transcript,
+  active = false,
+  onSelect,
 }: {
-  question: FullExamQuestion;
-  missed: boolean;
+  item: ReviewItem;
+  number: number;
   transcript: TranscriptSegment[];
+  active?: boolean;
+  /** Reading only: shows this question's evidence in the passage beside the list. */
+  onSelect?: () => void;
 }) {
-  if (!q.evidence_quote) return null;
-  const at = q.passage_or_transcript.toLowerCase().indexOf(q.evidence_quote.toLowerCase());
-  const end = at + q.evidence_quote.length;
+  const { question: q, submittedAnswer, isCorrect } = item;
+  const mistake =
+    q.skill === "listening" && !isCorrect
+      ? classifyListeningMistake({
+          submitted: submittedAnswer,
+          correct: q.correct_answer,
+          accepted: q.accepted_answers,
+          questionType: q.question_type,
+          questionText: q.question_text,
+          submittedLabel: q.options_json?.[submittedAnswer],
+          transcript: q.passage_or_transcript || transcript.map((s) => s.text).join(" "),
+          evidence: q.evidence_quote,
+          trap: q.mistake_trap_type,
+        })
+      : null;
+
   return (
-    <div className="space-y-2 rounded-lg border-l-4 border-[#8F7448] bg-[#8F7448]/5 p-3 text-xs">
-      <p>
-        <span className="font-semibold">Evidence: </span>“{q.evidence_quote}”
-      </p>
-      {q.skill === "listening" && (
-        <PlayClipButton
-          src={q.audio_url}
-          segments={transcript}
-          text={q.evidence_quote}
-          label="Hear this moment"
-        />
-      )}
-      {q.mistake_trap_type && (
-        <p>
-          <span className="font-semibold">{missed ? "Likely trap: " : "Trap to know: "}</span>
-          {q.mistake_trap_type}
+    <Card onClick={onSelect} className={cn(onSelect && "cursor-pointer", active && "border-primary ring-2 ring-primary/20")}>
+      <CardContent className="space-y-2 pt-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono font-semibold">
+            Q{number} · {q.skill.toUpperCase()} Part {q.part_number}
+          </span>
+          {isCorrect ? (
+            <Badge className="gap-1 bg-success text-white">
+              <CheckCircle2 className="size-3" /> Correct
+            </Badge>
+          ) : (
+            <Badge variant="destructive" className="gap-1">
+              <XCircle className="size-3" /> Missed
+            </Badge>
+          )}
+        </div>
+        <p className="font-medium">{q.question_text}</p>
+        <p className="text-xs text-muted-foreground">
+          Your answer:{" "}
+          <span className="font-mono">{answerText(q, submittedAnswer) || "(blank)"}</span> · Correct
+          answer:{" "}
+          <span className="font-mono font-semibold text-foreground">
+            {answerText(q, q.correct_answer)}
+          </span>
         </p>
-      )}
-      {at >= 0 && (
-        <details
-          onToggle={(e) => {
-            const box = e.currentTarget.querySelector("div");
-            const mark = e.currentTarget.querySelector("mark");
-            if (box && mark) box.scrollTop = mark.offsetTop - box.clientHeight / 3;
-          }}
-        >
-          <summary className="cursor-pointer font-medium text-[#0B1B34] underline underline-offset-2">
-            See it in the {q.skill === "listening" ? "transcript" : "passage"}
-          </summary>
-          <div className="relative mt-2 max-h-72 overflow-y-auto rounded border bg-background p-3 leading-relaxed whitespace-pre-line">
-            {q.passage_or_transcript.slice(0, at)}
-            <mark className="bg-[#FEF3C7] font-medium text-[#0A1220]">
-              {q.passage_or_transcript.slice(at, end)}
-            </mark>
-            {q.passage_or_transcript.slice(end)}
+        <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">{q.explanation}</p>
+        {(q.evidence_quote || q.mistake_trap_type || mistake) && (
+          <div className="space-y-2 rounded-lg border-l-4 border-[#8F7448] bg-[#8F7448]/5 p-3 text-xs">
+            {q.evidence_quote && (
+              <p>
+                <span className="font-semibold">Evidence: </span>“{q.evidence_quote}”
+              </p>
+            )}
+            {q.skill === "listening" && (
+              <PlayClipButton
+                src={q.audio_url}
+                segments={transcript}
+                text={q.evidence_quote}
+                label="Hear this moment"
+              />
+            )}
+            {mistake ? (
+              <p>
+                <span className="font-semibold">Likely mistake: {mistake.name}.</span> {mistake.advice}
+              </p>
+            ) : (
+              q.mistake_trap_type && (
+                <p>
+                  <span className="font-semibold">{isCorrect ? "Trap to know: " : "Trap: "}</span>
+                  {q.mistake_trap_type}
+                </p>
+              )
+            )}
           </div>
-        </details>
-      )}
+        )}
+        <div className="flex flex-wrap justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+          {onSelect && q.evidence_quote && (
+            <Button type="button" size="xs" variant="ghost" aria-pressed={active} onClick={onSelect}>
+              Show in passage
+            </Button>
+          )}
+          <AskAiDrawer
+            examType="ielts"
+            contextType="exam_question"
+            contextId={q.id}
+            questionPreview={q.question_text}
+            selectedAnswer={submittedAnswer}
+            label={WHY_LABEL}
+            openingQuestion={whyPrompt(submittedAnswer, isCorrect)}
+            buttonSize="xs"
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** One passage beside its questions; clicking a question marks the sentence that proves it. */
+function ReadingReview({ items }: { items: { item: ReviewItem; number: number }[] }) {
+  const [activeId, setActiveId] = React.useState(items[0].item.question.id);
+  const active = items.find((i) => i.item.question.id === activeId) ?? items[0];
+  const first = items[0].item.question;
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Card className="lg:sticky lg:top-6">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">
+            Passage {first.part_number}
+            {first.passage_title && ` · ${first.passage_title}`}
+          </CardTitle>
+          <CardDescription>Evidence for Q{active.number} is highlighted.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <EvidencePassage
+            text={active.item.question.passage_or_transcript}
+            quote={active.item.question.evidence_quote}
+            className="max-h-[45vh] pr-2 lg:max-h-[70vh]"
+          />
+        </CardContent>
+      </Card>
+      <div className="space-y-3">
+        {items.map(({ item, number }) => (
+          <ReviewCard
+            key={item.question.id}
+            item={item}
+            number={number}
+            transcript={[]}
+            active={item.question.id === active.item.question.id}
+            onSelect={() => setActiveId(item.question.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -386,7 +484,7 @@ export function MultiMockResultsView({
   writingScore: number | null;
   speakingScore: number | null;
   overallScore: number | null;
-  items: { question: FullExamQuestion; submittedAnswer: string; isCorrect: boolean }[];
+  items: ReviewItem[];
 }) {
   const correctCount = items.filter((i) => i.isCorrect).length;
   const fourSkills = writingScore !== null && speakingScore !== null;
@@ -405,7 +503,7 @@ export function MultiMockResultsView({
     >();
     items.forEach(({ question: q }, idx) => {
       if (q.skill !== "listening") return;
-      const id = q.passage_group_id ?? `part-${q.part_number}`;
+      const id = groupOf(q);
       const rec = byGroup.get(id) ?? {
         part: q.part_number,
         title: q.passage_title ?? "",
@@ -418,6 +516,15 @@ export function MultiMockResultsView({
       byGroup.set(id, rec);
     });
     return byGroup;
+  }, [items]);
+  const passages = React.useMemo(() => {
+    const byPassage = new Map<string, { item: ReviewItem; number: number }[]>();
+    items.forEach((item, idx) => {
+      if (item.question.skill !== "reading") return;
+      const id = groupOf(item.question);
+      byPassage.set(id, [...(byPassage.get(id) ?? []), { item, number: idx + 1 }]);
+    });
+    return [...byPassage];
   }, [items]);
   const playable = [...recordings].filter(([, r]) => r.src || r.segments.length > 0);
   return (
@@ -487,57 +594,24 @@ export function MultiMockResultsView({
       )}
 
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold">Detailed Answer Review</h2>
-        {items.map((item, idx) => (
-          <Card key={item.question.id}>
-            <CardContent className="space-y-2 pt-4 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-semibold">
-                  Q{idx + 1} · {item.question.skill.toUpperCase()} Part {item.question.part_number}
-                </span>
-                {item.isCorrect ? (
-                  <Badge className="gap-1 bg-success text-white">
-                    <CheckCircle2 className="size-3" /> Correct
-                  </Badge>
-                ) : (
-                  <Badge variant="destructive" className="gap-1">
-                    <XCircle className="size-3" /> Missed
-                  </Badge>
-                )}
-              </div>
-              <p className="font-medium">{item.question.question_text}</p>
-              <p className="text-xs text-muted-foreground">
-                Your answer: <span className="font-mono">{answerText(item.question, item.submittedAnswer) || "(blank)"}</span> ·
-                Correct answer:{" "}
-                <span className="font-mono font-semibold text-foreground">
-                  {answerText(item.question, item.question.correct_answer)}
-                </span>
-              </p>
-              <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
-                {item.question.explanation}
-              </p>
-              <EvidenceNote
-                question={item.question}
-                missed={!item.isCorrect}
-                transcript={
-                  recordings.get(
-                    item.question.passage_group_id ?? `part-${item.question.part_number}`,
-                  )?.segments ?? []
-                }
+        <h2 className="text-lg font-semibold">Listening Answers</h2>
+        {items.map(
+          (item, idx) =>
+            item.question.skill === "listening" && (
+              <ReviewCard
+                key={item.question.id}
+                item={item}
+                number={idx + 1}
+                transcript={recordings.get(groupOf(item.question))?.segments ?? []}
               />
-              <div className="flex justify-end">
-                <AskAiDrawer
-                  examType="ielts"
-                  contextType="exam_question"
-                  contextId={item.question.id}
-                  questionPreview={item.question.question_text}
-                  selectedAnswer={item.submittedAnswer}
-                  knownExplanation={item.question.explanation}
-                  buttonSize="xs"
-                />
-              </div>
-            </CardContent>
-          </Card>
+            ),
+        )}
+      </div>
+
+      <div className="space-y-6">
+        <h2 className="text-lg font-semibold">Reading Answers</h2>
+        {passages.map(([id, group]) => (
+          <ReadingReview key={id} items={group} />
         ))}
       </div>
     </div>

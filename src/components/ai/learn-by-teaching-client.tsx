@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Award,
+  BookOpen,
   Bot,
   CheckCircle2,
   GraduationCap,
@@ -13,13 +15,15 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { FeynmanGradeReport, FeynmanMessage } from "@/app/api/ai/feynman/route";
+import type { FeynmanMessage } from "@/app/api/ai/feynman/route";
+import { TutorFailure } from "@/components/ai/tutor-answer";
 import { MathText } from "@/components/math/math-text";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import type { FeynmanGradeReport } from "@/lib/ai/reports";
 import { isUnlimited, type StudentAccessStatus } from "@/lib/access/types";
 import type { ExamTrack } from "@/lib/questions";
 import { cn } from "@/lib/utils";
@@ -63,7 +67,6 @@ export function LearnByTeachingClient({
   mistakeTopics: { id: string; title: string }[];
 }) {
   const [examType, setExamType] = React.useState<ExamTrack>(initialExam);
-  const language = "en" as const;
   const [topic, setTopic] = React.useState<string>(CONCEPT_DECKS[initialExam][0]);
   const [sourceQuestionId, setSourceQuestionId] = React.useState<string | null>(null);
 
@@ -76,6 +79,12 @@ export function LearnByTeachingClient({
   const [remaining, setRemaining] = React.useState(initialAccess.ai_feynman_remaining);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
   const [listeningMic, setListeningMic] = React.useState(false);
+  /** The last request that failed, so Retry repeats exactly that step. */
+  const [failure, setFailure] = React.useState<{
+    error: string;
+    retryable: boolean;
+    action: "turn" | "grade";
+  } | null>(null);
 
   React.useEffect(() => {
     setTopic(CONCEPT_DECKS[examType][0]);
@@ -88,6 +97,7 @@ export function LearnByTeachingClient({
     setMessages([]);
     setReport(null);
     setInput("");
+    setFailure(null);
   }
 
   function toggleMic() {
@@ -125,6 +135,7 @@ export function LearnByTeachingClient({
   async function handleSendTurn() {
     if (!input.trim() || loading) return;
     setLoading(true);
+    setFailure(null);
     try {
       const res = await fetch("/api/ai/feynman", {
         method: "POST",
@@ -133,7 +144,6 @@ export function LearnByTeachingClient({
           action: "turn",
           examType,
           topicTitle: topic,
-          language,
           message: input.trim(),
           sessionId,
           sourceQuestionId,
@@ -144,20 +154,25 @@ export function LearnByTeachingClient({
         messages?: FeynmanMessage[];
         remaining?: number;
         error?: string;
+        reason?: string;
+        upgradeRequired?: boolean;
       };
-      if (res.status === 429) {
-        if (json.error === "UPGRADE_REQUIRED") setUpgradeOpen(true);
-        else toast.error("Daily Feynman AI limit reached.");
-        return;
-      }
       if (!res.ok) {
-        toast.error(json.error ?? "Failed to send explanation");
+        if (json.upgradeRequired) setUpgradeOpen(true);
+        if (json.reason) setRemaining(0);
+        setFailure({
+          error: json.error ?? "Failed to send explanation.",
+          retryable: res.status >= 500,
+          action: "turn",
+        });
         return;
       }
       setSessionId(json.sessionId ?? null);
       setMessages(json.messages ?? []);
       if (typeof json.remaining === "number") setRemaining(json.remaining);
       setInput("");
+    } catch {
+      setFailure({ error: "Network error. Check your connection.", retryable: true, action: "turn" });
     } finally {
       setLoading(false);
     }
@@ -166,6 +181,7 @@ export function LearnByTeachingClient({
   async function handleGrade() {
     if (messages.length === 0 || loading) return;
     setLoading(true);
+    setFailure(null);
     try {
       const res = await fetch("/api/ai/feynman", {
         method: "POST",
@@ -174,7 +190,6 @@ export function LearnByTeachingClient({
           action: "grade",
           examType,
           topicTitle: topic,
-          language,
           sessionId,
           sourceQuestionId,
         }),
@@ -184,14 +199,17 @@ export function LearnByTeachingClient({
         xpAwarded?: number;
         remaining?: number;
         error?: string;
+        reason?: string;
+        upgradeRequired?: boolean;
       };
-      if (res.status === 429) {
-        if (json.error === "UPGRADE_REQUIRED") setUpgradeOpen(true);
-        else toast.error("Daily Feynman AI limit reached.");
-        return;
-      }
       if (!res.ok || !json.report) {
-        toast.error(json.error ?? "Could not grade session");
+        if (json.upgradeRequired) setUpgradeOpen(true);
+        if (json.reason) setRemaining(0);
+        setFailure({
+          error: json.error ?? "Could not grade session.",
+          retryable: res.status >= 500,
+          action: "grade",
+        });
         return;
       }
       setReport(json.report);
@@ -211,6 +229,8 @@ export function LearnByTeachingClient({
         },
         ...prev,
       ]);
+    } catch {
+      setFailure({ error: "Network error. Check your connection.", retryable: true, action: "grade" });
     } finally {
       setLoading(false);
     }
@@ -225,7 +245,7 @@ export function LearnByTeachingClient({
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Learn by Teaching</h1>
           <p className="mt-1 text-muted-foreground">
-            Explain a concept in your own words to Aziz (your AI student). Teach clearly to hit 70%+ mastery and earn +30 XP.
+            Explain a concept in your own words to Alex, your curious study partner. Teach clearly to hit 70%+ mastery and earn +30 XP.
           </p>
         </div>
 
@@ -333,7 +353,7 @@ export function LearnByTeachingClient({
                   <div>
                     <CardTitle className="text-base">{topic}</CardTitle>
                     <CardDescription className="text-xs">
-                      Aziz (AI Student) is listening — explain simply!
+                      Alex, your Curious Study Partner, is listening. Explain it simply!
                     </CardDescription>
                   </div>
                 </div>
@@ -358,7 +378,7 @@ export function LearnByTeachingClient({
                 <div className="flex gap-2.5 rounded-xl border bg-muted/40 p-3 text-sm">
                   <Bot className="mt-0.5 size-4 shrink-0 text-[#8F7448]" />
                   <p>
-                    {`Hi! I'm Aziz. Can you explain "${topic}" to me in simple words like I'm learning it for the first time?`}
+                    {`Hi! I'm Alex. Can you explain "${topic}" to me in simple words like I'm learning it for the first time?`}
                   </p>
                 </div>
 
@@ -376,6 +396,13 @@ export function LearnByTeachingClient({
                   </div>
                 ))}
               </div>
+
+              <TutorFailure
+                failure={failure}
+                onRetry={() =>
+                  void (failure?.action === "grade" ? handleGrade() : handleSendTurn())
+                }
+              />
 
               {!report ? (
                 <div className="space-y-2">
@@ -403,7 +430,7 @@ export function LearnByTeachingClient({
                       className="gap-1.5"
                     >
                       <Send className="size-4" />
-                      <span>{loading ? "Thinking..." : "Teach Aziz"}</span>
+                      <span>{loading ? "Thinking..." : "Teach Alex"}</span>
                     </Button>
                   </div>
                 </div>
@@ -456,6 +483,21 @@ export function LearnByTeachingClient({
                   <div className="text-sm leading-relaxed text-muted-foreground">
                     <MathText text={report.summary} />
                   </div>
+
+                  {report.lessons.length > 0 && (
+                    <div className="space-y-2 rounded-lg border bg-background p-3 text-xs">
+                      <p className="font-semibold">Close these gaps in a lesson</p>
+                      <div className="flex flex-wrap gap-2">
+                        {report.lessons.map((lesson) => (
+                          <Button key={lesson.href} asChild size="sm" variant="secondary" className="gap-1.5">
+                            <Link href={lesson.href}>
+                              <BookOpen className="size-3.5" /> {lesson.title}
+                            </Link>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <Button type="button" variant="outline" onClick={resetSession}>
                     Teach Another Concept

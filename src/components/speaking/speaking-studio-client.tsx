@@ -4,9 +4,11 @@ import * as React from "react";
 import { Clock, Eye, EyeOff, Mic, Play, Save, Sparkles, Square } from "lucide-react";
 import { toast } from "sonner";
 import { submitSpeakingAttemptAction } from "@/app/actions/multi-exam";
-import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
+import type { AiSpeakingFeedback } from "@/lib/ai/reports";
+import { TutorFailure } from "@/components/ai/tutor-answer";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { SpeakingAiFeedbackPanel } from "@/components/speaking/speaking-ai-feedback-panel";
+import { SpeakingExam, type PastSpeakingExam } from "@/components/speaking/speaking-exam";
 import { PlayClipButton } from "@/components/exam/play-clip-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { parseTranscriptSegments } from "@/lib/audio/transcript";
+import {
+  startVoiceRecording,
+  type VoiceRecorder,
+  type VoiceRecording,
+} from "@/lib/audio/voice-recorder";
 import { DEFAULT_FREE_ACCESS, formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
@@ -28,6 +35,7 @@ export function SpeakingStudioClient({
   initialAttempts,
   initialAccess = DEFAULT_FREE_ACCESS,
   assignmentId = null,
+  pastExams = [],
 }: {
   examType: "ielts";
   userId: string;
@@ -35,6 +43,7 @@ export function SpeakingStudioClient({
   initialAttempts: Tables<"speaking_attempts">[];
   initialAccess?: StudentAccessStatus;
   assignmentId?: string | null;
+  pastExams?: PastSpeakingExam[];
 }) {
   const { t } = useI18n();
   const [activeId, setActiveId] = React.useState(prompts[0]?.id ?? "");
@@ -43,7 +52,7 @@ export function SpeakingStudioClient({
   const [phase, setPhase] = React.useState<"idle" | "prep" | "speak">("idle");
   const [secondsLeft, setSecondsLeft] = React.useState(0);
   const [recording, setRecording] = React.useState(false);
-  const [audioBlob, setAudioBlob] = React.useState<Blob | null>(null);
+  const [voice, setVoice] = React.useState<VoiceRecording | null>(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = React.useState<string | null>(null);
 
   const [notes, setNotes] = React.useState("");
@@ -56,14 +65,21 @@ export function SpeakingStudioClient({
   const [activeFeedback, setActiveFeedback] = React.useState<AiSpeakingFeedback | null>(null);
   const [aiRemaining, setAiRemaining] = React.useState(initialAccess.ai_speaking_remaining);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+  const [failure, setFailure] = React.useState<{ error: string; retryable: boolean } | null>(null);
+  // Homework is always one cue card, so the full exam is offered only in the studio.
+  const canTakeExam = assignmentId === null;
+  const [mode, setMode] = React.useState<"exam" | "practice">(canTakeExam ? "exam" : "practice");
 
-  const recorderRef = React.useRef<MediaRecorder | null>(null);
-  const chunksRef = React.useRef<BlobPart[]>([]);
+  const recorderRef = React.useRef<VoiceRecorder | null>(null);
 
   React.useEffect(() => {
     setPhase("idle");
     setSecondsLeft(0);
-    setAudioBlob(null);
+    setVoice(null);
+    setFailure(null);
+    setRecording(false);
+    recorderRef.current?.cancel();
+    recorderRef.current = null;
     if (audioPreviewUrl) URL.revokeObjectURL(audioPreviewUrl);
     setAudioPreviewUrl(null);
     setNotes("");
@@ -72,6 +88,9 @@ export function SpeakingStudioClient({
     setActiveFeedback(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePrompt?.id]);
+
+  // Leaving the page must release the microphone.
+  React.useEffect(() => () => recorderRef.current?.cancel(), []);
 
   React.useEffect(() => {
     if (phase === "idle" || secondsLeft <= 0) return;
@@ -103,45 +122,35 @@ export function SpeakingStudioClient({
   }
 
   async function startRecording() {
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      toast.error("Microphone recording is not supported in this browser.");
+    try {
+      recorderRef.current = await startVoiceRecording();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "The microphone could not be opened.");
       return;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunksRef.current.push(ev.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setAudioBlob(blob);
-        setAudioPreviewUrl(URL.createObjectURL(blob));
-        setLastAttemptId(null);
-        stream.getTracks().forEach((tr) => tr.stop());
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setRecording(true);
-      if (activePrompt && phase === "idle") {
-        setPhase("speak");
-        setSecondsLeft(activePrompt.speak_sec);
-      }
-    } catch {
-      toast.error("Microphone access denied. You can still save written speaking notes.");
+    setRecording(true);
+    if (activePrompt && phase !== "speak") {
+      setPhase("speak");
+      setSecondsLeft(activePrompt.speak_sec);
     }
   }
 
-  function stopRecording() {
-    recorderRef.current?.stop();
+  async function stopRecording() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    recorderRef.current = null;
     setRecording(false);
     setPhase("idle");
+    const result = await recorder.stop();
+    if (audioPreviewUrl) URL.revokeObjectURL(audioPreviewUrl);
+    setVoice(result);
+    setAudioPreviewUrl(URL.createObjectURL(result.blob));
+    setLastAttemptId(null);
   }
 
   async function handleSaveAttempt(silentToast = false): Promise<string | null> {
     if (!activePrompt) return null;
-    if (!audioBlob && notes.trim().length < 5) {
+    if (!voice && notes.trim().length < 5) {
       toast.error("Record your voice or add preparation notes before saving.");
       return null;
     }
@@ -149,12 +158,12 @@ export function SpeakingStudioClient({
     let uploadedUrl: string | null = null;
 
     try {
-      if (audioBlob) {
+      if (voice) {
         const supabase = createClient();
-        const path = `${userId}/${activePrompt.id}-${Date.now()}.webm`;
+        const path = `${userId}/${activePrompt.id}-${Date.now()}.${voice.extension}`;
         const { error: uploadErr } = await supabase.storage
           .from("speaking-audio")
-          .upload(path, audioBlob, { contentType: "audio/webm", upsert: false });
+          .upload(path, voice.blob, { contentType: voice.mimeType, upsert: false });
         if (!uploadErr) {
           uploadedUrl = path;
         }
@@ -213,11 +222,13 @@ export function SpeakingStudioClient({
     if (!attemptId) return;
 
     setEvaluating(true);
+    setFailure(null);
     try {
       const formData = new FormData();
       formData.append("attemptId", attemptId);
-      if (audioBlob) {
-        formData.append("audio", audioBlob, "speaking-response.webm");
+      if (voice) {
+        formData.append("audio", voice.blob, `speaking-response.${voice.extension}`);
+        formData.append("seconds", String(voice.seconds));
       }
 
       const res = await fetch("/api/ai/evaluate-speaking", {
@@ -243,7 +254,10 @@ export function SpeakingStudioClient({
           toast.error(t.portal.monetization.aiDailyLimitReached);
           return;
         }
-        toast.error(json.error || "AI Speaking evaluation failed.");
+        setFailure({
+          error: json.error ?? "The evaluation failed.",
+          retryable: res.status >= 500,
+        });
         return;
       }
 
@@ -261,7 +275,6 @@ export function SpeakingStudioClient({
                 ...a,
                 status: "ai_graded",
                 ai_score: aiScore,
-                ai_cefr_level: json.feedback!.cefr_level,
                 ai_feedback_json: json.feedback as unknown as Json,
               }
             : a,
@@ -269,7 +282,7 @@ export function SpeakingStudioClient({
       );
       toast.success("AI Speaking evaluation complete!");
     } catch {
-      toast.error("Network error during AI Speaking evaluation.");
+      setFailure({ error: "Network error. Check your connection.", retryable: true });
     } finally {
       setEvaluating(false);
     }
@@ -282,19 +295,6 @@ export function SpeakingStudioClient({
   const followUps = Array.isArray(activePrompt?.follow_up_questions_json)
     ? (activePrompt.follow_up_questions_json as string[])
     : [];
-  const partData = (activePrompt?.part_data_json ?? null) as {
-    part1_2?: {
-      picture_a?: { title: string; setting: string; details: string[] };
-      picture_b?: { title: string; setting: string; details: string[] };
-      comparison_prompt?: string;
-    };
-    part3?: {
-      thesis?: string;
-      for_points?: string[];
-      against_points?: string[];
-    };
-  } | null;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -304,7 +304,7 @@ export function SpeakingStudioClient({
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Speaking Practice &amp; AI Grader</h1>
           <p className="mt-1 text-muted-foreground">
-            Rehearse with real prep &amp; speaking timers, record your voice in-browser, and get Gemini AI fluency &amp; pronunciation feedback.
+            Take a full 3-part exam with a speaking examiner, or practice one cue card at a time.
           </p>
         </div>
         <Badge variant={aiRemaining > 0 ? "secondary" : "destructive"} className="gap-1 px-3 py-1.5">
@@ -321,12 +321,41 @@ export function SpeakingStudioClient({
         </Badge>
       </div>
 
+      {canTakeExam && prompts.length > 0 && (
+        <div role="group" aria-label="Speaking mode" className="flex gap-2">
+          {(
+            [
+              ["exam", "Full 3-Part Exam"],
+              ["practice", "Practice Mode"],
+            ] as const
+          ).map(([id, label]) => (
+            <Button
+              key={id}
+              type="button"
+              variant={mode === id ? "default" : "outline"}
+              aria-pressed={mode === id}
+              onClick={() => setMode(id)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
       {prompts.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             No speaking cue cards available yet.
           </CardContent>
         </Card>
+      ) : mode === "exam" ? (
+        <SpeakingExam
+          userId={userId}
+          prompts={prompts}
+          pastExams={pastExams}
+          onRemaining={setAiRemaining}
+          onUpgrade={() => setUpgradeOpen(true)}
+        />
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
@@ -415,70 +444,6 @@ export function SpeakingStudioClient({
                     </div>
                   )}
 
-                  {partData?.part1_2?.picture_a && partData.part1_2.picture_b && (
-                    <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
-                      <p className="text-xs font-semibold uppercase text-muted-foreground">
-                        Part 1.2 · Picture Comparison
-                      </p>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {[
-                          { label: "Picture A", pic: partData.part1_2.picture_a },
-                          { label: "Picture B", pic: partData.part1_2.picture_b },
-                        ].map(({ label, pic }) => (
-                          <div key={label} className="rounded-lg border bg-background p-3 text-xs">
-                            <Badge variant="secondary" className="mb-1.5 text-[10px]">
-                              {label} · {pic.setting}
-                            </Badge>
-                            <p className="font-semibold text-foreground">{pic.title}</p>
-                            <ul className="mt-1.5 space-y-1 text-muted-foreground">
-                              {pic.details.map((d, idx) => (
-                                <li key={idx}>• {d}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                      {partData.part1_2.comparison_prompt && (
-                        <p className="text-xs font-medium text-foreground">
-                          {partData.part1_2.comparison_prompt}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {partData?.part3?.for_points && partData.part3.against_points && (
-                    <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
-                      <p className="text-xs font-semibold uppercase text-muted-foreground">
-                        Part 3 · Pros &amp; Cons Discussion
-                      </p>
-                      {partData.part3.thesis && (
-                        <p className="text-sm font-medium">{partData.part3.thesis}</p>
-                      )}
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
-                          <p className="mb-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
-                            FOR
-                          </p>
-                          <ul className="space-y-1 text-muted-foreground">
-                            {partData.part3.for_points.map((pt, idx) => (
-                              <li key={idx}>+ {pt}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-xs">
-                          <p className="mb-1.5 font-semibold text-rose-700 dark:text-rose-300">
-                            AGAINST
-                          </p>
-                          <ul className="space-y-1 text-muted-foreground">
-                            {partData.part3.against_points.map((pt, idx) => (
-                              <li key={idx}>− {pt}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
                   <Button
                     type="button"
                     variant="outline"
@@ -490,9 +455,7 @@ export function SpeakingStudioClient({
                     <span>
                       {showSample
                         ? "Hide Sample Response"
-                        : examType === "ielts"
-                          ? "Show Band 9 Sample Answer"
-                          : "Show C1 Sample Answer"}
+                        : "Show Band 9 Sample Answer"}
                     </span>
                   </Button>
 
@@ -542,7 +505,7 @@ export function SpeakingStudioClient({
                         <Button
                           type="button"
                           variant="destructive"
-                          onClick={stopRecording}
+                          onClick={() => void stopRecording()}
                           className="gap-1.5"
                         >
                           <Square className="size-4" />
@@ -577,14 +540,14 @@ export function SpeakingStudioClient({
                     <div className="flex flex-wrap items-end gap-2">
                       <div className="w-40 space-y-1.5">
                         <Label htmlFor="spk-self">
-                          Self-estimate ({examType === "ielts" ? "Band 1–9" : "0–75"})
+                          Self-estimate (Band 1–9)
                         </Label>
                         <Input
                           id="spk-self"
                           type="number"
-                          step={examType === "ielts" ? 0.5 : 1}
-                          min={examType === "ielts" ? 1 : 0}
-                          max={examType === "ielts" ? 9 : 75}
+                          step={0.5}
+                          min={1}
+                          max={9}
                           value={selfScore}
                           onChange={(e) => setSelfScore(e.target.value)}
                         />
@@ -601,7 +564,7 @@ export function SpeakingStudioClient({
                       </Button>
                       <Button
                         type="button"
-                        disabled={saving || evaluating || (!audioBlob && !lastAttemptId && notes.trim().length < 5)}
+                        disabled={saving || evaluating || (!voice && !lastAttemptId && notes.trim().length < 5)}
                         onClick={() => void handleAiEvaluate()}
                         className="gap-1.5"
                       >
@@ -614,6 +577,7 @@ export function SpeakingStudioClient({
                   </CardContent>
                 </Card>
 
+                <TutorFailure failure={failure} onRetry={() => void handleAiEvaluate()} />
                 {activeFeedback && <SpeakingAiFeedbackPanel feedback={activeFeedback} />}
 
                 {attempts.length > 0 && (

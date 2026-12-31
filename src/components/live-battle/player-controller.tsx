@@ -123,7 +123,7 @@ export function LiveJoinForm({ initialPin = "" }: { initialPin?: string }) {
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               maxLength={40}
-              placeholder="Azizbek"
+              placeholder="Alex"
             />
           </div>
           <Button type="submit" className="w-full" size="lg" disabled={joining}>

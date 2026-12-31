@@ -1,134 +1,144 @@
-"use client";
-
-import * as React from "react";
-import { AlertCircle, CheckCircle2, Sparkles } from "lucide-react";
-import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
+import { AlertTriangle, Sparkles, Target } from "lucide-react";
+import { BandBox, BulletBox, CriteriaGrid, RewriteTable } from "@/components/ai/criteria-grid";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import type { AiWritingFeedback } from "@/lib/ai/reports";
 
 export function AiFeedbackPanel({ feedback }: { feedback: AiWritingFeedback }) {
-  const [showSample, setShowSample] = React.useState(false);
-
-  const criteriaList = [
-    { label: "Task Achievement / Response", value: feedback.criteria.task_achievement, max: 9 },
-    { label: "Coherence & Cohesion", value: feedback.criteria.coherence_cohesion, max: 9 },
-    { label: "Lexical Resource", value: feedback.criteria.lexical_resource, max: 9 },
-    { label: "Grammatical Range & Accuracy", value: feedback.criteria.grammatical_range, max: 9 },
-  ];
+  const { criteria, justifications: why, compliance } = feedback;
+  const problems = compliance
+    ? [
+        compliance.under_length &&
+          `Too short: ${compliance.word_count} words, and the minimum is ${compliance.min_words}. This lowers Task Achievement.`,
+        compliance.missing_overview &&
+          "No overview: Task 1 needs one sentence that sums up the main trends.",
+        ...compliance.unaddressed_parts.map((p) => `Not answered: ${p}`),
+      ].filter((p): p is string => Boolean(p))
+    : [];
+  // Reports saved before the current format list corrections instead of rewrites.
+  const rewrites =
+    feedback.inline_rewrites?.map((r) => ({ ...r, note: r.rule, tag: r.type })) ??
+    feedback.grammar_corrections?.map((c) => ({
+      original: c.original,
+      upgrade: c.corrected,
+      note: c.explanation,
+      tag: undefined,
+    })) ??
+    [];
 
   return (
     <Card className="border-primary/30 bg-secondary/20">
       <CardHeader className="border-b pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="size-4 text-primary" />
-              <CardTitle className="text-lg">AI Writing Evaluation</CardTitle>
-              <Badge variant="outline" className="text-[10px] uppercase">
-                {feedback.evaluator_mode === "rubric" ? "Automatic estimate, not AI graded" : feedback.evaluator_mode}
-              </Badge>
+              <CardTitle className="text-lg">Writing Report</CardTitle>
+              {feedback.evaluator_mode === "rubric" && (
+                <Badge variant="outline" className="text-[10px] uppercase">
+                  Automatic estimate, not AI graded
+                </Badge>
+              )}
             </div>
             <CardDescription className="mt-1">
-              Criteria breakdown and sentence-level revisions.
+              AI estimate based on the public IELTS band descriptors, not an official score.
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="rounded-xl border bg-background px-4 py-2 text-center">
-              <p className="text-[10px] font-medium text-muted-foreground uppercase">
-                Band Score
-              </p>
-              <p className="font-mono text-2xl font-bold text-primary">
-                {feedback.overall_band.toFixed(1)}
-              </p>
-            </div>
-          </div>
+          <BandBox band={feedback.overall_band} />
         </div>
       </CardHeader>
       <CardContent className="space-y-5 pt-5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {criteriaList.map((c) => (
-            <div key={c.label} className="space-y-1.5 rounded-lg border bg-background p-3">
-              <div className="flex items-center justify-between text-xs font-medium">
-                <span>{c.label}</span>
-                <span className="font-mono font-semibold">
-                  {c.value.toFixed(1)}
-                </span>
-              </div>
-              <Progress value={Math.min(100, Math.round((c.value / c.max) * 100))} />
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border bg-background p-3.5">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-success uppercase">
-              <CheckCircle2 className="size-3.5" />
-              Strengths
+        {feedback.next_band_action && (
+          <div className="flex gap-3 rounded-xl border border-[#8F7448]/40 bg-[#8F7448]/10 p-3.5 text-sm">
+            <Target className="mt-0.5 size-4 shrink-0 text-[#8F7448]" />
+            <p>
+              <span className="font-semibold">Your next +1.0 band: </span>
+              {feedback.next_band_action}
             </p>
-            <ul className="space-y-1.5 text-xs text-muted-foreground">
-              {feedback.strengths.map((s, i) => (
-                <li key={i}>• {s}</li>
+          </div>
+        )}
+
+        {problems.length > 0 && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs">
+            <p className="mb-1.5 flex items-center gap-1.5 font-semibold">
+              <AlertTriangle className="size-3.5 text-amber-600" /> Task requirements
+            </p>
+            <ul className="list-disc space-y-1 pl-4">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border bg-background p-3.5">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-destructive uppercase">
-              <AlertCircle className="size-3.5" />
-              Priority Improvements
-            </p>
-            <ul className="space-y-1.5 text-xs text-muted-foreground">
-              {feedback.weaknesses.map((w, i) => (
-                <li key={i}>• {w}</li>
+        )}
+        {compliance && problems.length === 0 && (
+          <p className="text-xs text-muted-foreground">
+            {compliance.word_count} words. All parts of the task are covered.
+          </p>
+        )}
+
+        <CriteriaGrid
+          criteria={[
+            {
+              label: "Task Achievement / Response",
+              band: criteria.task_achievement,
+              reason: why?.task_achievement,
+            },
+            {
+              label: "Coherence & Cohesion",
+              band: criteria.coherence_cohesion,
+              reason: why?.coherence_cohesion,
+            },
+            { label: "Lexical Resource", band: criteria.lexical_resource, reason: why?.lexical_resource },
+            {
+              label: "Grammatical Range & Accuracy",
+              band: criteria.grammatical_range,
+              reason: why?.grammatical_range,
+            },
+          ]}
+        />
+
+        {rewrites.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold">Your weakest sentences, upgraded</h3>
+            <RewriteTable rows={rewrites} noteLabel="Rule" />
+          </section>
+        )}
+
+        {feedback.vocabulary_bank && feedback.vocabulary_bank.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold">C1/C2 vocabulary for this topic</h3>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {feedback.vocabulary_bank.map((v, i) => (
+                <li key={i} className="rounded-lg border bg-background p-3 text-xs">
+                  <p>
+                    <span className="text-muted-foreground">{v.basic}</span> →{" "}
+                    <span className="font-semibold">{v.upgrade}</span>
+                  </p>
+                  <p className="mt-1 text-muted-foreground">{v.example}</p>
+                </li>
               ))}
             </ul>
-          </div>
-        </div>
-
-        {feedback.grammar_corrections.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">
-              Grammar & Vocabulary Corrections
-            </p>
-            <div className="space-y-2">
-              {feedback.grammar_corrections.map((corr, idx) => (
-                <div key={idx} className="rounded-lg border bg-background p-3 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-destructive line-through">
-                      {corr.original}
-                    </span>
-                    <span className="text-muted-foreground">→</span>
-                    <span className="rounded bg-success/10 px-1.5 py-0.5 font-medium text-success">
-                      {corr.corrected}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-muted-foreground">{corr.explanation}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          </section>
         )}
 
         {feedback.improved_paragraph && (
-          <div className="space-y-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowSample((v) => !v)}
-            >
-              {showSample
-                ? "Hide Rewritten High-Scoring Paragraph"
-                : "Show Band 8.5 Rewritten Paragraph"}
-            </Button>
-            {showSample && (
-              <div className="rounded-xl border bg-background p-4 text-sm leading-relaxed text-foreground/90">
-                {feedback.improved_paragraph}
-              </div>
+          <details className="rounded-xl border bg-background p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">
+              Your weakest paragraph, rewritten at Band 8.5
+            </summary>
+            <p className="mt-3 leading-relaxed whitespace-pre-line">{feedback.improved_paragraph}</p>
+            {feedback.paragraph_note && (
+              <p className="mt-3 border-l-4 border-[#8F7448] pl-3 text-xs text-muted-foreground">
+                {feedback.paragraph_note}
+              </p>
             )}
-          </div>
+          </details>
         )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <BulletBox title="Strengths" items={feedback.strengths} />
+          <BulletBox title="Priority improvements" items={feedback.weaknesses} />
+        </div>
       </CardContent>
     </Card>
   );

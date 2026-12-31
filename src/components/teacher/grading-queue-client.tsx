@@ -4,8 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Mic, PenTool, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
-import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
+import type { AiSpeakingFeedback } from "@/lib/ai/reports";
+import type { AiWritingFeedback } from "@/lib/ai/reports";
 import {
   gradeSpeakingAttemptAction,
   gradeWritingSubmissionAction,

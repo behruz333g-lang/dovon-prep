@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAiStatus } from "@/lib/ai/gemini";
 import { getSupabasePublicEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function GET() {
       status: "ok",
       timestamp: new Date().toISOString(),
       supabase_connected: supabaseConnected,
-      ai_configured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      ...getAiStatus(),
     },
     { status: 200 },
   );

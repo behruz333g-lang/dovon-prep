@@ -13,12 +13,21 @@ import {
   Languages,
   Loader2,
   Plus,
+  Square,
   SquarePen,
   Trash2,
   TrendingUp,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AnswerNote,
+  FollowUpChips,
+  StreamingAnswer,
+  TutorFailure,
+} from "@/components/ai/tutor-answer";
+import { useTutorChat, type TutorMessage, type TutorMode } from "@/components/ai/use-tutor-chat";
+import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { StructuredMarkdown } from "@/components/shared/structured-markdown";
 import { formatQuota } from "@/lib/access/types";
 import { Button } from "@/components/ui/button";
@@ -28,18 +37,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 
-type TutorMode = "standard" | "deep" | "socratic";
 type QuickAction = "how_am_i_doing" | "marked_questions" | "teach_skill" | "vocab_check";
-
-interface ThreadMessage {
-  id?: string;
-  role: "user" | "assistant";
-  content: string;
-  mode?: TutorMode;
-  has_image?: boolean;
-  imagePreview?: string;
-  created_at: string;
-}
 
 export interface MarkedQuestionRef {
   id: string;
@@ -107,12 +105,11 @@ export function AskAiChatClient({
   const [threads, setThreads] = React.useState<Tables<"ai_tutor_threads">[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = React.useState<string | null>(null);
   const [activeTitle, setActiveTitle] = React.useState<string>("New chat");
-  const [messages, setMessages] = React.useState<ThreadMessage[]>([]);
   const [loadingThread, setLoadingThread] = React.useState(false);
 
   const [input, setInput] = React.useState("");
   const [mode, setMode] = React.useState<TutorMode>("standard");
-  const [sending, setSending] = React.useState(false);
+  const [upgradeOpen, setUpgradeOpen] = React.useState(false);
   const [mobileHistoryOpen, setMobileHistoryOpen] = React.useState(false);
   const [attachOpen, setAttachOpen] = React.useState(false);
 
@@ -126,8 +123,49 @@ export function AskAiChatClient({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Quota
-  const [remainingQuota, setRemainingQuota] = React.useState(initialRemaining);
-  const [maxQuota, setMaxQuota] = React.useState(Math.max(1, initialLimit));
+  const chat = useTutorChat({
+    meta: (meta) => {
+      setActiveThreadId(meta.threadId);
+      if (meta.threadTitle) setActiveTitle(meta.threadTitle);
+      const nowIso = new Date().toISOString();
+      setThreads((prev) => {
+        const known = prev.find((t) => t.id === meta.threadId);
+        const row: Tables<"ai_tutor_threads"> = known ?? {
+          id: meta.threadId,
+          user_id: "",
+          exam_type: sentContext.current.examType,
+          title: meta.threadTitle ?? "New chat",
+          preview_text: "",
+          source_question_id: sentContext.current.questionId,
+          source_label: meta.sourceLabel,
+          created_at: nowIso,
+          updated_at: nowIso,
+        };
+        return [{ ...row, updated_at: nowIso }, ...prev.filter((t) => t.id !== meta.threadId)];
+      });
+    },
+    answer: (id, text) =>
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === id ? { ...t, preview_text: text.replace(/[#*_`$]/g, "").slice(0, 120) } : t,
+        ),
+      ),
+    failed: (id) => {
+      // A new chat whose first answer broke off is removed by the server.
+      setActiveThreadId(null);
+      setActiveTitle("New chat");
+      setThreads((prev) => prev.filter((t) => t.id !== id));
+    },
+    upgradeRequired: () => setUpgradeOpen(true),
+  });
+  const { messages, busy: sending } = chat;
+  /** What the running request is about, for the new row in the history list. */
+  const sentContext = React.useRef<{ examType: ExamTrack; questionId: string | null }>({
+    examType,
+    questionId: null,
+  });
+  const remainingQuota = chat.remaining ?? initialRemaining;
+  const maxQuota = Math.max(1, chat.limit ?? initialLimit);
   const quotaPct = Math.round((Math.max(0, remainingQuota) / Math.max(1, maxQuota)) * 100);
 
   const scrollEndRef = React.useRef<HTMLDivElement>(null);
@@ -139,7 +177,7 @@ export function AskAiChatClient({
   function startNewChat() {
     setActiveThreadId(null);
     setActiveTitle("New chat");
-    setMessages([]);
+    chat.open(null);
     setAttachedImage(null);
     setAttachedMarked(null);
     setMobileHistoryOpen(false);
@@ -148,6 +186,7 @@ export function AskAiChatClient({
   async function selectThread(th: Tables<"ai_tutor_threads">) {
     setActiveThreadId(th.id);
     setActiveTitle(th.title);
+    chat.open(th.id);
     if (isExamTrack(th.exam_type)) setExamType(th.exam_type);
     setMobileHistoryOpen(false);
     setLoadingThread(true);
@@ -155,11 +194,17 @@ export function AskAiChatClient({
       const res = await fetch(`/api/ai/ask-tutor?threadId=${encodeURIComponent(th.id)}`);
       const data = (await res.json()) as {
         ok?: boolean;
-        messages?: ThreadMessage[];
+        messages?: TutorMessage[];
       };
+      // Skipped when the student has already moved to another chat.
+      if (chat.threadId.current !== th.id) return;
       if (res.ok && data.ok && Array.isArray(data.messages)) {
-        setMessages(data.messages);
+        chat.open(th.id, data.messages);
+      } else {
+        toast.error("This chat could not be loaded.");
       }
+    } catch {
+      toast.error("This chat could not be loaded.");
     } finally {
       setLoadingThread(false);
     }
@@ -207,10 +252,10 @@ export function AskAiChatClient({
     reader.readAsDataURL(file);
   }
 
-  async function sendPrompt(opts: { text?: string; quickAction?: QuickAction }) {
+  function sendPrompt(opts: { text?: string; quickAction?: QuickAction }) {
     if (sending) return;
     const text = (opts.text ?? input).trim();
-    if (!text && !opts.quickAction && !attachedImage) return;
+    if (!text && !opts.quickAction && !attachedImage && !attachedMarked) return;
 
     const displayUserText =
       text ||
@@ -222,108 +267,46 @@ export function AskAiChatClient({
             ? "Teach me a skill"
             : opts.quickAction === "vocab_check"
               ? "Vocabulary check"
-              : "Explain this question screenshot");
+              : attachedMarked
+                ? "Help me review this question"
+                : "Explain this question screenshot");
 
-    const imgPayload = attachedImage;
-    const markedPayload = attachedMarked;
+    // A chat that began on a question keeps that question in later turns.
+    const thread = threads.find((t) => t.id === activeThreadId);
+    const threadExam = thread && isExamTrack(thread.exam_type) ? thread.exam_type : examType;
+    const question = attachedMarked
+      ? { id: attachedMarked.id, type: attachedMarked.contextType, exam: attachedMarked.examType }
+      : thread?.source_question_id && !attachedImage && !opts.quickAction
+        ? {
+            id: thread.source_question_id,
+            type: threadExam === "sat" ? "sat_question" : "exam_question",
+            exam: threadExam,
+          }
+        : null;
+    const exam = question?.exam ?? examType;
+    sentContext.current = { examType: exam, questionId: question?.id ?? null };
 
-    setMessages((prev) => [
-      ...prev,
+    chat.send(
       {
-        role: "user",
+        examType: exam,
+        message: text,
+        mode,
+        quickAction: opts.quickAction ?? null,
+        contextType: question?.type ?? "general",
+        contextId: question?.id ?? null,
+        imageBase64: attachedImage?.base64 ?? null,
+        imageMimeType: attachedImage?.mimeType ?? null,
+      },
+      {
         content: displayUserText,
         mode,
-        has_image: Boolean(imgPayload),
-        imagePreview: imgPayload?.previewUrl,
-        created_at: new Date().toISOString(),
+        has_image: Boolean(attachedImage),
+        imagePreview: attachedImage?.previewUrl,
       },
-    ]);
+    );
     if (!opts.text) setInput("");
     setAttachedImage(null);
     setAttachedMarked(null);
-    setSending(true);
-
-    try {
-      const res = await fetch("/api/ai/ask-tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          examType: markedPayload?.examType ?? examType,
-          message: text,
-          mode,
-          quickAction: opts.quickAction ?? null,
-          contextType: markedPayload ? markedPayload.contextType : "general",
-          contextId: markedPayload?.id ?? null,
-          threadId: activeThreadId,
-          imageBase64: imgPayload?.base64 ?? null,
-          imageMimeType: imgPayload?.mimeType ?? null,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        threadId?: string;
-        threadTitle?: string;
-        sourceLabel?: string | null;
-        reply?: string;
-        messages?: ThreadMessage[];
-        remainingQuota?: number;
-        maxQuota?: number;
-        error?: string;
-      };
-
-      if (!res.ok || !data.ok || !data.reply) {
-        toast.error(data.error ?? "Could not reach Orbis AI");
-        return;
-      }
-
-      if (typeof data.remainingQuota === "number") setRemainingQuota(data.remainingQuota);
-      if (typeof data.maxQuota === "number") setMaxQuota(data.maxQuota);
-
-      const resolvedId = data.threadId ?? activeThreadId;
-      if (resolvedId) {
-        setActiveThreadId(resolvedId);
-        if (data.threadTitle) setActiveTitle(data.threadTitle);
-        const nowIso = new Date().toISOString();
-        const previewText = data.reply.replace(/[#*_`$]/g, "").slice(0, 120);
-        setThreads((prev) => {
-          const existing = prev.find((t) => t.id === resolvedId);
-          if (existing) {
-            return [
-              { ...existing, preview_text: previewText, updated_at: nowIso },
-              ...prev.filter((t) => t.id !== resolvedId),
-            ];
-          }
-          return [
-            {
-              id: resolvedId,
-              user_id: "",
-              exam_type: markedPayload?.examType ?? examType,
-              title: data.threadTitle ?? displayUserText,
-              preview_text: previewText,
-              source_question_id: markedPayload?.id ?? null,
-              source_label: data.sourceLabel ?? null,
-              created_at: nowIso,
-              updated_at: nowIso,
-            },
-            ...prev,
-          ];
-        });
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: data.reply!,
-          mode,
-          created_at: new Date().toISOString(),
-        },
-      ]);
-    } catch {
-      toast.error("Network error calling Orbis AI");
-    } finally {
-      setSending(false);
-    }
   }
 
   const groupedThreads = React.useMemo(() => {
@@ -447,7 +430,7 @@ export function AskAiChatClient({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void sendPrompt({});
+            sendPrompt({});
           }}
           className="flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 shadow-[0_1px_2px_rgba(11,27,52,0.04)] transition-colors focus-within:border-[#0B1B34]"
         >
@@ -515,7 +498,6 @@ export function AskAiChatClient({
           <input
             type="text"
             value={input}
-            disabled={sending}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask me anything"
             className="min-w-0 flex-1 bg-transparent text-sm text-[#0A1220] outline-none placeholder:text-[#64748B]"
@@ -559,15 +541,27 @@ export function AskAiChatClient({
             </PopoverContent>
           </Popover>
 
-          <Button
-            type="submit"
-            size="icon-sm"
-            disabled={sending || (!input.trim() && !attachedImage && !attachedMarked)}
-            aria-label="Send message"
-            className="size-8 shrink-0 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B] disabled:opacity-40"
-          >
-            {sending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
-          </Button>
+          {sending ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={chat.stop}
+              className="h-8 shrink-0 gap-1.5 rounded-lg text-xs"
+            >
+              <Square className="size-3 fill-current" /> Stop generating
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              size="icon-sm"
+              disabled={!input.trim() && !attachedImage && !attachedMarked}
+              aria-label="Send message"
+              className="size-8 shrink-0 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B] disabled:opacity-40"
+            >
+              <ArrowUp className="size-4" />
+            </Button>
+          )}
         </form>
       </div>
     );
@@ -687,7 +681,7 @@ export function AskAiChatClient({
                   key={id}
                   type="button"
                   disabled={sending}
-                  onClick={() => void sendPrompt({ quickAction: id })}
+                  onClick={() => sendPrompt({ quickAction: id })}
                   className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3.5 text-xs font-medium text-[#0B1B34] transition-colors duration-150 hover:border-[#CBD5E1] hover:bg-[#F7F8FA]"
                 >
                   <Icon className="size-3.5 text-[#475569]" />
@@ -723,6 +717,14 @@ export function AskAiChatClient({
                     ) : (
                       <div className="group relative w-full rounded-2xl border border-[#E2E8F0]/80 bg-white px-5 py-4">
                         <StructuredMarkdown content={m.content} />
+                        <AnswerNote stopped={m.stopped} usedFastModel={m.usedFastModel} />
+                        {idx === messages.length - 1 && (
+                          <FollowUpChips
+                            chips={m.chips}
+                            disabled={sending}
+                            onPick={(chip) => sendPrompt({ text: chip })}
+                          />
+                        )}
                         <button
                           type="button"
                           onClick={async () => {
@@ -737,12 +739,12 @@ export function AskAiChatClient({
                     )}
                   </div>
                 ))}
-                {sending && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F7F8FA]/50 px-4 py-3 text-xs text-[#475569]">
-                    <Loader2 className="size-4 animate-spin text-[#0B1B34]" />
-                    <span>Orbis AI is analyzing...</span>
+                {chat.partial !== null && (
+                  <div className="w-full rounded-2xl border border-[#E2E8F0]/80 bg-white px-5 py-4">
+                    <StreamingAnswer text={chat.partial} />
                   </div>
                 )}
+                <TutorFailure failure={chat.failure} onRetry={chat.retry} />
                 <div ref={scrollEndRef} />
               </div>
             </div>
@@ -753,6 +755,7 @@ export function AskAiChatClient({
           </>
         )}
       </section>
+      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
   );
 }

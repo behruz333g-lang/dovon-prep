@@ -1,5 +1,5 @@
-import type { AiSpeakingFeedback } from "@/app/api/ai/evaluate-speaking/route";
-import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
+import type { AiSpeakingFeedback } from "@/lib/ai/reports";
+import type { AiWritingFeedback } from "@/lib/ai/reports";
 import { PortalShell } from "@/components/portal/portal-shell";
 import {
   GradingQueueClient,

@@ -16,9 +16,14 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { submitExamPracticeAction } from "@/app/actions/multi-exam";
+import {
+  revealExamQuestionAction,
+  submitExamPracticeAction,
+  type PracticeReveal,
+} from "@/app/actions/multi-exam";
 import { saveWordQuickAction } from "@/app/mock-tests/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
+import { EvidencePassage } from "@/components/exam/evidence-passage";
 import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
 import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
@@ -33,6 +38,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
+import { classifyListeningMistake } from "@/lib/exam/listening-mistake";
 import {
   highlightTranscriptClues,
   speakEnglish,
@@ -40,12 +47,6 @@ import {
 import { useI18n } from "@/lib/i18n/provider";
 import type { SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
-
-interface PracticeResult {
-  isCorrect: boolean;
-  correctAnswer: string;
-  explanation: string;
-}
 
 export function ExamSkillPractice({
   examType,
@@ -84,7 +85,9 @@ export function ExamSkillPractice({
 
   const [answerText, setAnswerText] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
-  const [resultById, setResultById] = React.useState<Record<string, PracticeResult>>({});
+  const [resultById, setResultById] = React.useState<Record<string, PracticeReveal>>({});
+  /** Wrong first answers that still have their one retry. */
+  const [retryById, setRetryById] = React.useState<Record<string, string>>({});
   const [doneSet, setDoneSet] = React.useState<Set<string>>(() => new Set(answeredIds));
   const startTimeRef = React.useRef<number>(Date.now());
 
@@ -248,39 +251,68 @@ export function ExamSkillPractice({
     setSelectionPopover(null);
   }
 
-  async function handleCheckAnswer() {
-    if (!activeQuestion || !answerText.trim()) return;
-    setSubmitting(true);
-    const elapsedSec = Math.round((Date.now() - startTimeRef.current) / 1000);
-    const res = await submitExamPracticeAction({
-      examQuestionId: activeQuestion.id,
-      answer: answerText.trim(),
-      timeSpentSec: elapsedSec,
-    });
-    setSubmitting(false);
-
+  async function showResult(questionId: string) {
+    const res = await revealExamQuestionAction(questionId);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
+    setResultById((prev) => ({ ...prev, [questionId]: res.reveal }));
+    setDoneSet((prev) => new Set(prev).add(questionId));
+    if (res.reveal.isCorrect) toast.success("Correct! +10 XP");
+  }
 
-    setResultById((prev) => ({
-      ...prev,
-      [activeQuestion.id]: {
-        isCorrect: res.isCorrect,
-        correctAnswer: res.correctAnswer,
-        explanation: res.explanation,
-      },
-    }));
-    setDoneSet((prev) => new Set(prev).add(activeQuestion.id));
-    if (res.isCorrect) {
-      toast.success("Correct! +10 XP");
-    } else {
-      toast.error(`Incorrect — Answer: ${res.correctAnswer}`);
+  async function handleCheckAnswer() {
+    if (!activeQuestion || !answerText.trim() || submitting) return;
+    const { id } = activeQuestion;
+    const firstTry = retryById[id] === undefined;
+    setSubmitting(true);
+    try {
+      const res = await submitExamPracticeAction({
+        examQuestionId: id,
+        answer: answerText.trim(),
+        timeSpentSec: Math.round((Date.now() - startTimeRef.current) / 1000),
+        allowRetry: firstTry,
+      });
+      if (!res.ok) {
+        toast.error(res.error);
+      } else if (res.retry) {
+        setRetryById((prev) => ({ ...prev, [id]: answerText.trim() }));
+      } else {
+        await showResult(id);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  /** The student gives up the retry. */
+  async function handleShowAnswer() {
+    if (!activeQuestion || submitting) return;
+    setAnswerText(retryById[activeQuestion.id] ?? answerText);
+    setSubmitting(true);
+    try {
+      await showResult(activeQuestion.id);
+    } finally {
+      setSubmitting(false);
     }
   }
 
   const activeResult = activeQuestion ? resultById[activeQuestion.id] : undefined;
+  const firstWrong = activeQuestion ? retryById[activeQuestion.id] : undefined;
+  const listeningMistake =
+    activeQuestion && activeResult && !activeResult.isCorrect && skill === "listening"
+      ? classifyListeningMistake({
+          submitted: answerText,
+          correct: activeResult.correctAnswer,
+          questionType: activeQuestion.question_type,
+          questionText: activeQuestion.question_text,
+          submittedLabel: activeQuestion.options_json?.[answerText],
+          transcript: activeResult.passage,
+          evidence: activeResult.evidence,
+          trap: activeResult.trap,
+        })
+      : null;
   const activeHighlights = activeQuestion ? highlights[activeQuestion.id] ?? [] : [];
 
   return (
@@ -424,7 +456,13 @@ export function ExamSkillPractice({
                   {skill === "listening" ? (
                     <div className="space-y-4">
                       {activeQuestion.audio_url && (
-                        <ExamAudioPlayer src={activeQuestion.audio_url} />
+                        <ExamAudioPlayer
+                          src={activeQuestion.audio_url}
+                          segments={activeResult?.transcript}
+                          evidence={
+                            activeResult ? [{ label: "Answer", quote: activeResult.evidence }] : []
+                          }
+                        />
                       )}
 
                       {!activeQuestion.audio_url && (
@@ -529,7 +567,7 @@ export function ExamSkillPractice({
                       </div>
                       )}
 
-                      {activeResult && (
+                      {activeResult && activeResult.transcript.length === 0 && (
                         <Button
                           type="button"
                           size="sm"
@@ -552,14 +590,14 @@ export function ExamSkillPractice({
                         <VisualMapCard map={activeQuestion.visual_map_json} />
                       )}
 
-                      {activeResult && showTranscript && (
+                      {activeResult && activeResult.transcript.length === 0 && showTranscript && (
                         <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-xl border bg-background p-4 text-sm leading-relaxed">
                           <Badge variant="outline" className="mb-1 text-[10px] uppercase">
                             {listeningCopy.evidenceBadge}
                           </Badge>
                           <p className="whitespace-pre-line">
                             {highlightTranscriptClues(
-                              activeQuestion.passage_or_transcript,
+                              activeResult.passage || activeQuestion.passage_or_transcript,
                               activeResult.correctAnswer,
                               activeResult.explanation,
                             ).map((seg, idx) =>
@@ -579,6 +617,19 @@ export function ExamSkillPractice({
                           </p>
                         </div>
                       )}
+                    </div>
+                  ) : activeResult?.evidence || activeResult?.evidenceParagraph ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-[#8F7448]">
+                        {activeResult.evidence
+                          ? "The words behind the answer are highlighted."
+                          : "The paragraph to check is highlighted."}
+                      </p>
+                      <EvidencePassage
+                        text={activeQuestion.passage_or_transcript}
+                        quote={activeResult.evidence ?? activeResult.evidenceParagraph}
+                        className="max-h-[60vh] pr-2 select-text"
+                      />
                     </div>
                   ) : (
                     <div
@@ -657,13 +708,44 @@ export function ExamSkillPractice({
                   )}
 
                   {!activeResult ? (
-                    <Button
-                      onClick={() => void handleCheckAnswer()}
-                      disabled={!answerText.trim() || submitting}
-                      className="w-full"
-                    >
-                      {submitting ? "Checking..." : "Check Answer"}
-                    </Button>
+                    <div className="space-y-3">
+                      {firstWrong !== undefined && (
+                        <div
+                          role="status"
+                          className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+                        >
+                          <p className="font-semibold">Not quite. You have one more try.</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {skill === "reading"
+                              ? "Find the sentence that matches the key words, then compare every word with the question."
+                              : "Play that part again and listen for a change of mind before the final answer."}
+                          </p>
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => void handleCheckAnswer()}
+                          disabled={!answerText.trim() || submitting || answerText.trim() === firstWrong}
+                          className="flex-1"
+                        >
+                          {submitting
+                            ? "Checking..."
+                            : firstWrong === undefined
+                              ? "Check Answer"
+                              : "Check Second Try"}
+                        </Button>
+                        {firstWrong !== undefined && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={submitting}
+                            onClick={() => void handleShowAnswer()}
+                          >
+                            Show Answer
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   ) : (
                     <div className="space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -688,13 +770,36 @@ export function ExamSkillPractice({
                           contextId={activeQuestion.id}
                           questionPreview={activeQuestion.question_text}
                           selectedAnswer={answerText}
-                          knownExplanation={activeResult.explanation}
+                          label={WHY_LABEL}
+                          openingQuestion={whyPrompt(answerText, activeResult.isCorrect)}
                           buttonSize="xs"
                         />
                       </div>
                       <p className="leading-relaxed text-muted-foreground">
                         {activeResult.explanation}
                       </p>
+                      {activeResult.evidence && (
+                        <p className="border-l-4 border-[#8F7448] pl-3 text-xs">
+                          <span className="font-semibold">Evidence: </span>“{activeResult.evidence}”
+                        </p>
+                      )}
+                      {listeningMistake ? (
+                        <p className="text-xs">
+                          <span className="font-semibold">
+                            Likely mistake: {listeningMistake.name}.
+                          </span>{" "}
+                          {listeningMistake.advice}
+                        </p>
+                      ) : (
+                        activeResult.trap && (
+                          <p className="text-xs">
+                            <span className="font-semibold">
+                              {activeResult.isCorrect ? "Trap you avoided: " : "Trap: "}
+                            </span>
+                            {activeResult.trap}
+                          </p>
+                        )
+                      )}
                     </div>
                   )}
                 </CardContent>

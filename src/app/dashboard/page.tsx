@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardList, Flame, Printer, Sparkles, Target, TrendingUp } from "lucide-react";
+import { ScorePredictorCard } from "@/components/analytics/score-predictor-card";
 import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
 import { StudentDashboardClassroomCard, type StudentClassroomPreview } from "@/components/classroom/student-dashboard-classroom-card";
 import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
@@ -197,6 +198,8 @@ export default async function StudentDashboardPage() {
           <ExamCountdownCard examType="sat" initialDate={profile.sat_exam_date ?? null} />
           <DailyStudyPlanCard examType="sat" initialPlan={todayPlan} />
         </div>
+
+        <ScorePredictorCard exam="sat" userId={user.id} />
 
         {/* KPI Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

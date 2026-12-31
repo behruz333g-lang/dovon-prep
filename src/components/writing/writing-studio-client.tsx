@@ -15,7 +15,8 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 import { submitWritingEssayAction } from "@/app/actions/multi-exam";
-import type { AiWritingFeedback } from "@/app/api/ai/evaluate-writing/route";
+import type { AiWritingFeedback } from "@/lib/ai/reports";
+import { TutorFailure } from "@/components/ai/tutor-answer";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AiFeedbackPanel } from "@/components/writing/ai-feedback-panel";
+import { IdeaBank } from "@/components/writing/idea-bank";
 import { DEFAULT_FREE_ACCESS, formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
-import type { Tables } from "@/types/database";
+import type { Json, Tables } from "@/types/database";
 import { cn } from "@/lib/utils";
+
+const RUBRIC_ITEMS = [
+  "Clear overview / thesis answering all parts of the prompt",
+  "Logical paragraphing with cohesive linking devices",
+  "Precise academic collocations without repetition",
+  "Mix of complex sentences and error-free clauses",
+];
 
 interface VisualChartData {
   chartType?: "bar" | "line";
@@ -67,6 +76,7 @@ export function WritingStudioClient({
   const [activeFeedback, setActiveFeedback] = React.useState<AiWritingFeedback | null>(null);
   const [aiRemaining, setAiRemaining] = React.useState(initialAccess.ai_writing_remaining);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+  const [failure, setFailure] = React.useState<{ error: string; retryable: boolean } | null>(null);
 
   React.useEffect(() => {
     if (!timerRunning) return;
@@ -80,6 +90,7 @@ export function WritingStudioClient({
     setShowSample(false);
     setLastSubmissionId(null);
     setActiveFeedback(null);
+    setFailure(null);
     setCheckedRubric(new Set());
   }, [activePrompt?.id]);
 
@@ -87,23 +98,6 @@ export function WritingStudioClient({
     () => essayText.trim().split(/\s+/).filter(Boolean).length,
     [essayText],
   );
-
-  const rubricItems = React.useMemo(() => {
-    if (examType === "ielts") {
-      return [
-        "Clear overview / thesis answering all parts of the prompt",
-        "Logical paragraphing with cohesive linking devices",
-        "Precise academic collocations without repetition",
-        "Mix of complex sentences and error-free clauses",
-      ];
-    }
-    return [
-      "Appropriate register (informal letter / formal letter / forum essay)",
-      "All prompt bullet points addressed clearly",
-      "Clear paragraph transitions and organized arguments",
-      "Precise academic vocabulary and accurate grammar structures",
-    ];
-  }, [examType]);
 
   async function handleSubmitAndReturnId(): Promise<string | null> {
     if (!activePrompt) return null;
@@ -158,6 +152,7 @@ export function WritingStudioClient({
     if (!subId) return;
 
     setEvaluating(true);
+    setFailure(null);
     try {
       const response = await fetch("/api/ai/evaluate-writing", {
         method: "POST",
@@ -182,7 +177,10 @@ export function WritingStudioClient({
           toast.error(t.portal.monetization.aiDailyLimitReached);
           return;
         }
-        toast.error(json.error || "AI evaluation failed.");
+        setFailure({
+          error: json.error ?? "The evaluation failed.",
+          retryable: response.status >= 500,
+        });
         return;
       }
       if (typeof json.remaining === "number") {
@@ -196,14 +194,14 @@ export function WritingStudioClient({
                 ...s,
                 status: "ai_graded",
                 ai_score: json.feedback!.overall_band,
-                ai_cefr_level: json.feedback!.cefr_level,
+                ai_feedback_json: json.feedback as unknown as Json,
               }
             : s,
         ),
       );
       toast.success("AI Evaluation complete!");
     } catch {
-      toast.error("Network error during AI evaluation.");
+      setFailure({ error: "Network error. Check your connection.", retryable: true });
     } finally {
       setEvaluating(false);
     }
@@ -348,7 +346,7 @@ export function WritingStudioClient({
                       <p className="text-xs font-semibold uppercase text-muted-foreground">
                         Scoring Checklist
                       </p>
-                      {rubricItems.map((item) => (
+                      {RUBRIC_ITEMS.map((item) => (
                         <label key={item} className="flex cursor-pointer items-start gap-2 text-xs">
                           <Checkbox
                             checked={checkedRubric.has(item)}
@@ -378,9 +376,7 @@ export function WritingStudioClient({
                       <span>
                         {showSample
                           ? "Hide Model Answer"
-                          : examType === "ielts"
-                            ? "View Band 8.5–9.0 Model Answer"
-                            : "View C1 Model Answer"}
+                          : "View Band 8.5–9.0 Model Answer"}
                       </span>
                     </Button>
 
@@ -450,6 +446,8 @@ export function WritingStudioClient({
                   </CardContent>
                 </Card>
 
+                {!assignmentId && <IdeaBank key={activePrompt.id} promptId={activePrompt.id} />}
+                <TutorFailure failure={failure} onRetry={() => void handleAiEvaluate()} />
                 {activeFeedback && <AiFeedbackPanel feedback={activeFeedback} />}
 
                 {submissions.length > 0 && (
@@ -491,6 +489,20 @@ export function WritingStudioClient({
                             <Badge variant="outline" className="capitalize">
                               {sub.status.replace("_", " ")}
                             </Badge>
+                            {sub.ai_feedback_json && (
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="ghost"
+                                onClick={() =>
+                                  setActiveFeedback(
+                                    sub.ai_feedback_json as unknown as AiWritingFeedback,
+                                  )
+                                }
+                              >
+                                View Report
+                              </Button>
+                            )}
                           </div>
                         </div>
                       ))}

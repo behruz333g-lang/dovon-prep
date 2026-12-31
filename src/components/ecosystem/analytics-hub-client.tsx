@@ -60,10 +60,12 @@ function formatHours(secs: number): string {
 export function AnalyticsHubClient({
   initialExam,
   dataByExam,
+  predictorByExam,
   targetsByExam,
 }: {
   initialExam: ExamTrack;
   dataByExam: Record<ExamTrack, DeepAnalyticsPayload>;
+  predictorByExam: Record<ExamTrack, React.ReactNode>;
   targetsByExam: Record<ExamTrack, number>;
 }) {
   const [exam, setExam] = React.useState<ExamTrack>(initialExam);
@@ -114,6 +116,8 @@ export function AnalyticsHubClient({
           </Button>
         </div>
       </div>
+
+      {predictorByExam[exam]}
 
       {/* KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

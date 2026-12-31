@@ -1,3 +1,4 @@
+import { ScorePredictorCard } from "@/components/analytics/score-predictor-card";
 import {
   AnalyticsHubClient,
   type DeepAnalyticsPayload,
@@ -53,6 +54,10 @@ export default async function AnalyticsPage() {
         dataByExam={{
           sat: (sat as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
           ielts: (ielts as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
+        }}
+        predictorByExam={{
+          sat: <ScorePredictorCard exam="sat" userId={user.id} />,
+          ielts: <ScorePredictorCard exam="ielts" userId={user.id} />,
         }}
         targetsByExam={{
           sat: profile.target_score ?? 1450,

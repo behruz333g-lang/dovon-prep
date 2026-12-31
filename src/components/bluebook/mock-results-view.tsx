@@ -8,6 +8,7 @@ import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
 import type { FullQuestion, OptionKey } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -164,7 +165,8 @@ export function MockResultsView({
                     questionPreview={item.question.question_text}
                     isMathOrDesmos={item.question.section === "math"}
                     selectedAnswer={item.answer}
-                    knownExplanation={item.question.explanation}
+                    label={WHY_LABEL}
+                    openingQuestion={whyPrompt(item.answer, item.isCorrect)}
                     buttonSize="xs"
                   />
                 </div>

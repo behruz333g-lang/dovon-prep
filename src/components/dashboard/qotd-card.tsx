@@ -338,7 +338,6 @@ export function QotdCard({
                         contextId={activeQuestion.id}
                         questionPreview={activeQuestion.question_text}
                         selectedAnswer={activeAttempt.selected_answer}
-                        knownExplanation={activeAttempt.explanation ?? ""}
                         buttonSize="xs"
                       />
                     </div>

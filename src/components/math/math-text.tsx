@@ -12,7 +12,7 @@ interface Segment {
 function parseMathSegments(input: string): Segment[] {
   const segments: Segment[] = [];
   // Match $$...$$ first, then $...$ (avoiding escaped \$)
-  const regex = /(\$\$[\s\S]+?\$\$|\$(?!\$)(?:\\.|[^$\\\n])+?\$)/g;
+  const regex = /((?<!\\)\$\$[\s\S]+?\$\$|(?<!\\)\$(?!\$)(?:\\.|[^$\\\n])+?\$)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -82,7 +82,7 @@ export function MathText({
         }
         return (
           <React.Fragment key={idx}>
-            {formatInline(seg.value)}
+            {formatInline(seg.value.replaceAll("\\$", "$"))}
           </React.Fragment>
         );
       })}

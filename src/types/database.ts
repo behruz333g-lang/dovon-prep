@@ -2391,6 +2391,74 @@ export type Database = {
           },
         ]
       }
+      speaking_sessions: {
+        Row: {
+          charged: boolean
+          completed_at: string | null
+          created_at: string
+          follow_ups: NonNullable<Json>
+          id: string
+          overall_band: number | null
+          part1_prompt_id: string | null
+          part2_prompt_id: string | null
+          report: Json | null
+          status: string
+          turns: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          charged?: boolean
+          completed_at?: string | null
+          created_at?: string
+          follow_ups?: NonNullable<Json>
+          id?: string
+          overall_band?: number | null
+          part1_prompt_id?: string | null
+          part2_prompt_id?: string | null
+          report?: Json | null
+          status?: string
+          turns?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          charged?: boolean
+          completed_at?: string | null
+          created_at?: string
+          follow_ups?: NonNullable<Json>
+          id?: string
+          overall_band?: number | null
+          part1_prompt_id?: string | null
+          part2_prompt_id?: string | null
+          report?: Json | null
+          status?: string
+          turns?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "speaking_sessions_part1_prompt_id_fkey"
+            columns: ["part1_prompt_id"]
+            isOneToOne: false
+            referencedRelation: "speaking_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "speaking_sessions_part2_prompt_id_fkey"
+            columns: ["part2_prompt_id"]
+            isOneToOne: false
+            referencedRelation: "speaking_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "speaking_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_answers: {
         Row: {
           assignment_id: string | null
@@ -2566,6 +2634,33 @@ export type Database = {
           word?: string
         }
         Relationships: []
+      }
+      writing_idea_banks: {
+        Row: {
+          content: NonNullable<Json>
+          created_at: string
+          prompt_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          created_at?: string
+          prompt_id: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          created_at?: string
+          prompt_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "writing_idea_banks_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: true
+            referencedRelation: "writing_prompts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       writing_prompts: {
         Row: {
@@ -3018,6 +3113,10 @@ export type Database = {
       get_student_access_status: { Args: { p_user_id?: string }; Returns: Json }
       get_student_deep_analytics: {
         Args: { p_exam_type: string }
+        Returns: Json
+      }
+      get_tutor_question: {
+        Args: { p_kind: string; p_question_id: string }
         Returns: Json
       }
       get_student_weakness_profile: {

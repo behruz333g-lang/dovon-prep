@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
 import type { OptionKey, SafeQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -316,8 +317,9 @@ export function PracticeClient({ initialQuestions }: { initialQuestions: Practic
                         contextId={activeQuestion.id}
                         questionPreview={activeQuestion.question_text}
                         isMathOrDesmos={activeQuestion.section === "math"}
+                        label={WHY_LABEL}
+                        openingQuestion={whyPrompt(selectedOpt, feedback.isCorrect)}
                         selectedAnswer={selectedOpt}
-                        knownExplanation={feedback.explanation}
                         buttonSize="xs"
                       />
                     </div>

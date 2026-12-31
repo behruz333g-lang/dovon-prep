@@ -12,6 +12,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
+import { ScorePredictorCard } from "@/components/analytics/score-predictor-card";
 import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
 import { StudentDashboardClassroomCard, type StudentClassroomPreview } from "@/components/classroom/student-dashboard-classroom-card";
 import { DailyStudyPlanCard } from "@/components/dashboard/daily-study-plan-card";
@@ -30,6 +31,7 @@ import {
 } from "@/components/exam/multi-mock-engine";
 import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
+import type { PastSpeakingExam } from "@/components/speaking/speaking-exam";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -254,6 +256,8 @@ export async function renderExamDashboard(examType: "ielts") {
           <DailyStudyPlanCard examType={examType} initialPlan={todayPlan} />
         </div>
 
+        <ScorePredictorCard exam={examType} userId={user.id} />
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
@@ -476,7 +480,7 @@ export async function renderExamSpeakingPage(examType: "ielts") {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const [{ data: prompts }, { data: attempts }, access] = await Promise.all([
+  const [{ data: prompts }, { data: attempts }, { data: exams }, access] = await Promise.all([
     supabase
       .from("speaking_prompts")
       .select("*")
@@ -490,6 +494,13 @@ export async function renderExamSpeakingPage(examType: "ielts") {
       .eq("speaking_prompts.exam_type", examType)
       .order("created_at", { ascending: false })
       .limit(10),
+    supabase
+      .from("speaking_sessions")
+      .select("id,overall_band,completed_at,report")
+      .eq("user_id", user.id)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(5),
     getStudentAccess(user.id),
   ]);
 
@@ -501,6 +512,7 @@ export async function renderExamSpeakingPage(examType: "ielts") {
         prompts={prompts ?? []}
         initialAttempts={(attempts ?? []) as unknown as Tables<"speaking_attempts">[]}
         initialAccess={access}
+        pastExams={(exams ?? []) as unknown as PastSpeakingExam[]}
       />
     </PortalShell>
   );

@@ -1,41 +1,46 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStudentAccess } from "@/lib/access/student-access";
-import { generateGeminiContent, type GeminiPart } from "@/lib/ai/gemini";
+import { isUnlimited } from "@/lib/access/types";
+import { streamAnswer, type AiTier, type GeminiMessage } from "@/lib/ai/gemini";
+import { followUpChips } from "@/lib/ai/tutor-chips";
+import { buildCoachingBlock, buildTutorPrompt, type TutorQuestion } from "@/lib/ai/tutor-prompt";
+import type { TutorEvent } from "@/lib/ai/tutor-stream";
+import {
+  aiUnavailable,
+  chargeAiUsage,
+  openAiRequest,
+  refundAiUsage,
+  requireQuota,
+} from "@/lib/ai/usage";
 import { getSessionContext } from "@/lib/auth/session";
-import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
-import { checkRateLimit } from "@/lib/security/rate-limit";
-import { isValidUuid, validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
+import { getLessonLinks } from "@/lib/lessons/links";
+import { isValidUuid, validateMagicBytes } from "@/lib/security/validators";
+import { fetchWeaknessProfile } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const MAX_IMAGE_BASE64_CHARS = 4_200_000; // ~3 MB binary base64
+const HISTORY_LIMIT = 12;
 
 const askSchema = z.object({
   examType: z.enum(["sat", "ielts"]).default("sat"),
   message: z.string().trim().max(3000).default(""),
-  language: z.enum(["en"]).optional(),
   mode: z.enum(["standard", "deep", "socratic"]).default("standard"),
   quickAction: z
     .enum(["how_am_i_doing", "marked_questions", "teach_skill", "vocab_check"])
     .nullable()
     .optional(),
-  contextType: z
-    .enum(["general", "sat_question", "exam_question", "writing"])
-    .default("general"),
+  contextType: z.enum(["general", "sat_question", "exam_question"]).default("general"),
   contextId: z.string().uuid().nullable().optional(),
   selectedAnswer: z.string().max(500).nullable().optional(),
-  knownExplanation: z.string().max(4000).nullable().optional(),
   threadId: z.string().uuid().nullable().optional(),
-  conversationId: z.string().uuid().nullable().optional(),
   imageBase64: z.string().max(MAX_IMAGE_BASE64_CHARS).nullable().optional(),
-  imageMimeType: z
-    .enum(["image/png", "image/jpeg", "image/webp"])
-    .nullable()
-    .optional(),
+  imageMimeType: z.enum(["image/png", "image/jpeg", "image/webp"]).nullable().optional(),
 });
+type AskInput = z.infer<typeof askSchema>;
 
 export interface TutorThreadMessage {
   id?: string;
@@ -46,149 +51,128 @@ export interface TutorThreadMessage {
   created_at: string;
 }
 
-const QUICK_ACTION_PROMPTS: Record<
-  "how_am_i_doing" | "marked_questions" | "teach_skill" | "vocab_check",
-  { en: string; title: string }
-> = {
+const QUICK_ACTIONS: Record<NonNullable<AskInput["quickAction"]>, { prompt: string; title: string }> = {
   how_am_i_doing: {
-    en: "How am I doing overall? Summarize my recent mock scores, weakest areas, and study consistency.",
+    prompt:
+      "How am I doing overall? Review my recent mock scores, weakest areas and consistency, then tell me the one thing to do next.",
     title: "Progress Review",
   },
   marked_questions: {
-    en: "Show my marked and missed questions so we can solve them step-by-step.",
+    prompt: "Show my marked and missed questions so we can solve them step by step.",
     title: "Marked Questions",
   },
   teach_skill: {
-    en: "Teach me my #1 weakest skill with a 3-step micro-lesson and 1 practice check question.",
+    prompt: "Teach me my weakest skill with a 3-step micro-lesson and 1 practice question.",
     title: "Targeted Micro-Lesson",
   },
   vocab_check: {
-    en: "Quiz me on 5 high-impact vocabulary words for my active exam.",
+    prompt: "Quiz me on 5 high-impact vocabulary words for my exam. Wait for my answers.",
     title: "Vocabulary Check",
   },
 };
 
-async function buildStudentContextSnapshot(
-  userId: string,
-  examType: "sat" | "ielts",
-  quickAction: string | null | undefined,
-): Promise<string> {
-  const supabase = await createClient();
-  const blocks: string[] = [];
+type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-  if (quickAction === "how_am_i_doing" || quickAction === "teach_skill") {
-    const [{ data: analytics }, { data: weakness }] = await Promise.all([
-      supabase.rpc("get_student_deep_analytics", { p_exam_type: examType }),
-      supabase.rpc("get_student_weakness_profile", {
-        p_exam_type: examType,
-        p_user_id: userId,
-      }),
-    ]);
-
-    if (analytics && typeof analytics === "object") {
-      blocks.push(`STUDENT DEEP ANALYTICS (${examType.toUpperCase()}): ${JSON.stringify(analytics).slice(0, 1500)}`);
-    }
-    if (weakness && typeof weakness === "object") {
-      blocks.push(`WEAKNESS PROFILE: ${JSON.stringify(weakness).slice(0, 1200)}`);
-    }
-  }
+/** What a chat without a question on screen may refer to. */
+async function loadCoaching(supabase: Supabase, userId: string, input: AskInput): Promise<string> {
+  const { examType, quickAction } = input;
+  const [{ data: analytics }, weakness, lessons] = await Promise.all([
+    supabase.rpc("get_student_deep_analytics", { p_exam_type: examType }),
+    fetchWeaknessProfile(examType, userId),
+    getLessonLinks(examType),
+  ]);
+  const blocks = [
+    buildCoachingBlock({
+      examType,
+      analytics: analytics as Record<string, unknown> | null,
+      weakest: weakness.weakest_topics,
+      lessons,
+    }),
+  ];
 
   if (quickAction === "marked_questions") {
-    const { data: bms } = await supabase
+    const { data: marks } = await supabase
       .from("question_bookmarks")
-      .select("question_id, exam_type, created_at")
+      .select("question_id")
       .eq("user_id", userId)
+      .eq("exam_type", examType)
       .order("created_at", { ascending: false })
       .limit(5);
-
-    const qIds = (bms ?? []).map((b) => b.question_id);
-    if (qIds.length > 0) {
-      if (examType === "sat") {
-        const { data: qs } = await supabase
-          .from("questions")
-          .select("id, domain, skill, difficulty, question_text")
-          .in("id", qIds);
-        blocks.push(`MARKED SAT QUESTIONS: ${JSON.stringify(qs ?? []).slice(0, 1600)}`);
-      } else {
-        const { data: eqs } = await supabase
-          .from("exam_questions")
-          .select("id, exam_type, skill, part_number, question_text")
-          .in("id", qIds);
-        blocks.push(`MARKED EXAM QUESTIONS: ${JSON.stringify(eqs ?? []).slice(0, 1600)}`);
-      }
-    } else {
-      const { data: mistakes } = await supabase
+    let ids = (marks ?? []).map((m) => m.question_id);
+    if (ids.length === 0 && examType === "sat") {
+      const { data: missed } = await supabase
         .from("mistake_bank")
-        .select("question_id, times_missed, questions(domain, skill, question_text)")
+        .select("question_id")
         .eq("user_id", userId)
         .eq("is_mastered", false)
         .limit(5);
-      blocks.push(`MISTAKE BANK QUESTIONS: ${JSON.stringify(mistakes ?? []).slice(0, 1600)}`);
+      ids = (missed ?? []).map((m) => m.question_id);
     }
+    const { data: questions } =
+      ids.length === 0
+        ? { data: [] }
+        : examType === "sat"
+          ? await supabase
+              .from("questions")
+              .select("domain, skill, passage, question_text, options_json")
+              .in("id", ids)
+          : await supabase
+              .from("exam_questions")
+              .select("skill, part_number, question_type, question_text, options_json")
+              .in("id", ids);
+    blocks.push(
+      questions && questions.length > 0
+        ? `Marked or missed questions: ${JSON.stringify(questions).slice(0, 9000)}`
+        : "The student has no marked or missed questions. Say so.",
+    );
   }
 
   if (quickAction === "vocab_check") {
     const { data: words } = await supabase
       .from("vocabulary_bank")
-      .select("word, part_of_speech, definition, context_sentence")
+      .select("word, part_of_speech, definition")
       .eq("exam_type", examType)
-      .limit(5);
-    blocks.push(`VOCABULARY DECK SAMPLE (${examType.toUpperCase()}): ${JSON.stringify(words ?? []).slice(0, 1600)}`);
+      .limit(200);
+    const picked = (words ?? []).sort(() => Math.random() - 0.5).slice(0, 5);
+    if (picked.length > 0) blocks.push(`Words for the quiz: ${JSON.stringify(picked)}`);
   }
-
-  return blocks.join("\n\n");
+  return blocks.join("\n");
 }
 
-async function callGeminiMultimodal(input: {
-  systemPrompt: string;
-  history: TutorThreadMessage[];
-  latestPrompt: string;
-  imageBase64?: string | null;
-  imageMimeType?: string | null;
-}): Promise<string | null> {
-  const latestParts: GeminiPart[] = [{ text: input.latestPrompt }];
-  if (input.imageBase64 && input.imageMimeType) {
-    latestParts.push({
-      inline_data: {
-        mime_type: input.imageMimeType,
-        data: input.imageBase64,
-      },
-    });
-  }
-
-  const contents = [
-    ...input.history.slice(-10).map((m) => ({
-      role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
-      parts: [{ text: m.content }],
-    })),
-    {
-      role: "user" as const,
-      parts: latestParts,
-    },
-  ];
-
-  return generateGeminiContent({
-    systemPrompt: input.systemPrompt,
-    contents,
-    temperature: 0.35,
-    maxOutputTokens: 1600,
-  });
+async function loadHistory(
+  supabase: Supabase,
+  userId: string,
+  threadId: string,
+): Promise<GeminiMessage[] | null> {
+  const { data: thread } = await supabase
+    .from("ai_tutor_threads")
+    .select("id")
+    .eq("id", threadId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!thread) return null;
+  const { data: rows } = await supabase
+    .from("ai_tutor_messages")
+    .select("role, content")
+    .eq("thread_id", threadId)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(HISTORY_LIMIT);
+  const messages = (rows ?? []).reverse().map((m) => ({
+    role: m.role === "assistant" ? ("model" as const) : ("user" as const),
+    parts: [{ text: m.content }],
+  }));
+  // Gemini expects the conversation to start with the student.
+  while (messages[0]?.role === "model") messages.shift();
+  return messages;
 }
 
-function buildFallbackReply(input: {
-  examType: "sat" | "ielts";
-  message: string;
-  quickAction?: string | null;
-  studentSnapshot: string;
-  verifiedExplanation: string | null;
-}): string {
-  if (input.verifiedExplanation) {
-    return `**Step-by-Step Breakdown:**\n\n${input.verifiedExplanation}`;
-  }
-  if (input.quickAction === "how_am_i_doing") {
-    return `Your ${input.examType.toUpperCase()} performance history is tracked live. Focus on your lowest-accuracy domains in **Results** and **Weakness Drill**, aiming for 20 focused questions per day.`;
-  }
-  return `**Orbis AI (${input.examType.toUpperCase()} Coach):**\n\nLet's break down *"${input.message}"* step by step. Isolate the key constraint first, eliminate distractors systematically, and verify your logic.`;
+function wrongOptionsOf(question: TutorQuestion | null): string[] {
+  if (!question?.unlocked || !question.answer || !question.options) return [];
+  const keys = Array.isArray(question.options)
+    ? question.options.map(String)
+    : Object.keys(question.options);
+  return keys.filter((k) => k !== question.answer);
 }
 
 export async function GET(request: Request) {
@@ -297,388 +281,254 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    if (!verifySameOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    const opened = await openAiRequest(request, "ask-tutor", 30);
+    if (!opened.ok) return opened.response;
+    const { userId, supabase } = opened;
 
-    const { user, profile } = await getSessionContext();
-    if (!user || user.isAnonymous || !profile?.role) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    if (profile.is_suspended) {
-      return NextResponse.json({ error: "Account suspended" }, { status: 403 });
-    }
-
-    const rate = checkRateLimit(`ask-tutor:${user.id}`, 30, 60 * 1000);
-    if (!rate.allowed) {
-      return NextResponse.json(
-        { error: "Too many tutor messages. Please wait a moment." },
-        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
-      );
-    }
-
-    const parsed = askSchema.safeParse(await request.json());
+    const parsed = askSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid request" },
         { status: 400 },
       );
     }
-
     const input = parsed.data;
-    if (input.imageBase64) {
-      const cleanBase64 = input.imageBase64.replace(/^data:image\/\w+;base64,/, "");
-      const imgBytes = new Uint8Array(Buffer.from(cleanBase64, "base64"));
-      if (!validateMagicBytes(imgBytes, "image")) {
-        return NextResponse.json(
-          { error: "Invalid image attachment. Only PNG, JPEG, and WebP are accepted." },
-          { status: 400 },
-        );
-      }
-    }
-
-    const supabase = await createClient();
-
-    // Anti-cheat guard: block AI Tutor assistance for questions in an active in-progress mock or contest
-    if (input.contextId && (input.contextType === "sat_question" || input.contextType === "exam_question")) {
-      const activeIds = new Set<string>();
-      const [{ data: activeContests }, { data: activeSat }, { data: activeMulti }] = await Promise.all([
-        supabase
-          .from("contest_entries")
-          .select("contests!inner(question_ids)")
-          .eq("user_id", user.id)
-          .eq("status", "in_progress"),
-        input.contextType === "sat_question"
-          ? supabase
-              .from("mock_attempts")
-              .select("mock_exams!inner(rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids)")
-              .eq("user_id", user.id)
-              .is("completed_at", null)
-          : Promise.resolve({ data: null }),
-        input.contextType === "exam_question"
-          ? supabase
-              .from("multi_exam_attempts")
-              .select("multi_exam_mocks!inner(listening_question_ids,reading_question_ids)")
-              .eq("user_id", user.id)
-              .is("completed_at", null)
-          : Promise.resolve({ data: null }),
-      ]);
-
-      for (const row of activeContests ?? []) {
-        const c = row.contests as unknown as { question_ids?: string[] } | null;
-        for (const id of c?.question_ids ?? []) activeIds.add(id);
-      }
-      for (const row of activeSat ?? []) {
-        const m = row.mock_exams as unknown as {
-          rw_m1_ids?: string[];
-          rw_m2_easy_ids?: string[];
-          rw_m2_hard_ids?: string[];
-          math_m1_ids?: string[];
-          math_m2_easy_ids?: string[];
-          math_m2_hard_ids?: string[];
-        } | null;
-        for (const id of [
-          ...(m?.rw_m1_ids ?? []),
-          ...(m?.rw_m2_easy_ids ?? []),
-          ...(m?.rw_m2_hard_ids ?? []),
-          ...(m?.math_m1_ids ?? []),
-          ...(m?.math_m2_easy_ids ?? []),
-          ...(m?.math_m2_hard_ids ?? []),
-        ]) {
-          activeIds.add(id);
-        }
-      }
-      for (const row of activeMulti ?? []) {
-        const m = row.multi_exam_mocks as unknown as {
-          listening_question_ids?: string[];
-          reading_question_ids?: string[];
-        } | null;
-        for (const id of [...(m?.listening_question_ids ?? []), ...(m?.reading_question_ids ?? [])]) {
-          activeIds.add(id);
-        }
-      }
-
-      if (activeIds.has(input.contextId)) {
-        return NextResponse.json(
-          { error: "AI Tutor is disabled for questions in an active timed mock or contest." },
-          { status: 403 },
-        );
-      }
-    }
-
-    // Quota check via server RPC
-    const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
-      p_feature: "ask_ai",
-      p_exam_type: input.examType,
-    });
-    if (quotaErr) {
-      return NextResponse.json({ error: "Unable to verify AI quota." }, { status: 500 });
-    }
-
-    const quota = (quotaRaw ?? {}) as {
-      allowed?: boolean;
-      reason?: string;
-      remaining?: number;
-      limit?: number;
-    };
-    if (!quota.allowed) {
+    const imageBase64 = input.imageBase64?.replace(/^data:image\/\w+;base64,/, "") ?? null;
+    if (
+      imageBase64 &&
+      (!input.imageMimeType ||
+        !validateMagicBytes(new Uint8Array(Buffer.from(imageBase64, "base64")), "image"))
+    ) {
       return NextResponse.json(
-        {
-          error:
-            quota.reason === "upgrade_required"
-              ? "Daily free Ask AI limit reached. Upgrade to Pro for 35 questions per day."
-              : "Daily Ask AI limit reached. Resets at midnight UTC.",
-          reason: quota.reason ?? "limit_reached",
-          upgradeRequired: quota.reason === "upgrade_required",
-          remainingQuota: 0,
-          quotaPct: 0,
-        },
-        { status: 429 },
+        { error: "Invalid image attachment. Only PNG, JPEG, and WebP are accepted." },
+        { status: 400 },
       );
     }
 
-    const effectiveMessage =
-      input.message.trim() ||
-      (input.quickAction
-        ? QUICK_ACTION_PROMPTS[input.quickAction].en
-        : "Help me review my active exam.");
+    const { access, response: noQuota } = await requireQuota(userId, "ask_ai");
+    if (noQuota) return noQuota;
 
-    // Context lookup for specific questions
-    let contextBlock = "";
-    let sourceLabel: string | null = null;
-    let hasAnsweredContext = false;
-    const verifiedExplanation: string | null = null;
-
-    if (input.contextId && input.contextType === "sat_question") {
-      const [{ data: qRow }, { data: ansRow }] = await Promise.all([
-        supabase.from("questions").select(SAFE_QUESTION_COLUMNS).eq("id", input.contextId).maybeSingle(),
-        supabase
-          .from("user_answers")
-          .select("selected_option,submitted_answer,is_correct")
-          .eq("user_id", user.id)
-          .eq("question_id", input.contextId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      hasAnsweredContext = Boolean(ansRow);
-      if (qRow) {
-        sourceLabel = `SAT · ${qRow.skill ?? qRow.domain}`;
-        contextBlock = [
-          `SAT ${qRow.section.toUpperCase()} | Domain: ${qRow.domain} | Skill: ${qRow.skill ?? ""}`,
-          qRow.passage ? `Passage: ${qRow.passage}` : "",
-          `Question: ${qRow.question_text}`,
-          `Options: ${JSON.stringify(qRow.options_json)}`,
-          (ansRow?.selected_option ?? ansRow?.submitted_answer)
-            ? `Student recorded answer: ${ansRow?.selected_option ?? ansRow?.submitted_answer} (correct=${ansRow?.is_correct})`
-            : input.selectedAnswer
-              ? `Student selected: ${input.selectedAnswer}`
-              : "",
-        ]
-          .filter(Boolean)
-          .join("\n");
-      }
-    } else if (input.contextId && input.contextType === "exam_question") {
-      const [{ data: eqRow }, { data: ansRow }] = await Promise.all([
-        supabase
-          .from("exam_questions")
-          .select(SAFE_EXAM_QUESTION_COLUMNS)
-          .eq("id", input.contextId)
-          .maybeSingle(),
-        supabase
-          .from("exam_user_answers")
-          .select("submitted_answer,is_correct")
-          .eq("user_id", user.id)
-          .eq("exam_question_id", input.contextId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      hasAnsweredContext = Boolean(ansRow);
-      if (eqRow) {
-        sourceLabel = `${eqRow.exam_type.toUpperCase()} · ${eqRow.skill} P${eqRow.part_number}`;
-        contextBlock = [
-          `Exam: ${eqRow.exam_type.toUpperCase()} | Skill: ${eqRow.skill} | Part ${eqRow.part_number}`,
-          `Passage/Transcript: ${eqRow.passage_or_transcript.slice(0, 1800)}`,
-          `Question: ${eqRow.question_text}`,
-          eqRow.options_json ? `Options: ${JSON.stringify(eqRow.options_json)}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n");
-      }
-    }
-
-    const studentSnapshot = await buildStudentContextSnapshot(
-      user.id,
-      input.examType,
-      input.quickAction,
-    );
-
-    // Load or verify existing threadId
-    let activeThreadId = input.threadId ?? input.conversationId ?? null;
-    let history: TutorThreadMessage[] = [];
-    let threadTitle = "";
-
-    if (activeThreadId) {
-      const { data: th } = await supabase
-        .from("ai_tutor_threads")
-        .select("id, title")
-        .eq("id", activeThreadId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (th) {
-        threadTitle = th.title;
-        const { data: msgRows } = await supabase
-          .from("ai_tutor_messages")
-          .select("id, role, content, mode, has_image, created_at")
-          .eq("thread_id", activeThreadId)
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: true });
-        history = (msgRows ?? []).map((m) => ({
-          id: m.id,
-          role: m.role === "assistant" ? "assistant" : "user",
-          content: m.content,
-          created_at: m.created_at,
-        }));
-      } else {
-        activeThreadId = null;
-      }
-    }
-
-    const modeDirective =
-      input.mode === "socratic"
-        ? "SOCRATIC MODE: Do NOT reveal the final answer right away. Ask 1–2 guiding questions and give small incremental hints so the student discovers the solution."
-        : input.mode === "deep"
-          ? "DEEP MODE: Give a thorough conceptual breakdown, distractor/trap-answer analysis, and Desmos or exam-day shortcuts."
-          : "STANDARD MODE: Clear, direct, well-structured step-by-step explanation.";
-
-    const langDirective = "Reply in crisp, encouraging American Academic English.";
-
-    const answerGuard =
-      input.contextId && !hasAnsweredContext && input.mode !== "deep"
-        ? "The student has NOT submitted this question yet — guide them step-by-step without flatly giving away the final key."
-        : "";
-
-    const systemPrompt = [
-      `You are Orbis AI, the premier ${input.examType.toUpperCase()} Tutor on Orbis.`,
-      modeDirective,
-      langDirective,
-      answerGuard,
-      "Format math cleanly using KaTeX delimiters ($...$ inline, $$...$$ display) and markdown headings/bullets.",
-      studentSnapshot ? `\n--- LIVE STUDENT PERFORMANCE CONTEXT ---\n${studentSnapshot}` : "",
-      contextBlock ? `\n--- QUESTION CONTEXT ---\n${contextBlock}` : "",
-      verifiedExplanation ? `\n--- VERIFIED EXPLANATION ---\n${verifiedExplanation}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    let reply = await callGeminiMultimodal({
-      systemPrompt,
-      history,
-      latestPrompt: effectiveMessage,
-      imageBase64: input.imageBase64,
-      imageMimeType: input.imageMimeType,
-    });
-    const evaluatorMode: "gemini" | "coach" = reply ? "gemini" : "coach";
-
-    if (!reply) {
-      reply = buildFallbackReply({
-        examType: input.examType,
-        message: effectiveMessage,
-        quickAction: input.quickAction,
-        studentSnapshot,
-        verifiedExplanation,
+    // The database refuses questions of a running mock or contest, and hides the key
+    // of a question the student has not answered yet.
+    let question: TutorQuestion | null = null;
+    if (input.contextId && input.contextType !== "general") {
+      const { data, error } = await supabase.rpc("get_tutor_question", {
+        p_kind: input.contextType === "sat_question" ? "sat" : "exam",
+        p_question_id: input.contextId,
       });
+      if (error) {
+        return error.code === "42501"
+          ? NextResponse.json({ error: error.message }, { status: 403 })
+          : NextResponse.json({ error: "Could not load this question." }, { status: 500 });
+      }
+      question = data as unknown as TutorQuestion | null;
+      if (!question) return NextResponse.json({ error: "Question not found." }, { status: 404 });
     }
 
-    const nowIso = new Date().toISOString();
-    const generatedTitle =
-      sourceLabel ??
+    const [loadedHistory, coaching] = await Promise.all([
+      input.threadId ? loadHistory(supabase, userId, input.threadId) : null,
+      question ? "" : loadCoaching(supabase, userId, input),
+    ]);
+    const existingThreadId = loadedHistory ? (input.threadId ?? null) : null;
+    const history = loadedHistory ?? [];
+
+    const message =
+      input.message ||
       (input.quickAction
-        ? QUICK_ACTION_PROMPTS[input.quickAction].title
-        : effectiveMessage.length > 48
-          ? `${effectiveMessage.slice(0, 48)}…`
-          : effectiveMessage);
+        ? QUICK_ACTIONS[input.quickAction].prompt
+        : imageBase64
+          ? "Explain the question in this image step by step."
+          : "Help me review this.");
 
-    const previewText = reply.replace(/[#*_`$]/g, "").replace(/\s+/g, " ").trim().slice(0, 140);
+    // Priority routing: Max always gets the strong model.
+    const tier: AiTier =
+      access.tier === "max" || input.mode !== "standard" || imageBase64 ? "strong" : "fast";
+    const answer = await streamAnswer({
+      tier,
+      system: buildTutorPrompt({
+        examType: input.examType,
+        mode: input.mode,
+        question,
+        selectedAnswer: input.selectedAnswer ?? null,
+        isFirstTurn: history.length === 0,
+        coaching,
+      }),
+      contents: [
+        ...history,
+        {
+          role: "user",
+          parts: [
+            { text: message },
+            ...(imageBase64
+              ? [{ inline_data: { mime_type: input.imageMimeType!, data: imageBase64 } }]
+              : []),
+          ],
+        },
+      ],
+      signal: request.signal,
+    });
+    if (!answer) return aiUnavailable();
 
-    if (!activeThreadId) {
-      const { data: created, error: createErr } = await supabase
+    // The model is already answering, so this use is real.
+    const charge = await chargeAiUsage(supabase, "ask_ai", input.examType);
+    if (!charge.ok) {
+      await answer.text.return(undefined);
+      return charge.response;
+    }
+
+    const sourceLabel = question
+      ? `${input.examType.toUpperCase()} · ${question.skill ?? question.domain}`
+      : null;
+    let threadId = existingThreadId;
+    let threadTitle: string | null = null;
+    if (!threadId) {
+      threadTitle =
+        sourceLabel ??
+        (input.quickAction && !input.message
+          ? QUICK_ACTIONS[input.quickAction].title
+          : message.length > 48
+            ? `${message.slice(0, 48)}…`
+            : message);
+      const { data: created, error } = await supabase
         .from("ai_tutor_threads")
         .insert({
-          user_id: user.id,
+          user_id: userId,
           exam_type: input.examType,
-          title: generatedTitle,
-          preview_text: previewText,
+          title: threadTitle,
           source_question_id: input.contextId ?? null,
           source_label: sourceLabel,
-          updated_at: nowIso,
         })
-        .select("id, title")
+        .select("id")
         .single();
-      if (createErr || !created) {
-        return NextResponse.json({ error: "Failed to create thread" }, { status: 500 });
+      if (error || !created) {
+        await answer.text.return(undefined);
+        await refundAiUsage(userId, "ask_ai");
+        return NextResponse.json({ error: "Could not save this chat." }, { status: 500 });
       }
-      activeThreadId = created.id;
-      threadTitle = created.title;
-    } else {
+      threadId = created.id;
+    }
+    const savedThreadId = threadId;
+
+    const save = async (reply: string) => {
+      const now = Date.now();
+      const { error } = await supabase.from("ai_tutor_messages").insert([
+        {
+          thread_id: savedThreadId,
+          user_id: userId,
+          role: "user",
+          content: message,
+          mode: input.mode,
+          has_image: Boolean(imageBase64),
+          created_at: new Date(now - 1).toISOString(),
+        },
+        {
+          thread_id: savedThreadId,
+          user_id: userId,
+          role: "assistant",
+          content: reply,
+          mode: input.mode,
+          has_image: false,
+          created_at: new Date(now).toISOString(),
+        },
+      ]);
+      if (error) console.error("[ask-tutor] Could not save messages:", error.message);
       await supabase
         .from("ai_tutor_threads")
-        .update({ preview_text: previewText, updated_at: nowIso })
-        .eq("id", activeThreadId)
-        .eq("user_id", user.id);
-    }
+        .update({
+          preview_text: reply.replace(/[#*_`$]/g, "").replace(/\s+/g, " ").trim().slice(0, 140),
+          updated_at: new Date(now).toISOString(),
+        })
+        .eq("id", savedThreadId)
+        .eq("user_id", userId);
+    };
 
-    const hasImage = Boolean(input.imageBase64);
-    await supabase.from("ai_tutor_messages").insert([
-      {
-        thread_id: activeThreadId,
-        user_id: user.id,
-        role: "user",
-        content: effectiveMessage,
-        mode: input.mode,
-        has_image: hasImage,
+    const encoder = new TextEncoder();
+    let stopped = false;
+    let finish: () => void = () => undefined;
+    // Keeps the function alive until a stopped answer is saved.
+    after(new Promise<void>((resolve) => (finish = resolve)));
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (event: TutorEvent) => {
+          if (!stopped) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        };
+        let reply = "";
+        try {
+          send({
+            type: "meta",
+            threadId: savedThreadId,
+            threadTitle,
+            sourceLabel,
+            remaining: charge.remaining,
+            limit: access.ai_ask_limit,
+            usedFastModel: !answer.requestedTier,
+          });
+          for await (const text of answer.text) {
+            if (stopped || request.signal.aborted) break;
+            reply += text;
+            send({ type: "delta", text });
+          }
+          if (reply.trim()) await save(reply);
+          send({
+            type: "done",
+            chips: followUpChips({
+              examType: input.examType,
+              isMath: question
+                ? question.section === "math"
+                : input.examType === "sat" && /\$[^$]+\$|desmos/i.test(reply),
+              wrongOptions: wrongOptionsOf(question),
+              submitted: question?.submitted ?? null,
+              isCorrect: question?.is_correct ?? null,
+              hasQuestion: question !== null,
+              socratic: input.mode === "socratic",
+            }),
+          });
+        } catch (err) {
+          if (stopped || request.signal.aborted) {
+            // The student pressed Stop: keep what they saw.
+            if (reply.trim()) await save(reply);
+          } else {
+            console.warn("[ask-tutor] stream broke:", err instanceof Error ? err.message : err);
+            const refunded = await refundAiUsage(userId, "ask_ai");
+            if (!existingThreadId) {
+              await supabase.from("ai_tutor_threads").delete().eq("id", savedThreadId);
+            }
+            send({
+              type: "error",
+              message: refunded
+                ? "The answer was interrupted. It was not deducted from your limit. Please try again."
+                : "The answer was interrupted. Please try again.",
+              remaining:
+                refunded && !isUnlimited(charge.remaining)
+                  ? charge.remaining + 1
+                  : charge.remaining,
+            });
+          }
+        } finally {
+          finish();
+          if (!stopped) {
+            stopped = true;
+            controller.close();
+          }
+        }
       },
-      {
-        thread_id: activeThreadId,
-        user_id: user.id,
-        role: "assistant",
-        content: reply,
-        mode: input.mode,
-        has_image: false,
+      cancel() {
+        stopped = true;
+        // Ends the request to Gemini; `start` then saves the partial answer.
+        void answer.text.return(undefined).catch(() => undefined);
       },
-    ]);
-
-    const access = await getStudentAccess(user.id);
-    const maxQuota = Math.max(1, access.ai_ask_limit);
-    const remainingQuota = Math.max(0, Number(quota.remaining ?? access.ai_ask_remaining));
-    const quotaPct = Math.round((remainingQuota / maxQuota) * 100);
-
-    const updatedMessages: TutorThreadMessage[] = [
-      ...history,
-      { role: "user", content: effectiveMessage, mode: input.mode, has_image: hasImage, created_at: nowIso },
-      { role: "assistant", content: reply, mode: input.mode, has_image: false, created_at: nowIso },
-    ];
-
-    return NextResponse.json({
-      ok: true,
-      threadId: activeThreadId,
-      conversationId: activeThreadId,
-      threadTitle,
-      sourceLabel,
-      reply,
-      messages: updatedMessages,
-      remainingQuota,
-      maxQuota,
-      quotaPct,
-      remaining: remainingQuota,
-      evaluatorMode,
     });
-  } catch {
-    return NextResponse.json(
-      { error: "Ask AI error" },
-      { status: 500 },
-    );
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  } catch (err) {
+    console.error("[ask-tutor]", err instanceof Error ? err.message : "unknown error");
+    return NextResponse.json({ error: "Ask AI error" }, { status: 500 });
   }
 }

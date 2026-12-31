@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ExamTrack, OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 import type { WeaknessTopic } from "@/lib/study-plan/daily-plan";
+import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
 import { cn } from "@/lib/utils";
 
 interface WeaknessDrillClientProps {
@@ -151,6 +152,7 @@ export function WeaknessDrillClient({
         timeSpentSec: elapsedSec,
       });
       setSubmitting(false);
+      if (res.ok && res.retry) return;
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -344,7 +346,8 @@ export function WeaknessDrillClient({
                         questionPreview={activeSatQ.question_text}
                         isMathOrDesmos={activeSatQ.section === "math"}
                         selectedAnswer={selectedAnswer}
-                        knownExplanation={feedback.explanation}
+                        label={WHY_LABEL}
+                        openingQuestion={whyPrompt(selectedAnswer, feedback.isCorrect)}
                         buttonSize="xs"
                       />
                     </div>
@@ -447,7 +450,8 @@ export function WeaknessDrillClient({
                         contextId={activeExamQ.id}
                         questionPreview={activeExamQ.question_text}
                         selectedAnswer={selectedAnswer}
-                        knownExplanation={feedback.explanation}
+                        label={WHY_LABEL}
+                        openingQuestion={whyPrompt(selectedAnswer, feedback.isCorrect)}
                         buttonSize="xs"
                       />
                     </div>

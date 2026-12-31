@@ -247,6 +247,7 @@ export function FocusQuestionSolver({
           answer: ans,
           timeSpentSec: Math.max(1, questionElapsed),
         });
+        if (res.ok && res.retry) return;
         if (!res.ok) {
           toast.error(res.error);
           return;
@@ -447,7 +448,6 @@ export function FocusQuestionSolver({
             questionPreview={q.questionText}
             isMathOrDesmos={Boolean(q.isMath)}
             selectedAnswer={currentChecked?.submittedAnswer ?? (currentDraft || null)}
-            knownExplanation={currentChecked?.explanation ?? null}
             buttonSize="xs"
             buttonVariant="outline"
           />

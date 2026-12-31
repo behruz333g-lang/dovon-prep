@@ -198,7 +198,6 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
                         questionPreview={item.question.question_text}
                         isMathOrDesmos={item.question.section === "math"}
                         selectedAnswer={selectedOpt}
-                        knownExplanation={feedback?.explanation ?? null}
                         buttonSize="sm"
                       />
                     </div>

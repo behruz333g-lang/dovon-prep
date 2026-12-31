@@ -14,7 +14,11 @@ import {
 import { fetchWeaknessProfile } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function WeaknessDrillPage() {
+export default async function WeaknessDrillPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const access = await getStudentAccess(user.id);
   if (!access.has_full_access) {
@@ -29,9 +33,12 @@ export default async function WeaknessDrillPage() {
       </PortalShell>
     );
   }
-  const examType: ExamTrack = isExamTrack(profile.active_exam)
-    ? profile.active_exam
-    : "sat";
+  const { exam } = await searchParams;
+  const examType: ExamTrack = isExamTrack(exam)
+    ? exam
+    : isExamTrack(profile.active_exam)
+      ? profile.active_exam
+      : "sat";
 
   const supabase = await createClient();
   const weakness = await fetchWeaknessProfile(examType, user.id);

@@ -1,19 +1,38 @@
 "use server";
 
+import { evidenceFromExplanation, namedParagraph } from "@/lib/exam/evidence";
 import { revalidatePath } from "next/cache";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { accessRequiredCode, canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { parseTranscriptSegments, type TranscriptSegment } from "@/lib/audio/transcript";
 import type { IeltsSection } from "@/lib/scoring/ielts-scoring";
 import { createClient } from "@/lib/supabase/server";
-import type { TablesInsert } from "@/types/database";
+import type { Json, TablesInsert } from "@/types/database";
 
+export interface PracticeReveal {
+  isCorrect: boolean;
+  correctAnswer: string;
+  explanation: string;
+  /** Exact words of the passage or script. */
+  evidence: string | null;
+  /** Reading: the paragraph to look in when there is no exact quote. */
+  evidenceParagraph: string | null;
+  trap: string | null;
+  /** Reading passage or listening script. */
+  passage: string;
+  transcript: TranscriptSegment[];
+}
+
+/** With `allowRetry` a wrong answer is reported without the key, so the student can try once more. */
 export async function submitExamPracticeAction(input: {
   examQuestionId: string;
   answer: string;
   timeSpentSec: number;
+  allowRetry?: boolean;
 }): Promise<
-  | { ok: true; isCorrect: boolean; correctAnswer: string; explanation: string }
+  | { ok: true; retry: true }
+  | { ok: true; retry: false; isCorrect: boolean; correctAnswer: string; explanation: string }
   | { ok: false; error: string }
 > {
   await requireOnboardedUser(["student"]);
@@ -39,11 +58,54 @@ export async function submitExamPracticeAction(input: {
   revalidatePath("/ielts/listening");
   revalidatePath("/ielts/reading");
 
+  if (input.allowRetry && payload.is_correct !== true) return { ok: true, retry: true };
   return {
     ok: true,
+    retry: false,
     isCorrect: Boolean(payload.is_correct),
     correctAnswer: typeof payload.correct_answer === "string" ? payload.correct_answer : "",
     explanation: typeof payload.explanation === "string" ? payload.explanation : "",
+  };
+}
+
+/** Answer, evidence and transcript of a practice question the student has already answered. */
+export async function revealExamQuestionAction(
+  examQuestionId: string,
+): Promise<{ ok: true; reveal: PracticeReveal } | { ok: false; error: string }> {
+  await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_tutor_question", {
+    p_kind: "exam",
+    p_question_id: examQuestionId,
+  });
+  const q = data as {
+    unlocked?: boolean;
+    is_correct?: boolean | null;
+    answer?: string;
+    explanation?: string | null;
+    evidence?: string | null;
+    trap?: string | null;
+    passage?: string | null;
+    transcript?: Json;
+  } | null;
+  if (error || !q?.unlocked || !q.answer) {
+    return { ok: false, error: error?.message ?? "Answer this question first." };
+  }
+  const explanation = q.explanation ?? "";
+  const passage = q.passage ?? "";
+  const evidence = q.evidence ?? evidenceFromExplanation(explanation, passage);
+  return {
+    ok: true,
+    reveal: {
+      isCorrect: q.is_correct === true,
+      correctAnswer: q.answer,
+      explanation,
+      evidence,
+      evidenceParagraph: evidence ? null : namedParagraph(explanation, passage),
+      trap: q.trap ?? null,
+      passage,
+      transcript: parseTranscriptSegments(q.transcript),
+    },
   };
 }
 
