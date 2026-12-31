@@ -236,7 +236,7 @@ export function ImportClient({
         classId: selectedClassId,
         title: assignmentTitle,
         instructions: assignmentInstructions,
-        deadline: assignmentDeadline || null,
+        deadline: assignmentDeadline ? new Date(assignmentDeadline).toISOString() : null,
       });
       if (!res.ok) {
         toast.error(res.error);

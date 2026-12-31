@@ -25,6 +25,7 @@ import { joinClassByCodeAction } from "@/app/classes/actions";
 import { JoinClassButton } from "@/components/classroom/classroom-action-buttons";
 import type { ClassAnnouncementItem, ClassLeaderboardEntry } from "@/components/teacher/class-analytics-client";
 import { Badge } from "@/components/ui/badge";
+import { daysUntilDeadline } from "@/lib/deadline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -65,8 +66,7 @@ function getDueBadge(deadline: string | null, status: string) {
     );
   }
   if (!deadline) return null;
-  const dueMs = new Date(deadline).getTime();
-  const diffDays = Math.ceil((dueMs - Date.now()) / 86_400_000);
+  const diffDays = daysUntilDeadline(deadline);
   if (diffDays < 0) {
     return (
       <Badge className="border border-[#F2C6C7] bg-[#FDF0F0] text-[10px] text-[#9B2226]">

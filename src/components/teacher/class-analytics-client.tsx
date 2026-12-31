@@ -43,6 +43,7 @@ import {
   togglePinAnnouncementAction,
 } from "@/app/teacher/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { endOfLocalDayIso } from "@/lib/deadline";
 import {
   Dialog,
   DialogContent,
@@ -495,7 +496,7 @@ export function ClassAnalyticsClient({
         examType: assignExam,
         title: assignTitle,
         instructions: assignInstructions,
-        deadline: assignDeadline || null,
+        deadline: assignDeadline ? endOfLocalDayIso(assignDeadline) : null,
         mockExamId: assignExam === "sat" && assignKind === "mock" ? assignMockId || null : null,
         multiMockId: assignExam !== "sat" && assignKind === "mock" ? assignMockId || null : null,
         writingPromptId: assignKind === "writing" ? assignPromptId || null : null,
