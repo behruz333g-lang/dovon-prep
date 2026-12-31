@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { ProgressReportClient } from "@/components/reports/progress-report-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { type ExamTrack } from "@/lib/questions";
 import { loadStudentProgressReport } from "@/lib/reports/progress-report-data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,7 +33,7 @@ export default async function TeacherStudentPdfReportPage({
 
   if (!member) notFound();
 
-  const examType: ExamTrack = isExamTrack(cls.exam_type) ? cls.exam_type : "sat";
+  const examType: ExamTrack = "sat";
 
   const report = await loadStudentProgressReport({
     studentId,

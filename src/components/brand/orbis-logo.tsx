@@ -57,7 +57,7 @@ export function OrbisLogo({
         </span>
         {!compact && (
           <span className="rounded-md border border-[#E2E8F0] bg-[#F1F4F8] px-2 py-0.5 font-mono text-[9px] font-medium tracking-[0.12em] text-[#475569] uppercase">
-            SAT · IELTS ACADEMIC
+            Digital SAT® Prep
           </span>
         )}
       </span>
@@ -84,7 +84,7 @@ export function OrbisLogo({
               inverted ? "text-[#CBD5E1]" : "text-[#64748B]",
             )}
           >
-            SAT · IELTS ACADEMIC
+            Digital SAT® Prep
           </span>
         )}
       </span>

@@ -8,7 +8,7 @@ import { verifySameOrigin } from "@/lib/security/validators";
 import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type AiFeature = "ask_ai" | "writing" | "speaking" | "feynman";
+export type AiFeature = "ask_ai" | "feynman";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -20,14 +20,6 @@ const LIMIT_MESSAGES: Record<AiFeature, { upgrade: string; paid: string }> = {
   feynman: {
     upgrade: "You have used today's free teaching turns. Upgrade to Pro for 10 per day.",
     paid: "You have used today's teaching turns. The limit resets at midnight UTC.",
-  },
-  writing: {
-    upgrade: "You have used your 2 free AI Writing trials. Upgrade to Pro or join a class for more.",
-    paid: "You have used all AI Writing evaluations for this month. The limit resets on the 1st (UTC).",
-  },
-  speaking: {
-    upgrade: "You have used your 2 free AI Speaking trials. Upgrade to Pro or join a class for more.",
-    paid: "You have used all AI Speaking evaluations for this month. The limit resets on the 1st (UTC).",
   },
 };
 
@@ -90,8 +82,6 @@ export async function requireQuota(
   const left = {
     ask_ai: access.ai_ask_remaining,
     feynman: access.ai_feynman_remaining,
-    writing: access.ai_writing_remaining,
-    speaking: access.ai_speaking_remaining,
   }[feature];
   return { access, response: left > 0 ? null : limitReached(feature, access.has_full_access) };
 }
@@ -104,7 +94,7 @@ export async function requireQuota(
 export async function chargeAiUsage(
   supabase: Supabase,
   feature: AiFeature,
-  examType: "sat" | "ielts",
+  examType: "sat",
 ): Promise<{ ok: true; remaining: number } | { ok: false; response: NextResponse }> {
   const { data, error } = await supabase.rpc("check_and_log_ai_usage", {
     p_feature: feature,

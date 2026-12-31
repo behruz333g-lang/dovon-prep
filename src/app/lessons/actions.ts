@@ -30,6 +30,5 @@ export async function submitLessonQuizAction(
   }
 
   revalidatePath("/lessons");
-  revalidatePath("/ielts/lessons");
   return { ok: true, result: result.data };
 }

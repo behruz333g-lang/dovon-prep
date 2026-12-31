@@ -20,16 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ExamTrack } from "@/lib/questions";
-
-const SAT_2027_DATES = [
-  { date: "2027-03-06", label: "March 6, 2027" },
-  { date: "2027-05-01", label: "May 1, 2027" },
-  { date: "2027-06-05", label: "June 5, 2027" },
-  { date: "2027-08-28", label: "August 28, 2027" },
-  { date: "2027-10-02", label: "October 2, 2027" },
-  { date: "2027-11-06", label: "November 6, 2027" },
-  { date: "2027-12-04", label: "December 4, 2027" },
-];
+import { SAT_TEST_DATES } from "@/lib/sat-dates";
 
 const MOTIVATION_QUOTES = [
   "Every mistake reviewed today is one you will not repeat on test day.",
@@ -137,28 +128,26 @@ export function ExamCountdownCard({
               </DialogHeader>
 
               <div className="space-y-4">
-                {examType === "sat" && (
-                  <div className="space-y-2">
-                    <Label className="text-xs uppercase tracking-wide text-muted-foreground">
-                      {cd.pick2027Date}
-                    </Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {SAT_2027_DATES.map((d) => (
-                        <Button
-                          key={d.date}
-                          type="button"
-                          size="sm"
-                          variant={draftDate === d.date ? "default" : "outline"}
-                          disabled={saving}
-                          onClick={() => void handleSaveDate(d.date)}
-                          className="justify-start font-mono text-xs"
-                        >
-                          {d.label}
-                        </Button>
-                      ))}
-                    </div>
+                <div className="space-y-2">
+                  <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                    {cd.pick2027Date}
+                  </Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {SAT_TEST_DATES.map((d) => (
+                      <Button
+                        key={d.date}
+                        type="button"
+                        size="sm"
+                        variant={draftDate === d.date ? "default" : "outline"}
+                        disabled={saving}
+                        onClick={() => void handleSaveDate(d.date)}
+                        className="justify-start font-mono text-xs"
+                      >
+                        {d.label}
+                      </Button>
+                    ))}
                   </div>
-                )}
+                </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="custom-exam-date">{cd.customDate}</Label>

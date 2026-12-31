@@ -36,13 +36,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { formatQuota, type StudentAccessStatus } from "@/lib/access/types";
@@ -98,15 +91,8 @@ export function SettingsHubClient({
   const [fullName, setFullName] = React.useState(profile.full_name);
   const [country, setCountry] = React.useState(profile.country ?? "");
   const [bio, setBio] = React.useState(profile.bio ?? "");
-  const [activeExam, setActiveExam] = React.useState<"sat" | "ielts">(
-    profile.active_exam === "ielts" ? "ielts" : "sat",
-  );
   const [targetScore, setTargetScore] = React.useState<number>(profile.target_score ?? 1400);
-  const [targetIelts, setTargetIelts] = React.useState<number>(
-    Number(profile.target_ielts_band ?? 7.5),
-  );
   const [satDate, setSatDate] = React.useState(profile.sat_exam_date ?? "");
-  const [ieltsDate, setIeltsDate] = React.useState(profile.ielts_exam_date ?? "");
   const [savingProfile, setSavingProfile] = React.useState(false);
 
   // Classes State
@@ -197,11 +183,8 @@ export function SettingsHubClient({
         fullName,
         country,
         bio,
-        activeExam,
         targetScore,
-        targetIeltsBand: targetIelts,
         satExamDate: satDate || null,
-        ieltsExamDate: ieltsDate || null,
       });
       if (!res.ok) {
         toast.error(res.error ?? "Could not save profile");
@@ -437,26 +420,11 @@ export function SettingsHubClient({
                 {profile.role === "student" && (
                   <>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label>Primary Exam Track</Label>
-                        <Select
-                          value={activeExam}
-                          onValueChange={(v) => setActiveExam(v as "sat" | "ielts")}
-                        >
-                          <SelectTrigger className="rounded-lg border-[#CBD5E1]">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="sat">Digital SAT</SelectItem>
-                            <SelectItem value="ielts">IELTS Academic</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <Label htmlFor="set-sat-target">SAT Target (400–1600)</Label>
+                        <Label htmlFor="set-sat-target">Target score (400–1600)</Label>
                         <Input
                           id="set-sat-target"
                           type="number"
@@ -469,38 +437,12 @@ export function SettingsHubClient({
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="set-ielts-target">IELTS Target (4.0–9.0)</Label>
-                        <Input
-                          id="set-ielts-target"
-                          type="number"
-                          min={4}
-                          max={9}
-                          step={0.5}
-                          value={targetIelts}
-                          onChange={(e) => setTargetIelts(Number(e.target.value) || 7.5)}
-                          className="orbis-mono rounded-lg border-[#CBD5E1]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="set-sat-date">SAT Exam Date</Label>
+                        <Label htmlFor="set-sat-date">Test date</Label>
                         <Input
                           id="set-sat-date"
                           type="date"
                           value={satDate}
                           onChange={(e) => setSatDate(e.target.value)}
-                          className="orbis-mono rounded-lg border-[#CBD5E1]"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="set-ielts-date">IELTS Exam Date</Label>
-                        <Input
-                          id="set-ielts-date"
-                          type="date"
-                          value={ieltsDate}
-                          onChange={(e) => setIeltsDate(e.target.value)}
                           className="orbis-mono rounded-lg border-[#CBD5E1]"
                         />
                       </div>
@@ -661,10 +603,8 @@ export function SettingsHubClient({
                 </Button>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  { label: "AI Writing", rem: access.ai_writing_remaining, limit: access.ai_writing_limit },
-                  { label: "AI Speaking", rem: access.ai_speaking_remaining, limit: access.ai_speaking_limit },
                   { label: "AI Tutor", rem: access.ai_ask_remaining, limit: access.ai_ask_limit },
                   { label: "Feynman AI", rem: access.ai_feynman_remaining, limit: access.ai_feynman_limit },
                 ].map((q) => (

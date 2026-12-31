@@ -32,8 +32,6 @@ Check the final value by substituting it back.`;
 
 const RW_RULES = `SAT READING AND WRITING. Explain the correct choice with the exact words of the passage that prove it, in quotation marks. Then go through every wrong option separately, as "**B. Trap name.** reason", naming its trap category (for example: Too Extreme, Out of Scope, Reversed Logic, Half Right, True but Irrelevant, Wrong Transition Logic, Comma Splice, Wrong Connotation) and the exact words that rule it out.`;
 
-const IELTS_RULES = `IELTS ACADEMIC. Prove Reading and Listening answers with the exact sentence, in quotation marks, and point out the paraphrase between question and text. For TRUE/FALSE/NOT GIVEN, always separate "contradicted" from "not mentioned". For Writing and Speaking, refer to the official band descriptors and never promise a band.`;
-
 const MODE_RULES: Record<TutorMode, string> = {
   standard: "STANDARD MODE. Be direct and well structured, about 120-250 words.",
   deep: "DEEP MODE. Give the full concept, the solution, the trap in every wrong option, and how to recognize this question type in ten seconds on exam day.",
@@ -42,7 +40,7 @@ const MODE_RULES: Record<TutorMode, string> = {
 };
 
 export function buildTutorPrompt(input: {
-  examType: "sat" | "ielts";
+  examType: "sat";
   mode: TutorMode;
   question: TutorQuestion | null;
   /** Answer the student is looking at but may not have submitted. */
@@ -53,37 +51,37 @@ export function buildTutorPrompt(input: {
   const { examType, mode, question: q } = input;
   const isMath = q?.section === "math";
   const subject =
-    examType === "ielts" ? IELTS_RULES : q ? (isMath ? MATH_RULES : RW_RULES) : `${MATH_RULES}\n\n${RW_RULES}`;
+    q ? (isMath ? MATH_RULES : RW_RULES) : `${MATH_RULES}\n\n${RW_RULES}`;
 
   // On turn 1 of a Socratic chat the model does not even receive the key.
   const mayKnowKey = q?.unlocked && !(mode === "socratic" && input.isFirstTurn);
 
   const questionBlock = q
     ? [
-        "--- QUESTION ON THE STUDENT'S SCREEN ---",
-        `${examType.toUpperCase()} | ${q.section} | ${q.domain}${q.skill ? ` | ${q.skill}` : ""}`,
-        q.passage ? `Passage: ${q.passage.slice(0, 9000)}` : "",
-        `Question: ${q.question}`,
-        q.options ? `Options: ${JSON.stringify(q.options)}` : "The student types the answer.",
-        q.submitted
-          ? `Student's answer: ${q.submitted}${mayKnowKey ? ` (${q.is_correct ? "correct" : "wrong"})` : ""}`
-          : input.selectedAnswer
-            ? `Student is considering: ${input.selectedAnswer}`
-            : q.unlocked
-              ? "The student left this question blank."
-              : "",
-        mayKnowKey ? `Verified correct answer: ${q.answer}` : "",
-        mayKnowKey && q.explanation ? `Verified explanation: ${q.explanation}` : "",
-        mayKnowKey && q.evidence ? `Verified evidence sentence: "${q.evidence}"` : "",
-        mayKnowKey && q.trap ? `Trap built into this question: ${q.trap}` : "",
-        mayKnowKey
-          ? "The verified answer is final. Never argue for another one."
+      "--- QUESTION ON THE STUDENT'S SCREEN ---",
+      `${examType.toUpperCase()} | ${q.section} | ${q.domain}${q.skill ? ` | ${q.skill}` : ""}`,
+      q.passage ? `Passage: ${q.passage.slice(0, 9000)}` : "",
+      `Question: ${q.question}`,
+      q.options ? `Options: ${JSON.stringify(q.options)}` : "The student types the answer.",
+      q.submitted
+        ? `Student's answer: ${q.submitted}${mayKnowKey ? ` (${q.is_correct ? "correct" : "wrong"})` : ""}`
+        : input.selectedAnswer
+          ? `Student is considering: ${input.selectedAnswer}`
           : q.unlocked
-            ? "Do not state or hint which option is correct in this first reply."
-            : "The student has NOT answered yet. Never state the final answer or say which option is right, even if asked; give hints and the method, and tell them to submit an answer to see the full solution.",
-      ]
-        .filter(Boolean)
-        .join("\n")
+            ? "The student left this question blank."
+            : "",
+      mayKnowKey ? `Verified correct answer: ${q.answer}` : "",
+      mayKnowKey && q.explanation ? `Verified explanation: ${q.explanation}` : "",
+      mayKnowKey && q.evidence ? `Verified evidence sentence: "${q.evidence}"` : "",
+      mayKnowKey && q.trap ? `Trap built into this question: ${q.trap}` : "",
+      mayKnowKey
+        ? "The verified answer is final. Never argue for another one."
+        : q.unlocked
+          ? "Do not state or hint which option is correct in this first reply."
+          : "The student has NOT answered yet. Never state the final answer or say which option is right, even if asked; give hints and the method, and tell them to submit an answer to see the full solution.",
+    ]
+      .filter(Boolean)
+      .join("\n")
     : "";
 
   return [
@@ -109,13 +107,13 @@ interface MockRow {
 
 /** Real numbers from the student's account plus the only links the tutor may use. */
 export function buildCoachingBlock(input: {
-  examType: "sat" | "ielts";
+  examType: "sat";
   analytics: Record<string, unknown> | null;
   weakest: WeaknessTopic[];
   lessons: LessonLink[];
 }): string {
   const { examType, analytics, lessons } = input;
-  const sections = examType === "sat" ? ["R&W", "Math"] : ["Listening", "Reading"];
+  const sections = ["R&W", "Math"];
   const answered = Number(analytics?.total_answered ?? 0);
   const mocks = (Array.isArray(analytics?.mocks) ? analytics.mocks : []) as MockRow[];
   const weak = input.weakest.filter((t) => t.total_attempts >= 2 && (t.accuracy_pct ?? 100) < 85);
@@ -138,7 +136,7 @@ export function buildCoachingBlock(input: {
     }),
     "When you recommend study, copy a link exactly from this list and never invent one:",
     `[Weakness Drill](/practice/weakness-drill?exam=${examType})`,
-    examType === "sat" ? "[Mock Tests](/mock-tests)" : "[Mock Tests](/ielts/mock-tests)",
+    "[Mock Tests](/mock-tests)",
     ...lessons.map((l) => `[${l.title}](${l.href})`),
   ];
   return lines.join("\n");

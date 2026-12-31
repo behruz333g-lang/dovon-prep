@@ -6,7 +6,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 const saveDateSchema = z.object({
-  examType: z.enum(["sat", "ielts"]),
+  examType: z.enum(["sat"]),
   examDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format")
@@ -14,7 +14,7 @@ const saveDateSchema = z.object({
 });
 
 export async function saveExamDateAction(
-  examType: "sat" | "ielts",
+  examType: "sat",
   examDate: string | null,
 ): Promise<{ ok: boolean; error?: string }> {
   const parsed = saveDateSchema.safeParse({ examType, examDate });
@@ -29,9 +29,7 @@ export async function saveExamDateAction(
   const supabase = await createClient();
 
   const updatePayload =
-    parsed.data.examType === "sat"
-      ? { sat_exam_date: parsed.data.examDate }
-      : { ielts_exam_date: parsed.data.examDate };
+    { sat_exam_date: parsed.data.examDate };
 
   const { error } = await supabase
     .from("profiles")
@@ -43,26 +41,25 @@ export async function saveExamDateAction(
   }
 
   revalidatePath("/dashboard");
-  revalidatePath("/ielts/dashboard");
   return { ok: true };
 }
 
 const completeTaskSchema = z.object({
-  examType: z.enum(["sat", "ielts"]),
+  examType: z.enum(["sat"]),
   taskId: z.string().trim().min(1).max(64),
 });
 
 export async function completeDailyStudyTaskAction(
-  examType: "sat" | "ielts",
+  examType: "sat",
   taskId: string,
 ): Promise<
   | {
-      ok: true;
-      completedCount: number;
-      totalCount: number;
-      bonusXpClaimed: boolean;
-      xpAwarded: number;
-    }
+    ok: true;
+    completedCount: number;
+    totalCount: number;
+    bonusXpClaimed: boolean;
+    xpAwarded: number;
+  }
   | { ok: false; error: string }
 > {
   const parsed = completeTaskSchema.safeParse({ examType, taskId });
@@ -93,7 +90,6 @@ export async function completeDailyStudyTaskAction(
   };
 
   revalidatePath("/dashboard");
-  revalidatePath("/ielts/dashboard");
   revalidatePath("/reports/progress");
 
   return {

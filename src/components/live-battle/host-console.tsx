@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
+import type { OptionKey, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
 import { pickHomeworkQuestions, pinnedFirst } from "@/lib/practice/pick-homework-questions";
@@ -44,11 +44,10 @@ interface PresenceParticipant {
 }
 
 type LiveSatItem = SafeQuestion & { created_by: string | null };
-type LiveExamItem = SafeExamQuestion & { created_by: string | null };
 
 interface UnifiedLiveQuestion {
   id: string;
-  examType: "sat" | "ielts";
+  examType: "sat";
   label: string;
   difficulty: string;
   passage: string | null;
@@ -70,48 +69,30 @@ function toUnifiedSat(q: LiveSatItem): UnifiedLiveQuestion {
   };
 }
 
-function toUnifiedExam(q: LiveExamItem): UnifiedLiveQuestion | null {
-  const opts = q.options_json;
-  if (!opts || !opts.A || !opts.B || !opts.C || !opts.D) return null;
-  return {
-    id: q.id,
-    examType: q.exam_type,
-    label: `${q.skill.toUpperCase()} Part ${q.part_number}`,
-    difficulty: q.difficulty,
-    passage: q.passage_or_transcript,
-    questionText: q.question_text,
-    options: { A: opts.A, B: opts.B, C: opts.C, D: opts.D },
-    isSat: false,
-  };
-}
-
 const QUESTIONS_PER_PAGE = 50;
 
 export function LiveHostConsole({
   userId,
   classes,
   satQuestions,
-  examQuestions,
   assignments,
   activeSessionInitial,
 }: {
   userId: string;
   classes: { id: string; name: string; exam_type?: string }[];
   satQuestions: LiveSatItem[];
-  examQuestions: LiveExamItem[];
   assignments: {
     id: string;
     title: string;
     exam_type: string;
     question_ids: string[];
-    exam_question_ids: string[];
   }[];
   activeSessionInitial: Tables<"live_sessions"> | null;
 }) {
   const [session, setSession] = React.useState<Tables<"live_sessions"> | null>(
     activeSessionInitial,
   );
-  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts">("sat");
+  const [examTrack] = React.useState<"sat">("sat");
   const [sourceMode, setSourceMode] = React.useState<"official" | "imported" | "assignment">(
     "official",
   );
@@ -137,12 +118,8 @@ export function LiveHostConsole({
   const allUnifiedMap = React.useMemo(() => {
     const map = new Map<string, UnifiedLiveQuestion>();
     for (const q of satQuestions) map.set(q.id, toUnifiedSat(q));
-    for (const eq of examQuestions) {
-      const u = toUnifiedExam(eq);
-      if (u) map.set(u.id, u);
-    }
     return map;
-  }, [satQuestions, examQuestions]);
+  }, [satQuestions]);
 
   const scopedAssignments = React.useMemo(
     () => assignments.filter((a) => a.exam_type === examTrack),
@@ -150,36 +127,16 @@ export function LiveHostConsole({
   );
 
   const availablePool = React.useMemo<UnifiedLiveQuestion[]>(() => {
-    if (examTrack === "sat") {
-      if (sourceMode === "imported") {
-        return satQuestions.filter((q) => q.created_by === userId).map(toUnifiedSat);
-      }
-      if (sourceMode === "assignment" && selectedAssignmentId) {
-        const hw = assignments.find((a) => a.id === selectedAssignmentId);
-        const set = new Set(hw?.question_ids ?? []);
-        return satQuestions.filter((q) => set.has(q.id)).map(toUnifiedSat);
-      }
-      return satQuestions.map(toUnifiedSat);
-    }
-
-    const base = examQuestions
-      .filter((q) => q.exam_type === examTrack)
-      .map(toUnifiedExam)
-      .filter((x): x is UnifiedLiveQuestion => Boolean(x));
-
     if (sourceMode === "imported") {
-      const impIds = new Set(
-        examQuestions.filter((q) => q.created_by === userId).map((q) => q.id),
-      );
-      return base.filter((q) => impIds.has(q.id));
+      return satQuestions.filter((q) => q.created_by === userId).map(toUnifiedSat);
     }
     if (sourceMode === "assignment" && selectedAssignmentId) {
       const hw = assignments.find((a) => a.id === selectedAssignmentId);
-      const set = new Set(hw?.exam_question_ids ?? []);
-      return base.filter((q) => set.has(q.id));
+      const set = new Set(hw?.question_ids ?? []);
+      return satQuestions.filter((q) => set.has(q.id)).map(toUnifiedSat);
     }
-    return base;
-  }, [examTrack, sourceMode, selectedAssignmentId, satQuestions, examQuestions, assignments, userId]);
+    return satQuestions.map(toUnifiedSat);
+  }, [sourceMode, selectedAssignmentId, satQuestions, assignments, userId]);
 
   React.useEffect(() => {
     const picks = pickHomeworkQuestions(
@@ -348,7 +305,7 @@ export function LiveHostConsole({
       const res = await createLiveSessionAction({
         classId: classId === "open" ? null : classId,
         examType: examTrack,
-        questionSource: examTrack === "sat" ? "sat_questions" : "exam_questions",
+        questionSource: "sat_questions",
         questionIds: selectedQIds,
         secondsPerQuestion: secondsPerQ,
       });
@@ -386,7 +343,7 @@ export function LiveHostConsole({
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Live Battle Host Console</h1>
           <p className="mt-1 text-muted-foreground">
-            Host real-time interactive quiz battles across SAT and IELTS with a 6-digit PIN.
+            Host real-time interactive quiz battles with a 6-digit PIN.
           </p>
         </div>
 
@@ -398,20 +355,6 @@ export function LiveHostConsole({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase text-muted-foreground">Exam Track:</span>
-              {(["sat", "ielts"] as const).map((tr) => (
-                <Button
-                  key={tr}
-                  type="button"
-                  size="sm"
-                  variant={examTrack === tr ? "default" : "outline"}
-                  onClick={() => setExamTrack(tr)}
-                >
-                  {tr === "sat" ? "Digital SAT®" : "IELTS"}
-                </Button>
-              ))}
-            </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
@@ -560,11 +503,11 @@ export function LiveHostConsole({
 
   const chartData = results
     ? [
-        { option: "A", count: results.distribution.A, fill: "var(--battle-a)" },
-        { option: "B", count: results.distribution.B, fill: "var(--battle-b)" },
-        { option: "C", count: results.distribution.C, fill: "var(--battle-c)" },
-        { option: "D", count: results.distribution.D, fill: "var(--battle-d)" },
-      ]
+      { option: "A", count: results.distribution.A, fill: "var(--battle-a)" },
+      { option: "B", count: results.distribution.B, fill: "var(--battle-b)" },
+      { option: "C", count: results.distribution.C, fill: "var(--battle-c)" },
+      { option: "D", count: results.distribution.D, fill: "var(--battle-d)" },
+    ]
     : [];
 
   return (
@@ -827,7 +770,7 @@ export function LiveHostConsole({
                       transition={{ delay: place * 0.15 }}
                       className={`flex flex-col items-center justify-end rounded-2xl border p-5 text-center ${
                         place === 1 ? "min-h-44 border-summit bg-summit/15" : "min-h-32 bg-card"
-                      }`}
+                        }`}
                     >
                       <Award className="mb-2 size-6 text-summit" />
                       <p className="font-mono text-xs text-muted-foreground">#{place}</p>

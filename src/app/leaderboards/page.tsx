@@ -4,14 +4,14 @@ import {
 } from "@/components/leaderboards/leaderboards-client";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function LeaderboardsPage() {
   const { profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const initialExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
+  const initialExam: ExamTrack = "sat";
 
   const { data } = await supabase.rpc("get_global_leaderboards", {
     p_exam_type: initialExam,

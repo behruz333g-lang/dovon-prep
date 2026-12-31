@@ -1,7 +1,6 @@
 import "@/lib/validation/friendly-messages";
 import "server-only";
 import { redirect } from "next/navigation";
-import { getExamHomeRoute } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -10,11 +9,10 @@ export type Profile = Tables<"profiles">;
 
 export function getHomeForRole(
   role: string | null | undefined,
-  activeExam?: string | null,
 ): string {
   if (role === "teacher") return "/teacher";
   if (role === "admin") return "/admin";
-  if (role === "student") return getExamHomeRoute(activeExam);
+  if (role === "student") return "/dashboard";
   return "/onboarding";
 }
 
@@ -81,7 +79,7 @@ export async function requireOnboardedUser(
     redirect("/onboarding");
   }
   if (allowedRoles && !allowedRoles.includes(profile.role as UserRole)) {
-    redirect(getHomeForRole(profile.role, profile.active_exam));
+    redirect(getHomeForRole(profile.role));
   }
   return {
     user: { id: user.id, email: user.email, provider: user.provider },

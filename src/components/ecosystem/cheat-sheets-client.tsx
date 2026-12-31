@@ -7,22 +7,21 @@ import { DesmosModal } from "@/components/bluebook/desmos-modal";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DESMOS_TOP_20_HACKS,
-  IELTS_TEMPLATES,
   SAT_GOLDEN_GRAMMAR_RULES,
   SAT_MATH_FORMULAS,
 } from "@/lib/content/cheat-sheets-data";
 import { useI18n } from "@/lib/i18n/provider";
 
-export function CheatSheetsClient({ activeExam }: { activeExam: string | null | undefined }) {
+export function CheatSheetsClient() {
   const { t } = useI18n();
   const cs = t.portal.ecosystem.cheatSheets;
 
-  const defaultTab = activeExam === "ielts" ? "ielts" : "sat-math";
+  const defaultTab = "sat-math";
 
   const [search, setSearch] = React.useState("");
   const [desmosOpen, setDesmosOpen] = React.useState(false);
@@ -64,19 +63,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
           g.category.toLowerCase().includes(q) ||
           g.rule.toLowerCase().includes(q) ||
           g.trap.toLowerCase().includes(q),
-      ),
-    [q],
-  );
-
-  const filteredIelts = React.useMemo(
-    () =>
-      IELTS_TEMPLATES.filter(
-        (item) =>
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.section.toLowerCase().includes(q) ||
-          item.structure.some((s) => s.toLowerCase().includes(q)) ||
-          item.phrases.some((p) => p.toLowerCase().includes(q)),
       ),
     [q],
   );
@@ -127,7 +113,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">
           <TabsTrigger value="sat-math">{cs.tabSatMath}</TabsTrigger>
           <TabsTrigger value="sat-rw">{cs.tabSatRw}</TabsTrigger>
-          <TabsTrigger value="ielts">{cs.tabIelts}</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: SAT MATH & TOP 20 DESMOS HACKS */}
@@ -240,38 +225,6 @@ export function CheatSheetsClient({ activeExam }: { activeExam: string | null | 
           </div>
         </TabsContent>
 
-        {/* TAB 3: IELTS TEMPLATES */}
-        <TabsContent value="ielts">
-          <div className="grid gap-4 lg:grid-cols-2">
-            {filteredIelts.map((item) => (
-              <Card key={item.id}>
-                <CardHeader>
-                  <CardDescription>{item.section}</CardDescription>
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm">
-                  <ol className="list-decimal space-y-1.5 pl-4 text-muted-foreground">
-                    {item.structure.map((s, idx) => (
-                      <li key={idx} className="text-foreground">
-                        {s}
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      High-Band Phrasebook
-                    </p>
-                    <ul className="space-y-1 text-xs">
-                      {item.phrases.map((p, idx) => (
-                        <li key={idx}>• “{p}”</li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
       </Tabs>
 
       <DesmosModal open={desmosOpen} onClose={() => setDesmosOpen(false)} />

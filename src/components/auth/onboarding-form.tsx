@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BookOpen, GraduationCap, Presentation, Sparkles } from "lucide-react";
+import { GraduationCap, Presentation } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -12,62 +12,63 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { BRAND } from "@/lib/brand";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
+import { SAT_TEST_DATES } from "@/lib/sat-dates";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   role: z.enum(["student", "teacher"]),
-  activeExam: z.enum(["sat", "ielts"]),
-  fullName: z.string().trim().min(2).max(120),
+  fullName: z.string().trim().min(2, "Enter your full name.").max(120),
   username: z
     .string()
     .trim()
     .regex(/^[a-zA-Z0-9_]{3,30}$/, "3–30 chars: letters, numbers, underscores."),
-  country: z.string().trim().max(80),
   targetScore: z
     .number()
     .int()
-    .min(800)
-    .max(1600)
+    .min(1200, "Choose a target from 1200 to 1600")
+    .max(1600, "Choose a target from 1200 to 1600")
     .refine((v) => v % 10 === 0, "Must be a multiple of 10"),
-  targetIeltsBand: z.number().min(5).max(9),
-  bio: z.string().trim().max(1000),
+  testDate: z.string(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 export function OnboardingForm({ defaultFullName }: { defaultFullName: string }) {
-  const { t } = useI18n();
+  const copy = useI18n().t.auth.onboarding;
   const router = useRouter();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       role: "student",
-      activeExam: "sat",
       fullName: defaultFullName,
       username: "",
-      country: "United States",
       targetScore: 1400,
-      targetIeltsBand: 7.5,
-      bio: "",
+      testDate: "",
     },
   });
 
   const selectedRole = form.watch("role");
-  const selectedExam = form.watch("activeExam");
+  const testDate = form.watch("testDate");
+  const [step, setStep] = React.useState<1 | 2>(1);
+  const isStudent = selectedRole === "student";
+
+  async function goToGoal() {
+    if (await form.trigger(["role", "fullName", "username"])) setStep(2);
+  }
 
   async function onSubmit(values: FormValues) {
-    const res = await completeOnboardingAction(values);
+    const res = await completeOnboardingAction({ ...values, testDate: values.testDate || null });
     if (!res.ok) {
       if (res.code === "username_taken") {
-        form.setError("username", { message: t.auth.onboarding.usernameTaken });
-        toast.error(t.auth.onboarding.usernameTaken);
+        setStep(1);
+        form.setError("username", { message: copy.usernameTaken });
+        toast.error(copy.usernameTaken);
       } else {
-        toast.error(res.message || t.auth.onboarding.genericError);
+        toast.error(res.message || copy.genericError);
       }
       return;
     }
@@ -79,136 +80,90 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
     <Card className="shadow-sm">
       <CardHeader>
         <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-          {t.auth.onboarding.eyebrow}
+          {isStudent ? format(copy.step, { current: step, total: 2 }) : copy.eyebrow}
         </p>
-        <CardTitle className="text-2xl">{t.auth.onboarding.title}</CardTitle>
+        <CardTitle className="text-2xl">{step === 1 ? copy.title : copy.goalTitle}</CardTitle>
         <CardDescription>
-          {format(t.auth.onboarding.subtitle, { brand: BRAND.name })}
+          {step === 1 ? format(copy.subtitle, { brand: BRAND.name }) : copy.goalSubtitle}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <div className="space-y-2">
-            <Label>{t.auth.onboarding.roleLabel}</Label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => form.setValue("role", "student")}
-                className={cn(
-                  "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all",
-                  selectedRole === "student"
-                    ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
-                    : "hover:bg-muted/60",
-                )}
-              >
-                <GraduationCap className="size-5 text-primary" />
-                <div className="font-semibold">{t.auth.onboarding.studentTitle}</div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {t.auth.onboarding.studentDesc}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => form.setValue("role", "teacher")}
-                className={cn(
-                  "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all",
-                  selectedRole === "teacher"
-                    ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
-                    : "hover:bg-muted/60",
-                )}
-              >
-                <Presentation className="size-5 text-primary" />
-                <div className="font-semibold">{t.auth.onboarding.teacherTitle}</div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {t.auth.onboarding.teacherDesc}
-                </p>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>{t.auth.onboarding.primaryExamLabel}</Label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(
-                [
-                  {
-                    id: "sat",
-                    title: t.auth.onboarding.examSatTitle,
-                    desc: t.auth.onboarding.examSatDesc,
-                    icon: BookOpen,
-                  },
-                  {
-                    id: "ielts",
-                    title: t.auth.onboarding.examIeltsTitle,
-                    desc: t.auth.onboarding.examIeltsDesc,
-                    icon: Sparkles,
-                  },
-                ] as const
-              ).map((exam) => {
-                const Icon = exam.icon;
-                return (
+          {step === 1 ? (
+            <>
+              <div className="space-y-2">
+                <Label>{copy.roleLabel}</Label>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <button
-                    key={exam.id}
                     type="button"
-                    onClick={() => form.setValue("activeExam", exam.id)}
+                    onClick={() => form.setValue("role", "student")}
                     className={cn(
-                      "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all",
-                      selectedExam === exam.id
+                      "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all",
+                      selectedRole === "student"
                         ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
                         : "hover:bg-muted/60",
                     )}
                   >
-                    <Icon className="size-4 text-primary" />
-                    <div className="text-sm font-semibold">{exam.title}</div>
-                    <p className="text-[11px] leading-snug text-muted-foreground">{exam.desc}</p>
+                    <GraduationCap className="size-5 text-primary" />
+                    <div className="font-semibold">{copy.studentTitle}</div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {copy.studentDesc}
+                    </p>
                   </button>
-                );
-              })}
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="onboard-fullname">{t.auth.onboarding.fullNameLabel}</Label>
-              <Input id="onboard-fullname" {...form.register("fullName")} />
-              {form.formState.errors.fullName && (
-                <p className="text-xs text-destructive">{form.formState.errors.fullName.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="onboard-username">{t.auth.onboarding.usernameLabel}</Label>
-              <div className="relative">
-                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
-                  @
-                </span>
-                <Input id="onboard-username" className="pl-7" {...form.register("username")} />
+                  <button
+                    type="button"
+                    onClick={() => form.setValue("role", "teacher")}
+                    className={cn(
+                      "flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all",
+                      selectedRole === "teacher"
+                        ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
+                        : "hover:bg-muted/60",
+                    )}
+                  >
+                    <Presentation className="size-5 text-primary" />
+                    <div className="font-semibold">{copy.teacherTitle}</div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {copy.teacherDesc}
+                    </p>
+                  </button>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">{t.auth.onboarding.usernameHint}</p>
-              {form.formState.errors.username && (
-                <p className="text-xs text-destructive">{form.formState.errors.username.message}</p>
-              )}
-            </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="onboard-country">{t.auth.onboarding.countryLabel}</Label>
-              <Input
-                id="onboard-country"
-                placeholder={t.auth.onboarding.countryPlaceholder}
-                {...form.register("country")}
-              />
-            </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="onboard-fullname">{copy.fullNameLabel}</Label>
+                  <Input id="onboard-fullname" {...form.register("fullName")} />
+                  {form.formState.errors.fullName && (
+                    <p className="text-xs text-destructive">{form.formState.errors.fullName.message}</p>
+                  )}
+                </div>
 
-            {selectedRole === "student" && selectedExam === "sat" && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="onboard-username">{copy.usernameLabel}</Label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
+                      @
+                    </span>
+                    <Input id="onboard-username" className="pl-7" {...form.register("username")} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">{copy.usernameHint}</p>
+                  {form.formState.errors.username && (
+                    <p className="text-xs text-destructive">{form.formState.errors.username.message}</p>
+                  )}
+                </div>
+              </div>
+
+            </>
+          ) : (
+            <>
               <div className="space-y-1.5">
-                <Label htmlFor="onboard-target">{t.auth.onboarding.targetScoreLabel}</Label>
+                <Label htmlFor="onboard-target">{copy.targetScoreLabel}</Label>
                 <Input
                   id="onboard-target"
                   type="number"
-                  min={800}
+                  inputMode="numeric"
+                  min={1200}
                   max={1600}
                   step={10}
                   {...form.register("targetScore", { valueAsNumber: true })}
@@ -219,41 +174,47 @@ export function OnboardingForm({ defaultFullName }: { defaultFullName: string })
                   </p>
                 )}
               </div>
-            )}
-
-            {selectedRole === "student" && selectedExam === "ielts" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="onboard-target-ielts">{t.auth.onboarding.targetIeltsLabel}</Label>
-                <Input
-                  id="onboard-target-ielts"
-                  type="number"
-                  min={5.0}
-                  max={9.0}
-                  step={0.5}
-                  {...form.register("targetIeltsBand", { valueAsNumber: true })}
-                />
-                {form.formState.errors.targetIeltsBand && (
-                  <p className="text-xs text-destructive">
-                    {form.formState.errors.targetIeltsBand.message}
-                  </p>
-                )}
+              <div className="space-y-2">
+                <Label>{copy.testDateLabel}</Label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[...SAT_TEST_DATES, { date: "", label: copy.testDateLater }].map((d) => (
+                    <button
+                      key={d.date}
+                      type="button"
+                      aria-pressed={testDate === d.date}
+                      onClick={() => form.setValue("testDate", d.date)}
+                      className={cn(
+                        "min-h-11 rounded-lg border px-3 text-left text-sm font-medium transition-colors",
+                        testDate === d.date
+                          ? "border-primary bg-secondary/70 ring-2 ring-primary/20"
+                          : "hover:bg-muted/60",
+                      )}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </>
+          )}
+
+          <div className="flex gap-3">
+            {step === 2 && (
+              <Button type="button" variant="outline" className="min-h-11" onClick={() => setStep(1)}>
+                {copy.back}
+              </Button>
+            )}
+            {isStudent && step === 1 ? (
+              // The key keeps React from turning this button into the submit button mid-click.
+              <Button key="next" type="button" className="min-h-11 flex-1" onClick={() => void goToGoal()}>
+                {copy.next}
+              </Button>
+            ) : (
+              <Button key="submit" type="submit" className="min-h-11 flex-1" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? copy.submitting : copy.submit}
+              </Button>
             )}
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="onboard-bio">{t.auth.onboarding.bioLabel}</Label>
-            <Textarea
-              id="onboard-bio"
-              rows={3}
-              placeholder={t.auth.onboarding.bioPlaceholder}
-              {...form.register("bio")}
-            />
-          </div>
-
-          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? t.auth.onboarding.submitting : t.auth.onboarding.submit}
-          </Button>
         </form>
       </CardContent>
     </Card>

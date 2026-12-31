@@ -109,7 +109,7 @@ export function ImportClient({
   const copy = t.portal.teacherImport;
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  const [examTrack, setExamTrack] = React.useState<"sat" | "ielts">("sat");
+  const [examTrack] = React.useState<"sat">("sat");
   const [rawText, setRawText] = React.useState("");
   const [sourceFilename, setSourceFilename] = React.useState<string | undefined>(undefined);
   const [extractingPdf, setExtractingPdf] = React.useState(false);
@@ -305,22 +305,6 @@ export function ImportClient({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase text-muted-foreground">
-              Target Exam Track:
-            </span>
-            {(["sat", "ielts"] as const).map((track) => (
-              <Button
-                key={track}
-                type="button"
-                size="xs"
-                variant={examTrack === track ? "default" : "outline"}
-                onClick={() => setExamTrack(track)}
-              >
-                {track === "sat" ? "Digital SAT®" : "IELTS"}
-              </Button>
-            ))}
-          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Input
@@ -586,7 +570,7 @@ export function ImportClient({
                                   q.correct_option === key
                                     ? "border-emerald-600 bg-emerald-600 text-white"
                                     : "border-border bg-background text-muted-foreground hover:border-primary"
-                                }`}
+                                  }`}
                               >
                                 {key}
                               </button>

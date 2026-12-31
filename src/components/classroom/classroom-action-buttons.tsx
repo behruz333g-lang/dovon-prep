@@ -32,29 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-type ClassExamTrack = "sat" | "ielts" | "all";
-
-const TRACK_OPTIONS: {
-  id: ClassExamTrack;
-  title: string;
-  sub: string;
-}[] = [
-  {
-    id: "sat",
-    title: "Digital SAT",
-    sub: "Adaptive R&W + Math",
-  },
-  {
-    id: "ielts",
-    title: "IELTS Academic",
-    sub: "L / R / W / S Band 9",
-  },
-  {
-    id: "all",
-    title: "SAT & IELTS",
-    sub: "Combined cohort track",
-  },
-];
+type ClassExamTrack = "sat";
 
 export function OpenClassButton({
   variant = "primary",
@@ -73,7 +51,7 @@ export function OpenClassButton({
 
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
-  const [examType, setExamType] = React.useState<ClassExamTrack>("sat");
+  const examType: ClassExamTrack = "sat";
   const [description, setDescription] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [created, setCreated] = React.useState<{
@@ -91,7 +69,6 @@ export function OpenClassButton({
         setCreated(null);
         setName("");
         setDescription("");
-        setExamType("sat");
         setCopiedType(null);
       }, 150);
     }
@@ -155,11 +132,11 @@ export function OpenClassButton({
         className={cn(
           "min-h-[40px] gap-2 rounded-lg font-medium transition-all duration-150",
           variant === "primary" &&
-            "border border-[#1E3A5F] bg-gradient-to-b from-[#13294B] to-[#0B1B34] text-white shadow-[0_2px_6px_rgba(11,27,52,0.18)] hover:-translate-y-0.5 hover:from-[#183460] hover:to-[#0F2444]",
+          "border border-[#1E3A5F] bg-gradient-to-b from-[#13294B] to-[#0B1B34] text-white shadow-[0_2px_6px_rgba(11,27,52,0.18)] hover:-translate-y-0.5 hover:from-[#183460] hover:to-[#0F2444]",
           variant === "compact" &&
-            "w-full justify-start border border-[#1E3A5F] bg-[#0B1B34] text-white hover:bg-[#13294B]",
+          "w-full justify-start border border-[#1E3A5F] bg-[#0B1B34] text-white hover:bg-[#13294B]",
           variant === "outline" &&
-            "border border-[#0B1B34] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
+          "border border-[#0B1B34] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
           size === "lg" && "min-h-[44px] px-5 text-sm",
           className,
         )}
@@ -204,37 +181,6 @@ export function OpenClassButton({
                     placeholder="e.g., SAT 1500+ Morning Group"
                     className="h-10 rounded-lg border-[#CBD5E1] bg-white"
                   />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold text-[#0B1B34]">
-                    Exam Track
-                  </Label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {TRACK_OPTIONS.map((tr) => {
-                      const active = examType === tr.id;
-                      return (
-                        <button
-                          key={tr.id}
-                          type="button"
-                          onClick={() => setExamType(tr.id)}
-                          className={cn(
-                            "flex flex-col items-start rounded-lg border p-3 text-left transition-colors",
-                            active
-                              ? "border-[#0B1B34] bg-[#EEF2F7] ring-1 ring-[#0B1B34]"
-                              : "border-[#E2E8F0] bg-white hover:bg-[#F7F8FA]",
-                          )}
-                        >
-                          <span className="text-xs font-semibold text-[#0B1B34]">
-                            {tr.title}
-                          </span>
-                          <span className="mt-0.5 text-[11px] text-[#64748B]">
-                            {tr.sub}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -439,9 +385,9 @@ export function JoinClassButton({
           "min-h-[40px] gap-2 rounded-lg font-medium transition-colors duration-150",
           variant === "primary" && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
           variant === "outline" &&
-            "border border-[#0B1B34] bg-white text-[#0B1B34] hover:border-[#8F7448] hover:bg-[#F7F8FA]",
+          "border border-[#0B1B34] bg-white text-[#0B1B34] hover:border-[#8F7448] hover:bg-[#F7F8FA]",
           variant === "compact" &&
-            "w-full justify-start border border-[#CBD5E1] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
+          "w-full justify-start border border-[#CBD5E1] bg-white text-[#0B1B34] hover:bg-[#F7F8FA]",
           size === "lg" && "min-h-[44px] px-5 text-sm",
           className,
         )}

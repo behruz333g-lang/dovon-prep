@@ -7,7 +7,7 @@ import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 const EMPTY_ANALYTICS: DeepAnalyticsPayload = {
@@ -40,11 +40,10 @@ export default async function AnalyticsPage() {
   }
   const supabase = await createClient();
 
-  const initialExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
+  const initialExam: ExamTrack = "sat";
 
-  const [{ data: sat }, { data: ielts }] = await Promise.all([
+  const [{ data: sat },] = await Promise.all([
     supabase.rpc("get_student_deep_analytics", { p_exam_type: "sat" }),
-    supabase.rpc("get_student_deep_analytics", { p_exam_type: "ielts" }),
   ]);
 
   return (
@@ -53,15 +52,12 @@ export default async function AnalyticsPage() {
         initialExam={initialExam}
         dataByExam={{
           sat: (sat as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
-          ielts: (ielts as unknown as DeepAnalyticsPayload) ?? EMPTY_ANALYTICS,
         }}
         predictorByExam={{
           sat: <ScorePredictorCard exam="sat" userId={user.id} />,
-          ielts: <ScorePredictorCard exam="ielts" userId={user.id} />,
         }}
         targetsByExam={{
           sat: profile.target_score ?? 1450,
-          ielts: Number(profile.target_ielts_band ?? 7.5),
         }}
       />
     </PortalShell>

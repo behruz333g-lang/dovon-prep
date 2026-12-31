@@ -7,12 +7,11 @@ import { isValidUuid } from "@/lib/security/validators";
 import { pickHomeworkQuestions } from "@/lib/practice/pick-homework-questions";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/types/database";
 
 const classSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1000).optional(),
-  examType: z.enum(["sat", "ielts", "all"]).default("sat"),
+  examType: z.enum(["sat","all"]).default("sat"),
 });
 
 export async function createClassAction(
@@ -199,13 +198,10 @@ export async function regenerateClassInviteCodeAction(
 
 const assignmentSchema = z.object({
   classId: z.guid(),
-  examType: z.enum(["sat", "ielts"]).default("sat"),
+  examType: z.enum(["sat"]).default("sat"),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000),
   questionIds: z.array(z.guid()).max(200).default([]),
-  examQuestionIds: z.array(z.guid()).max(200).default([]),
-  writingPromptId: z.guid().nullable().optional(),
-  speakingPromptId: z.guid().nullable().optional(),
   deadline: z.string().nullable(),
 });
 
@@ -220,16 +216,8 @@ export async function createAssignmentAction(
   const supabase = await createClient();
 
   const d = parsed.data;
-  if (d.examType === "sat" && d.questionIds.length === 0) {
+  if (d.questionIds.length === 0) {
     return { ok: false, error: "Select at least 1 SAT question." };
-  }
-  if (
-    d.examType !== "sat" &&
-    d.examQuestionIds.length === 0 &&
-    !d.writingPromptId &&
-    !d.speakingPromptId
-  ) {
-    return { ok: false, error: "Select questions or a Writing/Speaking prompt." };
   }
 
   const { data, error } = await supabase
@@ -240,10 +228,7 @@ export async function createAssignmentAction(
       exam_type: d.examType,
       title: d.title,
       instructions: d.instructions,
-      question_ids: d.examType === "sat" ? d.questionIds : [],
-      exam_question_ids: d.examType !== "sat" ? d.examQuestionIds : [],
-      writing_prompt_id: d.examType !== "sat" ? (d.writingPromptId ?? null) : null,
-      speaking_prompt_id: d.examType !== "sat" ? (d.speakingPromptId ?? null) : null,
+      question_ids: d.questionIds,
       deadline: d.deadline || null,
     })
     .select("id")
@@ -273,68 +258,6 @@ export async function deleteAssignmentAction(
   if (error) return { ok: false, error: "Could not delete assignment." };
   revalidatePath("/teacher");
   revalidatePath("/teacher/assignments");
-  return { ok: true };
-}
-
-export async function gradeWritingSubmissionAction(input: {
-  submissionId: string;
-  teacherScore: number;
-  teacherFeedback: string;
-  rubricScores: Record<string, number>;
-}): Promise<{ ok: boolean; error?: string }> {
-  await requireOnboardedUser(["teacher", "admin"]);
-  if (!isValidUuid(input.submissionId)) {
-    return { ok: false, error: "Invalid submission ID." };
-  }
-  if (!Number.isFinite(input.teacherScore) || input.teacherScore < 0 || input.teacherScore > 75) {
-    return { ok: false, error: "Score must be between 0 and 75." };
-  }
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("writing_submissions")
-    .update({
-      teacher_score: Math.round(input.teacherScore * 10) / 10,
-      teacher_feedback: input.teacherFeedback.trim().slice(0, 5000),
-      rubric_scores_json: input.rubricScores as Json,
-      status: "teacher_graded",
-    })
-    .eq("id", input.submissionId);
-
-  if (error) return { ok: false, error: "Could not save writing grade." };
-  revalidatePath("/teacher");
-  revalidatePath("/teacher/grading");
-  revalidatePath("/ielts/writing");
-  return { ok: true };
-}
-
-export async function gradeSpeakingAttemptAction(input: {
-  attemptId: string;
-  teacherScore: number;
-  teacherFeedback: string;
-}): Promise<{ ok: boolean; error?: string }> {
-  await requireOnboardedUser(["teacher", "admin"]);
-  if (!isValidUuid(input.attemptId)) {
-    return { ok: false, error: "Invalid speaking attempt ID." };
-  }
-  if (!Number.isFinite(input.teacherScore) || input.teacherScore < 0 || input.teacherScore > 75) {
-    return { ok: false, error: "Score must be between 0 and 75." };
-  }
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("speaking_attempts")
-    .update({
-      teacher_score: Math.round(input.teacherScore * 10) / 10,
-      teacher_feedback: input.teacherFeedback.trim().slice(0, 5000),
-      status: "teacher_graded",
-    })
-    .eq("id", input.attemptId);
-
-  if (error) return { ok: false, error: "Could not save speaking grade." };
-  revalidatePath("/teacher");
-  revalidatePath("/teacher/grading");
-  revalidatePath("/ielts/speaking");
   return { ok: true };
 }
 
@@ -429,17 +352,14 @@ export async function deleteAnnouncementAction(
 
 const classroomAssignmentSchema = z.object({
   classId: z.guid(),
-  assignmentKind: z.enum(["mock", "practice", "writing", "speaking"]),
-  examType: z.enum(["sat", "ielts"]),
+  assignmentKind: z.enum(["mock", "practice"]),
+  examType: z.enum(["sat"]),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000).default(""),
   deadline: z.string().nullable(),
   mockExamId: z.guid().nullable().optional(),
-  multiMockId: z.guid().nullable().optional(),
-  writingPromptId: z.guid().nullable().optional(),
-  speakingPromptId: z.guid().nullable().optional(),
   questionCount: z.number().int().min(1).max(30).default(10),
-  /** SAT domain, or IELTS "listening" / "reading". Empty means a mix. */
+  /** SAT domain. Empty means a mix. */
   practiceTopic: z.string().trim().max(60).default(""),
 });
 
@@ -462,14 +382,12 @@ export async function createClassroomAssignmentAction(
     .maybeSingle();
   if (!cls) return { ok: false, error: "Class not found." };
 
-  if (d.assignmentKind === "mock" && !(d.examType === "sat" ? d.mockExamId : d.multiMockId)) {
+  if (d.assignmentKind === "mock" && !d.mockExamId) {
     return { ok: false, error: "Select a mock exam." };
   }
   if (d.assignmentKind === "mock") {
     const { data: mock } =
-      d.examType === "sat"
-        ? await supabase.from("mock_exams").select("required_plan").eq("id", d.mockExamId!).maybeSingle()
-        : await supabase.from("multi_exam_mocks").select("required_plan").eq("id", d.multiMockId!).maybeSingle();
+      await supabase.from("mock_exams").select("required_plan").eq("id", d.mockExamId!).maybeSingle();
     // The database refuses this too: a class gives its students Pro, not Max.
     if (mock?.required_plan === "max") {
       return { ok: false, error: "Elite mocks need the Max plan, so they cannot be assigned to a class." };
@@ -477,18 +395,17 @@ export async function createClassroomAssignmentAction(
   }
 
   let questionIds: string[] = [];
-  let examQuestionIds: string[] = [];
 
   if (d.assignmentKind === "practice") {
     const { data: earlier } = await supabase
       .from("assignments")
-      .select("question_ids,exam_question_ids")
+      .select("question_ids")
       .eq("class_id", d.classId);
     const alreadyAssigned = new Set(
-      (earlier ?? []).flatMap((a) => [...a.question_ids, ...a.exam_question_ids]),
+      (earlier ?? []).flatMap((a) => a.question_ids),
     );
 
-    if (d.examType === "sat") {
+    {
       const { data: pool } = await fetchAllRows((from, to) => {
         const query = supabase.from("questions").select("id").is("created_by", null);
         return (d.practiceTopic ? query.eq("domain", d.practiceTopic) : query)
@@ -500,24 +417,8 @@ export async function createClassroomAssignmentAction(
         d.questionCount,
         alreadyAssigned,
       );
-    } else {
-      const { data: pool } = await fetchAllRows((from, to) => {
-        const query = supabase
-          .from("exam_questions")
-          .select("id,passage_group_id")
-          .eq("exam_type", d.examType)
-          .is("created_by", null);
-        return (d.practiceTopic ? query.eq("skill", d.practiceTopic) : query)
-          .order("id")
-          .range(from, to);
-      });
-      examQuestionIds = pickHomeworkQuestions(
-        pool.map((q) => ({ id: q.id, group: q.passage_group_id })),
-        d.questionCount,
-        alreadyAssigned,
-      );
     }
-    if (questionIds.length + examQuestionIds.length === 0) {
+    if (questionIds.length === 0) {
       return { ok: false, error: "No questions found for this topic." };
     }
   }
@@ -532,12 +433,8 @@ export async function createClassroomAssignmentAction(
       title: d.title,
       instructions: d.instructions,
       deadline: d.deadline || null,
-      mock_exam_id: d.examType === "sat" && d.assignmentKind === "mock" ? (d.mockExamId ?? null) : null,
-      multi_mock_id: d.examType !== "sat" && d.assignmentKind === "mock" ? (d.multiMockId ?? null) : null,
+      mock_exam_id: d.assignmentKind === "mock" ? (d.mockExamId ?? null) : null,
       question_ids: questionIds,
-      exam_question_ids: examQuestionIds,
-      writing_prompt_id: d.assignmentKind === "writing" ? (d.writingPromptId ?? null) : null,
-      speaking_prompt_id: d.assignmentKind === "speaking" ? (d.speakingPromptId ?? null) : null,
     })
     .select("id")
     .single();

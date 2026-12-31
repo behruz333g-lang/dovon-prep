@@ -14,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { BRAND } from "@/lib/brand";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
-import { getExamHomeRoute } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 
 const loginSchema = z.object({
@@ -23,7 +22,7 @@ const loginSchema = z.object({
 });
 
 const signupSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
+  fullName: z.string().trim().min(2, "Enter your full name.").max(120),
   email: z.string().email(),
   password: z.string().min(8),
 });
@@ -105,7 +104,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         ? "/teacher"
         : profile.role === "admin"
           ? "/admin"
-          : getExamHomeRoute(profile.active_exam);
+          : "/dashboard";
     const safeNext =
       nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
         ? nextPath

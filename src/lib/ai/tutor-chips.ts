@@ -1,5 +1,5 @@
 export interface ChipContext {
-  examType: "sat" | "ielts";
+  examType: "sat";
   isMath: boolean;
   /** Letters of the wrong options; empty while the question is unanswered. */
   wrongOptions: string[];
@@ -13,9 +13,7 @@ export interface ChipContext {
 export function followUpChips(ctx: ChipContext): string[] {
   if (!ctx.hasQuestion) {
     if (ctx.isMath) return ["Show Desmos shortcut", "Give me a harder similar question"];
-    return ctx.examType === "sat"
-      ? ["Quiz me on this", "Give me a harder example", "What should I study next?"]
-      : ["Quiz me on this", "Show a Band 8.5 example", "What should I study next?"];
+    return ["Quiz me on this", "Give me a harder example", "What should I study next?"];
   }
   if (ctx.socratic) {
     return ["Give me one more hint", "Check my reasoning so far", "Show the full solution"];

@@ -13,7 +13,7 @@ VALUES
   'a1000000-0000-4000-8000-000000000001'::uuid,
   'sat',
   'Digital SAT Weekly Sprint #1',
-  'Fast-paced 20-minute mixed Reading & Writing + Math sprint against peers across Uzbekistan.',
+  'Fast-paced 20-minute mixed Reading & Writing + Math sprint against peers.',
   'weekly_sprint',
   'sat_questions',
   ARRAY(

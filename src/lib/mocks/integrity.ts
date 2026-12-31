@@ -18,18 +18,3 @@ export function isFullSatMock(m: SatModules): boolean {
     [m.math_m1_ids, m.math_m2_easy_ids, m.math_m2_hard_ids].every((ids) => ids.length === MATH_MODULE)
   );
 }
-
-/** True for 40 Listening + 40 Reading questions, 2 Writing tasks and 2 Speaking sets. */
-export function isFullIeltsMock(m: {
-  listening_question_ids: string[];
-  reading_question_ids: string[];
-  writing_prompt_ids: string[];
-  speaking_prompt_ids: string[];
-}): boolean {
-  return (
-    m.listening_question_ids.length === 40 &&
-    m.reading_question_ids.length === 40 &&
-    m.writing_prompt_ids.length === 2 &&
-    m.speaking_prompt_ids.length === 2
-  );
-}

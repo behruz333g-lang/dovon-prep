@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Orbis — Digital SAT & IELTS Academic Prep";
+export const alt = "Orbis — Digital SAT Prep & Classroom Platform";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -68,7 +68,7 @@ export default function OpenGraphImage() {
                     color: "#CBD5E1",
                   }}
                 >
-                  INSTITUTIONAL EXAM PLATFORM
+                  INSTITUTIONAL PREP & CLASSROOM PLATFORM
                 </span>
               </div>
             </div>
@@ -84,7 +84,7 @@ export default function OpenGraphImage() {
                 letterSpacing: "0.1em",
               }}
             >
-              SAT · IELTS ACADEMIC
+              DIGITAL SAT
             </div>
           </div>
 
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
                 color: "#FFFFFF",
               }}
             >
-              61 Full Mocks &amp; Assessment Studio
+              Full-length Digital SAT practice, built for real classrooms
             </div>
             <div
               style={{
@@ -107,8 +107,8 @@ export default function OpenGraphImage() {
                 lineHeight: 1.45,
               }}
             >
-              3,400+ verified questions, 1,990+ curated vocabulary entries, Desmos Math,
-              AI Writing &amp; Speaking evaluation, Feynman AI, and live timed contests.
+              98-question adaptive mocks, 2,100+ practice questions, a built-in Desmos calculator,
+              an AI tutor, and live class battles.
             </div>
           </div>
 
@@ -129,7 +129,7 @@ export default function OpenGraphImage() {
                 border: "1px solid #1C3357",
               }}
             >
-              31 Digital SAT Mocks
+              54 Reading &amp; Writing + 44 Math
             </div>
             <div
               style={{
@@ -139,7 +139,7 @@ export default function OpenGraphImage() {
                 border: "1px solid #1C3357",
               }}
             >
-              30 IELTS Academic Mocks
+              400–1600 Scoring
             </div>
             <div
               style={{

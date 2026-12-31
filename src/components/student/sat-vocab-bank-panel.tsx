@@ -101,10 +101,10 @@ function buildContextQuiz(pool: VocabEntry[], fullBank: VocabEntry[]): QuizQuest
       samePos.length >= 3
         ? samePos
         : fullBank.filter(
-            (candidate) =>
-              candidate.id !== entry.id &&
-              candidate.word.toLowerCase() !== entry.word.toLowerCase(),
-          );
+          (candidate) =>
+            candidate.id !== entry.id &&
+            candidate.word.toLowerCase() !== entry.word.toLowerCase(),
+        );
     const distractors = shuffleArray(fallbackPool)
       .slice(0, 3)
       .map((d) => d.word);
@@ -574,12 +574,12 @@ export function SatVocabBankPanel({
                             "flex items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-medium transition-all",
                             !answered && "hover:border-primary hover:bg-primary/5",
                             answered &&
-                              isRight &&
-                              "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                            isRight &&
+                            "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
                             answered &&
-                              isSelected &&
-                              !isRight &&
-                              "border-destructive bg-destructive/10 text-destructive",
+                            isSelected &&
+                            !isRight &&
+                            "border-destructive bg-destructive/10 text-destructive",
                             answered && !isSelected && !isRight && "opacity-60",
                           )}
                         >
@@ -899,7 +899,7 @@ export function SatVocabBankPanel({
                           className="gap-1"
                         >
                           <CheckCircle2 className="size-3.5" />
-                          <span>{status === "mastered" ? vh.markMastered : vh.markMastered}</span>
+                          <span>{vh.markMastered}</span>
                         </Button>
                       </div>
                     </div>

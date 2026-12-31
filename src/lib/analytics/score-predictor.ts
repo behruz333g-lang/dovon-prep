@@ -9,7 +9,6 @@ export interface TopicRow {
 
 const SCALE = {
   sat: { min: 400, max: 1600, step: 10, margin: 40, singleMargin: 80, flat: 10, maxTrend: 40 },
-  ielts: { min: 4, max: 9, step: 0.5, margin: 0.5, singleMargin: 1, flat: 0.1, maxTrend: 0.5 },
 } as const;
 
 export interface ScorePrediction {
@@ -63,24 +62,19 @@ export function predictScore(exam: ExamTrack, scores: number[]): ScorePrediction
   };
 }
 
-/** Questions per topic area in one full test: 54 + 44 for SAT, 40 + 40 for IELTS. */
+/** Questions per topic area in one full test: 54 + 44. */
 function questionsInTest(exam: ExamTrack, domain: string): number {
   const rules: [RegExp, number][] =
-    exam === "sat"
-      ? [
-          [/craft/i, 15],
-          [/information/i, 14],
-          [/standard english/i, 14],
-          [/expression/i, 11],
-          [/advanced math/i, 15],
-          [/algebra/i, 15],
-          [/problem-solving/i, 7],
-          [/geometry/i, 7],
-        ]
-      : [
-          [/listening/i, 10],
-          [/reading/i, 13],
-        ];
+    [
+      [/craft/i, 15],
+      [/information/i, 14],
+      [/standard english/i, 14],
+      [/expression/i, 11],
+      [/advanced math/i, 15],
+      [/algebra/i, 15],
+      [/problem-solving/i, 7],
+      [/geometry/i, 7],
+    ];
   return rules.find(([re]) => re.test(domain))?.[1] ?? 0;
 }
 

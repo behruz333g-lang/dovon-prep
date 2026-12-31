@@ -52,38 +52,25 @@ export async function loadStudentProgressReport(input: {
   const { data: studentProfile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, username, active_exam, target_score, target_ielts_band, xp, streak_days",
+      "id, full_name, username, active_exam, target_score, xp, streak_days",
     )
     .eq("id", input.studentId)
     .maybeSingle();
 
   if (!studentProfile) return null;
 
-  const [weakness, { data: submissions }, satRes, multiRes] = await Promise.all([
+  const [weakness, { data: submissions }, satRes] = await Promise.all([
     fetchWeaknessProfile(input.examType, input.studentId),
     supabase
       .from("assignment_submissions")
       .select("assignment_id, status, score_percent, assignments(class_id, exam_type)")
       .eq("student_id", input.studentId),
-    input.examType === "sat"
-      ? supabase
-          .from("mock_attempts")
-          .select("id, rw_score, math_score, total_score, completed_at, mock_exams(title)")
-          .eq("user_id", input.studentId)
-          .eq("status", "completed")
-          .order("completed_at", { ascending: true })
-      : Promise.resolve({ data: [] }),
-    input.examType !== "sat"
-      ? supabase
-          .from("multi_exam_attempts")
-          .select(
-            "id, overall_score, listening_score, reading_score, cefr_level, completed_at, multi_exam_mocks(title)",
-          )
-          .eq("user_id", input.studentId)
-          .eq("exam_type", input.examType)
-          .eq("status", "completed")
-          .order("completed_at", { ascending: true })
-      : Promise.resolve({ data: [] }),
+    supabase
+      .from("mock_attempts")
+      .select("id, rw_score, math_score, total_score, completed_at, mock_exams(title)")
+      .eq("user_id", input.studentId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: true }),
   ]);
 
   const scopedSubs = (submissions ?? []).filter((s) => {
@@ -92,73 +79,39 @@ export async function loadStudentProgressReport(input: {
     return !a?.exam_type || a.exam_type === input.examType;
   });
   const completedSubs = scopedSubs.filter((s) => s.status === "completed");
-  // Writing/Speaking homework has no percentage, so it must not count as 0%.
   const scoredSubs = completedSubs.filter((s) => s.score_percent !== null);
   const avgHw =
     scoredSubs.length > 0
       ? Math.round(
-          scoredSubs.reduce((sum, s) => sum + Number(s.score_percent), 0) /
-            scoredSubs.length,
-        )
+        scoredSubs.reduce((sum, s) => sum + Number(s.score_percent), 0) /
+        scoredSubs.length,
+      )
       : null;
 
-  let targetDisplay = `${studentProfile.target_score ?? 1400} / 1600`;
-  let bestScoreDisplay = "—";
-  let scoreTrend: ReportScorePoint[] = [];
-  let recentMocks: ReportMockRow[] = [];
-
-  if (input.examType === "sat") {
-    const rows = (satRes.data ?? []) as {
-      id: string;
-      rw_score: number | null;
-      math_score: number | null;
-      total_score: number | null;
-      completed_at: string | null;
-      mock_exams: { title?: string } | null;
-    }[];
-    const best = rows.reduce((max, r) => Math.max(max, r.total_score ?? 0), 0);
-    bestScoreDisplay = best > 0 ? `${best} / 1600` : "—";
-    scoreTrend = rows.map((r, idx) => ({
-      label: r.completed_at
-        ? formatShortDate(r.completed_at)
-        : `Mock ${idx + 1}`,
-      score: r.total_score ?? 400,
-    }));
-    recentMocks = [...rows].reverse().slice(0, 8).map((r) => ({
-      id: r.id,
-      title: r.mock_exams?.title ?? "Digital SAT Mock",
-      scoreDisplay: String(r.total_score ?? "—"),
-      subScores: `R&W ${r.rw_score ?? "—"} · Math ${r.math_score ?? "—"}`,
-      completedAt: r.completed_at,
-    }));
-  } else {
-    targetDisplay = `Band ${Number(studentProfile.target_ielts_band ?? 7.5).toFixed(1)}`;
-
-    const rows = (multiRes.data ?? []) as {
-      id: string;
-      overall_score: number | null;
-      listening_score: number | null;
-      reading_score: number | null;
-      cefr_level: string | null;
-      completed_at: string | null;
-      multi_exam_mocks: { title?: string } | null;
-    }[];
-    const best = rows.reduce((max, r) => Math.max(max, Number(r.overall_score ?? 0)), 0);
-    bestScoreDisplay = best > 0 ? `Band ${best.toFixed(1)}` : "—";
-    scoreTrend = rows.map((r, idx) => ({
-      label: r.completed_at
-        ? formatShortDate(r.completed_at)
-        : `Mock ${idx + 1}`,
-      score: Number(r.overall_score ?? 0),
-    }));
-    recentMocks = [...rows].reverse().slice(0, 8).map((r) => ({
-      id: r.id,
-      title: r.multi_exam_mocks?.title ?? "IELTS Mock",
-      scoreDisplay: r.overall_score !== null ? `Band ${Number(r.overall_score).toFixed(1)}` : "—",
-      subScores: `L ${r.listening_score ?? "—"} · R ${r.reading_score ?? "—"}`,
-      completedAt: r.completed_at,
-    }));
-  }
+  const targetDisplay = `${studentProfile.target_score ?? 1400} / 1600`;
+  const rows = (satRes.data ?? []) as {
+    id: string;
+    rw_score: number | null;
+    math_score: number | null;
+    total_score: number | null;
+    completed_at: string | null;
+    mock_exams: { title?: string } | null;
+  }[];
+  const best = rows.reduce((max, r) => Math.max(max, r.total_score ?? 0), 0);
+  const bestScoreDisplay = best > 0 ? `${best} / 1600` : "—";
+  const scoreTrend: ReportScorePoint[] = rows.map((r, idx) => ({
+    label: r.completed_at
+      ? formatShortDate(r.completed_at)
+      : `Mock ${idx + 1}`,
+    score: r.total_score ?? 400,
+  }));
+  const recentMocks: ReportMockRow[] = [...rows].reverse().slice(0, 8).map((r) => ({
+    id: r.id,
+    title: r.mock_exams?.title ?? "Digital SAT Mock",
+    scoreDisplay: String(r.total_score ?? "—"),
+    subScores: `R&W ${r.rw_score ?? "—"} · Math ${r.math_score ?? "—"}`,
+    completedAt: r.completed_at,
+  }));
 
   // Group accuracy by domain
   const domainMap = new Map<string, { correct: number; total: number }>();

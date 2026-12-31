@@ -3,7 +3,6 @@
 import * as React from "react";
 import { ArrowRight, CheckCircle2, Flame, RotateCcw, Target, TrendingUp, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import { submitPracticeAnswerAction } from "@/app/practice/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
@@ -12,9 +11,8 @@ import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/provider";
-import type { ExamTrack, OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
+import type { ExamTrack, OptionKey, SafeQuestion } from "@/lib/questions";
 import type { WeaknessTopic } from "@/lib/study-plan/daily-plan";
 import { WHY_LABEL, whyPrompt } from "@/lib/ai/why-prompt";
 import { cn } from "@/lib/utils";
@@ -24,7 +22,6 @@ interface WeaknessDrillClientProps {
   topics: WeaknessTopic[];
   weakestTopics: WeaknessTopic[];
   satQuestions: SafeQuestion[];
-  examQuestions: SafeExamQuestion[];
 }
 
 export function WeaknessDrillClient({
@@ -32,12 +29,11 @@ export function WeaknessDrillClient({
   topics,
   weakestTopics,
   satQuestions,
-  examQuestions,
 }: WeaknessDrillClientProps) {
   const { t } = useI18n();
   const wd = t.portal.ecosystem.weaknessDrill;
 
-  const drillCount = examType === "sat" ? satQuestions.length : examQuestions.length;
+  const drillCount = satQuestions.length;
   const [drilling, setDrilling] = React.useState(false);
   const [index, setIndex] = React.useState(0);
   const [selectedAnswer, setSelectedAnswer] = React.useState("");
@@ -52,43 +48,22 @@ export function WeaknessDrillClient({
   } | null>(null);
   const startRef = React.useRef<number>(Date.now());
 
-  const activeSatQ = examType === "sat" ? satQuestions[index] ?? null : null;
-  const activeExamQ = examType !== "sat" ? examQuestions[index] ?? null : null;
+  const activeSatQ = satQuestions[index] ?? null;
 
   const focusQuestions = React.useMemo<FocusQuestion[]>(() => {
-    if (examType === "sat") {
-      return satQuestions.map((q) => ({
-        id: q.id,
-        source: "sat",
-        examType: "sat",
-        domain: q.domain,
-        skill: q.skill,
-        difficulty: q.difficulty,
-        isMath: q.is_math,
-        passage: q.passage,
-        questionText: q.question_text,
-        options: Object.entries(q.options_json).map(([key, label]) => ({ key, label })),
-      }));
-    }
-    return examQuestions.map((q) => ({
+    return satQuestions.map((q) => ({
       id: q.id,
-      source: "exam",
-      examType: q.exam_type,
-      domain: `${q.skill === "listening" ? "Listening" : "Reading"} Part ${q.part_number}`,
-      skill: q.question_type.toUpperCase(),
+      source: "sat",
+      examType: "sat",
+      domain: q.domain,
+      skill: q.skill,
       difficulty: q.difficulty,
-      isListening: q.skill === "listening",
-      partNumber: q.part_number,
-      questionType: q.question_type,
-      passage: q.passage_or_transcript,
-      audioUrl: q.audio_url,
+      isMath: q.is_math,
+      passage: q.passage,
       questionText: q.question_text,
-      options: q.options_json
-        ? Object.entries(q.options_json).map(([key, label]) => ({ key, label }))
-        : [],
-      visualMap: q.visual_map_json,
+      options: Object.entries(q.options_json).map(([key, label]) => ({ key, label })),
     }));
-  }, [examType, satQuestions, examQuestions]);
+  }, [satQuestions]);
 
   if (drilling && !finished && focusQuestions.length > 0) {
     return (
@@ -124,7 +99,7 @@ export function WeaknessDrillClient({
     setSubmitting(true);
     const elapsedSec = Math.max(1, Math.round((Date.now() - startRef.current) / 1000));
 
-    if (examType === "sat" && activeSatQ) {
+    if (activeSatQ) {
       const res = await submitPracticeAnswerAction({
         questionId: activeSatQ.id,
         selectedOption: selectedAnswer,
@@ -145,26 +120,6 @@ export function WeaknessDrillClient({
       return;
     }
 
-    if (activeExamQ) {
-      const res = await submitExamPracticeAction({
-        examQuestionId: activeExamQ.id,
-        answer: selectedAnswer.trim(),
-        timeSpentSec: elapsedSec,
-      });
-      setSubmitting(false);
-      if (res.ok && res.retry) return;
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      setFeedback({
-        isCorrect: res.isCorrect,
-        correctKey: res.correctAnswer,
-        explanation: res.explanation,
-      });
-      setAnsweredInDrill((c) => c + 1);
-      if (res.isCorrect) setCorrectInDrill((c) => c + 1);
-    }
   }
 
   function nextQuestion() {
@@ -195,9 +150,9 @@ export function WeaknessDrillClient({
   const beforePct =
     baselineAttempted.length > 0
       ? Math.round(
-          baselineAttempted.reduce((sum, t) => sum + (t.accuracy_pct ?? 0), 0) /
-            baselineAttempted.length,
-        )
+        baselineAttempted.reduce((sum, t) => sum + (t.accuracy_pct ?? 0), 0) /
+        baselineAttempted.length,
+      )
       : null;
   const drillPct =
     answeredInDrill > 0 ? Math.round((correctInDrill / answeredInDrill) * 100) : 0;
@@ -361,108 +316,6 @@ export function WeaknessDrillClient({
                 )}
               </CardContent>
             </>
-          ) : activeExamQ ? (
-            <>
-              <CardHeader className="border-b">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary">
-                      Q{index + 1} / {drillCount}
-                    </Badge>
-                    <Badge variant="outline" className="uppercase">
-                      {activeExamQ.skill} · Part {activeExamQ.part_number}
-                    </Badge>
-                  </div>
-                  <Badge variant="outline" className="capitalize">
-                    {activeExamQ.difficulty}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4 pt-5">
-                <div className="max-h-56 overflow-y-auto rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-line">
-                  {activeExamQ.passage_or_transcript}
-                </div>
-                <p className="text-base font-medium leading-relaxed">{activeExamQ.question_text}</p>
-                {activeExamQ.question_type === "gap_fill" || !activeExamQ.options_json ? (
-                  <Input
-                    value={selectedAnswer}
-                    disabled={Boolean(feedback)}
-                    onChange={(e) => setSelectedAnswer(e.target.value)}
-                    placeholder="Type your exact answer..."
-                  />
-                ) : (
-                  <div className="space-y-2">
-                    {Object.entries(activeExamQ.options_json).map(([key, label]) => {
-                      const isSelected = selectedAnswer === key;
-                      const isRight =
-                        feedback &&
-                        feedback.correctKey.trim().toLowerCase() === key.toLowerCase();
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          disabled={Boolean(feedback)}
-                          onClick={() => setSelectedAnswer(key)}
-                          className={cn(
-                            "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors",
-                            !feedback && isSelected && "border-primary bg-primary/5",
-                            feedback && isRight && "border-emerald-500 bg-emerald-500/10",
-                            feedback && isSelected && !feedback.isCorrect && "border-destructive bg-destructive/10",
-                          )}
-                        >
-                          <span className="font-mono font-semibold">{key}.</span>
-                          <span>{label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {!feedback ? (
-                  <Button
-                    type="button"
-                    disabled={!selectedAnswer.trim() || submitting}
-                    onClick={() => void submitAnswer()}
-                  >
-                    {submitting ? "Checking…" : "Check Answer"}
-                  </Button>
-                ) : (
-                  <div className="space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 font-semibold",
-                          feedback.isCorrect ? "text-emerald-600" : "text-destructive",
-                        )}
-                      >
-                        {feedback.isCorrect ? (
-                          <CheckCircle2 className="size-4" />
-                        ) : (
-                          <XCircle className="size-4" />
-                        )}
-                        {feedback.isCorrect
-                          ? "Correct!"
-                          : `Incorrect — Answer: ${feedback.correctKey}`}
-                      </span>
-                      <AskAiDrawer
-                        examType={examType}
-                        contextType="exam_question"
-                        contextId={activeExamQ.id}
-                        questionPreview={activeExamQ.question_text}
-                        selectedAnswer={selectedAnswer}
-                        label={WHY_LABEL}
-                        openingQuestion={whyPrompt(selectedAnswer, feedback.isCorrect)}
-                        buttonSize="xs"
-                      />
-                    </div>
-                    <p className="text-muted-foreground">{feedback.explanation}</p>
-                    <Button type="button" onClick={nextQuestion}>
-                      {index + 1 >= drillCount ? "Finish Drill" : "Next Question"}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </>
           ) : null}
         </Card>
       )}
@@ -487,8 +340,8 @@ export function WeaknessDrillClient({
                 <span>
                   {topic.total_attempts > 0
                     ? wd.attemptsLabel
-                        .replace("{correct}", String(topic.correct_count))
-                        .replace("{total}", String(topic.total_attempts))
+                      .replace("{correct}", String(topic.correct_count))
+                      .replace("{total}", String(topic.total_attempts))
                     : wd.unattempted}
                 </span>
                 <span className="font-mono text-lg font-bold">
@@ -527,8 +380,8 @@ export function WeaknessDrillClient({
                 <p className="mt-1.5 text-[11px] opacity-85">
                   {topic.total_attempts > 0
                     ? wd.attemptsLabel
-                        .replace("{correct}", String(topic.correct_count))
-                        .replace("{total}", String(topic.total_attempts))
+                      .replace("{correct}", String(topic.correct_count))
+                      .replace("{total}", String(topic.total_attempts))
                     : `${wd.unattempted} (${topic.bank_count} Qs)`}
                 </p>
               </div>

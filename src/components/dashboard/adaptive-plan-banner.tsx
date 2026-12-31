@@ -3,18 +3,15 @@ import { ArrowRight, Compass } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { ExamTrack } from "@/lib/questions";
 
 export function AdaptivePlanBanner({
-  examType,
   hasRoadmap,
   progressPct,
 }: {
-  examType: ExamTrack;
   hasRoadmap: boolean;
   progressPct?: number;
 }) {
-  const examLabel = examType === "ielts" ? "IELTS Academic" : "Digital SAT";
+  const examLabel = "Digital SAT";
 
   return (
     <Card className="orbis-card">

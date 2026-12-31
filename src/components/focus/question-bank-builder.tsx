@@ -17,12 +17,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ExamTrack } from "@/lib/questions";
 import { pickHomeworkQuestions } from "@/lib/practice/pick-homework-questions";
 import { cn } from "@/lib/utils";
 
 export interface QuestionBankItem extends FocusQuestion {
-  sectionKey: string; // e.g., 'reading_writing' | 'math' | 'reading' | 'listening'
+  sectionKey: string; // e.g., 'reading_writing' | 'math'
   subLabel: string; // e.g., skill or 'Part 1'
   solvedState: "unsolved" | "correct" | "missed";
   inMock: boolean;
@@ -30,30 +29,22 @@ export interface QuestionBankItem extends FocusQuestion {
 }
 
 export function QuestionBankBuilder({
-  examType,
   title,
   items,
   bookmarkedIds,
   defaultSectionKey,
 }: {
-  examType: ExamTrack;
   title: string;
   items: QuestionBankItem[];
   bookmarkedIds: string[];
   defaultSectionKey?: string;
 }) {
   const sections = React.useMemo(() => {
-    if (examType === "sat") {
-      return [
-        { key: "reading_writing", label: "Reading & Writing" },
-        { key: "math", label: "Math" },
-      ];
-    }
     return [
-      { key: "reading", label: "Reading" },
-      { key: "listening", label: "Listening" },
+      { key: "reading_writing", label: "Reading & Writing" },
+      { key: "math", label: "Math" },
     ];
-  }, [examType]);
+  }, []);
 
   const [sourceTab, setSourceTab] = React.useState<"bank" | "curated">("bank");
   const [activeSection, setActiveSection] = React.useState<string>(
@@ -202,9 +193,7 @@ export function QuestionBankBuilder({
   }
 
   const sliderLabel =
-    examType === "sat"
-      ? `Max Complexity Tier: ${bandSlider} / 7`
-      : `Target Band Ceiling: ${(4.5 + bandSlider * 0.65).toFixed(1)}`;
+    `Max Complexity Tier: ${bandSlider} / 7`;
 
   const launchCount =
     volume === "all" ? filteredPool.length : Math.min(Number(volume), filteredPool.length);
@@ -222,11 +211,11 @@ export function QuestionBankBuilder({
             prev.map((it) =>
               it.id === qid
                 ? {
-                    ...it,
-                    solvedState: isCorrect ? "correct" : "missed",
-                    priorAttempts: (it.priorAttempts ?? 0) + 1,
-                    inMistakeBank: !isCorrect || it.inMistakeBank,
-                  }
+                  ...it,
+                  solvedState: isCorrect ? "correct" : "missed",
+                  priorAttempts: (it.priorAttempts ?? 0) + 1,
+                  inMistakeBank: !isCorrect || it.inMistakeBank,
+                }
                 : it,
             ),
           );

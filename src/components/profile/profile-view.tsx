@@ -20,7 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
 
 const editSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
+  fullName: z.string().trim().min(2, "Enter your full name.").max(120),
   country: z.string().trim().max(80),
   bio: z.string().trim().max(1000),
   targetScore: z
@@ -40,12 +40,18 @@ export interface ProfilePublicStats {
   accuracyPercent: number | null;
 }
 
+/** The profile fields this page shows; other people's profiles carry nothing more. */
+export type PublicProfile = Pick<
+  Tables<"profiles">,
+  "id" | "full_name" | "username" | "role" | "avatar_url" | "bio" | "country" | "target_score" | "xp" | "streak_days"
+>;
+
 export function ProfileView({
   profile,
   stats,
   isOwner,
 }: {
-  profile: Tables<"profiles">;
+  profile: PublicProfile;
   stats: ProfilePublicStats;
   isOwner: boolean;
 }) {

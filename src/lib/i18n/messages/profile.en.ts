@@ -1,4 +1,4 @@
-/** English chrome for the profile area. Keys here are the source of truth for profile.uz.ts. */
+/** English chrome for the profile area. */
 export const profileEn = {
   title: "Profile",
   memberSince: "Member since",

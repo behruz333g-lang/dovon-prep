@@ -10,7 +10,7 @@ import { PortalShell } from "@/components/portal/portal-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
+import { SAFE_QUESTION_COLUMNS } from "@/lib/questions";
 import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/format-date";
@@ -29,6 +29,7 @@ export default async function ContestDetailPage({
     .from("contests")
     .select("*")
     .eq("id", id)
+    .eq("exam_type", "sat")
     .maybeSingle();
 
   if (!contest) notFound();
@@ -87,7 +88,7 @@ export default async function ContestDetailPage({
   }
 
   let questions: ContestQuestionItem[] = [];
-  if (contest.question_source === "sat_questions") {
+  {
     const { data: raw } = await supabase
       .from("questions")
       .select(SAFE_QUESTION_COLUMNS)
@@ -107,36 +108,6 @@ export default async function ContestDetailPage({
           question_text: r.question_text,
           options,
           is_gap_fill: options.length === 0,
-        };
-      });
-  } else {
-    const { data: raw } = await supabase
-      .from("exam_questions")
-      .select(SAFE_EXAM_QUESTION_COLUMNS)
-      .in("id", contest.question_ids);
-    const byId = new Map((raw ?? []).map((r) => [r.id, r]));
-    questions = contest.question_ids
-      .map((qid) => byId.get(qid))
-      .filter((r): r is NonNullable<typeof r> => Boolean(r))
-      .map((r) => {
-        const rawOpts = r.options_json;
-        let options: { key: string; label: string }[] = [];
-        if (Array.isArray(rawOpts)) {
-          options = rawOpts
-            .filter((v): v is string => typeof v === "string")
-            .map((v) => ({ key: v, label: v }));
-        } else if (rawOpts && typeof rawOpts === "object") {
-          options = Object.entries(rawOpts as Record<string, string>).map(([key, label]) => ({
-            key,
-            label,
-          }));
-        }
-        return {
-          id: r.id,
-          passage: r.passage_or_transcript,
-          question_text: r.question_text,
-          options,
-          is_gap_fill: r.question_type === "gap_fill" || options.length === 0,
         };
       });
   }

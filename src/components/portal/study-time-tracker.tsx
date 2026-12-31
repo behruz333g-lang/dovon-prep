@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/client";
 const TRACKED_PREFIXES = [
   "/practice",
   "/mock-tests",
-  "/ielts",
   "/saved-words",
   "/lessons",
   "/ask-ai",

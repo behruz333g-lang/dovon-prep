@@ -7,7 +7,7 @@ export default async function CheatSheetsPage() {
 
   return (
     <PortalShell profile={profile}>
-      <CheatSheetsClient activeExam={profile.active_exam} />
+      <CheatSheetsClient />
     </PortalShell>
   );
 }

@@ -13,7 +13,7 @@ export interface GeminiMessage {
 
 /**
  * fast: standard chat, hints, Feynman turns, idea banks, examiner follow-ups.
- * strong: Deep/Socratic tutor, images, writing and speaking grading, Max plan.
+ * strong: Deep/Socratic tutor, images, Max plan.
  */
 export type AiTier = "fast" | "strong";
 

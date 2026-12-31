@@ -110,17 +110,11 @@ export function ResultsOverviewClient({
   overviews: Record<ExamTrack, TrackOverviewData>;
   mocks: CompletedMockReviewCard[];
 }) {
-  const [selectedTrack, setSelectedTrack] = React.useState<ExamTrack>(activeExam);
-  const [reviewFilter, setReviewFilter] = React.useState<"all" | ExamTrack>("all");
+  const [selectedTrack] = React.useState<ExamTrack>(activeExam);
 
   const currentOverview = overviews[selectedTrack];
-  const filteredMocks =
-    reviewFilter === "all" ? mocks : mocks.filter((m) => m.examType === reviewFilter);
 
-  const firstMockHref =
-    selectedTrack === "sat"
-      ? "/mock-tests"
-      : "/ielts/mock-tests";
+  const firstMockHref = "/mock-tests";
 
   return (
     <div className="space-y-8">
@@ -132,23 +126,6 @@ export function ResultsOverviewClient({
               <CardTitle className=" text-2xl font-semibold text-[#0B1B34] sm:text-3xl">
                 Score Overview
               </CardTitle>
-              <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-xs">
-                {(["sat", "ielts"] as const).map((tr) => (
-                  <button
-                    key={tr}
-                    type="button"
-                    onClick={() => setSelectedTrack(tr)}
-                    className={cn(
-                      "rounded-full px-3 py-1 font-semibold uppercase transition",
-                      selectedTrack === tr
-                        ? "bg-[#0B1B34] text-[#FFFFFF]"
-                        : "text-[#475569] hover:text-[#0B1B34]",
-                    )}
-                  >
-                    {tr}
-                  </button>
-                ))}
-              </div>
             </div>
             <p className="text-sm text-[#475569]">
               Total Estimated Score:{" "}
@@ -225,26 +202,9 @@ export function ResultsOverviewClient({
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#475569]">
             PRACTICE REVIEW
           </h2>
-          <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-xs">
-            {(["all", "sat", "ielts"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setReviewFilter(f)}
-                className={cn(
-                  "rounded-full px-3 py-1 font-semibold uppercase transition",
-                  reviewFilter === f
-                    ? "bg-[#0B1B34] text-[#FFFFFF]"
-                    : "text-[#475569] hover:text-[#0B1B34]",
-                )}
-              >
-                {f === "all" ? "All" : f}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {filteredMocks.length === 0 ? (
+        {mocks.length === 0 ? (
           <Card className="orbis-card">
             <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
               <p className=" text-xl font-semibold text-[#0B1B34]">
@@ -263,7 +223,7 @@ export function ResultsOverviewClient({
           </Card>
         ) : (
           <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {filteredMocks.map((card) => (
+            {mocks.map((card) => (
               <Card key={card.attemptId} className="orbis-card flex h-full flex-col justify-between">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">

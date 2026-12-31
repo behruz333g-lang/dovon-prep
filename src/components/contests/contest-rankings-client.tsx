@@ -33,7 +33,7 @@ export function ContestRankingsClient({
   contests: { id: string; title: string; exam_type: string }[];
   initialRows: ContestRankingRow[];
 }) {
-  const [exam, setExam] = React.useState<ExamTrack>(initialExam);
+  const [exam] = React.useState<ExamTrack>(initialExam);
   const [contestId, setContestId] = React.useState<string>("all");
   const [rows, setRows] = React.useState<ContestRankingRow[]>(initialRows);
   const [loading, setLoading] = React.useState(false);
@@ -73,24 +73,6 @@ export function ContestRankingsClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
-            <Button
-              key={ex}
-              type="button"
-              size="sm"
-              variant={exam === ex ? "default" : "outline"}
-              onClick={() => {
-                setExam(ex);
-                setContestId("all");
-                void fetchRankings(ex, "all");
-              }}
-              className="uppercase"
-            >
-              {ex}
-            </Button>
-          ))}
-        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

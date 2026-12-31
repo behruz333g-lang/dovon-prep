@@ -42,7 +42,7 @@ type QuickAction = "how_am_i_doing" | "marked_questions" | "teach_skill" | "voca
 export interface MarkedQuestionRef {
   id: string;
   examType: ExamTrack;
-  contextType: "sat_question" | "exam_question";
+  contextType: "sat_question";
   label: string;
   preview: string;
 }
@@ -53,7 +53,7 @@ function getDateBucket(iso: string): "Today" | "Yesterday" | "Older" {
   const diffDays = Math.floor(
     (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
       new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) /
-      86_400_000,
+    86_400_000,
   );
   if (diffDays <= 0) return "Today";
   if (diffDays === 1) return "Yesterday";
@@ -87,20 +87,18 @@ function QuotaRing({ pct }: { pct: number }) {
 }
 
 export function AskAiChatClient({
-  activeExam,
   initialRemaining,
   initialLimit,
   initialThreads,
   markedQuestions,
 }: {
-  activeExam: string | null | undefined;
   initialRemaining: number;
   initialLimit: number;
   initialThreads: Tables<"ai_tutor_threads">[];
   markedQuestions: MarkedQuestionRef[];
 }) {
   const [examType, setExamType] = React.useState<ExamTrack>(
-    isExamTrack(activeExam) ? activeExam : "sat",
+    "sat",
   );
   const [threads, setThreads] = React.useState<Tables<"ai_tutor_threads">[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = React.useState<string | null>(null);
@@ -278,10 +276,10 @@ export function AskAiChatClient({
       ? { id: attachedMarked.id, type: attachedMarked.contextType, exam: attachedMarked.examType }
       : thread?.source_question_id && !attachedImage && !opts.quickAction
         ? {
-            id: thread.source_question_id,
-            type: threadExam === "sat" ? "sat_question" : "exam_question",
-            exam: threadExam,
-          }
+          id: thread.source_question_id,
+          type: "sat_question",
+          exam: threadExam,
+        }
         : null;
     const exam = question?.exam ?? examType;
     sentContext.current = { examType: exam, questionId: question?.id ?? null };
@@ -605,21 +603,6 @@ export function AskAiChatClient({
             <span className="truncate rounded-full border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1 text-xs font-semibold text-[#0B1B34]">
               {activeTitle}
             </span>
-            <div className="hidden items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F1F4F8] p-0.5 text-[11px] sm:flex">
-              {(["sat", "ielts"] as const).map((tr) => (
-                <button
-                  key={tr}
-                  type="button"
-                  onClick={() => setExamType(tr)}
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 font-semibold uppercase transition",
-                    examType === tr ? "bg-[#0B1B34] text-[#FFFFFF]" : "text-[#475569]",
-                  )}
-                >
-                  {tr}
-                </button>
-              ))}
-            </div>
           </div>
 
           <Popover>
@@ -658,7 +641,7 @@ export function AskAiChatClient({
               What should we work on today?
             </h1>
             <p className="mt-2 max-w-xl text-sm text-[#475569]">
-              Review your practice tests, get any SAT or IELTS question explained, upload a screenshot, or study vocabulary.
+              Review your practice tests, get any SAT question explained, upload a screenshot, or study vocabulary.
             </p>
 
             <div className="mt-7 w-full">

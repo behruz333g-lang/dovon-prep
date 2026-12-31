@@ -92,20 +92,6 @@ export function LeaderboardsClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
-            <Button
-              key={ex}
-              type="button"
-              size="sm"
-              variant={exam === ex ? "default" : "outline"}
-              onClick={() => void refresh(ex, period, metric, scope)}
-              className="uppercase"
-            >
-              {ex}
-            </Button>
-          ))}
-        </div>
       </div>
 
       {/* Filters */}

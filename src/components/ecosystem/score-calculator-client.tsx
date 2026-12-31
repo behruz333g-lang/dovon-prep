@@ -7,24 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/provider";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
-import {
-  calculateIeltsOverallBand,
-  formatIeltsBand,
-  rawToIeltsBand,
-} from "@/lib/scoring/ielts-scoring";
 import {
   calculateSectionScore,
   calculateTotalSatScore,
   determineModule2Route,
   type ModuleRoute,
 } from "@/lib/scoring/sat-scoring";
-
-const IELTS_BAND_OPTIONS = [
-  1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0,
-];
 
 function estimateSatPercentile(score: number): number {
   if (score >= 1560) return 99;
@@ -50,19 +39,14 @@ function clampInt(val: number, min: number, max: number): number {
 }
 
 interface ScoreCalculatorClientProps {
-  defaultExam: string | null | undefined;
   satTarget: number;
-  ieltsTarget: number;
 }
 
 export function ScoreCalculatorClient({
-  defaultExam,
   satTarget,
-  ieltsTarget,
 }: ScoreCalculatorClientProps) {
   const { t } = useI18n();
   const c = t.portal.ecosystem.calculator;
-  const initialTab: ExamTrack = isExamTrack(defaultExam) ? defaultExam : "sat";
 
   // SAT state
   const [rwM1, setRwM1] = React.useState(20);
@@ -83,22 +67,6 @@ export function ScoreCalculatorClient({
   const satPercentile = estimateSatPercentile(satTotal);
   const satDelta = satTotal - satTarget;
 
-  // IELTS state
-  const [ieltsListeningRaw, setIeltsListeningRaw] = React.useState(32);
-  const [ieltsReadingRaw, setIeltsReadingRaw] = React.useState(30);
-  const [ieltsWriting, setIeltsWriting] = React.useState(7.0);
-  const [ieltsSpeaking, setIeltsSpeaking] = React.useState(7.0);
-
-  const ieltsLBand = rawToIeltsBand(ieltsListeningRaw, 40);
-  const ieltsRBand = rawToIeltsBand(ieltsReadingRaw, 40);
-  const ieltsOverall = calculateIeltsOverallBand([
-    ieltsLBand,
-    ieltsRBand,
-    ieltsWriting,
-    ieltsSpeaking,
-  ]);
-  const ieltsDelta = Number((ieltsOverall - ieltsTarget).toFixed(1));
-
   return (
     <div className="space-y-6">
       <div>
@@ -109,331 +77,213 @@ export function ScoreCalculatorClient({
         <p className="mt-1 max-w-3xl text-muted-foreground">{c.subtitle}</p>
       </div>
 
-      <Tabs defaultValue={initialTab} className="space-y-5">
-        <TabsList className="grid w-full max-w-sm grid-cols-2">
-          <TabsTrigger value="sat">{c.satTab}</TabsTrigger>
-          <TabsTrigger value="ielts">{c.ieltsTab}</TabsTrigger>
-        </TabsList>
-
-        {/* TAB 1: DIGITAL SAT */}
-        <TabsContent value="sat" className="space-y-5">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="space-y-4">
-              {/* Reading & Writing Card */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-lg">{c.rwScore}</CardTitle>
-                    <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs">
-                      {(["auto", "easy", "hard"] as const).map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setRwRouteOverride(r)}
-                          className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="space-y-4">
+          {/* Reading & Writing Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-lg">{c.rwScore}</CardTitle>
+                <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs">
+                  {(["auto", "easy", "hard"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setRwRouteOverride(r)}
+                      className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                             rwRouteOverride === r
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {r === "auto"
-                            ? `${c.routingAuto} (${rwAutoRoute === "hard" ? c.routeHard : c.routeEasy})`
-                            : r === "hard"
-                              ? c.routeHard
-                              : c.routeEasy}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <Label htmlFor="rw-m1">{c.rwM1Label}</Label>
-                      <Input
-                        id="rw-m1"
-                        type="number"
-                        min={0}
-                        max={27}
-                        value={rwM1}
-                        onChange={(e) => setRwM1(clampInt(Number(e.target.value), 0, 27))}
-                        className="h-8 w-20 text-right font-mono"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={27}
-                      value={rwM1}
-                      onChange={(e) => setRwM1(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                        }`}
+                    >
+                      {r === "auto"
+                        ? `${c.routingAuto} (${rwAutoRoute === "hard" ? c.routeHard : c.routeEasy})`
+                        : r === "hard"
+                          ? c.routeHard
+                          : c.routeEasy}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <Label htmlFor="rw-m1">{c.rwM1Label}</Label>
+                  <Input
+                    id="rw-m1"
+                    type="number"
+                    min={0}
+                    max={27}
+                    value={rwM1}
+                    onChange={(e) => setRwM1(clampInt(Number(e.target.value), 0, 27))}
+                    className="h-8 w-20 text-right font-mono"
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={27}
+                  value={rwM1}
+                  onChange={(e) => setRwM1(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <Label htmlFor="rw-m2">{c.rwM2Label}</Label>
-                      <Input
-                        id="rw-m2"
-                        type="number"
-                        min={0}
-                        max={27}
-                        value={rwM2}
-                        onChange={(e) => setRwM2(clampInt(Number(e.target.value), 0, 27))}
-                        className="h-8 w-20 text-right font-mono"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={27}
-                      value={rwM2}
-                      onChange={(e) => setRwM2(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <Label htmlFor="rw-m2">{c.rwM2Label}</Label>
+                  <Input
+                    id="rw-m2"
+                    type="number"
+                    min={0}
+                    max={27}
+                    value={rwM2}
+                    onChange={(e) => setRwM2(clampInt(Number(e.target.value), 0, 27))}
+                    className="h-8 w-20 text-right font-mono"
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={27}
+                  value={rwM2}
+                  onChange={(e) => setRwM2(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+            </CardContent>
+          </Card>
 
-              {/* Math Card */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-lg">{c.mathScore}</CardTitle>
-                    <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs">
-                      {(["auto", "easy", "hard"] as const).map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setMathRouteOverride(r)}
-                          className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+          {/* Math Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-lg">{c.mathScore}</CardTitle>
+                <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs">
+                  {(["auto", "easy", "hard"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setMathRouteOverride(r)}
+                      className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                             mathRouteOverride === r
-                              ? "bg-primary text-primary-foreground"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {r === "auto"
-                            ? `${c.routingAuto} (${mathAutoRoute === "hard" ? c.routeHard : c.routeEasy})`
-                            : r === "hard"
-                              ? c.routeHard
-                              : c.routeEasy}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <Label htmlFor="math-m1">{c.mathM1Label}</Label>
-                      <Input
-                        id="math-m1"
-                        type="number"
-                        min={0}
-                        max={22}
-                        value={mathM1}
-                        onChange={(e) => setMathM1(clampInt(Number(e.target.value), 0, 22))}
-                        className="h-8 w-20 text-right font-mono"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={22}
-                      value={mathM1}
-                      onChange={(e) => setMathM1(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                        }`}
+                    >
+                      {r === "auto"
+                        ? `${c.routingAuto} (${mathAutoRoute === "hard" ? c.routeHard : c.routeEasy})`
+                        : r === "hard"
+                          ? c.routeHard
+                          : c.routeEasy}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <Label htmlFor="math-m1">{c.mathM1Label}</Label>
+                  <Input
+                    id="math-m1"
+                    type="number"
+                    min={0}
+                    max={22}
+                    value={mathM1}
+                    onChange={(e) => setMathM1(clampInt(Number(e.target.value), 0, 22))}
+                    className="h-8 w-20 text-right font-mono"
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={22}
+                  value={mathM1}
+                  onChange={(e) => setMathM1(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
 
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <Label htmlFor="math-m2">{c.mathM2Label}</Label>
-                      <Input
-                        id="math-m2"
-                        type="number"
-                        min={0}
-                        max={22}
-                        value={mathM2}
-                        onChange={(e) => setMathM2(clampInt(Number(e.target.value), 0, 22))}
-                        className="h-8 w-20 text-right font-mono"
-                      />
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={22}
-                      value={mathM2}
-                      onChange={(e) => setMathM2(Number(e.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <Label htmlFor="math-m2">{c.mathM2Label}</Label>
+                  <Input
+                    id="math-m2"
+                    type="number"
+                    min={0}
+                    max={22}
+                    value={mathM2}
+                    onChange={(e) => setMathM2(clampInt(Number(e.target.value), 0, 22))}
+                    className="h-8 w-20 text-right font-mono"
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={22}
+                  value={mathM2}
+                  onChange={(e) => setMathM2(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* SAT Result Card */}
+        <Card className="h-fit border-primary/25 bg-card">
+          <CardHeader>
+            <CardDescription>{c.totalScore}</CardDescription>
+            <CardTitle className="font-mono text-5xl font-bold tracking-tight text-primary">
+              {satTotal}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border bg-muted/30 p-3">
+                <p className="text-xs text-muted-foreground">{c.rwScore}</p>
+                <p className="mt-1 font-mono text-2xl font-bold">{rwScore}</p>
+                <Badge variant="outline" className="mt-1.5 text-[10px]">
+                  {rwRoute === "hard" ? c.routeHard : c.routeEasy}
+                </Badge>
+              </div>
+              <div className="rounded-xl border bg-muted/30 p-3">
+                <p className="text-xs text-muted-foreground">{c.mathScore}</p>
+                <p className="mt-1 font-mono text-2xl font-bold">{mathScore}</p>
+                <Badge variant="outline" className="mt-1.5 text-[10px]">
+                  {mathRoute === "hard" ? c.routeHard : c.routeEasy}
+                </Badge>
+              </div>
             </div>
 
-            {/* SAT Result Card */}
-            <Card className="h-fit border-primary/25 bg-card">
-              <CardHeader>
-                <CardDescription>{c.totalScore}</CardDescription>
-                <CardTitle className="font-mono text-5xl font-bold tracking-tight text-primary">
-                  {satTotal}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border bg-muted/30 p-3">
-                    <p className="text-xs text-muted-foreground">{c.rwScore}</p>
-                    <p className="mt-1 font-mono text-2xl font-bold">{rwScore}</p>
-                    <Badge variant="outline" className="mt-1.5 text-[10px]">
-                      {rwRoute === "hard" ? c.routeHard : c.routeEasy}
-                    </Badge>
-                  </div>
-                  <div className="rounded-xl border bg-muted/30 p-3">
-                    <p className="text-xs text-muted-foreground">{c.mathScore}</p>
-                    <p className="mt-1 font-mono text-2xl font-bold">{mathScore}</p>
-                    <Badge variant="outline" className="mt-1.5 text-[10px]">
-                      {mathRoute === "hard" ? c.routeHard : c.routeEasy}
-                    </Badge>
-                  </div>
-                </div>
+            <div className="flex items-center justify-between rounded-xl border bg-muted/20 px-4 py-3 text-sm">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Gauge className="size-4 text-primary" />
+                <span>{c.percentileLabel}</span>
+              </span>
+              <span className="font-mono font-semibold">{satPercentile}th</span>
+            </div>
 
-                <div className="flex items-center justify-between rounded-xl border bg-muted/20 px-4 py-3 text-sm">
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <Gauge className="size-4 text-primary" />
-                    <span>{c.percentileLabel}</span>
-                  </span>
-                  <span className="font-mono font-semibold">{satPercentile}th</span>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      {c.targetCompare.replace("{target}", String(satTarget))}
-                    </span>
-                    <span
-                      className={`font-mono font-semibold ${
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">
+                  {c.targetCompare.replace("{target}", String(satTarget))}
+                </span>
+                <span
+                  className={`font-mono font-semibold ${
                         satDelta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
-                      }`}
-                    >
-                      {satDelta >= 0 ? `+${satDelta}` : satDelta}
-                    </span>
-                  </div>
-                  <Progress value={Math.min(100, Math.round((satTotal / 1600) * 100))} />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* TAB 2: IELTS ACADEMIC */}
-        <TabsContent value="ielts" className="space-y-5">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">{c.ieltsTab}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <Label htmlFor="ielts-l">{c.listeningRaw}</Label>
-                    <Badge variant="secondary" className="font-mono">
-                      {ieltsListeningRaw}/40 → Band {formatIeltsBand(ieltsLBand)}
-                    </Badge>
-                  </div>
-                  <input
-                    id="ielts-l"
-                    type="range"
-                    min={0}
-                    max={40}
-                    value={ieltsListeningRaw}
-                    onChange={(e) => setIeltsListeningRaw(Number(e.target.value))}
-                    className="w-full accent-primary"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <Label htmlFor="ielts-r">{c.readingRaw}</Label>
-                    <Badge variant="secondary" className="font-mono">
-                      {ieltsReadingRaw}/40 → Band {formatIeltsBand(ieltsRBand)}
-                    </Badge>
-                  </div>
-                  <input
-                    id="ielts-r"
-                    type="range"
-                    min={0}
-                    max={40}
-                    value={ieltsReadingRaw}
-                    onChange={(e) => setIeltsReadingRaw(Number(e.target.value))}
-                    className="w-full accent-primary"
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="ielts-w">{c.writingBand}</Label>
-                    <select
-                      id="ielts-w"
-                      value={ieltsWriting}
-                      onChange={(e) => setIeltsWriting(Number(e.target.value))}
-                      className="flex h-10 w-full rounded-md border bg-background px-3 text-sm"
-                    >
-                      {IELTS_BAND_OPTIONS.map((b) => (
-                        <option key={b} value={b}>
-                          Band {b.toFixed(1)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="ielts-s">{c.speakingBand}</Label>
-                    <select
-                      id="ielts-s"
-                      value={ieltsSpeaking}
-                      onChange={(e) => setIeltsSpeaking(Number(e.target.value))}
-                      className="flex h-10 w-full rounded-md border bg-background px-3 text-sm"
-                    >
-                      {IELTS_BAND_OPTIONS.map((b) => (
-                        <option key={b} value={b}>
-                          Band {b.toFixed(1)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="h-fit border-primary/25">
-              <CardHeader>
-                <CardDescription>{c.overallBand}</CardDescription>
-                <CardTitle className="font-mono text-5xl font-bold text-primary">
-                  {formatIeltsBand(ieltsOverall)}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      {c.targetCompare.replace("{target}", ieltsTarget.toFixed(1))}
-                    </span>
-                    <span
-                      className={`font-mono font-semibold ${
-                        ieltsDelta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
-                      }`}
-                    >
-                      {ieltsDelta >= 0 ? `+${ieltsDelta.toFixed(1)}` : ieltsDelta.toFixed(1)}
-                    </span>
-                  </div>
-                  <Progress value={Math.min(100, Math.round((ieltsOverall / 9) * 100))} />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
+                    }`}
+                >
+                  {satDelta >= 0 ? `+${satDelta}` : satDelta}
+                </span>
+              </div>
+              <Progress value={Math.min(100, Math.round((satTotal / 1600) * 100))} />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

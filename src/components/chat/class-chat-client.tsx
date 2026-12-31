@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
+import type { OptionKey, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/format-date";
@@ -44,13 +44,11 @@ export interface ChatMessageItem {
   content: string;
   image_url: string | null;
   shared_question_id: string | null;
-  shared_exam_question_id?: string | null;
   created_at: string;
 }
 
 type PreviewTarget =
-  | { kind: "sat"; q: SafeQuestion }
-  | { kind: "exam"; q: SafeExamQuestion };
+  { kind: "sat"; q: SafeQuestion };
 
 export function ClassChatClient({
   classId,
@@ -59,7 +57,6 @@ export function ClassChatClient({
   currentUserRole,
   participants,
   questions,
-  examQuestions = [],
   initialMessages,
 }: {
   classId: string;
@@ -68,7 +65,6 @@ export function ClassChatClient({
   currentUserRole: "teacher" | "student";
   participants: ChatParticipant[];
   questions: SafeQuestion[];
-  examQuestions?: SafeExamQuestion[];
   initialMessages: ChatMessageItem[];
 }) {
   const [messages, setMessages] = React.useState<ChatMessageItem[]>(initialMessages);
@@ -90,10 +86,6 @@ export function ClassChatClient({
   const questionMap = React.useMemo(
     () => new Map(questions.map((q) => [q.id, q])),
     [questions],
-  );
-  const examQuestionMap = React.useMemo(
-    () => new Map(examQuestions.map((q) => [q.id, q])),
-    [examQuestions],
   );
 
   const dmTargets = React.useMemo(() => {
@@ -200,7 +192,6 @@ export function ClassChatClient({
       }
 
       const satQId = sharedRef.startsWith("sat:") ? sharedRef.slice(4) : null;
-      const examQId = sharedRef.startsWith("exam:") ? sharedRef.slice(5) : null;
 
       const { data: inserted, error } = await supabase
         .from("class_messages")
@@ -211,7 +202,6 @@ export function ClassChatClient({
           content,
           image_url: imagePath,
           shared_question_id: satQId,
-          shared_exam_question_id: examQId,
         })
         .select("*")
         .single();
@@ -274,9 +264,6 @@ export function ClassChatClient({
             const isSelf = msg.sender_id === currentUserId;
             const sharedSat = msg.shared_question_id
               ? questionMap.get(msg.shared_question_id)
-              : undefined;
-            const sharedExam = msg.shared_exam_question_id
-              ? examQuestionMap.get(msg.shared_exam_question_id)
               : undefined;
             const signedImg = msg.image_url ? signedUrls[msg.image_url] : undefined;
 
@@ -345,23 +332,6 @@ export function ClassChatClient({
                     </button>
                   )}
 
-                  {sharedExam && (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewTarget({ kind: "exam", q: sharedExam })}
-                      className="flex w-full flex-col gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary"
-                    >
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-                        <BookOpen className="size-3.5" />
-                        <span className="uppercase">
-                          Shared {sharedExam.exam_type} · {sharedExam.skill} Part {sharedExam.part_number}
-                        </span>
-                      </div>
-                      <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {sharedExam.question_text}
-                      </p>
-                    </button>
-                  )}
                 </div>
               </div>
             );
@@ -428,11 +398,6 @@ export function ClassChatClient({
                   SAT Q{idx + 1}: {q.domain}
                 </SelectItem>
               ))}
-              {examQuestions.slice(0, 20).map((q, idx) => (
-                <SelectItem key={`exam:${q.id}`} value={`exam:${q.id}`}>
-                  {q.exam_type.toUpperCase()} Q{idx + 1}: {q.skill} P{q.part_number}
-                </SelectItem>
-              ))}
             </SelectContent>
           </Select>
 
@@ -453,14 +418,10 @@ export function ClassChatClient({
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {previewTarget?.kind === "sat"
-                ? `${previewTarget.q.domain} (${previewTarget.q.difficulty})`
-                : previewTarget?.kind === "exam"
-                  ? `${previewTarget.q.exam_type.toUpperCase()} · ${previewTarget.q.skill} Part ${previewTarget.q.part_number}`
-                  : ""}
+              {previewTarget && `${previewTarget.q.domain} (${previewTarget.q.difficulty})`}
             </DialogTitle>
           </DialogHeader>
-          {previewTarget?.kind === "sat" && (
+          {previewTarget && (
             <div className="space-y-4">
               {previewTarget.q.passage && (
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed">
@@ -478,26 +439,6 @@ export function ClassChatClient({
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-          {previewTarget?.kind === "exam" && (
-            <div className="space-y-4">
-              <div className="max-h-56 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
-                {previewTarget.q.passage_or_transcript}
-              </div>
-              <p className="text-sm font-medium leading-relaxed">
-                {previewTarget.q.question_text}
-              </p>
-              {previewTarget.q.options_json && (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {Object.entries(previewTarget.q.options_json).map(([opt, label]) => (
-                    <div key={opt} className="rounded-lg border p-2.5 text-xs">
-                      <span className="mr-1.5 font-mono font-semibold">{opt}.</span>
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           )}
         </DialogContent>

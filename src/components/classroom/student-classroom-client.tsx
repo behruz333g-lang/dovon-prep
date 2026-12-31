@@ -44,12 +44,11 @@ export interface StudentAssignmentItem {
   status: "not_started" | "in_progress" | "completed";
   scorePercent: number | null;
   mockExamId: string | null;
-  multiMockId: string | null;
 }
 
 export interface StudentFeedbackItem {
   id: string;
-  kind: "writing" | "speaking" | "mock";
+  kind: "mock";
   title: string;
   examType: string;
   scoreLabel: string;
@@ -447,7 +446,7 @@ export function StudentClassroomClient({
           {feedbackItems.length === 0 ? (
             <Card className="orbis-card">
               <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                No graded Writing, Speaking, or Mock attempts yet.
+                No completed mocks yet.
               </CardContent>
             </Card>
           ) : (

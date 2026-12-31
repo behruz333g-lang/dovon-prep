@@ -23,14 +23,13 @@ const PLAN_LABEL: Record<StudentPlanId, string> = { pro: "Pro", max: "Max" };
 
 const PLAN_SUMMARY: Record<StudentPlanId, string[]> = {
   pro: [
-    "Every Pro mock for SAT and IELTS Academic",
+    "Every Pro mock",
     "35 Ask AI questions per day",
-    "15 AI Writing and 10 AI Speaking evaluations per month",
+    "Weakness drill, mistake bank, analytics and PDF reports",
   ],
   max: [
     "Everything in Pro, plus every Elite mock",
     "Unlimited Ask AI and Feynman",
-    "Unlimited AI Writing and AI Speaking evaluations",
   ],
 };
 
@@ -67,7 +66,7 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
           <div>
             <p className="font-medium text-foreground">Pro access through your teacher&apos;s class</p>
             <p className="text-xs text-muted-foreground">
-              Every Pro mock is unlocked, with monthly AI Writing and Speaking evaluations.
+              Every Pro mock, lesson, and drill is unlocked for you.
             </p>
           </div>
         </div>
@@ -102,8 +101,7 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
           <div>
             <p className="font-medium text-foreground">Free plan: mocks #1–#3 are open</p>
             <p className="text-xs text-muted-foreground">
-              AI trials left: {access.ai_writing_remaining} Writing, {access.ai_speaking_remaining}{" "}
-              Speaking. Upgrade to Pro (${STUDENT_PRICES_USD.pro.month}/mo) or enter your
+              Upgrade to Pro (${STUDENT_PRICES_USD.pro.month}/mo) or enter your
               teacher&apos;s class code to unlock more.
             </p>
           </div>

@@ -25,7 +25,7 @@ export interface CatalogItem {
   targetLabel: string;
   facts: string;
   status: MockStatus;
-  /** "Module 2/4", "Band 7.5", "1480 / 1600" */
+  /** "Module 2/4", "1480 / 1600" */
   statusLabel: string | null;
   actions: React.ReactNode;
 }
@@ -114,7 +114,7 @@ export function MockCatalog({
 }: {
   title: string;
   subtitle: string;
-  /** "Elite 1550+" or "Elite Band 8.5+" */
+  /** "Elite 1550+" */
   eliteLabel: string;
   items: CatalogItem[];
   access: StudentAccessStatus;

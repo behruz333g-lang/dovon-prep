@@ -1,34 +1,25 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getHomeForRole, getSessionContext } from "@/lib/auth/session";
-import { ACTIVE_EXAM_COOKIE } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 const onboardingSchema = z.object({
   role: z.enum(["student", "teacher"]),
-  activeExam: z.enum(["sat", "ielts"]).default("sat"),
   fullName: z.string().trim().min(2).max(120),
   username: z
     .string()
     .trim()
     .regex(/^[a-zA-Z0-9_]{3,30}$/, "Use 3–30 letters, numbers, or underscores."),
-  country: z.string().trim().max(80).optional(),
-  bio: z.string().trim().max(1000).optional(),
   targetScore: z
     .number()
     .int()
-    .min(800)
+    .min(1200)
     .max(1600)
     .refine((v) => v % 10 === 0, "Must be a multiple of 10")
     .default(1400),
-  targetIeltsBand: z
-    .number()
-    .min(1)
-    .max(9)
-    .default(7.5),
+  testDate: z.iso.date().nullable().default(null),
 });
 
 export type OnboardingResult =
@@ -57,11 +48,8 @@ export async function completeOnboardingAction(
     p_role: parsed.data.role,
     p_username: parsed.data.username.toLowerCase(),
     p_full_name: parsed.data.fullName,
-    p_country: parsed.data.country || undefined,
-    p_bio: parsed.data.bio ?? "",
     p_target_score: parsed.data.targetScore,
-    p_active_exam: parsed.data.activeExam,
-    p_target_ielts_band: parsed.data.targetIeltsBand,
+    p_active_exam: "sat",
   });
 
   if (error) {
@@ -71,13 +59,14 @@ export async function completeOnboardingAction(
     return { ok: false, code: "generic", message: error.message };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set(ACTIVE_EXAM_COOKIE, data.active_exam, {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-  });
+  // The account is ready either way; a missing date can be added on the dashboard.
+  if (parsed.data.role === "student" && parsed.data.testDate) {
+    await supabase
+      .from("profiles")
+      .update({ sat_exam_date: parsed.data.testDate })
+      .eq("id", user.id);
+  }
 
   revalidatePath("/", "layout");
-  return { ok: true, redirectTo: getHomeForRole(data.role, data.active_exam) };
+  return { ok: true, redirectTo: getHomeForRole(data.role) };
 }

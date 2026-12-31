@@ -15,7 +15,7 @@ const MASTERY_FOR_XP = 70;
 
 const feynmanSchema = z.object({
   action: z.enum(["turn", "grade"]),
-  examType: z.enum(["sat", "ielts"]),
+  examType: z.enum(["sat"]),
   topicTitle: z.string().trim().min(2).max(300),
   message: z.string().trim().max(3000).optional(),
   sessionId: z.guid().nullable().optional(),
@@ -62,15 +62,15 @@ export async function POST(request: Request) {
     const parsed = feynmanSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "Invalid payload");
     const { action, examType, message, sourceQuestionId } = parsed.data;
-    const examName = examType === "sat" ? "Digital SAT" : "IELTS Academic";
+    const examName = "Digital SAT";
 
     const { data: session } = parsed.data.sessionId
       ? await supabase
-          .from("feynman_sessions")
-          .select("id,topic_title,messages_json,status")
-          .eq("id", parsed.data.sessionId)
-          .eq("user_id", userId)
-          .maybeSingle()
+        .from("feynman_sessions")
+        .select("id,topic_title,messages_json,status")
+        .eq("id", parsed.data.sessionId)
+        .eq("user_id", userId)
+        .maybeSingle()
       : { data: null };
     if (session?.status === "completed") {
       return bad("This session is already graded. Start a new one.", 409);

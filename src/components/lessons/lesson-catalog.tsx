@@ -21,7 +21,7 @@ export function LessonCatalog({
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-xl">
           <h1 className="orbis-serif text-3xl font-semibold text-[#0B1B34] sm:text-4xl">
-            {exam === "ielts" ? "IELTS Academic Lessons" : "Digital SAT Lessons"}
+            Digital SAT Lessons
           </h1>
           <p className="mt-2 text-[#475569]">
             Full written guides to the distinctions the exam tests, each with worked examples and a 5-question mastery

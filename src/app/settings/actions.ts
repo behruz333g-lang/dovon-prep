@@ -1,30 +1,21 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionContext } from "@/lib/auth/session";
-import { ACTIVE_EXAM_COOKIE } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 const settingsProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   country: z.string().trim().max(80).optional(),
   bio: z.string().trim().max(1000).optional(),
-  activeExam: z.enum(["sat", "ielts"]),
   targetScore: z
     .number()
     .int()
     .min(400)
     .max(1600)
-    .refine((v) => v % 10 === 0, "SAT target must be a multiple of 10"),
-  targetIeltsBand: z
-    .number()
-    .min(4.0)
-    .max(9.0)
-    .refine((v) => Math.round(v * 2) === v * 2, "IELTS band must be in 0.5 steps"),
+    .refine((v) => v % 10 === 0, "Target score must be a multiple of 10"),
   satExamDate: z.string().nullable().optional(),
-  ieltsExamDate: z.string().nullable().optional(),
 });
 
 export async function saveSettingsProfileAction(
@@ -48,11 +39,8 @@ export async function saveSettingsProfileAction(
       full_name: d.fullName,
       country: d.country || null,
       bio: d.bio ?? "",
-      active_exam: d.activeExam,
       target_score: d.targetScore,
-      target_ielts_band: d.targetIeltsBand,
       sat_exam_date: d.satExamDate ? d.satExamDate : null,
-      ielts_exam_date: d.ieltsExamDate ? d.ieltsExamDate : null,
     })
     .eq("id", user.id);
 
@@ -60,16 +48,8 @@ export async function saveSettingsProfileAction(
     return { ok: false, error: error.message };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set(ACTIVE_EXAM_COOKIE, d.activeExam, {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-  });
-
   revalidatePath("/settings");
   revalidatePath("/dashboard");
-  revalidatePath("/ielts/dashboard");
   revalidatePath("/", "layout");
   return { ok: true };
 }

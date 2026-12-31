@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 export interface QotdQuestion {
   slot: "slot_1" | "slot_2";
-  source: "sat_questions" | "exam_questions";
+  source: "sat_questions";
   id: string;
   section?: string;
   skill?: string;
@@ -54,8 +54,7 @@ export interface QotdData {
 }
 
 function getSlotTitle(examType: ExamTrack, slot: "slot_1" | "slot_2"): string {
-  if (examType === "sat") return slot === "slot_1" ? "Reading & Writing" : "Math";
-  return slot === "slot_1" ? "Reading" : "Listening";
+  return slot === "slot_1" ? "Reading & Writing" : "Math";
 }
 
 function normalizeOptions(raw: QotdQuestion["options_json"]): { key: string; label: string }[] {
@@ -125,10 +124,10 @@ export function QotdCard({
     setData((prev) =>
       prev
         ? {
-            ...prev,
-            attempt_1: activeSlot === "slot_1" ? summary : prev.attempt_1,
-            attempt_2: activeSlot === "slot_2" ? summary : prev.attempt_2,
-          }
+          ...prev,
+          attempt_1: activeSlot === "slot_1" ? summary : prev.attempt_1,
+          attempt_2: activeSlot === "slot_2" ? summary : prev.attempt_2,
+        }
         : prev,
     );
 
@@ -334,7 +333,7 @@ export function QotdCard({
                       </div>
                       <AskAiDrawer
                         examType={examType}
-                        contextType={activeQuestion.source === "sat_questions" ? "sat_question" : "exam_question"}
+                        contextType={"sat_question"}
                         contextId={activeQuestion.id}
                         questionPreview={activeQuestion.question_text}
                         selectedAnswer={activeAttempt.selected_answer}

@@ -1,4 +1,4 @@
-/** English chrome for the auth area. Keys here are the source of truth for auth.uz.ts. */
+/** English chrome for the auth area. */
 export const authEn = {
   login: {
     title: "Welcome back",
@@ -18,7 +18,7 @@ export const authEn = {
   },
   signup: {
     title: "Create your account",
-    subtitle: "Join as a student preparing for the SAT® or IELTS® exam, or as an instructor.",
+    subtitle: "Join as a student preparing for the SAT® exam, or as an instructor.",
     googleButton: "Sign up with Google",
     divider: "or with email",
     fullNameLabel: "Full name",
@@ -46,17 +46,14 @@ export const authEn = {
     fullNameLabel: "Full name",
     usernameLabel: "Username",
     usernameHint: "3–30 characters: letters, numbers, underscores.",
-    countryLabel: "Country",
-    countryPlaceholder: "United States",
-    targetScoreLabel: "Target score (800–1600)",
-    primaryExamLabel: "Primary exam track",
-    examSatTitle: "Digital SAT®",
-    examSatDesc: "400–1600 adaptive R&W + Math",
-    examIeltsTitle: "IELTS Academic",
-    examIeltsDesc: "Band 1.0–9.0 across 4 skills",
-    targetIeltsLabel: "Target IELTS Band (5.0–9.0)",
-    bioLabel: "Short bio",
-    bioPlaceholder: "Preparing for the October SAT, aiming for 1500+.",
+    targetScoreLabel: "Target score (1200–1600)",
+    testDateLabel: "Test date",
+    testDateLater: "I have not decided yet",
+    goalTitle: "Set your goal",
+    goalSubtitle: "Orbis builds your countdown and study plan from these. You can change them any time.",
+    step: "Step {current} of {total}",
+    next: "Continue",
+    back: "Back",
     submit: "Complete setup",
     submitting: "Saving profile…",
     usernameTaken: "That username is already taken.",

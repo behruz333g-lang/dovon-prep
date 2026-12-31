@@ -40,37 +40,34 @@ const STUDENT_TIERS: StudentTier[] = [
   {
     id: "free",
     name: "Free",
-    subtitle: "Try both exams",
+    subtitle: "Start practicing today",
     features: [
-      "6 full mocks: #1–#3 for SAT and for IELTS",
-      "4 full lessons: the first in each track",
+      "3 full mocks: #1–#3",
+      "The first lesson in each track",
       "Question bank preview",
       "5 Ask AI questions and 2 Feynman turns per day",
-      "2 AI Writing and 2 AI Speaking trials",
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    subtitle: "Full preparation for SAT and IELTS",
+    subtitle: "Full SAT preparation",
     popular: true,
     features: [
-      "Every Pro mock for SAT and IELTS",
+      "Every Pro mock",
       "All lessons and the full question bank",
       "Weakness drill, mistake bank, analytics and PDF reports",
       "35 Ask AI questions and 10 Feynman turns per day",
-      "15 AI Writing and 10 AI Speaking evaluations per month",
     ],
   },
   {
     id: "max",
     name: "Max",
-    subtitle: "For 1550+ and Band 8.5+ goals",
+    subtitle: "For 1550+ goals",
     features: [
       "Everything in Pro",
       "Every Elite mock as it is released (#36 and up)",
       "Unlimited Ask AI and Feynman",
-      "Unlimited AI Writing and AI Speaking evaluations",
     ],
   },
 ];
@@ -84,7 +81,6 @@ const TEACHER_FEATURES: Record<TeacherPlanId, string[]> = {
   pro: [
     "Everything in Starter Classroom",
     "Class chat and Live Battle host console",
-    "AI pre-checked Writing and Speaking queue",
   ],
   academy: [
     "Everything in Pro Classroom",
@@ -222,7 +218,7 @@ export function PricingClient({
       <div className="mx-auto max-w-2xl text-center">
         <Badge variant="secondary" className="mb-3 gap-1">
           <Sparkles className="size-3.5 text-summit" />
-          <span>Digital SAT® · IELTS Academic</span>
+          <span>Digital SAT®</span>
         </Badge>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Simple, Transparent Plans</h1>
         <p className="mt-3 text-muted-foreground">

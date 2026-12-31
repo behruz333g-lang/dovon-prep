@@ -17,9 +17,10 @@ export default async function TeacherOverviewPage() {
     supabase
       .from("assignments")
       .select(
-        "id,title,class_id,deadline,exam_type,question_ids,exam_question_ids,writing_prompt_id,speaking_prompt_id,classes(name)",
+        "id,title,class_id,deadline,exam_type,question_ids,classes(name)",
       )
       .eq("teacher_id", user.id)
+      .eq("exam_type", "sat")
       .order("created_at", { ascending: false }),
   ]);
 
@@ -36,42 +37,10 @@ export default async function TeacherOverviewPage() {
     }
   }
 
-  const studentIds = Array.from(distinctStudents);
-  const [
-    { data: pendingWritings },
-    { data: pendingSpeakings },
-    { data: completedSubs },
-  ] =
-    studentIds.length > 0
-      ? await Promise.all([
-          supabase
-            .from("writing_submissions")
-            .select("user_id")
-            .in("user_id", studentIds)
-            .neq("status", "teacher_graded"),
-          supabase
-            .from("speaking_attempts")
-            .select("user_id")
-            .in("user_id", studentIds)
-            .is("teacher_score", null),
-          supabase
-            .from("assignment_submissions")
-            .select("assignment_id,score_percent")
-            .eq("status", "completed"),
-        ])
-      : [{ data: [] }, { data: [] }, { data: [] }];
-
-  const pendingByClass = new Map<string, number>();
-  for (const w of pendingWritings ?? []) {
-    for (const cid of studentToClasses.get(w.user_id) ?? []) {
-      pendingByClass.set(cid, (pendingByClass.get(cid) ?? 0) + 1);
-    }
-  }
-  for (const s of pendingSpeakings ?? []) {
-    for (const cid of studentToClasses.get(s.user_id) ?? []) {
-      pendingByClass.set(cid, (pendingByClass.get(cid) ?? 0) + 1);
-    }
-  }
+  const { data: completedSubs } = await supabase
+    .from("assignment_submissions")
+    .select("assignment_id,score_percent")
+    .eq("status", "completed");
 
   const assignClassMap = new Map((assignments ?? []).map((a) => [a.id, a.class_id]));
   const scoreSumByClass = new Map<string, { sum: number; count: number }>();
@@ -95,27 +64,22 @@ export default async function TeacherOverviewPage() {
       is_active: cls.is_active,
       exam_type: cls.exam_type,
       studentCount: members.length,
-      pendingGrading: pendingByClass.get(cls.id) ?? 0,
       avgScorePct: sc && sc.count > 0 ? Math.round(sc.sum / sc.count) : null,
     };
   });
 
   const daysLeft = subscription
     ? Math.max(
-        0,
-        Math.ceil(
-          (new Date(subscription.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-        ),
-      )
+      0,
+      Math.ceil(
+        (new Date(subscription.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+      ),
+    )
     : 0;
 
   const assignmentItems = (assignments ?? []).map((a) => {
     const count =
-      a.exam_type === "sat"
-        ? a.question_ids.length
-        : a.exam_question_ids.length > 0
-          ? a.exam_question_ids.length
-          : 1;
+      a.question_ids.length;
     return {
       id: a.id,
       title: a.title,
@@ -134,7 +98,6 @@ export default async function TeacherOverviewPage() {
         maxSeats={subscription?.max_students ?? 10}
         planName={subscription?.plan_name ?? "trial"}
         daysLeft={daysLeft}
-        pendingGradingCount={(pendingWritings?.length ?? 0) + (pendingSpeakings?.length ?? 0)}
         classes={classItems}
         assignments={assignmentItems}
       />

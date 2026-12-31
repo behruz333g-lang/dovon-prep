@@ -31,14 +31,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: `${BRAND.name} — SAT & IELTS Prep`,
+      default: BRAND.fullTitle,
       template: `%s · ${BRAND.name}`,
     },
     description: t.meta.description,
     applicationName: BRAND.name,
     openGraph: {
       siteName: BRAND.name,
-      title: `${BRAND.name} — SAT & IELTS Prep`,
+      title: BRAND.fullTitle,
       description: t.meta.description,
       type: "website",
     },

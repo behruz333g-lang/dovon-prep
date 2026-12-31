@@ -20,7 +20,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">1. Platform Usage</h2>
             <p>
-              {BRAND.name} provides Digital SAT® and IELTS® Academic preparation tools for students,
+              {BRAND.name} provides Digital SAT® preparation tools for students,
               instructors, and academies. Users must safeguard their credentials and may not attempt to
               bypass access controls, rate limits, or assessment integrity checks.
             </p>

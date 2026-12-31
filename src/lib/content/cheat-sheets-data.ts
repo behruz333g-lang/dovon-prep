@@ -22,14 +22,6 @@ export interface GrammarRuleItem {
   trap: string;
 }
 
-export interface TemplateItem {
-  id: string;
-  section: string;
-  title: string;
-  structure: string[];
-  phrases: string[];
-}
-
 export const SAT_MATH_FORMULAS: SatFormulaCard[] = [
   {
     id: "quad-vertex",
@@ -337,61 +329,5 @@ export const SAT_GOLDEN_GRAMMAR_RULES: GrammarRuleItem[] = [
     title: "Check Text 2's Attitude Toward Text 1",
     rule: "Summarize Text 1's claim in 6 words and Text 2's verdict (agrees, partially qualifies, or refutes) before reading options.",
     trap: "Never pick an option bringing in an outside claim not stated in Text 2.",
-  },
-];
-
-export const IELTS_TEMPLATES: TemplateItem[] = [
-  {
-    id: "ielts-t1-overview",
-    section: "Writing Task 1 (Academic)",
-    title: "4-Paragraph Chart / Graph Structure",
-    structure: [
-      "1. Introduction: Paraphrase prompt + time period + units (no numbers).",
-      "2. Overview (CRITICAL for Band 7+): 2–3 sentences describing the biggest overall trends, highest/lowest groups, or biggest change — WITHOUT specific figures.",
-      "3. Body 1: Group similar/increasing categories with accurate data & comparisons.",
-      "4. Body 2: Contrast remaining/decreasing categories and notable intersections.",
-    ],
-    phrases: [
-      "Overall, it is immediately apparent that...",
-      "witnessed a sharp upward trajectory / surged substantially from X to Y",
-      "plateaued at roughly / remained comparatively stable",
-      "By contrast, the figure for X experienced a gradual decline",
-      "overtook / surpassed X to become the dominant category",
-    ],
-  },
-  {
-    id: "ielts-t2-opinion",
-    section: "Writing Task 2 (Essay)",
-    title: "Agree / Disagree & Discussion Essay Skeleton",
-    structure: [
-      "1. Intro (40–50w): Hook/paraphrase issue + crystal-clear thesis stating your position.",
-      "2. Body 1 (95–110w): Topic sentence → Explanation (why?) → Concrete example → Mini-conclusion.",
-      "3. Body 2 (95–110w): Second main reason (or counter-argument + rebuttal) → Explanation → Example.",
-      "4. Conclusion (35–45w): Restate thesis in fresh words + final broader implication (ZERO new ideas).",
-    ],
-    phrases: [
-      "Proponents of this view contend that...",
-      "Nevertheless, a closer examination reveals that...",
-      "A compelling illustration of this phenomenon is...",
-      "This stems largely from the fact that...",
-      "In light of these considerations, I firmly maintain that...",
-    ],
-  },
-  {
-    id: "ielts-speaking",
-    section: "Speaking Parts 1, 2 & 3",
-    title: "Natural Fluency & Extension Formula (P-E-E)",
-    structure: [
-      "Part 1 (Direct + 2 sentences): Answer directly + Reason + Micro-example.",
-      "Part 2 (2-min Cue Card): Spend 20s setting context, 60s on main story/details, 40s on feelings & future reflection.",
-      "Part 3 (Abstract Discussion): Direct stance → Societal reason → Contrast/Example.",
-    ],
-    phrases: [
-      "To be completely honest, I'd say...",
-      "What really stands out to me about X is...",
-      "On the whole, it's a double-edged sword because...",
-      "From a broader perspective, societies are increasingly...",
-      "Looking back, that experience shaped how I view...",
-    ],
   },
 ];

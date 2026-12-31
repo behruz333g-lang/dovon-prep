@@ -5,14 +5,14 @@ import {
 import { PortalShell } from "@/components/portal/portal-shell";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { type ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function LearnByTeachingPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
-  const initialExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
+  const initialExam: ExamTrack = "sat";
 
   const [access, { data: sessions }, { data: mistakes }] = await Promise.all([
     getStudentAccess(user.id),

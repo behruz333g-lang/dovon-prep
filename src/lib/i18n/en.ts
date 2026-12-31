@@ -4,14 +4,13 @@ import { profileEn } from "./messages/profile.en";
 
 /**
  * English UI dictionary — the source of truth for keys.
- * Only platform chrome lives here. SAT questions, passages and official
- * College Board domain names always stay in English and never go through i18n.
+ * Only platform chrome lives here. SAT questions and passages come from the database.
  * `{name}` placeholders are filled with `format()` from "@/lib/i18n".
  */
 export const en = {
   meta: {
     description:
-      "Institutional-grade Digital SAT® and IELTS Academic test preparation, live classroom workspaces, and AI evaluation.",
+      "Full-length adaptive Digital SAT® mocks, a question bank, an AI tutor, and live classrooms for students, tutors, and learning centers.",
   },
   localeToggle: {
     label: "Language",

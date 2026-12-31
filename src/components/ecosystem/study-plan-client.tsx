@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import type { ExamTrack } from "@/lib/questions";
+import { SAT_TEST_DATES } from "@/lib/sat-dates";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -60,10 +61,7 @@ export interface ExistingRoadmap {
 
 const DEFAULT_FOCUS_BY_EXAM: Record<ExamTrack, string[]> = {
   sat: ["Algebra", "Advanced Math", "Information and Ideas", "Standard English Conventions"],
-  ielts: ["Reading TFNG", "Listening Part 3 & 4", "Writing Task 1 & 2", "Speaking Fluency"],
 };
-
-const UPCOMING_SAT_DATES = ["2027-03-13", "2027-05-01", "2027-06-05"];
 
 function generateRoadmap(
   examType: ExamTrack,
@@ -76,9 +74,9 @@ function generateRoadmap(
   const weeksCount = Math.min(8, Math.max(2, Math.ceil(msLeft / (7 * 86400_000))));
   const areas = focusAreas.length > 0 ? focusAreas : DEFAULT_FOCUS_BY_EXAM[examType];
 
-  const baseMockHref = examType === "sat" ? "/mock-tests" : `/${examType}/mock-tests`;
-  const baseVocabHref = examType === "sat" ? "/saved-words" : `/${examType}/vocabulary`;
-  const basePracticeHref = examType === "sat" ? "/practice" : `/${examType}/reading`;
+  const baseMockHref = "/mock-tests";
+  const baseVocabHref = "/saved-words";
+  const basePracticeHref = "/practice";
 
   const weeks: RoadmapWeek[] = [];
   let totalTasks = 0;
@@ -143,8 +141,8 @@ function generateRoadmap(
         });
         tasks.push({
           id: `w${w}-d${d}-sprint`,
-          title: examType === "ielts" ? "Timed Writing / Speaking Practice" : "Timed Speed Drill",
-          href: examType === "sat" ? "/practice" : `/${examType}/writing`,
+          title: "Timed Speed Drill",
+          href: "/practice",
           minutes: remMins,
         });
       }
@@ -169,14 +167,14 @@ export function StudyPlanClient({
   initialRoadmaps: Partial<Record<ExamTrack, ExistingRoadmap>>;
   weakDomainsByExam: Partial<Record<ExamTrack, string[]>>;
 }) {
-  const [examType, setExamType] = React.useState<ExamTrack>(initialExam);
+  const [examType] = React.useState<ExamTrack>(initialExam);
   const [roadmaps, setRoadmaps] = React.useState(initialRoadmaps);
   const activeRoadmap = roadmaps[examType] ?? null;
 
   const [showWizard, setShowWizard] = React.useState(!activeRoadmap);
   const [step, setStep] = React.useState(1);
 
-  const defaultTarget = examType === "sat" ? 1450 : examType === "ielts" ? 7.5 : 65;
+  const defaultTarget = 1450;
   const defaultDate = new Date(Date.now() + 42 * 86400_000).toISOString().slice(0, 10);
 
   const [targetScore, setTargetScore] = React.useState<number>(
@@ -206,7 +204,7 @@ export function StudyPlanClient({
     const rm = roadmaps[examType];
     setShowWizard(!rm);
     setStep(1);
-    setTargetScore(rm?.target_score ?? (examType === "sat" ? 1450 : examType === "ielts" ? 7.5 : 65));
+    setTargetScore(rm?.target_score ?? (1450));
     setExamDate(rm?.exam_date ?? defaultDate);
     setMinutesPerDay(rm?.minutes_per_day ?? 60);
     setDaysPerWeek(rm?.study_days_per_week ?? 5);
@@ -297,20 +295,6 @@ export function StudyPlanClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
-            <Button
-              key={ex}
-              type="button"
-              size="sm"
-              variant={examType === ex ? "default" : "outline"}
-              onClick={() => setExamType(ex)}
-              className="uppercase"
-            >
-              {ex}
-            </Button>
-          ))}
-        </div>
       </div>
 
       {showWizard || !activeRoadmap ? (
@@ -344,7 +328,7 @@ export function StudyPlanClient({
                 <Input
                   id="target-score"
                   type="number"
-                  step={examType === "ielts" ? "0.5" : "1"}
+                  step={"1"}
                   value={targetScore}
                   onChange={(e) => setTargetScore(Number(e.target.value))}
                 />
@@ -360,21 +344,19 @@ export function StudyPlanClient({
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
                 />
-                {examType === "sat" && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {UPCOMING_SAT_DATES.map((d) => (
-                      <Button
-                        key={d}
-                        type="button"
-                        size="xs"
-                        variant={examDate === d ? "default" : "outline"}
-                        onClick={() => setExamDate(d)}
-                      >
-                        SAT {d}
-                      </Button>
-                    ))}
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {SAT_TEST_DATES.map(({ date: d }) => (
+                    <Button
+                      key={d}
+                      type="button"
+                      size="xs"
+                      variant={examDate === d ? "default" : "outline"}
+                      onClick={() => setExamDate(d)}
+                    >
+                      SAT {d}
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
 

@@ -6,7 +6,6 @@ import {
   Activity,
   Clock,
   Flame,
-  Printer,
   Target,
   TrendingUp,
   Zap,
@@ -46,7 +45,6 @@ export interface DeepAnalyticsPayload {
     section_1_score: number | null;
     section_2_score: number | null;
     overall_score: number | null;
-    cefr_level?: string | null;
     completed_at: string;
   }[];
   study_30d: { date: string; minutes: number }[];
@@ -69,7 +67,7 @@ export function AnalyticsHubClient({
   predictorByExam: Record<ExamTrack, React.ReactNode>;
   targetsByExam: Record<ExamTrack, number>;
 }) {
-  const [exam, setExam] = React.useState<ExamTrack>(initialExam);
+  const [exam] = React.useState<ExamTrack>(initialExam);
   const data = dataByExam[exam];
   const target = targetsByExam[exam];
   const latestMock = data.mocks.length > 0 ? data.mocks[data.mocks.length - 1] : null;
@@ -96,26 +94,6 @@ export function AnalyticsHubClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
-            <Button
-              key={ex}
-              type="button"
-              size="sm"
-              variant={exam === ex ? "default" : "outline"}
-              onClick={() => setExam(ex)}
-              className="uppercase"
-            >
-              {ex}
-            </Button>
-          ))}
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <Link href="/reports/progress">
-              <Printer className="size-3.5" />
-              Export PDF
-            </Link>
-          </Button>
-        </div>
       </div>
 
       {predictorByExam[exam]}
@@ -349,8 +327,8 @@ export function AnalyticsHubClient({
                   <tr className="border-b border-[#E2E8F0] bg-[#F1F4F8]/50 text-xs uppercase text-muted-foreground">
                     <th className="px-4 py-3">Exam</th>
                     <th className="px-4 py-3 whitespace-nowrap">Date</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{exam === "sat" ? "R&W" : "Listening"}</th>
-                    <th className="px-4 py-3 whitespace-nowrap">{exam === "sat" ? "Math" : "Reading"}</th>
+                    <th className="px-4 py-3 whitespace-nowrap">R&W</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Math</th>
                     <th className="px-4 py-3 whitespace-nowrap">Overall</th>
                     <th className="px-4 py-3 text-right whitespace-nowrap">Action</th>
                   </tr>
@@ -371,7 +349,7 @@ export function AnalyticsHubClient({
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Button asChild size="xs" variant="outline">
-                          <Link href={exam === "sat" ? `/mock-tests/${m.id}` : `/${exam}/mock-tests/${m.id}`}>
+                          <Link href={`/mock-tests/${m.id}`}>
                             Review
                           </Link>
                         </Button>

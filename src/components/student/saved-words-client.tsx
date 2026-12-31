@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 
 const wordSchema = z.object({
-  word: z.string().trim().min(1).max(200),
+  word: z.string().trim().min(1, "Enter a word.").max(200),
   definition: z.string().trim().max(1000),
   translation: z.string().trim().max(500),
   contextSentence: z.string().trim().max(1000),

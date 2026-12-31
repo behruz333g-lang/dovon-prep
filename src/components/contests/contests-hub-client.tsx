@@ -36,7 +36,7 @@ export function ContestsHubClient({
   initialExamFilter: "all" | ExamTrack;
 }) {
   const [tab, setTab] = React.useState<StatusTab>("live");
-  const [examFilter, setExamFilter] = React.useState<"all" | ExamTrack>(initialExamFilter);
+  const [examFilter] = React.useState<"all" | ExamTrack>(initialExamFilter);
   const nowMs = Date.now();
 
   const categorized = React.useMemo(() => {
@@ -65,7 +65,7 @@ export function ContestsHubClient({
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">Contests &amp; Challenges</h1>
           <p className="mt-1 text-muted-foreground">
-            Compete in timed sprints and monthly olympiads across SAT and IELTS for XP prizes and global rankings.
+            Compete in timed sprints and monthly olympiads for XP prizes and global rankings.
           </p>
         </div>
 
@@ -102,20 +102,6 @@ export function ContestsHubClient({
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {(["all", "sat", "ielts"] as const).map((ex) => (
-            <Button
-              key={ex}
-              type="button"
-              size="xs"
-              variant={examFilter === ex ? "secondary" : "outline"}
-              onClick={() => setExamFilter(ex)}
-              className="uppercase"
-            >
-              {ex}
-            </Button>
-          ))}
-        </div>
       </div>
 
       {activeList.length === 0 ? (

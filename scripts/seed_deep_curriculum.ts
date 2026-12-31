@@ -1,5 +1,5 @@
 /**
- * Checks the 26 lessons in content/lessons/*.md and publishes them. Safe to run again.
+ * Checks the 19 lessons in content/lessons/*.md and publishes them. Safe to run again.
  *
  *   node scripts/seed_deep_curriculum.ts --check   check only
  *   node scripts/seed_deep_curriculum.ts --sql     check, then write supabase/seeds/deep_curriculum.sql
@@ -16,10 +16,10 @@ import { headingId, parseInline, parseLesson, type InlineNode, type LessonBlock 
 
 const LESSON_DIR = resolve("content/lessons");
 const SQL_FILE = resolve("supabase/seeds/deep_curriculum.sql");
-const LESSON_COUNT = 26;
+const LESSON_COUNT = 19;
 const MIN_WORDS = 800;
 const WORDS_PER_MINUTE = 180;
-const FREE_LESSONS = new Set([1, 9, 14, 20]);
+const FREE_LESSONS = new Set([1, 9, 14]);
 const BANNED = /multilevel|cefr|dovon|aziz|8600|\buzs\b|uzbek|lorem ipsum|\bTODO\b/i;
 
 interface QuizQuestion {
@@ -167,11 +167,10 @@ function readLesson(file: string): Lesson {
   if (outline.some((title) => /[*$`]/.test(title))) problems.push(`${file}: section titles must be plain text`);
 
   const track = field("track");
-  const isIelts = track === "ielts";
   return {
     row: {
       id: `7e550000-0000-4000-8000-${String(order).padStart(12, "0")}`,
-      exam_type: isIelts ? "ielts" : "sat",
+      exam_type: "sat",
       section: field("section"),
       domain: field("domain"),
       title: field("title"),

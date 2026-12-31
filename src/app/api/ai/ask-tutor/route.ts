@@ -26,14 +26,14 @@ const MAX_IMAGE_BASE64_CHARS = 4_200_000; // ~3 MB binary base64
 const HISTORY_LIMIT = 12;
 
 const askSchema = z.object({
-  examType: z.enum(["sat", "ielts"]).default("sat"),
+  examType: z.enum(["sat"]).default("sat"),
   message: z.string().trim().max(3000).default(""),
   mode: z.enum(["standard", "deep", "socratic"]).default("standard"),
   quickAction: z
     .enum(["how_am_i_doing", "marked_questions", "teach_skill", "vocab_check"])
     .nullable()
     .optional(),
-  contextType: z.enum(["general", "sat_question", "exam_question"]).default("general"),
+  contextType: z.enum(["general", "sat_question"]).default("general"),
   contextId: z.guid().nullable().optional(),
   selectedAnswer: z.string().max(500).nullable().optional(),
   threadId: z.guid().nullable().optional(),
@@ -99,7 +99,7 @@ async function loadCoaching(supabase: Supabase, userId: string, input: AskInput)
       .order("created_at", { ascending: false })
       .limit(5);
     let ids = (marks ?? []).map((m) => m.question_id);
-    if (ids.length === 0 && examType === "sat") {
+    if (ids.length === 0) {
       const { data: missed } = await supabase
         .from("mistake_bank")
         .select("question_id")
@@ -111,15 +111,10 @@ async function loadCoaching(supabase: Supabase, userId: string, input: AskInput)
     const { data: questions } =
       ids.length === 0
         ? { data: [] }
-        : examType === "sat"
-          ? await supabase
-              .from("questions")
-              .select("domain, skill, passage, question_text, options_json")
-              .in("id", ids)
-          : await supabase
-              .from("exam_questions")
-              .select("skill, part_number, question_type, question_text, options_json")
-              .in("id", ids);
+        : await supabase
+          .from("questions")
+          .select("domain, skill, passage, question_text, options_json")
+          .in("id", ids);
     blocks.push(
       questions && questions.length > 0
         ? `Marked or missed questions: ${JSON.stringify(questions).slice(0, 9000)}`
@@ -197,6 +192,7 @@ export async function GET(request: Request) {
         .from("ai_tutor_threads")
         .select("*")
         .eq("user_id", user.id)
+        .eq("exam_type", "sat")
         .order("updated_at", { ascending: false })
         .limit(40),
       getStudentAccess(user.id),
@@ -204,6 +200,7 @@ export async function GET(request: Request) {
         .from("question_bookmarks")
         .select("question_id, exam_type")
         .eq("user_id", user.id)
+        .eq("exam_type", "sat")
         .order("created_at", { ascending: false })
         .limit(8),
     ]);
@@ -228,17 +225,11 @@ export async function GET(request: Request) {
     }
 
     const satIds = (bookmarks ?? []).filter((b) => b.exam_type === "sat").map((b) => b.question_id);
-    const examIds = (bookmarks ?? []).filter((b) => b.exam_type !== "sat").map((b) => b.question_id);
 
-    const [{ data: satBms }, { data: examBms }] = await Promise.all([
+    const [{ data: satBms },] = await Promise.all([
       satIds.length > 0
         ? supabase.from("questions").select("id, domain, question_text").in("id", satIds)
         : Promise.resolve({ data: [] as { id: string; domain: string; question_text: string }[] }),
-      examIds.length > 0
-        ? supabase.from("exam_questions").select("id, exam_type, skill, part_number, question_text").in("id", examIds)
-        : Promise.resolve({
-            data: [] as { id: string; exam_type: string; skill: string; part_number: number; question_text: string }[],
-          }),
     ]);
 
     const markedQuestions = [
@@ -247,13 +238,6 @@ export async function GET(request: Request) {
         examType: "sat" as const,
         contextType: "sat_question" as const,
         label: `SAT · ${q.domain}`,
-        preview: q.question_text.slice(0, 120),
-      })),
-      ...(examBms ?? []).map((q) => ({
-        id: q.id,
-        examType: "ielts" as const,
-        contextType: "exam_question" as const,
-        label: `IELTS · ${q.skill} P${q.part_number}`,
         preview: q.question_text.slice(0, 120),
       })),
     ];
@@ -313,7 +297,7 @@ export async function POST(request: Request) {
     let question: TutorQuestion | null = null;
     if (input.contextId && input.contextType !== "general") {
       const { data, error } = await supabase.rpc("get_tutor_question", {
-        p_kind: input.contextType === "sat_question" ? "sat" : "exam",
+        p_kind: "sat",
         p_question_id: input.contextId,
       });
       if (error) {
@@ -476,7 +460,7 @@ export async function POST(request: Request) {
               examType: input.examType,
               isMath: question
                 ? question.section === "math"
-                : input.examType === "sat" && /\$[^$]+\$|desmos/i.test(reply),
+                : /\$[^$]+\$|desmos/i.test(reply),
               wrongOptions: wrongOptionsOf(question),
               submitted: question?.submitted ?? null,
               isCorrect: question?.is_correct ?? null,

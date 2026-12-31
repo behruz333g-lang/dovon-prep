@@ -1,7 +1,6 @@
 import { ContestsHubClient, type ContestItem } from "@/components/contests/contests-hub-client";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { isExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ContestsPage() {
@@ -16,6 +15,7 @@ export default async function ContestsPage() {
     supabase
       .from("contests")
       .select("*")
+      .eq("exam_type", "sat")
       .order("starts_at", { ascending: false }),
     supabase
       .from("contest_entries")
@@ -29,7 +29,7 @@ export default async function ContestsPage() {
     const ent = entryMap.get(c.id);
     return {
       id: c.id,
-      exam_type: isExamTrack(c.exam_type) ? c.exam_type : "sat",
+      exam_type: "sat",
       title: c.title,
       description: c.description,
       contest_type: c.contest_type,

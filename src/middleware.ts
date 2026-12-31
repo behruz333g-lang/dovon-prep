@@ -13,7 +13,6 @@ const STUDENT_PREFIXES = [
   "/articles",
   "/classes",
   "/classroom",
-  "/ielts",
   "/calculator",
   "/ask-ai",
   "/cheat-sheets",
@@ -31,14 +30,10 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 
 function getHomeForRole(
   role: string | null | undefined,
-  activeExam?: string | null,
 ): string {
   if (role === "teacher") return "/teacher";
   if (role === "admin") return "/admin";
-  if (role === "student") {
-    if (activeExam === "ielts") return "/ielts/dashboard";
-    return "/dashboard";
-  }
+  if (role === "student") return "/dashboard";
   return "/onboarding";
 }
 
@@ -112,11 +107,11 @@ export async function middleware(request: NextRequest) {
 
     if (isSuspendedPage && !profile?.is_suspended) {
       const onboarded = Boolean(profile?.onboarding_completed_at && profile?.role);
-      return redirectTo(onboarded ? getHomeForRole(profile?.role, profile?.active_exam) : "/onboarding");
+      return redirectTo(onboarded ? getHomeForRole(profile?.role) : "/onboarding");
     }
 
     const onboarded = Boolean(profile?.onboarding_completed_at && profile?.role);
-    const home = getHomeForRole(profile?.role, profile?.active_exam);
+    const home = getHomeForRole(profile?.role);
 
     if (isAuthPage) {
       return redirectTo(onboarded ? home : "/onboarding");

@@ -65,7 +65,7 @@ export function TeacherClassesClient({
             My Classes
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            {`Share a 6-character join code across SAT & IELTS Academic (${usedSeats} / ${maxSeats} seats used).`}
+            {`Share a 6-character join code (${usedSeats} / ${maxSeats} seats used).`}
           </p>
         </div>
         <OpenClassButton size="lg" />

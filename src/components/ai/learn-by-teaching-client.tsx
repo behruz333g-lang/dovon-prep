@@ -36,13 +36,6 @@ const CONCEPT_DECKS: Record<ExamTrack, string[]> = {
     "Exponential Growth vs. Linear Slope Interpretation",
     "Rhetorical Synthesis & Evidence Selection",
   ],
-  ielts: [
-    "True / False / Not Given vs. Yes / No / Not Given Traps",
-    "Writing Task 1: Writing a High-Scoring Overview Without Numbers",
-    "Listening Part 3: Spotting Polite Disagreement & Self-Corrections",
-    "Writing Task 2: Hedging & Given-to-New Cohesion",
-    "Speaking Part 2: 4-Box Narrative Structure",
-  ],
 };
 
 export interface FeynmanSessionSummary {
@@ -66,7 +59,7 @@ export function LearnByTeachingClient({
   pastSessions: FeynmanSessionSummary[];
   mistakeTopics: { id: string; title: string }[];
 }) {
-  const [examType, setExamType] = React.useState<ExamTrack>(initialExam);
+  const [examType] = React.useState<ExamTrack>(initialExam);
   const [topic, setTopic] = React.useState<string>(CONCEPT_DECKS[initialExam][0]);
   const [sourceQuestionId, setSourceQuestionId] = React.useState<string | null>(null);
 
@@ -78,7 +71,7 @@ export function LearnByTeachingClient({
   const [sessions, setSessions] = React.useState(pastSessions);
   const [remaining, setRemaining] = React.useState(initialAccess.ai_feynman_remaining);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
-  const [listeningMic, setListeningMic] = React.useState(false);
+  const [micOn, setMicOn] = React.useState(false);
   /** The last request that failed, so Retry repeats exactly that step. */
   const [failure, setFailure] = React.useState<{
     error: string;
@@ -110,8 +103,8 @@ export function LearnByTeachingClient({
       toast.error("Voice dictation is not supported in this browser.");
       return;
     }
-    if (listeningMic) {
-      setListeningMic(false);
+    if (micOn) {
+      setMicOn(false);
       return;
     }
     const rec = new (SpeechRec as new () => {
@@ -127,8 +120,8 @@ export function LearnByTeachingClient({
       const text = ev.results?.[0]?.[0]?.transcript ?? "";
       if (text) setInput((prev) => (prev ? `${prev} ${text}` : text));
     };
-    rec.onend = () => setListeningMic(false);
-    setListeningMic(true);
+    rec.onend = () => setMicOn(false);
+    setMicOn(true);
     rec.start();
   }
 
@@ -263,20 +256,6 @@ export function LearnByTeachingClient({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">1. Choose Topic to Teach</CardTitle>
-              <div className="flex gap-1.5 pt-2">
-                {(["sat", "ielts"] as ExamTrack[]).map((ex) => (
-                  <Button
-                    key={ex}
-                    type="button"
-                    size="xs"
-                    variant={examType === ex ? "default" : "outline"}
-                    onClick={() => setExamType(ex)}
-                    className="uppercase"
-                  >
-                    {ex}
-                  </Button>
-                ))}
-              </div>
             </CardHeader>
             <CardContent className="space-y-2">
               {CONCEPT_DECKS[examType].map((c) => (
@@ -416,12 +395,12 @@ export function LearnByTeachingClient({
                     <Button
                       type="button"
                       size="sm"
-                      variant={listeningMic ? "destructive" : "outline"}
+                      variant={micOn ? "destructive" : "outline"}
                       onClick={toggleMic}
                       className="gap-1.5"
                     >
-                      {listeningMic ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-                      <span>{listeningMic ? "Stop Mic" : "Dictate"}</span>
+                      {micOn ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+                      <span>{micOn ? "Stop Mic" : "Dictate"}</span>
                     </Button>
                     <Button
                       type="button"

@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  CheckSquare,
   ClipboardList,
   Copy,
   GraduationCap,
@@ -25,7 +24,6 @@ export interface TeacherOverviewProps {
   maxSeats: number;
   planName: string;
   daysLeft: number;
-  pendingGradingCount: number;
   classes: {
     id: string;
     name: string;
@@ -33,7 +31,6 @@ export interface TeacherOverviewProps {
     is_active: boolean;
     exam_type: string;
     studentCount: number;
-    pendingGrading: number;
     avgScorePct: number | null;
   }[];
   assignments: {
@@ -52,26 +49,10 @@ export function TeacherOverviewClient({
   maxSeats,
   planName,
   daysLeft,
-  pendingGradingCount,
   classes,
   assignments,
 }: TeacherOverviewProps) {
-  const [examFilter, setExamFilter] = React.useState<"all" | "sat" | "ielts">("all");
-
-  const filteredClasses = React.useMemo(
-    () =>
-      examFilter === "all" ? classes : classes.filter((c) => c.exam_type === examFilter || c.exam_type === "all"),
-    [classes, examFilter],
-  );
-  const filteredAssignments = React.useMemo(
-    () =>
-      examFilter === "all"
-        ? assignments
-        : assignments.filter((a) => a.exam_type === examFilter),
-    [assignments, examFilter],
-  );
-
-  const activeClasses = filteredClasses.filter((c) => c.is_active);
+  const activeClasses = classes.filter((c) => c.is_active);
   const seatPct = maxSeats > 0 ? Math.min(100, Math.round((usedSeats / maxSeats) * 100)) : 0;
 
   return (
@@ -86,7 +67,7 @@ export function TeacherOverviewClient({
             Instructor Classroom Workspace
           </h1>
           <p className="text-xs text-[#CBD5E1] sm:text-sm">
-            Manage Digital SAT and IELTS Academic cohorts, review Writing &amp; Speaking submissions, and launch Live Battles.
+            Manage your Digital SAT classes, assign mocks and practice, and launch Live Battles.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -110,29 +91,6 @@ export function TeacherOverviewClient({
         </div>
       </div>
 
-      {/* Exam Track Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {(["all", "sat", "ielts"] as const).map((track) => (
-            <Button
-              key={track}
-              size="sm"
-              variant={examFilter === track ? "default" : "outline"}
-              onClick={() => setExamFilter(track)}
-              className="rounded-lg"
-            >
-              {track === "all" ? "All Exams" : track === "sat" ? "SAT" : "IELTS"}
-            </Button>
-          ))}
-        </div>
-        <Button variant="outline" size="sm" asChild className="gap-1.5 rounded-lg border-[#CBD5E1] bg-white">
-          <Link href="/teacher/grading">
-            <CheckSquare className="size-4" />
-            <span>Grading Queue ({pendingGradingCount})</span>
-          </Link>
-        </Button>
-      </div>
-
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="orbis-card">
@@ -148,7 +106,7 @@ export function TeacherOverviewClient({
           <CardContent className="space-y-1.5">
             <Progress value={seatPct} />
             <p className="text-xs text-[#64748B]">
-              Distinct students across tracks
+              Students across all your classes
             </p>
           </CardContent>
         </Card>
@@ -188,10 +146,10 @@ export function TeacherOverviewClient({
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-1.5">
               <ClipboardList className="size-4 text-[#0B1B34]" />
-              Pending Grading / Tasks
+              Assignments
             </CardDescription>
             <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">
-              {pendingGradingCount} / {filteredAssignments.length}
+              {assignments.length}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs">
@@ -230,7 +188,7 @@ export function TeacherOverviewClient({
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filteredClasses.map((cls) => (
+            {classes.map((cls) => (
               <Card key={cls.id} className="orbis-card flex flex-col justify-between">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
@@ -260,14 +218,10 @@ export function TeacherOverviewClient({
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-2.5 text-center text-xs">
+                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-2.5 text-center text-xs">
                     <div>
                       <p className="text-[10px] text-[#64748B] uppercase">Students</p>
                       <p className="orbis-mono mt-0.5 font-semibold text-[#0B1B34]">{cls.studentCount}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-[#64748B] uppercase">Pending</p>
-                      <p className="orbis-mono mt-0.5 font-semibold text-[#0B1B34]">{cls.pendingGrading}</p>
                     </div>
                     <div>
                       <p className="text-[10px] text-[#64748B] uppercase">Avg</p>
@@ -301,10 +255,10 @@ export function TeacherOverviewClient({
           </Button>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
-          {filteredAssignments.length === 0 ? (
+          {assignments.length === 0 ? (
             <p className="py-4 text-sm text-[#64748B]">No assignments created yet.</p>
           ) : (
-            filteredAssignments.slice(0, 6).map((a) => (
+            assignments.slice(0, 6).map((a) => (
               <Link
                 key={a.id}
                 href={`/teacher/classes/${a.class_id}`}

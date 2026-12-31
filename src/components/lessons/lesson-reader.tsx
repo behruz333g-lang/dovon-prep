@@ -120,7 +120,7 @@ export function LessonReader({
 
           <header className="mt-6 border-b-2 border-[#0B1B34] pb-6">
             <p className="text-xs font-semibold tracking-wider text-[#735C36] uppercase">
-              {lesson.exam_type === "ielts" ? "IELTS Academic" : "Digital SAT"} · {lesson.domain}
+              Digital SAT · {lesson.domain}
             </p>
             <h1 className="orbis-serif mt-2 text-3xl leading-tight font-semibold text-[#0B1B34] sm:text-4xl">
               {lesson.title}

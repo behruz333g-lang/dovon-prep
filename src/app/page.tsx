@@ -18,10 +18,10 @@ export default async function HomePage() {
   ];
 
   const metricsStrip = [
-    { value: "61", label: "Full-Length Mocks" },
-    { value: "3,438", label: "Verified Questions" },
-    { value: "1,993", label: "Vocabulary Entries" },
-    { value: "2", label: "SAT · IELTS Academic" },
+    { value: "98", label: "Questions in Every Full Mock" },
+    { value: "2,100+", label: "Practice Questions" },
+    { value: "1,190+", label: "Vocabulary Words" },
+    { value: "19", label: "In-Depth Lessons" },
   ];
 
   const planPreview = Object.values(TEACHER_PLANS);

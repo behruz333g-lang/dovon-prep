@@ -30,27 +30,10 @@ const SAT_RULES: [RegExp, string][] = [
   [/algebra/i, "linear-equations-number-of-solutions"],
 ];
 
-const IELTS_RULES: [RegExp, string][] = [
-  [/listening/i, "listening-distractors-and-signposting"],
-  [/speaking/i, "speaking-band-anatomy"],
-  [/task 1|overview/i, "writing-task-1"],
-  [/writing|task 2|hedging|cohesion|essay/i, "writing-task-2"],
-  [/tfng|not given/i, "true-false-not-given"],
-  [/matching|heading/i, "matching-headings-vs-information"],
-  [/gap|completion|summary/i, "completion-tasks-and-paraphrasing"],
-  [/reading/i, "true-false-not-given"],
-];
-
 /** Slug of the Orbis lesson that teaches a topic, or null. Pass the most specific text first. */
 export function matchLessonSlug(exam: LessonExam, ...topic: (string | null | undefined)[]): string | null {
-  const rules = exam === "sat" ? SAT_RULES : IELTS_RULES;
-  if (exam === "ielts") {
-    // "Listening · Part 2 / MATCHING" is a listening topic, so the section decides.
-    const all = topic.filter(Boolean).join(" ");
-    return rules.find(([re]) => re.test(all))?.[1] ?? null;
-  }
   for (const text of topic) {
-    const hit = text && rules.find(([re]) => re.test(text));
+    const hit = text && SAT_RULES.find(([re]) => re.test(text));
     if (hit) return hit[1];
   }
   return null;

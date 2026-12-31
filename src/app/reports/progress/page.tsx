@@ -4,7 +4,7 @@ import { PortalShell } from "@/components/portal/portal-shell";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { ProgressReportClient } from "@/components/reports/progress-report-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { getExamHomeRoute, isExamTrack, type ExamTrack } from "@/lib/questions";
+import type { ExamTrack } from "@/lib/questions";
 import { loadStudentProgressReport } from "@/lib/reports/progress-report-data";
 
 export default async function StudentProgressReportPage() {
@@ -22,9 +22,7 @@ export default async function StudentProgressReportPage() {
       </PortalShell>
     );
   }
-  const examType: ExamTrack = isExamTrack(profile.active_exam)
-    ? profile.active_exam
-    : "sat";
+  const examType: ExamTrack = "sat";
 
   const report = await loadStudentProgressReport({
     studentId: user.id,
@@ -35,7 +33,7 @@ export default async function StudentProgressReportPage() {
 
   return (
     <PortalShell profile={profile}>
-      <ProgressReportClient report={report} backHref={getExamHomeRoute(examType)} />
+      <ProgressReportClient report={report} backHref="/dashboard" />
     </PortalShell>
   );
 }

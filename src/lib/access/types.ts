@@ -13,17 +13,11 @@ export interface StudentAccessStatus {
   b2b_class_name: string | null;
   expires_at: string | null;
   has_paid_subscription: boolean;
-  ai_writing_used_today: number;
-  ai_speaking_used_today: number;
   ai_ask_used_today: number;
   ai_feynman_used_today: number;
   ai_total_lifetime_used: number;
-  ai_writing_limit: number;
-  ai_speaking_limit: number;
   ai_ask_limit: number;
   ai_feynman_limit: number;
-  ai_writing_remaining: number;
-  ai_speaking_remaining: number;
   ai_ask_remaining: number;
   ai_feynman_remaining: number;
 }
@@ -36,17 +30,11 @@ export const DEFAULT_FREE_ACCESS: StudentAccessStatus = {
   b2b_class_name: null,
   expires_at: null,
   has_paid_subscription: false,
-  ai_writing_used_today: 0,
-  ai_speaking_used_today: 0,
   ai_ask_used_today: 0,
   ai_feynman_used_today: 0,
   ai_total_lifetime_used: 0,
-  ai_writing_limit: 2,
-  ai_speaking_limit: 2,
   ai_ask_limit: 5,
   ai_feynman_limit: 2,
-  ai_writing_remaining: 2,
-  ai_speaking_remaining: 2,
   ai_ask_remaining: 5,
   ai_feynman_remaining: 2,
 };
@@ -95,17 +83,11 @@ export function normalizeAccessStatus(raw: unknown): StudentAccessStatus {
     b2b_class_name: typeof obj.b2b_class_name === "string" ? obj.b2b_class_name : null,
     expires_at: typeof obj.expires_at === "string" ? obj.expires_at : null,
     has_paid_subscription: obj.has_paid_subscription === true,
-    ai_writing_used_today: Number(obj.ai_writing_used_today ?? 0),
-    ai_speaking_used_today: Number(obj.ai_speaking_used_today ?? 0),
     ai_ask_used_today: Number(obj.ai_ask_used_today ?? 0),
     ai_feynman_used_today: Number(obj.ai_feynman_used_today ?? 0),
     ai_total_lifetime_used: Number(obj.ai_total_lifetime_used ?? 0),
-    ai_writing_limit: Number(obj.ai_writing_limit ?? 2),
-    ai_speaking_limit: Number(obj.ai_speaking_limit ?? 2),
     ai_ask_limit: Number(obj.ai_ask_limit ?? 5),
     ai_feynman_limit: Number(obj.ai_feynman_limit ?? 2),
-    ai_writing_remaining: Number(obj.ai_writing_remaining ?? 0),
-    ai_speaking_remaining: Number(obj.ai_speaking_remaining ?? 0),
     ai_ask_remaining: Number(obj.ai_ask_remaining ?? 0),
     ai_feynman_remaining: Number(obj.ai_feynman_remaining ?? 0),
   };

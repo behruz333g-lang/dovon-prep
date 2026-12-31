@@ -2,9 +2,7 @@ import { LiveHostConsole } from "@/components/live-battle/host-console";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
-  normalizeSafeExamQuestion,
   normalizeSafeQuestion,
-  SAFE_EXAM_QUESTION_COLUMNS,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
@@ -17,7 +15,6 @@ export default async function TeacherLivePage() {
   const [
     { data: classes },
     { data: questions },
-    { data: examQuestions },
     { data: assignments },
     { data: activeSessions },
   ] = await Promise.all([
@@ -34,18 +31,11 @@ export default async function TeacherLivePage() {
         .order("id")
         .range(from, to),
     ),
-    fetchAllRows((from, to) =>
-      supabase
-        .from("exam_questions")
-        .select(SAFE_EXAM_QUESTION_COLUMNS)
-        .not("options_json", "is", null)
-        .order("id")
-        .range(from, to),
-    ),
     supabase
       .from("assignments")
-      .select("id,title,exam_type,question_ids,exam_question_ids")
+      .select("id,title,exam_type,question_ids")
       .eq("teacher_id", user.id)
+      .eq("exam_type", "sat")
       .order("created_at", { ascending: false }),
     supabase
       .from("live_sessions")
@@ -61,18 +51,12 @@ export default async function TeacherLivePage() {
     created_by: q.created_by ?? null,
   }));
 
-  const multiQuestions = (examQuestions ?? []).map((eq) => ({
-    ...normalizeSafeExamQuestion(eq),
-    created_by: eq.created_by ?? null,
-  }));
-
   return (
     <PortalShell profile={profile}>
       <LiveHostConsole
         userId={user.id}
         classes={classes ?? []}
         satQuestions={satQuestions}
-        examQuestions={multiQuestions}
         assignments={assignments ?? []}
         activeSessionInitial={activeSessions?.[0] ?? null}
       />

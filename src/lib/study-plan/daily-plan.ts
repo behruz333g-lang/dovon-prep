@@ -99,8 +99,8 @@ export async function fetchWeaknessProfile(
       : [],
     recommended_question_ids: Array.isArray(obj.recommended_question_ids)
       ? (obj.recommended_question_ids.filter(
-          (id): id is string => typeof id === "string",
-        ))
+        (id): id is string => typeof id === "string",
+      ))
       : [],
   };
 }
@@ -140,71 +140,40 @@ export async function ensureTodayStudyPlan(
   const urgentSprint = daysUntilExam !== null && daysUntilExam <= 14;
 
   const tasks: DailyStudyTask[] =
-    examType === "sat"
-      ? [
-          {
-            id: "weakness-drill",
-            titleEn: urgentSprint
-              ? `Sprint Drill: Solve 10–15 questions in ${focusLabel}`
-              : `Complete 10 Weakness Drill questions in ${focusLabel}`,
-            titleUz: urgentSprint
-              ? `Sprint Drill: Solve 10–15 questions in ${focusLabel}`
-              : `Complete 10 Weakness Drill questions in ${focusLabel}`,
-            href: "/practice/weakness-drill",
-            completed: false,
-          },
-          {
-            id: "vocab-flashcards",
-            titleEn: "Review 15 High-Frequency / Rare SAT flashcards",
-            titleUz: "Review 15 High-Frequency / Rare SAT flashcards",
-            href: "/saved-words",
-            completed: false,
-          },
-          {
-            id: "mistake-retry",
-            titleEn: "Retry 5 questions in your Mistake Bank",
-            titleUz: "Retry 5 questions in your Mistake Bank",
-            href: "/mistake-bank",
-            completed: false,
-          },
-          {
-            id: "cheat-sheet",
-            titleEn: "Master 1 Desmos Hack or Golden Grammar Rule",
-            titleUz: "Master 1 Desmos Hack or Golden Grammar Rule",
-            href: "/cheat-sheets",
-            completed: false,
-          },
-        ]
-      : [
-          {
-            id: "weakness-drill",
-            titleEn: `Complete 10 Weakness Drill items in ${focusLabel}`,
-            titleUz: `Complete 10 Weakness Drill items in ${focusLabel}`,
-            href: "/practice/weakness-drill",
-            completed: false,
-          },
-          {
-            id: "vocab-flashcards",
-            titleEn: "Review 15 Band 7–9 Academic Vocabulary words",
-            titleUz: "Review 15 Band 7–9 Academic Vocabulary words",
-            href: "/ielts/vocabulary",
-            completed: false,
-          },
-          {
-            id: "ai-writing",
-            titleEn: "Complete 1 AI-evaluated IELTS Writing or Speaking task",
-            titleUz: "Complete 1 AI-evaluated IELTS Writing or Speaking task",
-            href: "/ielts/writing",
-            completed: false,
-          },
-          {
-            id: "cheat-sheet",
-            titleEn: "Study 1 IELTS Writing & Speaking Template",
-            titleUz: "Study 1 IELTS Writing & Speaking Template",
-            href: "/cheat-sheets",
-            completed: false,
-          },
-        ];
+    [
+      {
+        id: "weakness-drill",
+        titleEn: urgentSprint
+          ? `Sprint Drill: Solve 10–15 questions in ${focusLabel}`
+          : `Complete 10 Weakness Drill questions in ${focusLabel}`,
+        titleUz: urgentSprint
+          ? `Sprint Drill: Solve 10–15 questions in ${focusLabel}`
+          : `Complete 10 Weakness Drill questions in ${focusLabel}`,
+        href: "/practice/weakness-drill",
+        completed: false,
+      },
+      {
+        id: "vocab-flashcards",
+        titleEn: "Review 15 High-Frequency / Rare SAT flashcards",
+        titleUz: "Review 15 High-Frequency / Rare SAT flashcards",
+        href: "/saved-words",
+        completed: false,
+      },
+      {
+        id: "mistake-retry",
+        titleEn: "Retry 5 questions in your Mistake Bank",
+        titleUz: "Retry 5 questions in your Mistake Bank",
+        href: "/mistake-bank",
+        completed: false,
+      },
+      {
+        id: "cheat-sheet",
+        titleEn: "Master 1 Desmos Hack or Golden Grammar Rule",
+        titleUz: "Master 1 Desmos Hack or Golden Grammar Rule",
+        href: "/cheat-sheets",
+        completed: false,
+      },
+    ];
 
   const { data: inserted } = await supabase
     .from("daily_study_plans")

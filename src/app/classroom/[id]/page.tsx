@@ -48,10 +48,7 @@ export default async function StudentClassroomDetailPage({
     { data: submissionsRaw },
     { data: announcementsRaw },
     { data: leaderboardRaw },
-    { data: writingSubs },
-    { data: speakingAtts },
     { data: satMocks },
-    { data: multiMocks },
     { data: activeLive },
   ] = await Promise.all([
     supabase
@@ -61,9 +58,10 @@ export default async function StudentClassroomDetailPage({
     supabase
       .from("assignments")
       .select(
-        "id,title,instructions,exam_type,assignment_kind,deadline,question_ids,exam_question_ids,mock_exam_id,multi_mock_id",
+        "id,title,instructions,exam_type,assignment_kind,deadline,question_ids,mock_exam_id",
       )
       .eq("class_id", classId)
+      .eq("exam_type", "sat")
       .order("created_at", { ascending: false }),
     supabase
       .from("assignment_submissions")
@@ -77,27 +75,8 @@ export default async function StudentClassroomDetailPage({
       .order("created_at", { ascending: false }),
     supabase.rpc("get_classroom_leaderboard", { p_class_id: classId }),
     supabase
-      .from("writing_submissions")
-      .select("id,ai_score,teacher_score,teacher_feedback,status,created_at,writing_prompts(title,exam_type)")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(15),
-    supabase
-      .from("speaking_attempts")
-      .select("id,ai_score,teacher_score,teacher_feedback,status,created_at,speaking_prompts(topic,exam_type)")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(15),
-    supabase
       .from("mock_attempts")
       .select("id,total_score,completed_at,mock_exams(title)")
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .order("completed_at", { ascending: false })
-      .limit(10),
-    supabase
-      .from("multi_exam_attempts")
-      .select("id,exam_type,overall_score,cefr_level,completed_at,multi_exam_mocks(title)")
       .eq("user_id", user.id)
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
@@ -128,9 +107,7 @@ export default async function StudentClassroomDetailPage({
       assignmentKind: a.assignment_kind,
       deadline: a.deadline,
       questionCount:
-        a.exam_type === "sat"
-          ? a.question_ids.length || 1
-          : a.exam_question_ids.length || 1,
+        a.question_ids.length || 1,
       status:
         sub?.status === "completed"
           ? "completed"
@@ -142,56 +119,16 @@ export default async function StudentClassroomDetailPage({
           ? Number(sub.score_percent)
           : null,
       mockExamId: a.mock_exam_id,
-      multiMockId: a.multi_mock_id,
     };
   });
 
   const feedbackItems: StudentFeedbackItem[] = [
-    ...(writingSubs ?? []).map((w) => {
-      const p = w.writing_prompts as { title?: string; exam_type?: string } | null;
-      const sc = w.teacher_score ?? w.ai_score;
-      return {
-        id: w.id,
-        kind: "writing" as const,
-        title: p?.title ?? "Writing Submission",
-        examType: p?.exam_type ?? "ielts",
-        scoreLabel: sc !== null ? String(sc) : "Submitted",
-        teacherFeedback: w.teacher_feedback,
-        status: w.status,
-        date: w.created_at,
-      };
-    }),
-    ...(speakingAtts ?? []).map((s) => {
-      const p = s.speaking_prompts as { topic?: string; exam_type?: string } | null;
-      const sc = s.teacher_score ?? s.ai_score;
-      return {
-        id: s.id,
-        kind: "speaking" as const,
-        title: p?.topic ?? "Speaking Attempt",
-        examType: p?.exam_type ?? "ielts",
-        scoreLabel: sc !== null ? String(sc) : "Recorded",
-        teacherFeedback: s.teacher_feedback,
-        status: s.status,
-        date: s.created_at,
-      };
-    }),
     ...(satMocks ?? []).map((m) => ({
       id: m.id,
       kind: "mock" as const,
       title: (m.mock_exams as { title?: string } | null)?.title ?? "SAT Mock",
       examType: "sat",
       scoreLabel: m.total_score !== null ? `${m.total_score} / 1600` : "Completed",
-      teacherFeedback: null,
-      status: "completed",
-      date: m.completed_at ?? new Date().toISOString(),
-    })),
-    ...(multiMocks ?? []).map((m) => ({
-      id: m.id,
-      kind: "mock" as const,
-      title: (m.multi_exam_mocks as { title?: string } | null)?.title ?? "IELTS Mock",
-      examType: m.exam_type,
-      scoreLabel:
-        m.overall_score !== null ? `Band ${m.overall_score}` : "Completed",
       teacherFeedback: null,
       status: "completed",
       date: m.completed_at ?? new Date().toISOString(),

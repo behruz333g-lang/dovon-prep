@@ -8,8 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 
 const createLiveSchema = z.object({
   classId: z.guid().nullable(),
-  examType: z.enum(["sat", "ielts"]).default("sat"),
-  questionSource: z.enum(["sat_questions", "exam_questions"]).default("sat_questions"),
+  examType: z.enum(["sat"]).default("sat"),
+  questionSource: z.enum(["sat_questions"]).default("sat_questions"),
   questionIds: z.array(z.guid()).min(1).max(100),
   secondsPerQuestion: z.number().int().min(5).max(300),
 });

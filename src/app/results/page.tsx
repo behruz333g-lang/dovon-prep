@@ -6,8 +6,7 @@ import {
   type TrackOverviewData,
 } from "@/components/results/results-overview-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { formatIeltsBand } from "@/lib/scoring/ielts-scoring";
-import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { type ExamTrack } from "@/lib/questions";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,14 +34,12 @@ function calcDomainBars(
 
 export default async function ResultsPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
-  const activeExam: ExamTrack = isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
+  const activeExam: ExamTrack = "sat";
   const supabase = await createClient();
 
   const [
     { data: satAnswers },
     { data: satAttempts },
-    { data: examAnswers },
-    { data: multiAttempts },
   ] = await Promise.all([
     fetchAllRows((from, to) =>
       supabase
@@ -55,20 +52,6 @@ export default async function ResultsPage() {
     supabase
       .from("mock_attempts")
       .select("*, mock_exams(title,rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids)")
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .order("completed_at", { ascending: false }),
-    fetchAllRows((from, to) =>
-      supabase
-        .from("exam_user_answers")
-        .select("exam_question_id,multi_exam_attempt_id,is_correct,exam_questions(exam_type,skill,part_number)")
-        .eq("user_id", user.id)
-        .order("id")
-        .range(from, to),
-    ),
-    supabase
-      .from("multi_exam_attempts")
-      .select("*, multi_exam_mocks(title,listening_question_ids,reading_question_ids)")
       .eq("user_id", user.id)
       .eq("status", "completed")
       .order("completed_at", { ascending: false }),
@@ -125,60 +108,6 @@ export default async function ResultsPage() {
     },
   };
 
-  // 2. IELTS Overview
-  const ieltsL: { key: string; isCorrect: boolean }[] = [];
-  const ieltsR: { key: string; isCorrect: boolean }[] = [];
-  const multiWrongSetByAttempt = new Map<string, Set<string>>();
-
-  for (const a of examAnswers ?? []) {
-    if (a.multi_exam_attempt_id && !a.is_correct) {
-      const s = multiWrongSetByAttempt.get(a.multi_exam_attempt_id) ?? new Set<string>();
-      s.add(a.exam_question_id);
-      multiWrongSetByAttempt.set(a.multi_exam_attempt_id, s);
-    }
-    const eq = a.exam_questions as unknown as {
-      exam_type?: string;
-      skill?: string;
-      part_number?: number;
-    } | null;
-    if (!eq) continue;
-    const lbl = `Part ${eq.part_number ?? 1}`;
-    if (eq.exam_type === "ielts") {
-      if (eq.skill === "listening") ieltsL.push({ key: lbl, isCorrect: a.is_correct });
-      else ieltsR.push({ key: lbl, isCorrect: a.is_correct });
-    }
-  }
-
-  const latestIelts = (multiAttempts ?? []).find((a) => a.exam_type === "ielts");
-  const ieltsOverview: TrackOverviewData = {
-    examType: "ielts",
-    estimatedScoreLabel: latestIelts?.overall_score
-      ? `Band ${formatIeltsBand(Number(latestIelts.overall_score))}`
-      : "—",
-    row1: {
-      sectionLabel: "LISTENING",
-      scoreDisplay: latestIelts?.listening_score
-        ? formatIeltsBand(Number(latestIelts.listening_score))
-        : "—",
-      ringPct: latestIelts?.listening_score
-        ? Math.round((Number(latestIelts.listening_score) / 9) * 100)
-        : 0,
-      color: "#0B1B34",
-      domains: calcDomainBars(ieltsL, ["Part 1", "Part 2", "Part 3", "Part 4"]),
-    },
-    row2: {
-      sectionLabel: "READING",
-      scoreDisplay: latestIelts?.reading_score
-        ? formatIeltsBand(Number(latestIelts.reading_score))
-        : "—",
-      ringPct: latestIelts?.reading_score
-        ? Math.round((Number(latestIelts.reading_score) / 9) * 100)
-        : 0,
-      color: "#8F7448",
-      domains: calcDomainBars(ieltsR, ["Part 1", "Part 2", "Part 3"]),
-    },
-  };
-
   // Build completed Mock Review cards with missed question numbers per module
   const mockCards: CompletedMockReviewCard[] = [];
 
@@ -215,33 +144,6 @@ export default async function ResultsPage() {
     });
   }
 
-  for (const att of multiAttempts ?? []) {
-    if (att.exam_type !== "ielts") continue;
-    const mk = att.multi_exam_mocks as unknown as {
-      title?: string;
-      listening_question_ids?: string[];
-      reading_question_ids?: string[];
-    } | null;
-    if (!mk) continue;
-    const wrongSet = multiWrongSetByAttempt.get(att.id) ?? new Set<string>();
-    const findMissed = (ids: string[]) =>
-      ids.map((id, i) => (wrongSet.has(id) ? i + 1 : -1)).filter((n) => n > 0);
-    const exType: ExamTrack = "ielts";
-
-    mockCards.push({
-      attemptId: att.id,
-      examType: exType,
-      title: mk.title ?? "IELTS Mock",
-      completedAt: att.completed_at,
-      scoreBadge: `Band ${formatIeltsBand(Number(att.overall_score ?? 0))}`,
-      reviewHref: `/ielts/mock-tests/${att.id}`,
-      modules: [
-        { label: "Listening", missedNumbers: findMissed(mk.listening_question_ids ?? []) },
-        { label: "Reading", missedNumbers: findMissed(mk.reading_question_ids ?? []) },
-      ],
-    });
-  }
-
   mockCards.sort(
     (a, b) =>
       new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime(),
@@ -251,7 +153,7 @@ export default async function ResultsPage() {
     <PortalShell profile={profile}>
       <ResultsOverviewClient
         activeExam={activeExam}
-        overviews={{ sat: satOverview, ielts: ieltsOverview }}
+        overviews={{ sat: satOverview, }}
         mocks={mockCards}
       />
     </PortalShell>

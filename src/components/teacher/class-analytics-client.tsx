@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
-  CheckSquare,
   ChevronDown,
   ChevronUp,
   ClipboardList,
@@ -35,8 +34,6 @@ import {
   createAnnouncementAction,
   createClassroomAssignmentAction,
   deleteAnnouncementAction,
-  gradeSpeakingAttemptAction,
-  gradeWritingSubmissionAction,
   lookupStudentForClassAction,
   regenerateClassInviteCodeAction,
   removeStudentFromClassAction,
@@ -87,12 +84,9 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type {
-  FullExamQuestion,
   FullQuestion,
-  SafeExamQuestion,
   SafeQuestion,
 } from "@/lib/questions";
-import { rawToIeltsBand } from "@/lib/scoring/ielts-scoring";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 
@@ -111,22 +105,14 @@ export interface MatrixSubmissionRow {
 }
 
 export type MissedQuestionStat =
-  | {
-      kind: "sat";
-      question: FullQuestion;
-      assignmentIds: string[];
-      attempts: number;
-      missed: number;
-      missRate: number;
-    }
-  | {
-      kind: "exam";
-      question: FullExamQuestion;
-      assignmentIds: string[];
-      attempts: number;
-      missed: number;
-      missRate: number;
-    };
+  {
+    kind: "sat";
+    question: FullQuestion;
+    assignmentIds: string[];
+    attempts: number;
+    missed: number;
+    missRate: number;
+  };
 
 export interface ClassRosterMember {
   id: string;
@@ -182,46 +168,11 @@ export interface ClassroomAssignmentCardItem {
   questionCount: number;
 }
 
-export interface ClassroomGradingItem {
-  id: string;
-  kind: "writing" | "speaking";
-  studentId: string;
-  studentName: string;
-  studentPublicId: string;
-  examType: string;
-  promptTitle: string;
-  taskLabel: string;
-  excerpt: string;
-  wordCount: number | null;
-  aiScore: number | null;
-  aiCefr: string | null;
-  teacherScore: number | null;
-  teacherFeedback: string | null;
-  status: string;
-  createdAt: string;
-}
-
 export interface ClassroomResourceOptions {
   satMocks: { id: string; title: string }[];
-  multiMocks: { id: string; title: string; examType: string }[];
-  writingPrompts: { id: string; title: string; examType: string; taskType: string }[];
-  speakingPrompts: { id: string; title: string; examType: string; partLabel: string }[];
 }
 
-function formatExamNativeScore(
-  examType: string,
-  correctCount: number,
-  totalCount: number,
-  scorePercent: number | null,
-  isMock: boolean,
-): string {
-  if (scorePercent === null) return "—";
-  // A full mock mixes Listening and Reading, so one raw-to-band lookup would be wrong.
-  if (examType === "ielts" && !isMock) {
-    return `Band ${rawToIeltsBand(correctCount, totalCount).toFixed(1)} (${scorePercent}%)`;
-  }
-  return `${scorePercent}%`;
-}
+const formatPercent = (value: number | null) => (value === null ? "—" : `${value}%`);
 
 export function ClassAnalyticsClient({
   classInfo,
@@ -232,13 +183,11 @@ export function ClassAnalyticsClient({
   roster,
   announcements,
   leaderboard,
-  gradingItems,
   resources,
   usedSeats = 0,
   maxSeats = 10,
   participants,
   questions,
-  examQuestions = [],
   initialMessages,
 }: {
   classInfo: {
@@ -256,19 +205,15 @@ export function ClassAnalyticsClient({
   roster: ClassRosterMember[];
   announcements: ClassAnnouncementItem[];
   leaderboard: ClassLeaderboardEntry[];
-  gradingItems: ClassroomGradingItem[];
   resources: ClassroomResourceOptions;
   usedSeats?: number;
   maxSeats?: number;
   participants: ChatParticipant[];
   questions: SafeQuestion[];
-  examQuestions?: SafeExamQuestion[];
   initialMessages: ChatMessageItem[];
 }) {
   const router = useRouter();
   const examType = classInfo.examType ?? "sat";
-  const defaultAssignExam: "sat" | "ielts" =
-    examType === "ielts" ? "ielts" : "sat";
 
   const [activeTab, setActiveTab] = React.useState("overview");
   const [selectedAssignment, setSelectedAssignment] = React.useState<string>(
@@ -292,17 +237,13 @@ export function ClassAnalyticsClient({
 
   // New Assignment Modal
   const [assignOpen, setAssignOpen] = React.useState(false);
-  const [assignExam, setAssignExam] = React.useState<"sat" | "ielts">(defaultAssignExam);
-  const [assignKind, setAssignKind] = React.useState<"mock" | "practice" | "writing" | "speaking">("mock");
+  const [assignKind, setAssignKind] = React.useState<"mock" | "practice">("mock");
   const [assignTitle, setAssignTitle] = React.useState("");
   const [assignInstructions, setAssignInstructions] = React.useState("");
   const [assignDeadline, setAssignDeadline] = React.useState("");
   const [assignMockId, setAssignMockId] = React.useState(
-    defaultAssignExam === "sat"
-      ? resources.satMocks[0]?.id ?? ""
-      : resources.multiMocks.find((m) => m.examType === defaultAssignExam)?.id ?? "",
+    resources.satMocks[0]?.id ?? "",
   );
-  const [assignPromptId, setAssignPromptId] = React.useState("");
   const [assignCount, setAssignCount] = React.useState(15);
   const [assignTopic, setAssignTopic] = React.useState("all");
   const [assignBusy, setAssignBusy] = React.useState(false);
@@ -330,10 +271,6 @@ export function ClassAnalyticsClient({
   // Remove Student Confirmation
   const [removeTarget, setRemoveTarget] = React.useState<ClassRosterMember | null>(null);
   const [removing, setRemoving] = React.useState(false);
-
-  // Inline Grading state
-  const [gradeInputs, setGradeInputs] = React.useState<Record<string, { score: string; feedback: string }>>({});
-  const [gradingBusyId, setGradingBusyId] = React.useState<string | null>(null);
 
   // Parent report modal / clipboard
   const [parentTarget, setParentTarget] = React.useState<ClassRosterMember | null>(null);
@@ -390,11 +327,6 @@ export function ClassAnalyticsClient({
     return Math.round(active.reduce((s, l) => s + l.avg_mock_pct, 0) / active.length);
   }, [leaderboard]);
 
-  const pendingGradingCount = React.useMemo(
-    () => gradingItems.filter((g) => g.status !== "teacher_graded").length,
-    [gradingItems],
-  );
-
   // Needs Attention list: students with lowest mock avg OR incomplete assignments
   const needsAttention = React.useMemo(() => {
     return roster
@@ -422,9 +354,7 @@ export function ClassAnalyticsClient({
         ? Math.round((st.assignmentsDone / st.totalAssignments) * 100)
         : 100;
     const weakTopic = top5Missed[0]
-      ? top5Missed[0].kind === "sat"
-        ? top5Missed[0].question.domain
-        : `${top5Missed[0].question.skill.toUpperCase()} Part ${top5Missed[0].question.part_number}`
+      ? top5Missed[0].question.domain
       : "time management & complex passages";
 
     return (
@@ -447,7 +377,7 @@ export function ClassAnalyticsClient({
     const lines = visibleRows.map((r) => [
       `"${r.studentName.replace(/"/g, '""')}"`,
       r.status,
-      `"${formatExamNativeScore(examType, r.correctCount, r.totalCount, r.scorePercent, r.isMock)}"`,
+      `"${formatPercent(r.scorePercent)}"`,
       `${r.correctCount}/${r.totalCount}`,
       r.avgTimeSec !== null ? String(r.avgTimeSec) : "",
       r.completedAt ? new Date(r.completedAt).toISOString() : "",
@@ -496,14 +426,11 @@ export function ClassAnalyticsClient({
       const res = await createClassroomAssignmentAction({
         classId: classInfo.id,
         assignmentKind: assignKind,
-        examType: assignExam,
+        examType: "sat",
         title: assignTitle,
         instructions: assignInstructions,
         deadline: assignDeadline ? endOfLocalDayIso(assignDeadline) : null,
-        mockExamId: assignExam === "sat" && assignKind === "mock" ? assignMockId || null : null,
-        multiMockId: assignExam !== "sat" && assignKind === "mock" ? assignMockId || null : null,
-        writingPromptId: assignKind === "writing" ? assignPromptId || null : null,
-        speakingPromptId: assignKind === "speaking" ? assignPromptId || null : null,
+        mockExamId: assignKind === "mock" ? assignMockId || null : null,
         questionCount: assignCount,
         practiceTopic: assignTopic === "all" ? "" : assignTopic,
       });
@@ -519,42 +446,6 @@ export function ClassAnalyticsClient({
       router.refresh();
     } finally {
       setAssignBusy(false);
-    }
-  }
-
-  async function handleGradeItem(item: ClassroomGradingItem) {
-    const inp = gradeInputs[item.id] ?? {
-      score: String(item.teacherScore ?? item.aiScore ?? ""),
-      feedback: item.teacherFeedback ?? "",
-    };
-    const numeric = Number(inp.score);
-    if (!Number.isFinite(numeric) || numeric < 0 || numeric > 9) {
-      toast.error("Enter a valid IELTS band score (0–9.0).");
-      return;
-    }
-    setGradingBusyId(item.id);
-    try {
-      const res =
-        item.kind === "writing"
-          ? await gradeWritingSubmissionAction({
-              submissionId: item.id,
-              teacherScore: numeric,
-              teacherFeedback: inp.feedback,
-              rubricScores: {},
-            })
-          : await gradeSpeakingAttemptAction({
-              attemptId: item.id,
-              teacherScore: numeric,
-              teacherFeedback: inp.feedback,
-            });
-      if (!res.ok) {
-        toast.error(res.error || "Could not save grade.");
-        return;
-      }
-      toast.success("Grade saved!");
-      router.refresh();
-    } finally {
-      setGradingBusyId(null);
     }
   }
 
@@ -641,14 +532,7 @@ export function ClassAnalyticsClient({
   )}`;
 
   const filteredMocksForAssign =
-    assignExam === "sat"
-      ? resources.satMocks
-      : resources.multiMocks.filter((m) => m.examType === assignExam);
-
-  const filteredPromptsForAssign =
-    assignKind === "writing"
-      ? resources.writingPrompts.filter((p) => p.examType === (assignExam === "sat" ? "ielts" : assignExam))
-      : resources.speakingPrompts.filter((p) => p.examType === (assignExam === "sat" ? "ielts" : assignExam));
+    resources.satMocks;
 
   return (
     <div className="space-y-6">
@@ -782,10 +666,6 @@ export function ClassAnalyticsClient({
               <Users className="size-3.5" />
               <span>Students ({roster.length})</span>
             </TabsTrigger>
-            <TabsTrigger value="grading" className="gap-1.5">
-              <CheckSquare className="size-3.5" />
-              <span>Grading ({pendingGradingCount})</span>
-            </TabsTrigger>
             <TabsTrigger value="leaderboard" className="gap-1.5">
               <Trophy className="size-3.5" />
               <span>Leaderboard</span>
@@ -827,21 +707,6 @@ export function ClassAnalyticsClient({
               </CardHeader>
               <CardContent className="text-xs text-[#64748B]">
                 Across completed mock exams
-              </CardContent>
-            </Card>
-            <Card className="orbis-card">
-              <CardHeader className="pb-2">
-                <CardDescription>Pending Reviews</CardDescription>
-                <CardTitle className="orbis-mono text-2xl text-[#0B1B34]">{pendingGradingCount}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("grading")}
-                  className="text-xs font-medium text-[#0B1B34] hover:underline"
-                >
-                  Open grading queue →
-                </button>
               </CardContent>
             </Card>
           </div>
@@ -993,7 +858,7 @@ export function ClassAnalyticsClient({
                 Assignments &amp; Homework
               </h2>
               <p className="text-xs text-[#64748B]">
-                Dispatch Full Mocks, Targeted Drills, or Writing/Speaking tasks
+                Assign a full mock or a targeted practice set
               </p>
             </div>
             <Button onClick={() => setAssignOpen(true)} className="gap-1.5 rounded-lg bg-[#0B1B34] text-white">
@@ -1168,13 +1033,7 @@ export function ClassAnalyticsClient({
                           </Badge>
                         </TableCell>
                         <TableCell className="orbis-mono">
-                          {formatExamNativeScore(
-                            examType,
-                            row.correctCount,
-                            row.totalCount,
-                            row.scorePercent,
-                            row.isMock,
-                          )}
+                          {formatPercent(row.scorePercent)}
                         </TableCell>
                         <TableCell className="orbis-mono">
                           {row.correctCount}/{row.totalCount}
@@ -1218,20 +1077,14 @@ export function ClassAnalyticsClient({
                         </Badge>
                       </div>
                       <p className="line-clamp-2 text-sm font-medium">
-                        {item.kind === "sat" ? (
-                          <MathText text={item.question.question_text} />
-                        ) : (
-                          item.question.question_text
-                        )}
+                        <MathText text={item.question.question_text} />
                       </p>
                     </div>
                     <Button
                       size="sm"
                       onClick={() =>
                         setBoardTarget(
-                          item.kind === "sat"
-                            ? { kind: "sat", question: item.question, missRate: item.missRate }
-                            : { kind: "exam", question: item.question, missRate: item.missRate },
+                          { kind: "sat", question: item.question, missRate: item.missRate },
                         )
                       }
                       className="gap-1.5"
@@ -1448,103 +1301,6 @@ export function ClassAnalyticsClient({
           </Card>
         </TabsContent>
 
-        {/* TAB 4: CLASS-SCOPED GRADING QUEUE */}
-        <TabsContent value="grading" className="mt-5 space-y-4">
-          {gradingItems.length === 0 ? (
-            <Card className="orbis-card">
-              <CardContent className="py-12 text-center text-sm text-[#64748B]">
-                No Writing or Speaking submissions from students in this class yet.
-              </CardContent>
-            </Card>
-          ) : (
-            gradingItems.map((item) => {
-              const cur = gradeInputs[item.id] ?? {
-                score: String(item.teacherScore ?? item.aiScore ?? ""),
-                feedback: item.teacherFeedback ?? "",
-              };
-              const isGraded = item.status === "teacher_graded";
-              return (
-                <Card key={item.id} className="orbis-card">
-                  <CardHeader className="pb-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge className="bg-[#0B1B34] font-mono text-[10px] text-white uppercase">
-                            {item.examType} · {item.kind}
-                          </Badge>
-                          <Badge variant={isGraded ? "secondary" : "outline"} className="text-[10px]">
-                            {isGraded ? "Teacher Graded" : "Needs Review"}
-                          </Badge>
-                          <span className="orbis-mono text-xs text-[#64748B]">
-                            {item.studentName} ({item.studentPublicId})
-                          </span>
-                        </div>
-                        <CardTitle className="mt-1.5 text-base text-[#0A1220]">{item.promptTitle}</CardTitle>
-                      </div>
-                      {item.aiScore !== null && (
-                        <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1.5 text-right">
-                          <p className="text-[10px] text-[#64748B] uppercase">AI Preliminary</p>
-                          <p className="orbis-mono text-sm font-semibold text-[#0B1B34]">
-                            {item.aiScore}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="max-h-40 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-3 text-xs leading-relaxed text-[#0A1220]">
-                      {item.excerpt}
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-12">
-                      <div className="space-y-1 sm:col-span-3">
-                        <Label className="text-xs">Teacher Score</Label>
-                        <Input
-                          type="number"
-                          step="0.5"
-                          min={0}
-                          max={75}
-                          value={cur.score}
-                          onChange={(e) =>
-                            setGradeInputs((p) => ({
-                              ...p,
-                              [item.id]: { ...cur, score: e.target.value },
-                            }))
-                          }
-                          className="orbis-mono h-9 rounded-lg border-[#CBD5E1]"
-                        />
-                      </div>
-                      <div className="space-y-1 sm:col-span-7">
-                        <Label className="text-xs">Feedback Note</Label>
-                        <Input
-                          value={cur.feedback}
-                          onChange={(e) =>
-                            setGradeInputs((p) => ({
-                              ...p,
-                              [item.id]: { ...cur, feedback: e.target.value },
-                            }))
-                          }
-                          placeholder="Strengths and priority fixes..."
-                          className="h-9 rounded-lg border-[#CBD5E1]"
-                        />
-                      </div>
-                      <div className="flex items-end sm:col-span-2">
-                        <Button
-                          type="button"
-                          disabled={gradingBusyId === item.id}
-                          onClick={() => void handleGradeItem(item)}
-                          className="h-9 w-full rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]"
-                        >
-                          {gradingBusyId === item.id ? "..." : "Save"}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })
-          )}
-        </TabsContent>
-
         {/* TAB 5: CLASS LEADERBOARD */}
         <TabsContent value="leaderboard" className="mt-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1649,7 +1405,6 @@ export function ClassAnalyticsClient({
             currentUserRole="teacher"
             participants={participants}
             questions={questions}
-            examQuestions={examQuestions}
             initialMessages={initialMessages}
           />
         </TabsContent>
@@ -1720,54 +1475,18 @@ export function ClassAnalyticsClient({
                 Create Classroom Assignment
               </DialogTitle>
               <DialogDescription className="text-xs text-[#475569]">
-                Assign a Full Mock, Practice Drill, or Writing/Speaking task.
+                Assign a full mock or a targeted practice set.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Exam Track</Label>
-                <Select
-                  value={assignExam}
-                  onValueChange={(v) => {
-                    const next = v as "sat" | "ielts";
-                    setAssignExam(next);
-                    setAssignTopic("all");
-                    if (next === "sat") {
-                      setAssignMockId(resources.satMocks[0]?.id ?? "");
-                      if (assignKind === "writing" || assignKind === "speaking") setAssignKind("mock");
-                    } else {
-                      setAssignMockId(resources.multiMocks.find((m) => m.examType === next)?.id ?? "");
-                    }
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="sat">Digital SAT</SelectItem>
-                    <SelectItem value="ielts">IELTS Academic</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Task Type</Label>
                 <Select
                   value={assignKind}
                   onValueChange={(v) => {
-                    const k = v as "mock" | "practice" | "writing" | "speaking";
+                    const k = v as "mock" | "practice";
                     setAssignKind(k);
-                    if (k === "writing") {
-                      const first = resources.writingPrompts.find(
-                        (p) => p.examType === (assignExam === "sat" ? "ielts" : assignExam),
-                      );
-                      setAssignPromptId(first?.id ?? "");
-                    } else if (k === "speaking") {
-                      const first = resources.speakingPrompts.find(
-                        (p) => p.examType === (assignExam === "sat" ? "ielts" : assignExam),
-                      );
-                      setAssignPromptId(first?.id ?? "");
-                    }
                   }}
                 >
                   <SelectTrigger>
@@ -1776,8 +1495,6 @@ export function ClassAnalyticsClient({
                   <SelectContent>
                     <SelectItem value="mock">Full Mock Test</SelectItem>
                     <SelectItem value="practice">Targeted Practice</SelectItem>
-                    {assignExam !== "sat" && <SelectItem value="writing">Writing Task</SelectItem>}
-                    {assignExam !== "sat" && <SelectItem value="speaking">Speaking Task</SelectItem>}
                   </SelectContent>
                 </Select>
               </div>
@@ -1801,23 +1518,6 @@ export function ClassAnalyticsClient({
               </div>
             )}
 
-            {(assignKind === "writing" || assignKind === "speaking") && (
-              <div className="space-y-1.5">
-                <Label className="text-xs">Select Prompt</Label>
-                <Select value={assignPromptId} onValueChange={setAssignPromptId}>
-                  <SelectTrigger aria-label="Select Prompt">
-                    <SelectValue placeholder="Choose prompt..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filteredPromptsForAssign.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
 
             {assignKind === "practice" && (
               <div className="space-y-1.5">
@@ -1828,17 +1528,12 @@ export function ClassAnalyticsClient({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Mixed topics</SelectItem>
-                    {assignExam === "sat" ? (
+                    {(
                       [...RW_DOMAINS, ...MATH_DOMAINS].map((domain) => (
                         <SelectItem key={domain} value={domain}>
                           {domain}
                         </SelectItem>
                       ))
-                    ) : (
-                      <>
-                        <SelectItem value="listening">Listening</SelectItem>
-                        <SelectItem value="reading">Reading</SelectItem>
-                      </>
                     )}
                   </SelectContent>
                 </Select>

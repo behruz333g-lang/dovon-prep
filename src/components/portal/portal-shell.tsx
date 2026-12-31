@@ -12,7 +12,6 @@ import {
   BookmarkCheck,
   Bot,
   Calculator,
-  CheckSquare,
   ChevronRight,
   ClipboardList,
   Compass,
@@ -22,15 +21,12 @@ import {
   FileUp,
   Flame,
   GraduationCap,
-  Headphones,
   LayoutDashboard,
   LogOut,
   Medal,
   Menu,
-  Mic,
   PanelLeftClose,
   PanelLeftOpen,
-  PenTool,
   Presentation,
   Printer,
   Radio,
@@ -45,12 +41,11 @@ import {
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
 import { OpenClassButton } from "@/components/classroom/classroom-action-buttons";
-import { ExamSwitcher } from "@/components/exam-switcher";
 import { StudyTimeTracker } from "@/components/portal/study-time-tracker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
-import { getExamHomeRoute, isExamTrack, type ExamTrack } from "@/lib/questions";
+import type { ExamTrack } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -131,20 +126,7 @@ export function PortalShell({
     };
   }, [profile.role]);
 
-  const activeExam: ExamTrack = React.useMemo(() => {
-    if (pathname.startsWith("/ielts")) return "ielts";
-    if (
-      pathname === "/dashboard" ||
-      (pathname.startsWith("/practice") && !pathname.startsWith("/practice/weakness-drill")) ||
-      pathname.startsWith("/mock-tests") ||
-      pathname.startsWith("/mistake-bank") ||
-      pathname.startsWith("/articles") ||
-      pathname.startsWith("/lessons")
-    ) {
-      return "sat";
-    }
-    return isExamTrack(profile.active_exam) ? profile.active_exam : "sat";
-  }, [pathname, profile.active_exam]);
+  const activeExam: ExamTrack = "sat";
 
   const navItems: NavItem[] = React.useMemo(() => {
     if (profile.role === "teacher") {
@@ -152,7 +134,6 @@ export function PortalShell({
         { href: "/teacher", label: t.portal.nav.teacherOverview, icon: LayoutDashboard, matchExact: true },
         { href: "/teacher/classes", label: t.portal.nav.teacherClasses, icon: GraduationCap },
         { href: "/teacher/assignments", label: t.portal.nav.teacherAssignments, icon: ClipboardList },
-        { href: "/teacher/grading", label: t.portal.nav.teacherGrading, icon: CheckSquare },
         { href: "/teacher/import", label: t.portal.nav.teacherImport, icon: FileUp },
         { href: "/teacher/live", label: t.portal.nav.teacherLive, icon: Radio },
         { href: "/pricing", label: t.portal.nav.pricing, icon: Sparkles },
@@ -187,22 +168,6 @@ export function PortalShell({
     const aiTail = commonTail.filter((x) => x.group === "ai");
     const competeTail = commonTail.filter((x) => x.group === "compete");
 
-    if (activeExam === "ielts") {
-      return [
-        { href: "/ielts/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
-        { href: "/classroom", label: t.portal.nav.classroom, icon: GraduationCap, group: "core" },
-        { href: "/ielts/mock-tests", label: t.portal.nav.ieltsMocks, icon: Presentation, group: "core" },
-        { href: "/ielts/listening", label: t.portal.nav.ieltsListening, icon: Headphones, group: "core" },
-        { href: "/ielts/reading", label: t.portal.nav.ieltsReading, icon: BookOpen, group: "core" },
-        { href: "/ielts/writing", label: t.portal.nav.ieltsWriting, icon: PenTool, group: "core" },
-        { href: "/ielts/speaking", label: t.portal.nav.ieltsSpeaking, icon: Mic, group: "core" },
-        { href: "/ielts/vocabulary", label: t.portal.nav.ieltsVocabulary, icon: BookmarkCheck, group: "core" },
-        ...coreTail,
-        { href: "/ielts/lessons", label: t.portal.nav.lessons, icon: GraduationCap, group: "ai" },
-        ...aiTail,
-        ...competeTail,
-      ];
-    }
 
     return [
       { href: "/dashboard", label: t.portal.nav.dashboard, icon: LayoutDashboard, matchExact: true, group: "core" },
@@ -217,7 +182,7 @@ export function PortalShell({
       ...aiTail,
       ...competeTail,
     ];
-  }, [activeExam, profile.role, t]);
+  }, [profile.role, t]);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -239,7 +204,7 @@ export function PortalShell({
       ? "/teacher"
       : profile.role === "admin"
         ? "/admin"
-        : getExamHomeRoute(activeExam);
+        : "/dashboard";
 
   const isActive = (item: NavItem) => {
     if (item.matchExact) return pathname === item.href;
@@ -301,7 +266,6 @@ export function PortalShell({
 
         {profile.role === "student" && !isCompact && (
           <div className="shrink-0 space-y-2">
-            <ExamSwitcher activeExam={activeExam} />
             <div className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1.5 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#0A1220]">
                 <Flame className="size-3.5 text-[#8F7448]" />
@@ -472,9 +436,7 @@ export function PortalShell({
           >
             <Menu className="size-4 text-[#0B1B34]" />
           </Button>
-          {profile.role === "student" ? (
-            <ExamSwitcher activeExam={activeExam} compact />
-          ) : (
+          {profile.role === "student" ? false : (
             <Link href={homeHref}>
               <Logo compact />
             </Link>

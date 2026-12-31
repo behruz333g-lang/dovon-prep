@@ -11,17 +11,14 @@ import {
   Clock,
   FileSpreadsheet,
   Flag,
-  Headphones,
   History,
   LayoutGrid,
   Pause,
   Play,
-  Square,
   Strikethrough,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { submitExamPracticeAction } from "@/app/actions/multi-exam";
 import {
   submitPracticeAnswerAction,
   submitQuestionReportAction,
@@ -30,8 +27,6 @@ import {
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { DesmosModal } from "@/components/bluebook/desmos-modal";
 import { ReferenceSheetModal } from "@/components/bluebook/reference-sheet-modal";
-import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
-import { VisualMapCard } from "@/components/exam/visual-map-card";
 import { MathText } from "@/components/math/math-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,29 +41,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  highlightTranscriptClues,
-  speakEnglish,
-} from "@/lib/audio/tts-voice";
-import type { ExamTrack, VisualMapData } from "@/lib/questions";
+import type { ExamTrack } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
 export interface FocusQuestion {
   id: string;
-  source: "sat" | "exam";
+  source: "sat";
   examType: ExamTrack;
   domain: string;
   skill?: string | null;
   difficulty: "easy" | "medium" | "hard";
   isMath?: boolean;
-  isListening?: boolean;
-  partNumber?: number;
-  questionType?: string;
   passage: string | null;
-  audioUrl?: string | null;
   questionText: string;
   options: { key: string; label: string }[];
-  visualMap?: VisualMapData | null;
   priorAttempts?: number;
   lastAttemptCorrect?: boolean | null;
 }
@@ -140,28 +126,11 @@ export function FocusQuestionSolver({
   const [reportDetails, setReportDetails] = React.useState("");
   const [reporting, setReporting] = React.useState(false);
 
-  // Audio for Listening items
-  const [speaking, setSpeaking] = React.useState(false);
-  const [showTranscript, setShowTranscript] = React.useState(false);
-
   const q = questions[index] ?? questions[0] ?? null;
 
   React.useEffect(() => {
     setQuestionElapsed(0);
-    setShowTranscript(false);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-    }
   }, [q?.id]);
-
-  React.useEffect(() => {
-    return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   React.useEffect(() => {
     if (timerPaused) return;
@@ -218,54 +187,28 @@ export function FocusQuestionSolver({
     }
     setSubmitting(true);
     try {
-      if (q.source === "sat") {
-        const res = await submitPracticeAnswerAction({
-          questionId: q.id,
-          selectedOption: ans,
-          timeSpentSec: Math.max(1, questionElapsed),
-        });
-        if (!res.ok) {
-          toast.error(res.error);
-          return;
-        }
-        setCheckedById((prev) => ({
-          ...prev,
-          [q.id]: {
-            submittedAnswer: ans,
-            isCorrect: res.isCorrect,
-            correctAnswer: res.correctOption,
-            explanation: res.explanation,
-          },
-        }));
-        setAttemptCounts((prev) => ({ ...prev, [q.id]: (prev[q.id] ?? 0) + 1 }));
-        onQuestionSolved?.(q.id, res.isCorrect);
-        if (res.isCorrect) toast.success("Correct!");
-        else toast.error("Incorrect — saved to Mistake Bank.");
-      } else {
-        const res = await submitExamPracticeAction({
-          examQuestionId: q.id,
-          answer: ans,
-          timeSpentSec: Math.max(1, questionElapsed),
-        });
-        if (res.ok && res.retry) return;
-        if (!res.ok) {
-          toast.error(res.error);
-          return;
-        }
-        setCheckedById((prev) => ({
-          ...prev,
-          [q.id]: {
-            submittedAnswer: ans,
-            isCorrect: res.isCorrect,
-            correctAnswer: res.correctAnswer,
-            explanation: res.explanation,
-          },
-        }));
-        setAttemptCounts((prev) => ({ ...prev, [q.id]: (prev[q.id] ?? 0) + 1 }));
-        onQuestionSolved?.(q.id, res.isCorrect);
-        if (res.isCorrect) toast.success("Correct!");
-        else toast.error("Review the explanation below.");
+      const res = await submitPracticeAnswerAction({
+        questionId: q.id,
+        selectedOption: ans,
+        timeSpentSec: Math.max(1, questionElapsed),
+      });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
       }
+      setCheckedById((prev) => ({
+        ...prev,
+        [q.id]: {
+          submittedAnswer: ans,
+          isCorrect: res.isCorrect,
+          correctAnswer: res.correctOption,
+          explanation: res.explanation,
+        },
+      }));
+      setAttemptCounts((prev) => ({ ...prev, [q.id]: (prev[q.id] ?? 0) + 1 }));
+      onQuestionSolved?.(q.id, res.isCorrect);
+      if (res.isCorrect) toast.success("Correct!");
+      else toast.error("Incorrect — saved to Mistake Bank.");
     } finally {
       setSubmitting(false);
     }
@@ -289,12 +232,6 @@ export function FocusQuestionSolver({
     toast.success("Report submitted. Thank you!");
     setReportDetails("");
     setReportOpen(false);
-  }
-
-  function handlePlayAudio() {
-    if (q?.passage && speakEnglish(q.passage, { onEnd: () => setSpeaking(false) })) {
-      setSpeaking(true);
-    }
   }
 
   // Keyboard shortcuts
@@ -356,7 +293,7 @@ export function FocusQuestionSolver({
 
   if (!q) return null;
 
-  const hasContextCard = Boolean(q.passage || q.visualMap || q.isListening);
+  const hasContextCard = Boolean(q.passage);
   const attemptsTotal = attemptCounts[q.id] ?? 0;
 
   return (
@@ -443,7 +380,7 @@ export function FocusQuestionSolver({
 
           <AskAiDrawer
             examType={q.examType}
-            contextType={q.source === "sat" ? "sat_question" : "exam_question"}
+            contextType={"sat_question"}
             contextId={q.id}
             questionPreview={q.questionText}
             isMathOrDesmos={Boolean(q.isMath)}
@@ -539,76 +476,21 @@ export function FocusQuestionSolver({
             <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-xs">
               <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0]/80 pb-2.5">
                 <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#475569]">
-                  {q.isListening
-                    ? `LISTENING · PART ${q.partNumber ?? 1}`
-                    : "PASSAGE"}
+                  PASSAGE
                 </span>
                 <Badge variant="outline" className="border-[#E2E8F0] text-[10px] capitalize text-[#475569]">
                   {q.difficulty}
                 </Badge>
               </div>
 
-              {q.isListening && (
-                <div className="mb-4 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/60 p-4">
-                  {q.audioUrl && <ExamAudioPlayer key={q.audioUrl} src={q.audioUrl} />}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    {q.audioUrl ? null : speaking ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => {
-                          window.speechSynthesis.cancel();
-                          setSpeaking(false);
-                        }}
-                      >
-                        <Square className="mr-1.5 size-3.5" /> Stop Audio
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handlePlayAudio}
-                        className="bg-[#0B1B34] text-[#FFFFFF]"
-                      >
-                        <Headphones className="mr-1.5 size-3.5" /> Play Listening Audio
-                      </Button>
-                    )}
 
-                    {currentChecked && q.passage && (
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        onClick={() => setShowTranscript((v) => !v)}
-                      >
-                        {showTranscript ? "Hide Transcript" : "Show Evidence Transcript"}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
 
-              {q.visualMap && (
-                <div className="mb-4">
-                  <VisualMapCard map={q.visualMap} />
-                </div>
-              )}
-
-              {q.passage && (!q.isListening || showTranscript) && (
+              {q.passage && (
                 <FocusPassageBody
                   text={q.passage}
-                  evidenceClue={currentChecked?.correctAnswer ?? null}
-                  evidenceExplanation={currentChecked?.explanation ?? ""}
-                  isListening={Boolean(q.isListening)}
                 />
               )}
 
-              {q.isListening && !showTranscript && !q.visualMap && (
-                <p className="text-sm leading-relaxed text-[#475569]">
-                  Press <strong>Play</strong> above to hear the recording. After checking your answer, you can reveal the highlighted evidence transcript here.
-                </p>
-              )}
             </div>
           )}
 
@@ -648,7 +530,7 @@ export function FocusQuestionSolver({
                   const isCorrectOpt =
                     currentChecked &&
                     currentChecked.correctAnswer.trim().toLowerCase() ===
-                      opt.key.trim().toLowerCase();
+                    opt.key.trim().toLowerCase();
 
                   return (
                     <div key={opt.key} className="flex items-center gap-2">
@@ -661,20 +543,20 @@ export function FocusQuestionSolver({
                         className={cn(
                           "flex flex-1 items-start gap-3.5 rounded-xl border bg-white p-4 text-left transition",
                           !currentChecked &&
-                            picked &&
-                            "border-[#0B1B34] bg-[#EEF2F7]/75 ring-2 ring-[#0B1B34]/20",
+                          picked &&
+                          "border-[#0B1B34] bg-[#EEF2F7]/75 ring-2 ring-[#0B1B34]/20",
                           !currentChecked &&
-                            !picked &&
-                            !eliminated &&
-                            "border-[#E2E8F0] hover:border-[#0B1B34]/60 hover:bg-[#F7F8FA]/50",
+                          !picked &&
+                          !eliminated &&
+                          "border-[#E2E8F0] hover:border-[#0B1B34]/60 hover:bg-[#F7F8FA]/50",
                           eliminated && !currentChecked && "opacity-40 line-through",
                           currentChecked &&
-                            isCorrectOpt &&
-                            "border-[#15623B] bg-[#EDF7F1] ring-1 ring-[#15623B]/40",
+                          isCorrectOpt &&
+                          "border-[#15623B] bg-[#EDF7F1] ring-1 ring-[#15623B]/40",
                           currentChecked &&
-                            picked &&
-                            !currentChecked.isCorrect &&
-                            "border-[#9B2226] bg-[#FDF0F0] ring-1 ring-[#9B2226]/40",
+                          picked &&
+                          !currentChecked.isCorrect &&
+                          "border-[#9B2226] bg-[#FDF0F0] ring-1 ring-[#9B2226]/40",
                         )}
                       >
                         {opt.key !== opt.label && (
@@ -881,11 +763,11 @@ export function FocusQuestionSolver({
                 onChange={(e) =>
                   setReportReason(
                     e.target.value as
-                      | "wrong_answer"
-                      | "typo"
-                      | "formatting"
-                      | "missing_image"
-                      | "other",
+                    | "wrong_answer"
+                    | "typo"
+                    | "formatting"
+                    | "missing_image"
+                    | "other",
                   )
                 }
                 className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm"
@@ -932,32 +814,9 @@ export function FocusQuestionSolver({
 
 function FocusPassageBody({
   text,
-  evidenceClue,
-  evidenceExplanation,
-  isListening,
 }: {
   text: string;
-  evidenceClue: string | null;
-  evidenceExplanation: string;
-  isListening: boolean;
 }) {
-  if (isListening && evidenceClue) {
-    const segments = highlightTranscriptClues(text, evidenceClue, evidenceExplanation);
-    return (
-      <div className="space-y-2 text-[15px] leading-7 whitespace-pre-line text-[#0A1220]">
-        {segments.map((seg, i) =>
-          seg.isClue ? (
-            <mark key={i} className="rounded bg-[#FEF3C7] px-1 font-semibold text-[#0B1B34]">
-              {seg.text}{" "}
-            </mark>
-          ) : (
-            <React.Fragment key={i}>{seg.text} </React.Fragment>
-          ),
-        )}
-      </div>
-    );
-  }
-
   if (text.includes("Text 1") && text.includes("Text 2")) {
     const idx2 = text.indexOf("Text 2");
     return (

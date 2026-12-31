@@ -19,8 +19,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 interface AskAiDrawerProps {
-  examType: "sat" | "ielts";
-  contextType: "sat_question" | "exam_question";
+  examType: "sat";
+  contextType: "sat_question";
   contextId: string;
   questionPreview: string;
   isMathOrDesmos?: boolean;

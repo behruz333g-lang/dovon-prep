@@ -4,10 +4,9 @@ export const LESSON_TRACKS = [
   { id: "sat_grammar", exam: "sat", title: "Grammar & Transitions", description: "Standard English Conventions and Expression of Ideas" },
   { id: "sat_reading", exam: "sat", title: "Reading Comprehension", description: "Craft and Structure, Information and Ideas" },
   { id: "sat_math", exam: "sat", title: "Math & Desmos", description: "Algebra, Advanced Math, Data Analysis, Geometry" },
-  { id: "ielts", exam: "ielts", title: "IELTS Academic: All Skills", description: "Reading, Listening, Writing and Speaking" },
 ] as const;
 
-export type LessonExam = "sat" | "ielts";
+export type LessonExam = "sat";
 
 /** Must match c_pass_score and the array length in public.submit_lesson_quiz. */
 export const QUIZ_PASS_SCORE = 4;
@@ -65,5 +64,5 @@ export const quizResultSchema = z.object({
 export type QuizResult = z.infer<typeof quizResultSchema>;
 
 export function lessonHref(exam: string, slug: string): string {
-  return exam === "ielts" ? `/ielts/lessons/${slug}` : `/lessons/${slug}`;
+  return `/lessons/${slug}`;
 }

@@ -8,9 +8,7 @@ export default async function CalculatorPage() {
   return (
     <PortalShell profile={profile}>
       <ScoreCalculatorClient
-        defaultExam={profile.active_exam}
         satTarget={profile.target_score ?? 1400}
-        ieltsTarget={Number(profile.target_ielts_band ?? 7.5)}
       />
     </PortalShell>
   );

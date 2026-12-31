@@ -151,7 +151,6 @@ export default async function StudentDashboardPage() {
       <div className="space-y-6">
         <GreetingBanner
           fullName={profile.full_name || profile.username || "Student"}
-          examType="sat"
           targetValue={String(targetScore)}
           daysLeft={satDaysLeft}
           readinessPct={targetProgress}
@@ -172,7 +171,6 @@ export default async function StudentDashboardPage() {
         </div>
 
         <AdaptivePlanBanner
-          examType="sat"
           hasRoadmap={engagement.hasRoadmap}
           progressPct={engagement.roadmapProgressPct}
         />

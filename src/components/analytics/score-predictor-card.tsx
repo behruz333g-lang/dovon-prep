@@ -14,22 +14,13 @@ const RECENT_MOCKS = 10;
 async function recentScores(exam: ExamTrack, userId: string): Promise<number[]> {
   const supabase = await createClient();
   const { data } =
-    exam === "sat"
-      ? await supabase
-          .from("mock_attempts")
-          .select("score:total_score")
-          .eq("user_id", userId)
-          .eq("status", "completed")
-          .order("completed_at", { ascending: false })
-          .limit(RECENT_MOCKS)
-      : await supabase
-          .from("multi_exam_attempts")
-          .select("score:overall_score")
-          .eq("user_id", userId)
-          .eq("exam_type", "ielts")
-          .eq("status", "completed")
-          .order("completed_at", { ascending: false })
-          .limit(RECENT_MOCKS);
+    await supabase
+      .from("mock_attempts")
+      .select("score:total_score")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(RECENT_MOCKS);
   return (data ?? [])
     .map((m) => Number(m.score ?? 0))
     .filter((score) => score > 0)
@@ -48,7 +39,7 @@ export async function ScorePredictorCard({ exam, userId }: { exam: ExamTrack; us
   const weakest = weakestTypes(weakness.topics);
   const slug = drill && matchLessonSlug(exam, drill.skill, drill.domain);
   const lesson = lessons.find((l) => l.slug === slug);
-  const show = (v: number) => (exam === "sat" ? String(Math.round(v)) : v.toFixed(1));
+  const show = (v: number) => (String(Math.round(v)));
   const change = prediction?.perMock ?? null;
   const Trend =
     prediction?.direction === "up"
@@ -60,9 +51,9 @@ export async function ScorePredictorCard({ exam, userId }: { exam: ExamTrack; us
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{exam === "sat" ? "Score Predictor" : "Band Predictor"}</CardTitle>
+        <CardTitle className="text-lg">Score Predictor</CardTitle>
         <CardDescription>
-          {exam === "sat" ? "Digital SAT, 400–1600" : "IELTS Academic, 4.0–9.0"}
+          Digital SAT, 400–1600
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-3">
@@ -82,7 +73,7 @@ export async function ScorePredictorCard({ exam, userId }: { exam: ExamTrack; us
                     <Trend className="size-3.5 shrink-0" />
                     {prediction.direction === "flat"
                       ? "Steady"
-                      : `${change > 0 ? "Up" : "Down"} about ${exam === "sat" ? Math.round(Math.abs(change)) : Math.abs(change).toFixed(1)} per mock`}
+                      : `${change > 0 ? "Up" : "Down"} about ${Math.round(Math.abs(change))} per mock`}
                     , last {prediction.mocks} mocks
                   </>
                 )}
@@ -92,7 +83,7 @@ export async function ScorePredictorCard({ exam, userId }: { exam: ExamTrack; us
             <>
               <p className="text-sm">Finish one full mock to get a forecast.</p>
               <Button asChild size="sm" variant="outline" className="mt-2">
-                <Link href={exam === "sat" ? "/mock-tests" : "/ielts/mock-tests"}>Choose a Mock</Link>
+                <Link href={"/mock-tests"}>Choose a Mock</Link>
               </Button>
             </>
           )}

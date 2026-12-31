@@ -1,18 +1,15 @@
 "use client";
 
 import * as React from "react";
-import type { ExamTrack } from "@/lib/questions";
 
 export function GreetingBanner({
   fullName,
-  examType,
   targetBadge,
   targetValue,
   daysLeft,
   readinessPct,
 }: {
   fullName: string;
-  examType: ExamTrack;
   targetBadge?: string;
   targetValue?: string;
   daysLeft?: number | null;
@@ -32,10 +29,10 @@ export function GreetingBanner({
     hour === undefined
       ? `Welcome back, ${firstName}`
       : hour < 12
-      ? `Good Morning, ${firstName}`
-      : hour < 18
-        ? `Good Afternoon, ${firstName}`
-        : `Good Evening, ${firstName}`;
+        ? `Good Morning, ${firstName}`
+        : hour < 18
+          ? `Good Afternoon, ${firstName}`
+          : `Good Evening, ${firstName}`;
 
   const dateLabel = now
     ?.toLocaleDateString("en-US", {
@@ -47,7 +44,7 @@ export function GreetingBanner({
     .toUpperCase();
 
   const examLabel =
-    targetBadge ?? (examType === "ielts" ? "IELTS ACADEMIC" : "DIGITAL SAT");
+    targetBadge ?? ("DIGITAL SAT");
 
   return (
     <div className="orbis-navy-banner relative overflow-hidden rounded-xl px-6 py-6 text-white sm:px-7">

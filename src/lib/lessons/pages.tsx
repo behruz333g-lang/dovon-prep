@@ -69,7 +69,7 @@ export async function renderLessonPage(exam: LessonExam, slug: string) {
   const lesson = lessonDetailSchema.parse(data);
   if (lesson.exam_type !== exam) redirect(lessonHref(lesson.exam_type, lesson.slug));
 
-  const catalogHref = exam === "ielts" ? "/ielts/lessons" : "/lessons";
+  const catalogHref = "/lessons";
 
   if (lesson.locked || lesson.content_markdown === null) {
     return (
