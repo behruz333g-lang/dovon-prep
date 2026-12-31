@@ -17,9 +17,9 @@ Stage 1 writes questions. Stage 2 gives them, without the key, to a different mo
 A question is dropped after two doubts and written again with the reason. Repeats are refused by hash and by shared phrases.
 
 Every reply is cached in scripts/.gen_cache, so nothing is lost when the daily quota runs out. A
-mock is written to supabase/seeds/mocks_sat_<NN>.sql only when all 147 questions pass. It is also
-published when SUPABASE_SERVICE_ROLE_KEY is in .env.local, and the database then counts and checks
-the questions once more before it accepts is_published = true.
+mock is written to supabase/seeds/mocks_sat_<NN>.sql only when all 147 questions pass. Nothing goes
+to the live site unless --publish is given, and the database then counts and checks the questions
+once more before it accepts is_published = true.
 """
 from __future__ import annotations
 
@@ -49,10 +49,13 @@ FIRST, LAST, ASSEMBLED = 13, 57, 12  # #1-#12 come from assemble_full_sat_mocks.
 POOL = os.path.join(CACHE, "pool.json")  # verified questions that fit another slot better
 BLUEPRINTS = os.path.join(CACHE, "sat_blueprints.json")
 # Strongest first. Only models that answered on this key are listed.
-# The free tier allows 20 requests a day for each of these, so they only write.
-WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-4-helium", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash"]
-# Open models with their own, larger free limit. They check, and SymPy has the last word in Math.
+# The free tier allows 20 requests a day for each of these, so they write only Reading and Writing.
+# gemini-3.8-flash is left out: the site's own tutor uses it.
+WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-4-helium", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash"]
+# Open models with their own, larger free limit. They write Math, where SymPy has the last word, and
+# check everything. Their Reading texts contained false facts, so they do not write those.
 SOLVERS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+MATH_WRITERS = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]
 WORKERS = 4
 MAX_ROUNDS = 40
 
@@ -575,14 +578,14 @@ def write_sat(g: Gemini, n: int, slots: list[dict], notes: dict[str, str]) -> tu
         if len(set(by) & {s["key"] for s in slots}) < len(slots) * 0.6:
             raise ValueError("too many slots missing")
         return by
-    return g.ask(prompt, WRITERS, check)
+    return g.ask(prompt, WRITERS if slots[0]["section"] == RW else MATH_WRITERS, check)
 
 
 SOLVE_RULES = """You are a careful exam checker. Solve every question from scratch. Do not guess what the author intended.
 Return ONLY a JSON array of objects: {"id": string, "answer": ..., "flaw": null or string, "difficulty": 1-10, "realism": 1-10}, and for Math also "proof": string.
 - Multiple choice: "answer" is the letter of the single best option.
 - Grid-in: "answer" is the numeric value as a string (integer, decimal or fraction).
-- "flaw": use it only for a real defect: no correct option, two defensible options (for grammar questions, try every option in the sentence and report it when a second one is also grammatical), contradictory or missing data, a false statement presented as fact, a grammar error outside the tested point. Name the defect in one sentence. Do not report style preferences.
+- "flaw": use it only for a real defect: no correct option, two defensible options (for grammar questions, try every option in the sentence and report it when a second one is also grammatical), contradictory or missing data, a statement about the real world that is false or physically impossible, a grammar error outside the tested point. Name the defect in one sentence. Do not report style preferences.
 - "difficulty": be strict and use the whole scale. 2 = the first questions of Module 1; 4 = a routine two-step question or a standard two-equation mixture problem; 5 = the middle of a module; 7 = the last third of the harder Module 2; 8 = missed by most students who score 700; 10 = the hardest question of a test. Long wording or awkward numbers do not make a question hard.
 - "realism": how close wording, length, tone and wrong options are to the official Digital SAT. Below 7 means a teacher would notice.
 """
@@ -594,7 +597,7 @@ PROOF_RULES = """- "proof": a short SymPy program that solves the question again
 """
 
 
-def solve_sat(g: Gemini, qs: list[tuple[dict, dict]]) -> tuple[dict, str]:
+def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str] = frozenset()) -> tuple[dict, str]:
     parts = []
     for s, q in qs:
         body = (q["passage"] + "\n\n" if q.get("passage") else "") + q["question"]
@@ -607,7 +610,7 @@ def solve_sat(g: Gemini, qs: list[tuple[dict, dict]]) -> tuple[dict, str]:
         if not ids <= set(by):
             raise ValueError("solver skipped questions")
         return by
-    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else "") + "\n\n" + "\n\n".join(parts), SOLVERS, check)
+    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else "") + "\n\n" + "\n\n".join(parts), SOLVERS, check, avoid)
 
 
 def order_options(q: dict, seed: str) -> None:
@@ -678,7 +681,7 @@ def run_rounds(label: str, items: list[dict], path: str, write, faults, solve, j
 
     def check_batch(batch: list[dict]) -> None:
         pairs = [(s, state["draft"][s["key"]]) for s in batch]
-        answers, solver = solve(pairs)
+        answers, solver = solve(pairs, pairs[0][1]["writer"])
         verdicts = {s["key"]: judge(q, s, answers[s["key"]]) for s, q in pairs}
         with lock:
             for s, q in pairs:
@@ -703,11 +706,11 @@ def run_rounds(label: str, items: list[dict], path: str, write, faults, solve, j
             save()
 
     def split(rows: list[dict], rw: int, math: int) -> list[list[dict]]:
-        out = []
-        for sec, size in ((RW, rw), (MATH, math)):
-            part = [s for s in rows if s["section"] == sec]
-            out += [part[i:i + size] for i in range(0, len(part), size)]
-        return out
+        """Batches of one section and, for a check, of one writer: nobody checks their own questions."""
+        groups: dict[tuple, list[dict]] = {}
+        for s in rows:
+            groups.setdefault((s["section"], state["draft"].get(s["key"], {}).get("writer")), []).append(s)
+        return [g[i:i + size] for (sec, _), g in groups.items() for size in [rw if sec == RW else math] for i in range(0, len(g), size)]
 
     while True:
         left = [s for s in items if s["key"] not in state["done"]]
@@ -716,7 +719,7 @@ def run_rounds(label: str, items: list[dict], path: str, write, faults, solve, j
         if state["rounds"] >= MAX_ROUNDS:
             raise ValueError(f"{len(left)} questions still failing: {[(s['key'], state['notes'].get(s['key'])) for s in left][:3]}")
         drafts = [s for s in left if s["key"] in state["draft"]]
-        job, batches = (check_batch, split(drafts, 9, 7)) if drafts else (write_batch, split(left, 21, 17))
+        job, batches = (check_batch, split(drafts, 9, 7)) if drafts else (write_batch, split(left, 21, 8))
         log(f"{label}: {len(items) - len(left)}/{len(items)} verified, {len(batches)} requests to {'check' if drafts else 'write'}")
         with cf.ThreadPoolExecutor(WORKERS) as pool:
             errors = [f.exception() for f in cf.as_completed([pool.submit(job, b) for b in batches])]
@@ -805,7 +808,7 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
         state["rounds"] = 0
         write_json(path, state)
         run_rounds(f"SAT #{n}", slots, path, lambda b, notes: write_sat(g, n, b, notes), faults,
-                   lambda pairs: solve_sat(g, pairs), judge)
+                   lambda pairs, writer: solve_sat(g, pairs, {writer}), judge)
     done = (read_json(path) or {}).get("done", {})
     problems = [f"{s['key']}: SymPy proof or critic scores missing" for s in slots if s["key"] in done
                 and not ("critic" in done[s["key"]] and (s["section"] == RW or "proof" in done[s["key"]]))]
@@ -929,6 +932,7 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true", help="the default: finished work is never repeated")
     ap.add_argument("--only", type=int, help="one mock number")
     ap.add_argument("--status", action="store_true", help="show progress and stop")
+    ap.add_argument("--publish", action="store_true", help="also write finished mocks to the live database; only after the owner agreed")
     ap.add_argument("--validate-only", action="store_true", help="check cached mocks without calling Gemini or Supabase")
     a = ap.parse_args()
     if a.only is not None and not FIRST <= a.only <= LAST:
@@ -942,7 +946,9 @@ def main() -> int:
     if not a.validate_only and not os.path.exists(BLUEPRINTS):
         sys.exit("Run python scripts/extract_sat_exemplars.py first")
     g = None if a.validate_only else Gemini()
-    live = bool(ENV.get("SUPABASE_SERVICE_ROLE_KEY")) and not a.validate_only
+    live = a.publish and not a.validate_only
+    if live and not ENV.get("SUPABASE_SERVICE_ROLE_KEY"):
+        ap.error("--publish needs SUPABASE_SERVICE_ROLE_KEY in .env.local")
     ready: list[int] = []
     invalid = 0
     # Finished mocks are registered first, so every new question is compared with them.
@@ -960,8 +966,8 @@ def main() -> int:
         try:
             m = build_sat(g, n, lib)
         except QuotaPause:
-            log("Every model has used its daily quota. Nothing is lost.")
-            break
+            log(f"SAT #{n}: waits for the next daily quota. Nothing is lost.")
+            continue  # Math of the next mocks can still go on
         except ValueError as err:
             log(f"SAT #{n}: {err}")
             continue
