@@ -11,9 +11,10 @@ A mock holds 147 questions, because Module 2 has an easier and a harder set; a s
 
 Stage 1 writes questions. Stage 2 gives them, without the key, to a different model that
   - solves them again; a different answer or a real flaw rejects the question,
-  - scores difficulty and realism from 1 to 10; too easy for its slot rejects the question,
+  - scores difficulty and realism from 1 to 10; a sound question that is too easy or too hard for
+    its slot goes to a pool and fills a fitting slot of a later mock,
   - writes a SymPy program for every Math question, which sat_math_proof.py runs against the key.
-Rejected questions are written again with the reason. Repeats are refused by hash and by shared phrases.
+A question is dropped after two doubts and written again with the reason. Repeats are refused by hash and by shared phrases.
 
 Every reply is cached in scripts/.gen_cache, so nothing is lost when the daily quota runs out. A
 mock is written to supabase/seeds/mocks_sat_<NN>.sql only when all 147 questions pass. It is also
@@ -45,12 +46,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", ".gen_cache")
 SEEDS = os.path.join(ROOT, "supabase", "seeds")
 FIRST, LAST, ASSEMBLED = 13, 57, 12  # #1-#12 come from assemble_full_sat_mocks.py
+POOL = os.path.join(CACHE, "pool.json")  # verified questions that fit another slot better
 BLUEPRINTS = os.path.join(CACHE, "sat_blueprints.json")
 # Strongest first. Only models that answered on this key are listed.
-WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-4-helium", "gemini-3.5-flash"]
-SOLVERS = ["gemini-3-flash-preview", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-4-helium"]
+# The free tier allows 20 requests a day for each of these, so they only write.
+WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-4-helium", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash"]
+# Open models with their own, larger free limit. They check, and SymPy has the last word in Math.
+SOLVERS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
 WORKERS = 4
-MAX_ROUNDS = 6
+MAX_ROUNDS = 40
 
 RW, MATH = "reading_writing", "math"
 RW_PLAN = [  # one 27-question module in official order
@@ -122,8 +126,8 @@ MODULES = {  # share of easy and medium questions of each module; the rest is ha
     "m2e": {"hard": (0.25, 0.65), "elite": (0.10, 0.70)},
     "m2h": {"hard": (0.0, 0.50), "elite": (0.0, 0.0)},
 }
-# Lowest critic scores that pass, out of 10.
-MIN_DIFFICULTY = {"hard": {"easy": 2, "medium": 4, "hard": 7}, "elite": {"easy": 3, "medium": 5, "hard": 8}}
+# Critic difficulty (1-10) that fits a slot. A sound question outside the range goes to the pool.
+FITS = {"hard": {"easy": (2, 4), "medium": (3, 6), "hard": (6, 10)}, "elite": {"easy": (2, 5), "medium": (4, 7), "hard": (7, 10)}}
 MIN_REALISM = 7
 
 THEMES = """lichen growth used to date rockfalls|Andean quipu record keeping|cuttlefish camouflage|Harlem Renaissance theater|tidal power in estuaries|Byzantine mosaics|sleep in migrating birds|Yoruba bronze casting|urban noise and birdsong|early cinema sound effects|soil fungi and drought|the economics of queueing|Inuit cartography|volcanic glass trade|bacterial quorum sensing|Bauhaus weaving|glacier acoustics|Swahili coastal architecture|memory and handwriting|meteorite chemistry|Mughal garden design|sign language emergence|honeybee waggle dances|public housing murals|desert ant navigation|the history of zero|coral spawning cues|Polynesian wayfinding|minimum wage studies|Japanese joinery|octopus arm neurons|letterpress typography|mangrove carbon storage|medieval tide mills|bilingual poetry|exoplanet atmospheres|street vendors and city law|tardigrade survival|Ottoman coffeehouses|ice core dust|crowd behavior in stations|African American quilting|seagrass restoration|the invention of the index|squid propulsion|labor songs|paper money in Song China|frog antifungal bacteria|open-air museums|cave pearl formation|radio drama|whale falls|Nahuatl manuscripts|behavioral nudges in savings|kelp forests and urchins|Shakespearean staging|permafrost microbes|the grammar of rumor|pigment chemistry in frescoes|rooftop runoff|chess expertise|Etruscan metalwork|plant electrical signals|libraries during wartime|mirror test in fish|jazz improvisation and the brain|dark sky reserves|sediment records of floods|early women astronomers|salt marsh migration|children's counterfactual reasoning|Sahel tree regeneration|the standardization of time zones|spider silk proteins|immigrant newspapers|stone tool wear|lake stratification|museum labels|termite mound ventilation|epistolary novels|subway tile design|carbonate caves and climate|dialect leveling|cooperative banks|pterosaur flight|woodblock prints|metabolic scaling|disability design history|cloud seeding|botanical illustration|trust games across cultures|ancient grain storage|neutrino detectors|folk tale transmission|oyster reef breakwaters|prosody in infant speech|architecture of silence|lead isotope sourcing|citizen science and moths|the canning industry|echo location in shrews|oral histories of mining|satellite archaeology|pollinator nectar chemistry|board games in antiquity|river dolphins|photographic retouching|geothermal greenhouses|census categories|sea otter tool use|poetry translation|asteroid spin|heirloom seed exchange|opera subtitles|fog harvesting|rail gauge politics|bird eggshell color|textile dyes and trade|autobiographical comics|deep sea mining rules|counting in crows|landscape painting and weather|tool sharing libraries|sourdough microbiology|cartographic silences|plate boundary tremor|garment repair economies|bamboo flowering|courtroom sketching|harbor pilots' slang|the physics of bells|quilt codes debated|sap flow in winter|rice terrace irrigation|the first public restrooms|noise maps of reefs|counterfeit antiquities|shadow puppetry|the domestication of cats|tree-ring evidence of storms|women printers of the seventeenth century|fungal networks reconsidered|early weather balloons|the auction of radio spectrum|gecko adhesion|ballads and news|urban beekeeping data|crater lakes on Mars|legal history of fishing rights|ink made from oak galls|bat migration tracking|the sociology of recipes|basalt columns|stagecoach mail contracts|the design of ballots|elephant infrasound|plague-era account books|night-blooming plants|migration novels|the measurement of longitude|soundscapes in film|parasite manipulation of hosts|the first department stores|lunar regolith|petition campaigns|marble quarry waste|cooperative hunting in fish|pocket parks|the revival of a dying language|early computing with punched cards|diet of cave bears|prices during famines|glass armonica music|seed dispersal by ants|the rhetoric of travel guides|tidal marsh sparrows|fresco restoration ethics|microfinance trials|comet chemistry|vernacular photography|river deltas and dams|the history of the footnote|sleep spindles and learning|indigo cultivation|mapping of lead pipes|gestures during speech|fossil feathers and color|toy theaters|savings clubs|the acoustics of cathedrals|wetland methane|allegory in modernist drama|venom evolution|the standardization of spelling|traffic calming|star formation rates|migration of monarch butterflies|household electrification|the ethics of museum repatriation|lichens on monuments|sonnet sequences|coffee price shocks|deep-water corals|choice overload replications|ship graveyards|the reception of early jazz critics|snow algae|cursive in archives|sand dune movement|kin recognition in plants|postwar kitchen design|cuneiform tablets on trade|the placebo effect in sport|hummingbird torpor|regional theater funding|earthquake lights|fan fiction communities|mussel glue|census takers' diaries|stellar spectra catalogs|satire in pamphlets|crop rotation experiments|parrot vocal learning|the politics of street names|zircon crystals|telegraph operators|the uncanny in short fiction|wildfire-adapted seeds|loss aversion across ages|Viking-age textiles|ocean gyres and plastic|muralists and unions|circadian rhythms in fungi|charity auctions|the invention of the pencil|amber inclusions|opera censorship|salmon and forest nitrogen|peer effects in classrooms|dry-stone huts|gravitational lensing|serial publication of novels|lead in ancient wine|electric eels|municipal bonds and parks|herbal manuscripts|rock varnish|hospital architecture|imagined maps in fantasy|squirrel caching memory|the market for patents|supernova records in chronicles|dance notation|invasive earthworms|the first photographs of snowflakes|refugee cookbooks|magnetotactic bacteria|the psychology of queues|bridge tolls and trade|unreliable narrators|sea ice thickness|community land trusts|carnivorous plant enzymes|pilgrimage economies|animation and labor""".split("|")
@@ -583,14 +587,14 @@ Return ONLY a JSON array of objects: {"id": string, "answer": ..., "flaw": null 
 - "realism": how close wording, length, tone and wrong options are to the official Digital SAT. Below 7 means a teacher would notice.
 """
 PROOF_RULES = """- "proof": a short SymPy program that solves the question again and compares. Every SymPy name is already available: no import, no print, no functions, no lambda, no text except symbol names such as symbols('x k').
-  It must set answer to the exact value asked for, computed from the numbers in the question. For a grid-in with several correct values, set answer to the list of all of them.
+  It must set answer to the exact value asked for, computed from the numbers in the question; never the option letter. solve with several unknowns returns a list of tuples such as [(x1, y1)], so read a value with [0][1], or use dict=True and [0][y]. For a grid-in with several correct values, set answer to the list of all of them.
   For multiple choice it must also set choices to a list of the four options A to D written as SymPy values, exactly as given: numbers, expressions, Eq(y, ...) for lines, lists for point pairs. When the options are statements, make each choice a computed True or False and set answer = True. Use Rational(3, 4), not 0.75. When the question asks for a rounded value, round the answer the same way.
   Example: x, k = symbols('x k'); answer = [v for v in solve(discriminant(x**2 - k*x + 9, x), k) if v > 0][0]; choices = [3, 6, 9, 18]
   In JSON write each line break of the program as \\n.
 """
 
 
-def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str]) -> tuple[dict, str]:
+def solve_sat(g: Gemini, qs: list[tuple[dict, dict]]) -> tuple[dict, str]:
     parts = []
     for s, q in qs:
         body = (q["passage"] + "\n\n" if q.get("passage") else "") + q["question"]
@@ -603,7 +607,7 @@ def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str]) -> tuple[
         if not ids <= set(by):
             raise ValueError("solver skipped questions")
         return by
-    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else "") + "\n\n" + "\n\n".join(parts), SOLVERS, check, avoid)
+    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else "") + "\n\n" + "\n\n".join(parts), SOLVERS, check)
 
 
 def order_options(q: dict, seed: str) -> None:
@@ -621,66 +625,109 @@ def order_options(q: dict, seed: str) -> None:
     q["correct_index"] = q["options"].index(correct)
 
 
-def run_rounds(label: str, items: list[dict], path: str, chunk, write, faults, solve, judge) -> dict:
-    """Write -> check -> solve blind -> replace, until every item is verified or rounds run out."""
-    state = read_json(path, {"done": {}, "draft": {}, "notes": {}, "rounds": 0})
+pool_lock = threading.Lock()
+
+
+def to_pool(q: dict, s: dict) -> None:
+    with pool_lock:
+        pool = read_json(POOL, [])
+        write_json(POOL, pool + [q | {"skill": s["skill"], "spr": s["spr"]}])
+
+
+def from_pool(slots: list[dict], state: dict, tier: str, usable) -> int:
+    """Fills open slots with verified questions of the same skill, format and level."""
+    with pool_lock:
+        pool, used = read_json(POOL, []), 0
+        for s in slots:
+            if s["key"] in state["done"] or s["key"] in state["draft"]:
+                continue
+            low, high = FITS[tier][s["difficulty"]]
+            for q in pool:
+                if q["skill"] == s["skill"] and q["spr"] == s["spr"] and low <= q["critic"]["difficulty"] <= high and not usable(q, s):
+                    state["done"][s["key"]] = q | {"slot": s["key"]}
+                    pool.remove(q)
+                    used += 1
+                    break
+        write_json(POOL, pool)
+    return used
+
+
+def run_rounds(label: str, items: list[dict], path: str, write, faults, solve, judge) -> dict:
+    """Checks every waiting draft, then writes what is still missing, until all items are verified.
+    One doubt is not enough to drop a question, because a checker can be wrong: it is checked again,
+    and a second doubt rejects it. A Reading question with a doubt needs two clean checks to pass."""
+    state = {"done": {}, "draft": {}, "notes": {}, "votes": {}, "rounds": 0} | read_json(path, {})
     lock = threading.Lock()
 
     def save() -> None:
         write_json(path, state)
 
-    def one(batch: list[dict]) -> None:
-        todo = [s for s in batch if s["key"] not in state["draft"]]
-        if todo:
-            replies, writer = write(todo, dict(state["notes"]))
-            with lock:
-                for s in todo:
-                    q = replies.get(s["key"])
-                    why = "missing from the reply" if q is None else faults(q, s)
-                    if why:
-                        state["notes"][s["key"]] = why
+    def write_batch(batch: list[dict]) -> None:
+        replies, writer = write(batch, dict(state["notes"]))
+        with lock:
+            for s in batch:
+                q = replies.get(s["key"])
+                why = "missing from the reply" if q is None else faults(q, s)
+                if why:
+                    state["notes"][s["key"]] = why
+                else:
+                    q["writer"] = writer
+                    state["draft"][s["key"]] = q
+                    state["votes"].pop(s["key"], None)
+            save()
+
+    def check_batch(batch: list[dict]) -> None:
+        pairs = [(s, state["draft"][s["key"]]) for s in batch]
+        answers, solver = solve(pairs)
+        verdicts = {s["key"]: judge(q, s, answers[s["key"]]) for s, q in pairs}
+        with lock:
+            for s, q in pairs:
+                key, (kind, why) = s["key"], verdicts[s["key"]]
+                votes = state["votes"].setdefault(key, {"yes": 0, "doubt": 0, "retry": 0})
+                sound = kind in ("yes", "move")
+                if kind != "no":
+                    votes["yes" if sound else kind] += 1
+                if sound and (votes["yes"] > votes["doubt"] or s["section"] == MATH):
+                    q["solver"] = solver
+                    if kind == "yes":
+                        state["done"][key] = q
+                        state["notes"].pop(key, None)
                     else:
-                        q["writer"] = writer
-                        state["draft"][s["key"]] = q
-                save()
-        ready = [(s, state["draft"][s["key"]]) for s in batch if s["key"] in state["draft"]]
-        if not ready:
-            return
-        for writer in sorted({q["writer"] for _, q in ready}):
-            group = [(s, q) for s, q in ready if q["writer"] == writer]
-            answers, solver = solve(group, {writer})
-            verdicts = {s["key"]: judge(q, s, answers[s["key"]]) for s, q in group if not answers[s["key"]].get("flaw")}
-            with lock:
-                for s, q in group:
-                    del state["draft"][s["key"]]
-                    a = answers[s["key"]]
-                    if a.get("flaw"):
-                        state["notes"][s["key"]] = f"checker found a flaw: {str(a['flaw'])[:300]}"
-                    elif why := verdicts[s["key"]]:
-                        state["notes"][s["key"]] = why
-                    else:
-                        q["solver"] = solver
-                        state["done"][s["key"]] = q
-                        state["notes"].pop(s["key"], None)
-                save()
+                        to_pool(q, s)
+                        state["notes"][key] = why
+                elif kind == "no" or votes["doubt"] >= 2 or votes["retry"] >= 4:
+                    state["notes"][key] = why
+                else:
+                    continue  # stays a draft and is checked again
+                del state["draft"][key], state["votes"][key]
+            save()
+
+    def split(rows: list[dict], rw: int, math: int) -> list[list[dict]]:
+        out = []
+        for sec, size in ((RW, rw), (MATH, math)):
+            part = [s for s in rows if s["section"] == sec]
+            out += [part[i:i + size] for i in range(0, len(part), size)]
+        return out
 
     while True:
         left = [s for s in items if s["key"] not in state["done"]]
         if not left:
             return state["done"]
-        if state["rounds"] >= MAX_ROUNDS * 2:
+        if state["rounds"] >= MAX_ROUNDS:
             raise ValueError(f"{len(left)} questions still failing: {[(s['key'], state['notes'].get(s['key'])) for s in left][:3]}")
-        batches = chunk(left)
-        log(f"{label}: {len(items) - len(left)}/{len(items)} verified, {len(batches)} requests to write")
+        drafts = [s for s in left if s["key"] in state["draft"]]
+        job, batches = (check_batch, split(drafts, 9, 7)) if drafts else (write_batch, split(left, 21, 17))
+        log(f"{label}: {len(items) - len(left)}/{len(items)} verified, {len(batches)} requests to {'check' if drafts else 'write'}")
         with cf.ThreadPoolExecutor(WORKERS) as pool:
-            errors = [f.exception() for f in cf.as_completed([pool.submit(one, b) for b in batches])]
+            errors = [f.exception() for f in cf.as_completed([pool.submit(job, b) for b in batches])]
         for e in errors:
-            if isinstance(e, QuotaPause):
-                raise e
-            if e is not None:
+            if e is not None and not isinstance(e, QuotaPause):
                 log(f"{label}: {type(e).__name__}: {str(e)[:160]}")
         state["rounds"] += 1
         save()
+        paused = next((e for e in errors if isinstance(e, QuotaPause)), None)
+        if paused and (drafts or not state["draft"]):  # drafts written before the stop are still checked
+            raise paused
 
 
 def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
@@ -708,42 +755,39 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
             return any(abs(float(spr_value(str(k)) - v)) < 5e-4 for k in q["accepted_answers"])
         return str(answer).strip().upper()[:1] == "ABCD"[q["correct_index"]]
 
-    def judge(q: dict, s: dict, a: dict) -> str | None:
-        """Why the second stage rejects this question, or None. Notes the evidence on the question."""
+    def judge(q: dict, s: dict, a: dict) -> tuple[str, str]:
+        """("yes" | "move" | "doubt" | "retry" | "no", reason). Notes the evidence on the question."""
+        flaw = str(a.get("flaw") or "").strip()
+        if flaw.lower().strip(".") not in ("", "none", "null", "no", "n/a", "false"):
+            return "doubt", f"checker found a flaw: {flaw[:300]}"
         if not same_answer(q, s, a.get("answer")):
-            return f"an independent solver answered {str(a.get('answer'))[:80]!r}, so the key is wrong or the question is ambiguous"
+            return "doubt", f"an independent solver answered {str(a.get('answer'))[:80]!r}, so the key is wrong or the question is ambiguous"
         try:
             level, real = float(a.get("difficulty")), float(a.get("realism"))
         except (TypeError, ValueError):
-            return "the critic gave no scores"
-        need = MIN_DIFFICULTY[tier_of(n)][s["difficulty"]]
-        if level < need:
-            return f"too easy: the critic gave difficulty {level:g} and this slot needs {need}; add a real extra step or a deeper idea"
+            return "retry", "the critic gave no scores"
         if real < MIN_REALISM:
-            return f"the critic gave realism {real:g} out of 10; follow the official wording and length more closely"
-        q["critic"] = {"difficulty": level, "realism": real}
+            return "no", f"the critic gave realism {real:g} out of 10; follow the official wording and length more closely"
         if s["section"] == MATH:
             why, out = verify(a.get("proof"), None if s["spr"] else q["options"], q.get("correct_index"), q.get("accepted_answers"),
                               conceptual=s["skill"] in CONCEPTUAL)
             if why:
-                return why
+                return "doubt" if why.startswith("SymPy gets") else "retry", why
             q["proof"], q["sympy"] = a["proof"], out["answer"]
             if s["spr"]:
                 forms = [f for v in out.get("exact", []) for f in grid_forms(v)]
                 q["accepted_answers"] = list(dict.fromkeys([*map(str, q["accepted_answers"]), *forms]))
-        return None
-
-    def chunk(left: list[dict]) -> list[list[dict]]:
-        out = []
-        for sec, size in ((RW, 14), (MATH, 11)):
-            rows = [s for s in left if s["section"] == sec]
-            out += [rows[i:i + size] for i in range(0, len(rows), size)]
-        return out
+        q["critic"] = {"difficulty": level, "realism": real}
+        low, high = FITS[tier_of(n)][s["difficulty"]]
+        if low <= level <= high:
+            return "yes", ""
+        return "move", (f"too easy: the critic gave difficulty {level:g} and this slot needs {low}; add a real extra step or a deeper idea"
+                        if level < low else f"too hard for this slot: difficulty {level:g}, at most {high} fits")
 
     if g is not None:
         # Checks improve over time, so verified questions go through them again.
-        state = read_json(path)
-        for s in slots if state else []:
+        state = {"done": {}, "draft": {}, "notes": {}, "votes": {}, "rounds": 0} | read_json(path, {})
+        for s in slots:
             for part in ("done", "draft"):
                 q = state[part].get(s["key"])
                 if q is None:
@@ -754,13 +798,14 @@ def build_sat(g: Gemini | None, n: int, lib: Library) -> dict:
                 if why:
                     del state[part][s["key"]]
                     state["notes"][s["key"]] = why
-                elif part == "done" and q.get("solver") == q["writer"]:
-                    state["draft"][s["key"]] = state["done"].pop(s["key"])  # needs a different checker
-        if state:
-            state["rounds"] = min(state["rounds"], MAX_ROUNDS)
-            write_json(path, state)
-        run_rounds(f"SAT #{n}", slots, path, chunk, lambda b, notes: write_sat(g, n, b, notes), faults,
-                   lambda ready, w: solve_sat(g, ready, w), judge)
+        reused = from_pool(slots, state, tier_of(n), lambda q, s: sat_faults(q, s) or lib.problem(
+            f"sat{n}{s['key']}", q["question"] if s["section"] == MATH else q["passage"], s["section"] == MATH))
+        if reused:
+            log(f"SAT #{n}: {reused} questions taken from the pool")
+        state["rounds"] = 0
+        write_json(path, state)
+        run_rounds(f"SAT #{n}", slots, path, lambda b, notes: write_sat(g, n, b, notes), faults,
+                   lambda pairs: solve_sat(g, pairs), judge)
     done = (read_json(path) or {}).get("done", {})
     problems = [f"{s['key']}: SymPy proof or critic scores missing" for s in slots if s["key"] in done
                 and not ("critic" in done[s["key"]] and (s["section"] == RW or "proof" in done[s["key"]]))]

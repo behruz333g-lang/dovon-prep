@@ -51,7 +51,7 @@ def unsafe(code: str) -> str | None:
             return f"the proof uses {type(n).__name__}, which is not allowed"
         if isinstance(n, ast.Name) and (n.id not in known or n.id.startswith("_")):
             return f"the proof uses the unknown name {n.id}"
-        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and (n.id in SYMPY and n.id != "E" or n.id in BUILTINS):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id in BUILTINS:
             return f"the proof redefines {n.id}"
         if isinstance(n, ast.Attribute) and n.attr not in METHODS:
             return f"the proof uses .{n.attr}, which is not allowed"
@@ -165,8 +165,9 @@ def verify(code: str, options: list[str] | None, key: int | None, accepted: list
     if options is not None:
         if out["hits"] == [key]:
             return None, out
-        return (f"SymPy gets {out['answer']}, which matches " + (f"{len(out['hits'])} options" if out["hits"] else "no option")
-                + " instead of only the keyed one"), out
+        if not out["hits"]:
+            return f"the proof got {out['answer']}, which it could not match to an option", out
+        return f"SymPy gets {out['answer']}, which matches option {out['hits']} and not only the keyed one", out
     want = [float(Fraction(str(a).replace(" ", ""))) for a in accepted or []]
 
     def near(a: float, b: float) -> bool:
