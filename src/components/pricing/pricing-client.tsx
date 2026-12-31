@@ -66,7 +66,7 @@ const STUDENT_TIERS: StudentTier[] = [
     subtitle: "For 1550+ goals",
     features: [
       "Everything in Pro",
-      "Every Elite mock as it is released (#36 and up)",
+      "Every Elite mock, starting with #9–#12",
       "Unlimited Ask AI and Feynman",
     ],
   },

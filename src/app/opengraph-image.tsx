@@ -107,7 +107,7 @@ export default function OpenGraphImage() {
                 lineHeight: 1.45,
               }}
             >
-              98-question adaptive mocks, 2,100+ practice questions, a built-in Desmos calculator,
+              98-question adaptive mocks, 1,900+ practice questions, a built-in Desmos calculator,
               an AI tutor, and live class battles.
             </div>
           </div>

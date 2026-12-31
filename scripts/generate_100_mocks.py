@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate original SAT mocks #5-#50 and IELTS mocks #31-#50 with Gemini. Standard library only.
+"""Generate original SAT mocks #13-#50 and IELTS mocks #31-#50 with Gemini. Standard library only.
 
   python scripts/generate_100_mocks.py --exam sat --from 36 --to 36
   python scripts/generate_100_mocks.py --exam all            # everything still missing
@@ -33,8 +33,7 @@ from fractions import Fraction
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", ".gen_cache")
 SEEDS = os.path.join(ROOT, "supabase", "seeds")
-FIRST, LAST = {"sat": 5, "ielts": 31}, 50  # SAT #1-#4 come from assemble_full_sat_mocks.py
-BANK_RW = range(5, 13)  # these SAT mocks take Reading and Writing from the bank and need Math only
+FIRST, LAST = {"sat": 13, "ielts": 31}, 50  # SAT #1-#12 come from assemble_full_sat_mocks.py
 # Strongest first. Only models that answered on this key are listed.
 WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-4-helium", "gemini-3.5-flash"]
 SOLVERS = ["gemini-3-flash-preview", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-4-helium"]
@@ -450,17 +449,20 @@ def spr_value(s: str) -> Fraction | None:
 
 # ---------------------------------------------------------------------------- SAT
 def tier_of(n: int) -> str:
-    return "standard" if n <= 20 else "hard" if n <= 35 else "elite"
+    """Same rule as private.set_mock_required_plan in migration 035."""
+    if 9 <= n <= 12 or n >= 36:
+        return "elite"
+    return "hard" if 5 <= n <= 8 or n >= 21 else "standard"
 
 
 def sat_slots(n: int) -> list[dict]:
-    """147 slots: three R&W modules of 27 and three Math modules of 22 (66 when the bank gives R&W)."""
+    """147 slots: three R&W modules of 27 and three Math modules of 22."""
     slots, rng = [], random.Random(f"sat{n}")
     passage_no = (n - 31) % 50 * 81
     for mod in ("m1", "m2e", "m2h"):
         easy, medium, _ = MODULES[mod][tier_of(n)]
         rows = [(RW, d, s, None) for d, s, k in RW_PLAN for _ in range(k)]
-        for sec, plan in ((RW, [] if n in BANK_RW else rows), (MATH, [(MATH, d, s, a) for d, s, a in MATH_PLAN])):
+        for sec, plan in ((RW, rows), (MATH, [(MATH, d, s, a) for d, s, a in MATH_PLAN])):
             size = len(plan)
             diffs = ["easy"] * round(easy * size) + ["medium"] * round(medium * size)
             diffs += ["hard"] * (size - len(diffs))
@@ -1018,9 +1020,6 @@ def sat_rows(m: dict) -> list[tuple[str, list[dict]]]:
         # Math runs from easier to harder; Reading and Writing keeps the official skill order.
         modules.setdefault(s["module"], []).append((order[s["difficulty"]] if math else RANK[s["skill"]], order[s["difficulty"]], i, qid))
     ids = {k: [x[3] for x in sorted(v)] for k, v in modules.items()}
-    if n in BANK_RW:
-        from assemble_full_sat_mocks import rw_ids
-        ids |= {f"rw_{mod}": v for mod, v in rw_ids(n).items()}
     label = {"standard": "Full-length", "hard": "Hard", "elite": "Elite Hard"}[tier_of(n)]
     exam = {"id": uid("30000000", n, 100 + n), "title": f"Full Mock #{n}",
             "description": f"{label} Digital SAT simulation: 54 Reading and Writing and 44 Math questions, adaptive modules, grid-ins and dense academic passages.",

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Write the remaining full 98-question SAT mocks (#5-#50) with Gemini. Standard library only.
+"""Write the remaining full 98-question SAT mocks (#13-#50) with Gemini. Standard library only.
 
   python scripts/generate_full_sat_mocks.py --resume         # continue where the last run stopped
   python scripts/generate_full_sat_mocks.py --validate-only  # check finished mocks, no network
 
-Order: #5-#12 first, because the bank already gives their Reading and Writing and only 66 Math
-questions are missing; then Elite #36-#50, Hard #21-#35 and Standard #13-#20. Every answer is
+Order: Standard #13-#20, Hard #21-#35, Elite #36-#50. Every answer is
 cached, so nothing is lost when the daily quota runs out. A mock is written, and published when
 SUPABASE_SERVICE_ROLE_KEY is set, only when all its questions pass every check; the database
 checks the 54 + 44 count again before it accepts is_published = true.
@@ -15,7 +14,7 @@ import sys
 
 from generate_100_mocks import main as generate
 
-ORDER = ((5, 12), (36, 50), (21, 35), (13, 20))
+ORDER = ((13, 20), (21, 35), (36, 50))
 
 
 def main() -> int:

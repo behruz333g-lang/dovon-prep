@@ -6,7 +6,7 @@ export const UNLIMITED_QUOTA = 999999;
 
 export interface StudentAccessStatus {
   tier: PlanTier;
-  /** True for Pro and Max. Mocks also need `canAccessPlan`, because #36+ require Max. */
+  /** True for Pro and Max. Mocks also need `canAccessPlan`, because Elite mocks require Max. */
   has_full_access: boolean;
   access_source: StudentAccessSource;
   plan_name: string;

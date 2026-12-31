@@ -19,7 +19,7 @@ export default async function HomePage() {
 
   const metricsStrip = [
     { value: "98", label: "Questions in Every Full Mock" },
-    { value: "2,100+", label: "Practice Questions" },
+    { value: "1,900+", label: "Practice Questions" },
     { value: "1,190+", label: "Vocabulary Words" },
     { value: "19", label: "In-Depth Lessons" },
   ];
