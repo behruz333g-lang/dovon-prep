@@ -54,7 +54,7 @@ export interface AiRequest {
   maxOutputTokens?: number;
 }
 
-function requestBody(req: AiRequest, json?: z.ZodType): string {
+function requestBody(req: AiRequest, json?: z.ZodType, isRetry = false): string {
   return JSON.stringify({
     system_instruction: { parts: [{ text: req.system }] },
     contents: req.contents,
@@ -62,7 +62,7 @@ function requestBody(req: AiRequest, json?: z.ZodType): string {
       temperature: req.temperature ?? 0.3,
       // Thinking tokens count towards this limit.
       maxOutputTokens: req.maxOutputTokens ?? 8192,
-      thinkingConfig: { thinkingLevel: req.tier === "fast" ? "low" : "medium" },
+      thinkingConfig: { thinkingLevel: req.tier === "fast" || isRetry ? "low" : "medium" },
       ...(json
         ? { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(json) }
         : {}),
@@ -112,15 +112,14 @@ export async function generateJson<T>(
 ): Promise<T | null> {
   const key = apiKey();
   if (!key) return null;
-  const body = requestBody(req, req.schema);
-
   for (const [attempt, model] of modelsFor(req.tier).entries()) {
     try {
+      // The retry thinks less, so a slow first try is not followed by a second slow one.
       const res = await post(
         model,
         "generateContent",
         key,
-        body,
+        requestBody(req, req.schema, attempt > 0),
         AbortSignal.timeout(req.attemptMs ?? 50_000),
       );
       if (!res.ok) {

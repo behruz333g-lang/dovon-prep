@@ -45,7 +45,7 @@ export async function gradeSpeaking(
     check: (a, isRetry) => isUsableSpeakingAnswer(a, parts.length, isRetry),
     temperature: 0.2,
     maxOutputTokens: 16_384,
-    attemptMs: 55_000,
+    attemptMs: 110_000,
   });
   if (!answer) return null;
   return answer.no_speech ? "no_speech" : buildSpeakingReport(answer, parts);

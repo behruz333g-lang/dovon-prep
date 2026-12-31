@@ -13,7 +13,8 @@ import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import type { Json, Tables } from "@/types/database";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+// Two grading attempts of up to 110 s each, plus loading and saving.
+export const maxDuration = 240;
 
 const bodySchema = z.object({ submissionId: z.string().uuid("Valid submissionId is required") });
 
@@ -85,7 +86,7 @@ export async function POST(request: Request) {
       check: (a, isRetry) => isUsableWritingAnswer(a, essay, isRetry),
       temperature: 0.2,
       maxOutputTokens: 16_384,
-      attemptMs: 55_000,
+      attemptMs: 110_000,
     });
     if (!answer) return aiUnavailable();
 

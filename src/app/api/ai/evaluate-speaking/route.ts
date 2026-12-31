@@ -13,7 +13,8 @@ import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import type { Json, Tables } from "@/types/database";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+// Two grading attempts of up to 110 s each, plus loading and saving.
+export const maxDuration = 240;
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // 4 MB
 const ALLOWED_AUDIO_MIMES = new Set([
