@@ -217,8 +217,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: upgradeRequired
-            ? "You have used your 2 free AI trials. Upgrade to Student Pro or join a class for 5/day."
-            : "Daily limit of 5 AI Speaking evaluations reached. Resets at midnight UTC.",
+            ? "You have used your 2 free AI Speaking trials. Upgrade to Pro or join a class for more."
+            : "You have used all AI Speaking evaluations for this month. The limit resets on the 1st (UTC).",
           reason: quota.reason ?? "limit_reached",
           upgradeRequired,
           remaining: 0,

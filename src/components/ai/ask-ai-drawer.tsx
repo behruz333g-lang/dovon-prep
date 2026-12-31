@@ -5,6 +5,7 @@ import { Bot, Loader2, Send, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { MathText } from "@/components/math/math-text";
 import { StructuredMarkdown } from "@/components/shared/structured-markdown";
+import { isUnlimited } from "@/lib/access/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/provider";
@@ -154,7 +155,7 @@ export function AskAiDrawer({
                   <p className="text-sm font-semibold text-[#0B1B34]">{aiCopy.drawerTitle}</p>
                   {remaining !== null && (
                     <p className="text-[11px] text-[#475569]">
-                      Remaining today: <strong className="font-mono">{remaining}</strong> · Synced to AI Tutor
+                      Remaining today: <strong className="font-mono">{isUnlimited(remaining) ? "Unlimited" : remaining}</strong> · Synced to AI Tutor
                     </p>
                   )}
                 </div>

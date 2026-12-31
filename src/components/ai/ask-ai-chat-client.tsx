@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { StructuredMarkdown } from "@/components/shared/structured-markdown";
+import { formatQuota } from "@/lib/access/types";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isExamTrack, type ExamTrack } from "@/lib/questions";
@@ -631,7 +632,7 @@ export function AskAiChatClient({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                title={`${remainingQuota} / ${maxQuota} daily AI turns remaining`}
+                title={`${formatQuota(remainingQuota, maxQuota)} daily AI turns`}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F7F8FA]/70 px-3 py-1 font-mono text-xs font-semibold text-[#0B1B34] hover:border-[#8F7448]"
               >
                 <QuotaRing pct={quotaPct} />
@@ -641,11 +642,11 @@ export function AskAiChatClient({
             <PopoverContent align="end" className="w-60 border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs">
               <p className="font-semibold text-[#0B1B34]">Daily Orbis AI Quota</p>
               <p className="mt-1 text-[#475569]">
-                <strong className="font-mono">{remainingQuota} / {maxQuota}</strong> turns remaining today.
+                <strong className="font-mono">{formatQuota(remainingQuota, maxQuota)}</strong> turns today.
               </p>
               {remainingQuota <= 2 && (
                 <Button asChild size="xs" className="mt-2.5 w-full bg-[#0B1B34] text-[#FFFFFF]">
-                  <Link href="/pricing">Upgrade for 25/day</Link>
+                  <Link href="/pricing">See plans</Link>
                 </Button>
               )}
             </PopoverContent>

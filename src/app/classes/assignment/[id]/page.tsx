@@ -56,8 +56,8 @@ export default async function StudentAssignmentRunnerPage({
     if (!mockId) notFound();
     const [{ data: mock }, { data: running }, access] = await Promise.all([
       isSat
-        ? supabase.from("mock_exams").select("id,title,is_free").eq("id", mockId).maybeSingle()
-        : supabase.from("multi_exam_mocks").select("id,title,is_free").eq("id", mockId).maybeSingle(),
+        ? supabase.from("mock_exams").select("id,title,required_plan").eq("id", mockId).maybeSingle()
+        : supabase.from("multi_exam_mocks").select("id,title,required_plan").eq("id", mockId).maybeSingle(),
       isSat
         ? supabase
             .from("mock_attempts")
@@ -94,8 +94,8 @@ export default async function StudentAssignmentRunnerPage({
               <StartMockButton
                 mockExamId={mock.id}
                 mockTitle={mock.title}
-                isFree={mock.is_free}
-                hasFullAccess={access.has_full_access}
+                requiredPlan={mock.required_plan}
+                tier={access.tier}
                 label={inProgress ? "Resume Exam" : "Start Exam"}
               />
             ) : (
@@ -103,8 +103,8 @@ export default async function StudentAssignmentRunnerPage({
                 mockId={mock.id}
                 mockTitle={mock.title}
                 examType="ielts"
-                isFree={mock.is_free}
-                hasFullAccess={access.has_full_access}
+                requiredPlan={mock.required_plan}
+                tier={access.tier}
                 hasInProgress={inProgress}
               />
             )}

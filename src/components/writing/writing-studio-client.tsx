@@ -23,7 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AiFeedbackPanel } from "@/components/writing/ai-feedback-panel";
-import { DEFAULT_FREE_ACCESS, type StudentAccessStatus } from "@/lib/access/types";
+import { DEFAULT_FREE_ACCESS, formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Tables } from "@/types/database";
@@ -231,12 +231,10 @@ export function WritingStudioClient({
             <span>
               {initialAccess.has_full_access
                 ? format(t.portal.monetization.aiQuotaToday, {
-                    remaining: aiRemaining,
-                    limit: initialAccess.ai_writing_limit,
+                    quota: formatQuota(aiRemaining, initialAccess.ai_writing_limit),
                   })
                 : format(t.portal.monetization.aiQuotaTrial, {
-                    remaining: aiRemaining,
-                    limit: initialAccess.ai_writing_limit,
+                    quota: formatQuota(aiRemaining, initialAccess.ai_writing_limit),
                   })}
             </span>
           </Badge>

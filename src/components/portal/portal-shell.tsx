@@ -88,6 +88,7 @@ export function PortalShell({
   const [collapsed, setCollapsed] = React.useState(false);
   const [accessState, setAccessState] = React.useState<{
     hasFullAccess: boolean;
+    tier: string;
     source: string;
   } | null>(null);
 
@@ -118,9 +119,10 @@ export function PortalShell({
     const supabase = createClient();
     void supabase.rpc("get_student_access_status").then(({ data }) => {
       if (!active || !data || typeof data !== "object") return;
-      const obj = data as { has_full_access?: boolean; access_source?: string };
+      const obj = data as { has_full_access?: boolean; access_source?: string; tier?: string };
       setAccessState({
         hasFullAccess: Boolean(obj.has_full_access),
+        tier: obj.tier ?? "free",
         source: obj.access_source ?? "free",
       });
     });
@@ -359,7 +361,7 @@ export function PortalShell({
               <div className="flex items-center gap-2 rounded-lg border border-[#D6C7AC] bg-[#F7F4EE] px-3 py-2 text-xs font-semibold text-[#0B1B34]">
                 <Crown className="size-4 shrink-0 text-[#8F7448]" />
                 <span className="truncate">
-                  {accessState.source === "b2b_class" ? "Class Full Access" : "Pro Active"}
+                  {accessState.source === "b2b_class" ? "Class Pro" : `${accessState.tier === "max" ? "Max" : "Pro"} Active`}
                 </span>
               </div>
             ) : (

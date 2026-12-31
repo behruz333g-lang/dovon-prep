@@ -45,7 +45,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import type { StudentAccessStatus } from "@/lib/access/types";
+import { formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
 
@@ -643,7 +643,7 @@ export function SettingsHubClient({
                     {access.access_source === "b2b_class"
                       ? `Classroom B2B Pro Access${access.b2b_class_name ? ` (via ${access.b2b_class_name})` : ""}`
                       : access.access_source === "b2c_pro"
-                        ? access.plan_name.replaceAll("_", " ").toUpperCase()
+                        ? access.plan_name.toUpperCase()
                         : "Free Starter"}
                   </p>
                   {access.expires_at && (
@@ -670,7 +670,7 @@ export function SettingsHubClient({
                   <div key={q.label} className="rounded-lg border border-[#E2E8F0] bg-white p-3.5">
                     <p className="text-xs text-[#64748B]">{q.label}</p>
                     <p className="orbis-mono mt-1 text-lg font-semibold text-[#0B1B34]">
-                      {q.rem} / {q.limit}
+                      {formatQuota(q.rem, q.limit)}
                     </p>
                     <p className="text-[11px] text-[#64748B]">remaining</p>
                   </div>

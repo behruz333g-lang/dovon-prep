@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import {
   adminManageAccountAction,
   adminManageClassMembershipAction,
+  grantStudentPlanAction,
   rejectStudentSubscriptionRequestAction,
   rejectSubscriptionRequestAction,
   updateStudentSubscriptionAction,
@@ -23,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -39,6 +41,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TEACHER_PLANS } from "@/lib/billing/plans";
 
 export interface AdminAccountRow {
   id: string;
@@ -68,7 +71,7 @@ export interface AdminTeacherRow {
   publicId?: string;
   fullName: string;
   username: string | null;
-  planName: "trial" | "starter" | "pro" | "center" | "markaz";
+  planName: "trial" | "starter" | "pro" | "academy";
   maxStudents: number;
   status: "active" | "expired" | "cancelled";
   expiresAt: string;
@@ -79,7 +82,7 @@ export interface AdminRequestRow {
   id: string;
   teacherId: string;
   teacherName: string;
-  requestedPlan: "starter" | "pro" | "center" | "markaz";
+  requestedPlan: "starter" | "pro" | "academy";
   telegramUsername: string | null;
   phone: string | null;
   notes: string | null;
@@ -93,16 +96,17 @@ export interface AdminStudentRow {
   fullName: string;
   username: string | null;
   activeExam: string;
-  planName: "free" | "student_pro" | "student_all_access";
+  planName: "free" | "pro" | "max";
   status: "active" | "expired" | "cancelled";
-  expiresAt: string;
+  /** null = no end date */
+  expiresAt: string | null;
 }
 
 export interface AdminStudentRequestRow {
   id: string;
   studentId: string;
   studentName: string;
-  requestedPlan: "student_pro" | "student_all_access";
+  requestedPlan: "pro" | "max";
   telegramUsername: string | null;
   phone: string | null;
   notes: string | null;
@@ -112,11 +116,73 @@ export interface AdminStudentRequestRow {
 
 const PLAN_DEFAULT_SEATS: Record<string, number> = {
   trial: 10,
-  starter: 10,
-  pro: 15,
-  center: 25,
-  markaz: 50,
+  starter: TEACHER_PLANS.starter.seats,
+  pro: TEACHER_PLANS.pro.seats,
+  academy: TEACHER_PLANS.academy.seats,
 };
+
+type GrantPlan = "free" | "pro" | "max";
+type GrantDuration = "7d" | "30d" | "1y" | "lifetime";
+
+const GRANT_DURATIONS: { value: GrantDuration; label: string }[] = [
+  { value: "7d", label: "7 Days" },
+  { value: "30d", label: "30 Days" },
+  { value: "1y", label: "1 Year" },
+  { value: "lifetime", label: "Lifetime" },
+];
+
+function GrantPlanButton({
+  disabled,
+  onGrant,
+}: {
+  disabled: boolean;
+  onGrant: (plan: GrantPlan, duration: GrantDuration) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  function grant(plan: GrantPlan, duration: GrantDuration) {
+    setOpen(false);
+    onGrant(plan, duration);
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" size="xs" disabled={disabled}>
+          Grant Plan
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 space-y-3 p-3">
+        {(["pro", "max"] as const).map((plan) => (
+          <div key={plan} className="space-y-1.5">
+            <p className="text-xs font-semibold">{plan === "pro" ? "Pro" : "Max"}</p>
+            <div className="grid grid-cols-4 gap-1">
+              {GRANT_DURATIONS.map((d) => (
+                <Button
+                  key={d.value}
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  className="px-1"
+                  onClick={() => grant(plan, d.value)}
+                >
+                  {d.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className="w-full text-destructive"
+          onClick={() => grant("free", "lifetime")}
+        >
+          Set to Free
+        </Button>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 type AccountFilter = "all" | "student" | "teacher" | "admin" | "pro" | "b2b" | "suspended";
 
@@ -199,20 +265,24 @@ export function AdminClient({
     }
   }
 
-  async function handleQuickStudentPro(acc: AdminAccountRow, grant: boolean) {
+  async function handleGrantPlan(acc: AdminAccountRow, plan: GrantPlan, duration: GrantDuration) {
     setBusyAccountAction(true);
     try {
-      const res = await updateStudentSubscriptionAction({
-        studentId: acc.id,
-        planName: grant ? "student_pro" : "free",
-        status: grant ? "active" : "cancelled",
-        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      });
+      const res = await grantStudentPlanAction({ studentId: acc.id, plan, duration });
       if (!res.ok) {
-        toast.error(res.error ?? "Failed");
+        toast.error(res.error ?? "Could not grant the plan");
         return;
       }
-      toast.success(grant ? `Granted 30d Pro to ${acc.fullName}` : `Revoked Pro for ${acc.fullName}`);
+      if (plan === "free") {
+        toast.success(
+          res.hasPaidSubscription
+            ? `Grant removed. ${acc.fullName} still has a paid subscription, which must be cancelled in Polar.`
+            : `${acc.fullName} is now on Free`,
+        );
+      } else {
+        const label = GRANT_DURATIONS.find((d) => d.value === duration)?.label;
+        toast.success(`Granted ${plan === "pro" ? "Pro" : "Max"} (${label}) to ${acc.fullName}`);
+      }
       router.refresh();
     } finally {
       setBusyAccountAction(false);
@@ -414,7 +484,7 @@ export function AdminClient({
           </TabsTrigger>
           <TabsTrigger value="student_pro" className="gap-1.5">
             <GraduationCap className="size-4" />
-            <span>Student Pro Requests ({studentRequests.length})</span>
+            <span>Student Plan Requests ({studentRequests.length})</span>
           </TabsTrigger>
         </TabsList>
 
@@ -536,15 +606,10 @@ export function AdminClient({
                         <TableCell className="text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             {acc.role === "student" && (
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant={acc.hasB2cPro ? "outline" : "default"}
+                              <GrantPlanButton
                                 disabled={busyAccountAction}
-                                onClick={() => void handleQuickStudentPro(acc, !acc.hasB2cPro)}
-                              >
-                                {acc.hasB2cPro ? "Revoke Pro" : "Approve 30d"}
-                              </Button>
+                                onGrant={(plan, duration) => void handleGrantPlan(acc, plan, duration)}
+                              />
                             )}
                             <Button
                               type="button"
@@ -709,8 +774,7 @@ export function AdminClient({
                                 <SelectItem value="trial">trial</SelectItem>
                                 <SelectItem value="starter">starter</SelectItem>
                                 <SelectItem value="pro">pro</SelectItem>
-                                <SelectItem value="center">center</SelectItem>
-                                <SelectItem value="markaz">markaz</SelectItem>
+                                <SelectItem value="academy">academy</SelectItem>
                               </SelectContent>
                             </Select>
                           </TableCell>
@@ -794,13 +858,13 @@ export function AdminClient({
         <TabsContent value="student_pro" className="mt-6 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Student Pro Activation Requests</CardTitle>
-              <CardDescription>Approve 30-day Student Pro or All-Access Pass plans</CardDescription>
+              <CardTitle className="text-lg">Student Plan Requests</CardTitle>
+              <CardDescription>Approve a 30-day Pro or Max plan</CardDescription>
             </CardHeader>
             <CardContent>
               {studentRequests.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  No Student Pro requests yet.
+                  No student plan requests yet.
                 </p>
               ) : (
                 <Table>
@@ -820,9 +884,7 @@ export function AdminClient({
                         <TableCell className="font-medium">{req.studentName}</TableCell>
                         <TableCell>
                           <Badge variant="outline">
-                            {req.requestedPlan === "student_all_access"
-                              ? "All-Access (119k)"
-                              : "Student Pro (79k)"}
+                            {req.requestedPlan === "max" ? "Max ($35)" : "Pro ($17)"}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs">
@@ -878,7 +940,7 @@ export function AdminClient({
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">All Students &amp; B2C Subscriptions</CardTitle>
-              <CardDescription>Manually toggle Student Pro or All-Access Pass status</CardDescription>
+              <CardDescription>Adjust a granted plan. Leave the date empty for no end date.</CardDescription>
             </CardHeader>
             <CardContent>
               {students.length === 0 ? (
@@ -923,8 +985,8 @@ export function AdminClient({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="free">free</SelectItem>
-                                <SelectItem value="student_pro">student_pro</SelectItem>
-                                <SelectItem value="student_all_access">student_all_access</SelectItem>
+                                <SelectItem value="pro">pro</SelectItem>
+                                <SelectItem value="max">max</SelectItem>
                               </SelectContent>
                             </Select>
                           </TableCell>
@@ -955,7 +1017,7 @@ export function AdminClient({
                             <Input
                               type="date"
                               className="w-40"
-                              value={row.expiresAt.slice(0, 10)}
+                              value={row.expiresAt?.slice(0, 10) ?? ""}
                               onChange={(e) =>
                                 setStudentEdits((prev) => ({
                                   ...prev,
@@ -963,7 +1025,7 @@ export function AdminClient({
                                     ...row,
                                     expiresAt: e.target.value
                                       ? new Date(`${e.target.value}T23:59:59Z`).toISOString()
-                                      : row.expiresAt,
+                                      : null,
                                   },
                                 }))
                               }

@@ -518,6 +518,108 @@ export type Database = {
           },
         ]
       }
+      billing_events: {
+        Row: {
+          event_type: string
+          id: string
+          occurred_at: string
+          outcome: string
+          plan: string | null
+          provider: string
+          provider_event_id: string
+          provider_subscription_id: string | null
+          received_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id?: string
+          occurred_at: string
+          outcome: string
+          plan?: string | null
+          provider: string
+          provider_event_id: string
+          provider_subscription_id?: string | null
+          received_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          outcome?: string
+          plan?: string | null
+          provider?: string
+          provider_event_id?: string
+          provider_subscription_id?: string | null
+          received_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_subscriptions: {
+        Row: {
+          access_until: string
+          billing_interval: string | null
+          cancel_at_period_end: boolean
+          created_at: string
+          id: string
+          last_event_at: string
+          plan: string
+          provider: string
+          provider_status: string
+          provider_subscription_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_until: string
+          billing_interval?: string | null
+          cancel_at_period_end?: boolean
+          created_at?: string
+          id?: string
+          last_event_at: string
+          plan: string
+          provider: string
+          provider_status: string
+          provider_subscription_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_until?: string
+          billing_interval?: string | null
+          cancel_at_period_end?: boolean
+          created_at?: string
+          id?: string
+          last_event_at?: string
+          plan?: string
+          provider?: string
+          provider_status?: string
+          provider_subscription_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_members: {
         Row: {
           class_id: string
@@ -1368,6 +1470,7 @@ export type Database = {
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
+          required_plan: string
           rw_m1_ids: string[]
           rw_m2_easy_ids: string[]
           rw_m2_hard_ids: string[]
@@ -1380,6 +1483,7 @@ export type Database = {
           description?: string
           id?: string
           is_free?: boolean
+          required_plan?: string
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
@@ -1394,6 +1498,7 @@ export type Database = {
           description?: string
           id?: string
           is_free?: boolean
+          required_plan?: string
           math_m1_ids?: string[]
           math_m2_easy_ids?: string[]
           math_m2_hard_ids?: string[]
@@ -1484,6 +1589,7 @@ export type Database = {
           is_free: boolean
           listening_question_ids: string[]
           reading_question_ids: string[]
+          required_plan: string
           sort_order: number
           speaking_prompt_ids: string[]
           title: string
@@ -1496,6 +1602,7 @@ export type Database = {
           exam_type: string
           id?: string
           is_free?: boolean
+          required_plan?: string
           listening_question_ids?: string[]
           reading_question_ids?: string[]
           sort_order?: number
@@ -1509,6 +1616,7 @@ export type Database = {
           exam_type?: string
           id?: string
           is_free?: boolean
+          required_plan?: string
           listening_question_ids?: string[]
           reading_question_ids?: string[]
           sort_order?: number
@@ -2089,6 +2197,7 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          billing_subscription_id: string | null
           expires_at: string
           id: string
           max_students: number
@@ -2099,6 +2208,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          billing_subscription_id?: string | null
           expires_at: string
           id?: string
           max_students: number
@@ -2108,6 +2218,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          billing_subscription_id?: string | null
           expires_at?: string
           id?: string
           max_students?: number
@@ -2428,6 +2539,10 @@ export type Database = {
         Args: { p_class_id: string; p_identifier: string }
         Returns: Json
       }
+      admin_grant_student_plan: {
+        Args: { p_duration: string; p_plan: string; p_user_id: string }
+        Returns: Json
+      }
       admin_manage_account: {
         Args: {
           p_action: string
@@ -2468,6 +2583,22 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      apply_billing_event: {
+        Args: {
+          p_access_until: string
+          p_cancel_at_period_end: boolean
+          p_event_id: string
+          p_event_type: string
+          p_interval: string | null
+          p_occurred_at: string
+          p_plan: string
+          p_provider: string
+          p_provider_status: string
+          p_subscription_id: string
+          p_user_id: string
+        }
+        Returns: string
       }
       check_and_log_ai_usage: {
         Args: { p_exam_type: string; p_feature: string }

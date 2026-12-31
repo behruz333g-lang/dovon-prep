@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Copy, Crown, GraduationCap, Lock, Send, Sparkles } from "lucide-react";
-import { toast } from "sonner";
-import { requestStudentActivationAction } from "@/app/pricing/actions";
+import { ArrowRight, CheckCircle2, Crown, GraduationCap, Lock, Sparkles } from "lucide-react";
+import { ActivationRequestDialog } from "@/components/pricing/activation-request";
+import { useCheckout } from "@/components/pricing/use-checkout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,47 +15,43 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import type { StudentAccessStatus } from "@/lib/access/types";
-import { BILLING_CONFIG, buildTelegramReceiptUrl } from "@/lib/config/billing";
+import { canAccessPlan, type PlanTier, type StudentAccessStatus } from "@/lib/access/types";
+import { STUDENT_PRICES_USD, type BillingPlanId, type StudentPlanId } from "@/lib/billing/plans";
 import { useI18n } from "@/lib/i18n/provider";
 
-export function MockTierBadge({
-  isFree,
-  hasFullAccess,
-}: {
-  isFree: boolean;
-  hasFullAccess: boolean;
-}) {
+const PLAN_LABEL: Record<StudentPlanId, string> = { pro: "Pro", max: "Max" };
+
+const PLAN_SUMMARY: Record<StudentPlanId, string[]> = {
+  pro: [
+    "Every Pro mock for SAT and IELTS Academic",
+    "35 Ask AI questions per day",
+    "15 AI Writing and 10 AI Speaking evaluations per month",
+  ],
+  max: [
+    "Everything in Pro, plus every Elite mock",
+    "Unlimited Ask AI and Feynman",
+    "Unlimited AI Writing and AI Speaking evaluations",
+  ],
+};
+
+function toPaidPlan(requiredPlan: string): StudentPlanId {
+  return requiredPlan === "pro" ? "pro" : "max";
+}
+
+export function MockTierBadge({ requiredPlan, tier }: { requiredPlan: string; tier: PlanTier }) {
   const { t } = useI18n();
-  if (isFree) {
+  if (requiredPlan === "free") {
     return (
       <Badge className="border-emerald-500/30 bg-emerald-600/15 font-semibold text-emerald-700 hover:bg-emerald-600/20 dark:text-emerald-300">
         {t.portal.monetization.freeBadge}
       </Badge>
     );
   }
-  if (hasFullAccess) {
-    return (
-      <Badge className="gap-1 border-amber-500/30 bg-amber-500/15 font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300">
-        <Crown className="size-3" />
-        <span>{t.portal.monetization.proUnlockedBadge}</span>
-      </Badge>
-    );
-  }
+  const Icon = canAccessPlan(tier, requiredPlan) ? Crown : Lock;
   return (
     <Badge className="gap-1 border-amber-500/30 bg-amber-500/15 font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300">
-      <Lock className="size-3" />
-      <span>{t.portal.monetization.proBadge}</span>
+      <Icon className="size-3" />
+      <span>{PLAN_LABEL[toPaidPlan(requiredPlan)].toUpperCase()}</span>
     </Badge>
   );
 }
@@ -69,39 +65,31 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
         <div className="flex items-center gap-2.5">
           <GraduationCap className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div>
-            <p className="font-medium text-foreground">
-              Full Pro Access Active via Teacher&apos;s Class
-            </p>
+            <p className="font-medium text-foreground">Pro access through your teacher&apos;s class</p>
             <p className="text-xs text-muted-foreground">
-              All full-length Pro mocks unlocked + 5 daily AI Writing &amp; 5 AI Speaking evaluations.
+              Every Pro mock is unlocked, with monthly AI Writing and Speaking evaluations.
             </p>
           </div>
         </div>
-        <Badge className="bg-emerald-600 text-white">B2B Class Pro</Badge>
+        <Badge className="bg-emerald-600 text-white">CLASS PRO</Badge>
       </div>
     );
   }
 
-  if (access.access_source === "b2c_pro") {
+  if (access.tier !== "free") {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
         <div className="flex items-center gap-2.5">
           <Crown className="size-5 shrink-0 text-primary" />
           <div>
-            <p className="font-medium text-foreground">
-              {access.plan_name === "student_all_access"
-                ? "All-Access Pass Active"
-                : "Student Pro Active"}
-            </p>
+            <p className="font-medium text-foreground">{PLAN_LABEL[access.tier]} is active</p>
             <p className="text-xs text-muted-foreground">
-              All Pro mocks unlocked + 5 daily AI evaluations per skill.
-              {access.expires_at
-                ? ` Valid until ${new Date(access.expires_at).toLocaleDateString()}.`
-                : ""}
+              {access.tier === "max" ? "Every mock is unlocked." : "Every Pro mock is unlocked."}
+              {access.expires_at ? ` Valid until ${access.expires_at.slice(0, 10)}.` : ""}
             </p>
           </div>
         </div>
-        <Badge>PRO ACTIVE</Badge>
+        <Badge>{PLAN_LABEL[access.tier].toUpperCase()}</Badge>
       </div>
     );
   }
@@ -112,12 +100,11 @@ export function AccessStatusBanner({ access }: { access: StudentAccessStatus }) 
         <div className="flex items-center gap-2.5">
           <Sparkles className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
-            <p className="font-medium text-foreground">
-              Free Starter Plan — 10 Free SAT Mocks &amp; 10 Free IELTS Mocks +{" "}
-              {Math.max(0, 2 - access.ai_total_lifetime_used)}/2 Free AI Trials Left
-            </p>
+            <p className="font-medium text-foreground">Free plan: mocks #1–#3 are open</p>
             <p className="text-xs text-muted-foreground">
-              Upgrade to Student Pro (79,000 UZS/mo) or enter your teacher&apos;s class code to unlock everything free.
+              AI trials left: {access.ai_writing_remaining} Writing, {access.ai_speaking_remaining}{" "}
+              Speaking. Upgrade to Pro (${STUDENT_PRICES_USD.pro.month}/mo) or enter your
+              teacher&apos;s class code to unlock more.
             </p>
           </div>
         </div>
@@ -140,217 +127,106 @@ export function UpgradeModal({
   open,
   onOpenChange,
   mockTitle,
+  requiredPlan = "pro",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mockTitle?: string;
+  requiredPlan?: string;
 }) {
   const { t } = useI18n();
-  const [showForm, setShowForm] = React.useState(false);
-  const [plan, setPlan] = React.useState<"student_pro" | "student_all_access">("student_pro");
-  const [telegram, setTelegram] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [notes, setNotes] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!open) {
-      setShowForm(false);
-    }
-  }, [open]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const res = await requestStudentActivationAction({
-        requestedPlan: plan,
-        telegramUsername: telegram,
-        phone,
-        notes,
-      });
-      if (!res.ok) {
-        toast.error(res.error || "Could not submit activation request.");
-        return;
-      }
-      toast.success("Student Pro request sent! Activation takes up to 15 minutes after receipt check.");
-      setTelegram("");
-      setPhone("");
-      setNotes("");
-      onOpenChange(false);
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  const [setupPlan, setSetupPlan] = React.useState<BillingPlanId | null>(null);
+  const { busy, startCheckout } = useCheckout((plan) => {
+    onOpenChange(false);
+    setSetupPlan(plan);
+  });
+  const needed = toPaidPlan(requiredPlan);
+  const plans: StudentPlanId[] = needed === "max" ? ["max"] : ["pro", "max"];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Crown className="size-5 text-amber-500" />
-            <span>{t.portal.monetization.upgradeModalTitle}</span>
-          </DialogTitle>
-          <DialogDescription>
-            {mockTitle
-              ? `"${mockTitle}" requires Student Pro or an active Teacher Class membership.`
-              : t.portal.monetization.upgradeModalDesc}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Crown className="size-5 text-amber-500" />
+              <span>
+                {needed === "max" ? "Unlock with Max" : t.portal.monetization.upgradeModalTitle}
+              </span>
+            </DialogTitle>
+            <DialogDescription>
+              {mockTitle
+                ? `"${mockTitle}" is part of the ${PLAN_LABEL[needed]} plan.`
+                : t.portal.monetization.upgradeModalDesc}
+            </DialogDescription>
+          </DialogHeader>
 
-        {!showForm ? (
-          <div className="space-y-4">
-            <ul className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-primary" />
-                <span>All Pro Mock Exams across SAT &amp; IELTS Academic</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-primary" />
-                <span>5 AI Writing + 5 AI Speaking evaluations every day</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-primary" />
-                <span>Full adaptive analytics &amp; model answers</span>
-              </li>
-            </ul>
-
-            <div className="space-y-2.5">
-              <Button className="w-full justify-between" onClick={() => setShowForm(true)}>
-                <span>{t.portal.monetization.unlockProCta}</span>
-                <ArrowRight className="size-4" />
-              </Button>
-              <Button variant="outline" className="w-full justify-between" asChild>
-                <Link href="/classes" onClick={() => onOpenChange(false)}>
-                  <span className="truncate">{t.portal.monetization.enterClassCodeCta}</span>
-                  <ArrowRight className="size-4 shrink-0" />
+          <div className="space-y-3">
+            {plans.map((plan) => (
+              <div key={plan} className="space-y-3 rounded-lg border bg-muted/30 p-3 text-sm">
+                <p className="flex items-baseline justify-between font-semibold">
+                  <span>{PLAN_LABEL[plan]}</span>
+                  <span className="font-mono">${STUDENT_PRICES_USD[plan].month}/mo</span>
+                </p>
+                <ul className="space-y-1.5">
+                  {PLAN_SUMMARY[plan].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  className="w-full justify-between"
+                  variant={plan === needed ? "default" : "outline"}
+                  disabled={busy}
+                  onClick={() => void startCheckout(plan, "month")}
+                >
+                  <span>{busy ? "Opening…" : `Get ${PLAN_LABEL[plan]}`}</span>
+                  <ArrowRight className="size-4" />
+                </Button>
+              </div>
+            ))}
+            <div className="flex flex-wrap justify-between gap-2 text-sm">
+              <Button variant="link" className="h-auto p-0" asChild>
+                <Link href="/pricing" onClick={() => onOpenChange(false)}>
+                  Compare plans and yearly prices
                 </Link>
               </Button>
+              {needed === "pro" && (
+                <Button variant="link" className="h-auto p-0" asChild>
+                  <Link href="/classes" onClick={() => onOpenChange(false)}>
+                    {t.portal.monetization.enterClassCodeCta}
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-muted-foreground">Payment Card:</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono font-semibold">
-                    {BILLING_CONFIG.paymentCardNumber} · {BILLING_CONFIG.paymentCardHolder}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-6 gap-1 px-2 text-[11px]"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(BILLING_CONFIG.paymentCardNumber);
-                      toast.success("Card number copied to clipboard.");
-                    }}
-                  >
-                    <Copy className="size-3" />
-                    <span>Copy</span>
-                  </Button>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-muted-foreground">Verify Payment:</span>
-                <a
-                  href={buildTelegramReceiptUrl({
-                    planLabel: plan === "student_all_access" ? "All-Access Pass" : "Student Pro",
-                    amountUzs: plan === "student_all_access" ? "119,000 UZS" : "79,000 UZS",
-                    telegramHandle: telegram,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2"
-                >
-                  <Send className="size-3" />
-                  <span>Send Receipt to Support ({BILLING_CONFIG.supportTelegram})</span>
-                </a>
-              </div>
-              <p className="pt-0.5 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Plan</Label>
-              <Select
-                value={plan}
-                onValueChange={(v) => setPlan(v as "student_pro" | "student_all_access")}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="student_pro">Student Pro (1 Exam) — 79,000 UZS / mo</SelectItem>
-                  <SelectItem value="student_all_access">
-                    All-Access Pass (SAT + IELTS Academic) — 119,000 UZS / mo
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="stu-tg">Contact Handle</Label>
-                <Input
-                  id="stu-tg"
-                  required
-                  placeholder="@username"
-                  value={telegram}
-                  onChange={(e) => setTelegram(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="stu-phone">Phone Number</Label>
-                <Input
-                  id="stu-phone"
-                  required
-                  placeholder="+1 (555) 234-5678"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="stu-notes">Preferred Exam / Notes (optional)</Label>
-              <Textarea
-                id="stu-notes"
-                rows={2}
-                placeholder="e.g. Unlock IELTS + SAT Pro..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowForm(false)}
-                disabled={submitting}
-              >
-                Back
-              </Button>
-              <Button type="submit" className="flex-1" disabled={submitting}>
-                {submitting ? "Sending..." : "Submit Activation Request"}
-              </Button>
-            </div>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+      <ActivationRequestDialog plan={setupPlan} onClose={() => setSetupPlan(null)} />
+    </>
   );
 }
 
-export function ProGateCard({
+/** Full-page lock for a mock or feature that the current plan does not include. */
+export function PlanGateCard({
+  title,
+  description,
+  requiredPlan = "pro",
   mockTitle,
   backHref,
+  backLabel,
 }: {
-  mockTitle: string;
+  title: string;
+  description: string;
+  requiredPlan?: string;
+  mockTitle?: string;
   backHref: string;
+  backLabel: string;
 }) {
   const [open, setOpen] = React.useState(false);
+  const needed = toPaidPlan(requiredPlan);
 
   return (
     <Card className="mx-auto max-w-xl border-amber-500/30">
@@ -358,25 +234,48 @@ export function ProGateCard({
         <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
           <Lock className="size-6" />
         </div>
-        <CardTitle className="text-2xl">Pro Mock Test Locked</CardTitle>
-        <CardDescription>
-          <strong>{mockTitle}</strong> is part of the Pro exam bank. The first 10 Full SAT Mocks
-          and 10 Full IELTS Mocks are free.
-        </CardDescription>
+        <CardTitle className="text-2xl">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button className="w-full gap-2" onClick={() => setOpen(true)}>
           <Crown className="size-4" />
-          <span>Unlock with Student Pro (79,000 UZS/mo)</span>
+          <span>
+            Unlock with {PLAN_LABEL[needed]} (${STUDENT_PRICES_USD[needed].month}/mo)
+          </span>
         </Button>
-        <Button variant="outline" className="w-full" asChild>
-          <Link href="/classes">Have a Teacher&apos;s Class Code? Enter it for Free Full Access</Link>
-        </Button>
+        {needed === "pro" && (
+          <Button variant="outline" className="w-full" asChild>
+            <Link href="/classes">I have a class code</Link>
+          </Button>
+        )}
         <Button variant="ghost" className="w-full" asChild>
-          <Link href={backHref}>Back to Mock Catalog</Link>
+          <Link href={backHref}>{backLabel}</Link>
         </Button>
       </CardContent>
-      <UpgradeModal open={open} onOpenChange={setOpen} mockTitle={mockTitle} />
+      <UpgradeModal
+        open={open}
+        onOpenChange={setOpen}
+        mockTitle={mockTitle}
+        requiredPlan={requiredPlan}
+      />
     </Card>
+  );
+}
+
+export function QuestionBankPreviewNotice({ shown, locked }: { shown: number; locked: number }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+      <p>
+        Free preview: {shown.toLocaleString("en-US")} questions. Upgrade to Pro for{" "}
+        {locked.toLocaleString("en-US")} more.
+      </p>
+      <Button size="sm" className="gap-1" onClick={() => setOpen(true)}>
+        <Crown className="size-3.5" />
+        <span>Unlock Pro</span>
+      </Button>
+      <UpgradeModal open={open} onOpenChange={setOpen} />
+    </div>
   );
 }

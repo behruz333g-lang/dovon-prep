@@ -6,13 +6,14 @@ import { Lock, Play, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { startMockAttemptAction } from "@/app/mock-tests/actions";
 import { UpgradeModal } from "@/components/paywall/upgrade-modal";
+import { canAccessPlan, isAccessRequiredError, type PlanTier } from "@/lib/access/types";
 import { Button } from "@/components/ui/button";
 
 export function StartMockButton({
   mockExamId,
   mockTitle,
-  isFree,
-  hasFullAccess,
+  requiredPlan,
+  tier,
   resumeAttemptId,
   forceNew,
   label,
@@ -22,8 +23,8 @@ export function StartMockButton({
 }: {
   mockExamId: string;
   mockTitle: string;
-  isFree: boolean;
-  hasFullAccess: boolean;
+  requiredPlan: string;
+  tier: PlanTier;
   resumeAttemptId?: string;
   forceNew?: boolean;
   label?: string;
@@ -35,7 +36,7 @@ export function StartMockButton({
   const [loading, setLoading] = React.useState(false);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
 
-  const isLocked = !isFree && !hasFullAccess;
+  const isLocked = !canAccessPlan(tier, requiredPlan);
 
   async function handleClick() {
     if (isLocked) {
@@ -53,7 +54,7 @@ export function StartMockButton({
         forceNew ? { forceNew: true } : undefined,
       );
       if (!res.ok) {
-        if (res.error === "PRO_ACCESS_REQUIRED") {
+        if (isAccessRequiredError(res.error)) {
           setUpgradeOpen(true);
           return;
         }
@@ -86,7 +87,7 @@ export function StartMockButton({
         )}
         <span>
           {isLocked
-            ? (label ?? "Unlock with Pro")
+            ? (label ?? (requiredPlan === "max" ? "Unlock with Max" : "Unlock with Pro"))
             : loading
               ? "Starting…"
               : (label ?? (resumeAttemptId && !forceNew ? "Resume Test" : "Start Digital Test"))}
@@ -96,6 +97,7 @@ export function StartMockButton({
         open={upgradeOpen}
         onOpenChange={setUpgradeOpen}
         mockTitle={mockTitle}
+        requiredPlan={requiredPlan}
       />
     </>
   );

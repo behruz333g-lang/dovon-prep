@@ -23,6 +23,7 @@ export default async function AdminPage() {
     { data: studentRequests },
     { data: classes },
     { count: mockCount },
+    { data: paidSubscriptions },
   ] = await Promise.all([
     db.from("profiles").select("*").order("created_at", { ascending: false }),
     db.from("subscriptions").select("*"),
@@ -31,6 +32,12 @@ export default async function AdminPage() {
     db.from("student_subscription_requests").select("*").order("created_at", { ascending: false }),
     db.from("classes").select("id, name, exam_type, teacher_id, is_active, class_members(student_id)"),
     db.from("mock_attempts").select("id", { count: "exact", head: true }),
+    db
+      .from("billing_subscriptions")
+      .select("user_id, plan")
+      .in("plan", ["pro", "max"])
+      .gt("access_until", new Date().toISOString())
+      .order("plan", { ascending: false }),
   ]);
 
   const teachers = (allProfiles ?? []).filter((p) => p.role === "teacher");
@@ -38,6 +45,8 @@ export default async function AdminPage() {
 
   const subByTeacher = new Map((subscriptions ?? []).map((s) => [s.teacher_id, s]));
   const profileMap = new Map((allProfiles ?? []).map((p) => [p.id, p]));
+  // Ordered pro, then max, so Max wins when someone has both.
+  const paidPlanByUser = new Map((paidSubscriptions ?? []).map((s) => [s.user_id, s.plan]));
   const subByStudent = new Map((studentSubscriptions ?? []).map((s) => [s.student_id, s]));
 
   const seatsByTeacher = new Map<string, Set<string>>();
@@ -114,9 +123,7 @@ export default async function AdminPage() {
       activeExam: s.active_exam,
       planName: (sub?.plan_name ?? "free") as AdminStudentRow["planName"],
       status: (sub?.status ?? "active") as AdminStudentRow["status"],
-      expiresAt:
-        sub?.expires_at ??
-        new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      expiresAt: sub ? sub.expires_at : null,
     };
   });
 
@@ -139,9 +146,10 @@ export default async function AdminPage() {
     const sSub = subByStudent.get(p.id);
     const hasB2cPro =
       Boolean(sSub) &&
-      (sSub?.plan_name === "student_pro" || sSub?.plan_name === "student_all_access") &&
+      (sSub?.plan_name === "pro" || sSub?.plan_name === "max") &&
       sSub?.status === "active" &&
       (!sSub.expires_at || new Date(sSub.expires_at).getTime() > Date.now());
+    const paidPlan = paidPlanByUser.get(p.id) ?? null;
     const hasB2bPro = activeB2bStudentIds.has(p.id);
     const tSub = subByTeacher.get(p.id);
 
@@ -155,15 +163,17 @@ export default async function AdminPage() {
       isSuspended: p.is_suspended,
       activeExam: p.active_exam,
       enrolledClassIds: studentClassIdsMap.get(p.id) ?? [],
-      hasB2cPro,
+      hasB2cPro: hasB2cPro || paidPlan !== null,
       hasB2bPro,
       planLabel:
         p.role === "teacher"
           ? `${tSub?.plan_name ?? "trial"} (${tSub?.max_students ?? 10} seats)`
           : p.role === "admin"
             ? "admin"
-            : hasB2cPro
-              ? (sSub?.plan_name ?? "student_pro")
+            : paidPlan && !(hasB2cPro && sSub?.plan_name === "max")
+              ? `${paidPlan} (paid)`
+              : hasB2cPro
+              ? (sSub?.plan_name ?? "pro")
               : hasB2bPro
                 ? "b2b_class"
                 : "free",

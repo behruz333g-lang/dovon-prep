@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { MockResultsView, type ReviewedAnswer } from "@/components/bluebook/mock-results-view";
 import { TestEngine } from "@/components/bluebook/test-engine";
-import { ProGateCard } from "@/components/paywall/upgrade-modal";
+import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { getStudentAccess } from "@/lib/access/student-access";
+import { canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
   normalizeFullQuestion,
@@ -52,12 +53,19 @@ export default async function MockAttemptPage({
     notFound();
   }
 
-  if (attempt.status !== "completed" && !exam.is_free) {
+  if (attempt.status !== "completed" && exam.required_plan !== "free") {
     const access = await getStudentAccess(user.id);
-    if (!access.has_full_access) {
+    if (!canAccessPlan(access.tier, exam.required_plan)) {
       return (
         <PortalShell profile={profile}>
-          <ProGateCard mockTitle={exam.title} backHref="/mock-tests" />
+          <PlanGateCard
+            title="Mock Test Locked"
+            description={`${exam.title} is not included in your current plan.`}
+            requiredPlan={exam.required_plan}
+            mockTitle={exam.title}
+            backHref="/mock-tests"
+            backLabel="Back to Mock Catalog"
+          />
         </PortalShell>
       );
     }

@@ -6,14 +6,14 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 const teacherRequestSchema = z.object({
-  requestedPlan: z.enum(["starter", "pro", "center", "markaz"]),
+  requestedPlan: z.enum(["starter", "pro", "academy"]),
   telegramUsername: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(7).max(40),
   notes: z.string().trim().max(2000).optional(),
 });
 
 const studentRequestSchema = z.object({
-  requestedPlan: z.enum(["student_pro", "student_all_access"]),
+  requestedPlan: z.enum(["pro", "max"]),
   telegramUsername: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(7).max(40),
   notes: z.string().trim().max(2000).optional(),

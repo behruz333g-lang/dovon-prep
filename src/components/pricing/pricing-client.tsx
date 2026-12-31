@@ -2,13 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Check, Copy, Crown, GraduationCap, Send, Sparkles, Users } from "lucide-react";
-import { toast } from "sonner";
-import {
-  requestActivationAction,
-  requestStudentActivationAction,
-} from "@/app/pricing/actions";
+import { Check, CreditCard, GraduationCap, Sparkles, Users } from "lucide-react";
+import { ActivationRequestDialog } from "@/components/pricing/activation-request";
+import { useCheckout } from "@/components/pricing/use-checkout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,197 +15,205 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
-import { BILLING_CONFIG, buildTelegramReceiptUrl } from "@/lib/config/billing";
+import type { StudentAccessSource } from "@/lib/access/types";
+import {
+  STUDENT_PRICES_USD,
+  TEACHER_PLANS,
+  type BillingInterval,
+  type BillingPlanId,
+  type StudentPlanId,
+  type TeacherPlanId,
+} from "@/lib/billing/plans";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
-type TeacherPaidPlan = "starter" | "pro" | "center" | "markaz";
-type StudentPaidPlan = "student_pro" | "student_all_access";
-
-interface TeacherPlanTier {
-  id: TeacherPaidPlan;
-  name: string;
-  seats: number;
-  priceUzs: string;
-  perStudent: string;
-  popular?: boolean;
-  features: string[];
-}
-
-interface StudentPlanTier {
-  id: "free" | StudentPaidPlan;
+interface StudentTier {
+  id: "free" | StudentPlanId;
   name: string;
   subtitle: string;
-  priceUzs: string;
   popular?: boolean;
   features: string[];
 }
 
-const TEACHER_PLANS: TeacherPlanTier[] = [
+const STUDENT_TIERS: StudentTier[] = [
   {
-    id: "starter",
-    name: "Starter",
-    seats: 10,
-    priceUzs: "500,000 UZS",
-    perStudent: "50,000 UZS / student",
+    id: "free",
+    name: "Free",
+    subtitle: "Try both exams",
     features: [
-      "Up to 10 active students",
-      "Free Full Pro access for every enrolled student",
-      "Assignment builder & progress matrix",
-      "Top 5 Most Missed Board Presenter",
+      "6 full mocks: #1–#3 for SAT and for IELTS",
+      "Question bank preview",
+      "5 Ask AI questions and 2 Feynman turns per day",
+      "2 AI Writing and 2 AI Speaking trials",
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    seats: 15,
-    priceUzs: "675,000 UZS",
-    perStudent: "45,000 UZS / student",
+    subtitle: "Full preparation for SAT and IELTS",
     popular: true,
     features: [
-      "Up to 15 active students",
-      "Real-time class group chat & DMs",
-      "Kahoot-style Live Battle host console",
-      "AI pre-checked Writing & Speaking grading queue",
+      "Every Pro mock for SAT and IELTS",
+      "All lessons and the full question bank",
+      "Weakness drill, mistake bank, analytics and PDF reports",
+      "35 Ask AI questions and 10 Feynman turns per day",
+      "15 AI Writing and 10 AI Speaking evaluations per month",
     ],
   },
   {
-    id: "center",
-    name: "Center",
-    seats: 25,
-    priceUzs: "1,000,000 UZS",
-    perStudent: "40,000 UZS / student",
+    id: "max",
+    name: "Max",
+    subtitle: "For 1550+ and Band 8.5+ goals",
     features: [
-      "Up to 25 active students",
-      "SAT & IELTS Academic classes combined",
-      "Adaptive mocks unlocked for every student",
-      "Priority onboarding support",
-    ],
-  },
-  {
-    id: "markaz",
-    name: "Academy",
-    seats: 50,
-    priceUzs: "1,750,000+ UZS",
-    perStudent: "35,000 UZS / student",
-    features: [
-      "50+ active students",
-      "Full learning center cohort capacity",
-      "Live Battles & classroom projection",
-      "Dedicated setup assistance",
+      "Everything in Pro",
+      "Every Elite mock as it is released (#36 and up)",
+      "Unlimited Ask AI and Feynman",
+      "Unlimited AI Writing and AI Speaking evaluations",
     ],
   },
 ];
 
-const STUDENT_PLANS: StudentPlanTier[] = [
-  {
-    id: "free",
-    name: "Free Starter",
-    subtitle: "Explore both exam tracks",
-    priceUzs: "0 UZS",
-    features: [
-      "20 Free Full Mocks (#1–#10 on SAT & IELTS)",
-      "3,300+ Practice Questions & 1,990+ Curated Vocabulary Words",
-      "Mistake Bank, Score Calculator, Cheat-Sheets & 5/day Ask AI",
-      "2 free AI Writing / Speaking trials",
-    ],
-  },
-  {
-    id: "student_pro",
-    name: "Student Pro",
-    subtitle: "Single-exam intensive prep",
-    priceUzs: "79,000 UZS",
-    popular: true,
-    features: [
-      "All 60+ Full Mocks unlocked (30 SAT + 30 IELTS)",
-      "5 AI Writing + 5 AI Speaking + 25 Ask AI evaluations per day",
-      "3,300+ Questions, 1,990+ Vocab Words (SAT + 20 IELTS Units)",
-      "Printable PDF Progress Reports & full analytics",
-    ],
-  },
-  {
-    id: "student_all_access",
-    name: "All-Access Pass",
-    subtitle: "SAT + IELTS Academic",
-    priceUzs: "119,000 UZS",
-    features: [
-      "Both exam tracks & all 60+ Full Mocks (SAT & IELTS) unlocked",
-      "5 AI Writing + 5 AI Speaking + 25 Ask AI per day",
-      "Audio pronunciation & grammar corrections",
-      "Priority billing & technical support",
-    ],
-  },
-];
+const TEACHER_FEATURES: Record<TeacherPlanId, string[]> = {
+  starter: [
+    "Pro access for every enrolled student",
+    "Assignment builder and progress matrix",
+    "Most-missed questions presenter",
+  ],
+  pro: [
+    "Everything in Starter Classroom",
+    "Class chat and Live Battle host console",
+    "AI pre-checked Writing and Speaking queue",
+  ],
+  academy: [
+    "Everything in Pro Classroom",
+    "Seats for several classes at once",
+    "Priority onboarding support",
+  ],
+};
+const TEACHER_ORDER: TeacherPlanId[] = ["starter", "pro", "academy"];
+
+function PlanCard({
+  name,
+  subtitle,
+  badge,
+  price,
+  priceNote,
+  features,
+  children,
+}: {
+  name: string;
+  subtitle: string;
+  badge?: string;
+  price: string;
+  priceNote: string;
+  features: string[];
+  children: React.ReactNode;
+}) {
+  const muted = badge ? "text-[#CBD5E1]" : "text-[#64748B]";
+  return (
+    <Card
+      className={cn(
+        "flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white",
+        badge
+          ? "border-[#0B1B34] border-t-2 border-t-[#8F7448] pt-0 shadow-[0_1px_3px_rgba(11,27,52,0.08)]"
+          : "border-[#E2E8F0]",
+      )}
+    >
+      <CardHeader className={cn(badge && "rounded-none border-b border-[#1E3A5F] bg-[#0B1B34] pt-4 text-white")}>
+        <div className="flex items-center justify-between">
+          <CardTitle className={cn("text-lg font-semibold", badge ? "text-white" : "text-[#0B1B34]")}>
+            {name}
+          </CardTitle>
+          {badge && (
+            <Badge className="rounded-md border border-[#8F7448] bg-[#13294B] font-mono text-[10px] font-semibold text-white hover:bg-[#13294B]">
+              {badge}
+            </Badge>
+          )}
+        </div>
+        <CardDescription className={muted}>{subtitle}</CardDescription>
+        <div className="pt-3">
+          <p className="orbis-mono text-3xl font-semibold">{price}</p>
+          <p className={cn("text-xs", muted)}>{priceNote}</p>
+        </div>
+      </CardHeader>
+      <CardContent className="flex-1 pt-5">
+        <ul className="space-y-2.5 text-sm text-[#0A1220]">
+          {features.map((f) => (
+            <li key={f} className="flex items-start gap-2">
+              <Check className="mt-0.5 size-4 shrink-0 text-[#0B1B34]" />
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+      <CardFooter className="border-t border-[#E2E8F0] pt-4">{children}</CardFooter>
+    </Card>
+  );
+}
 
 export function PricingClient({
   viewerRole,
   currentPlan,
   studentAccessSource,
+  hasPaidSubscription,
+  checkoutSucceeded,
 }: {
   viewerRole: string | null;
   currentPlan: string | null;
-  studentAccessSource?: "b2c_pro" | "b2b_class" | "free" | null;
+  studentAccessSource: StudentAccessSource | null;
+  hasPaidSubscription: boolean;
+  checkoutSucceeded: boolean;
 }) {
   const { t } = useI18n();
-  const router = useRouter();
-  const defaultTab = viewerRole === "teacher" ? "b2b" : "b2c";
+  const [interval, setInterval] = React.useState<BillingInterval>("month");
+  const [setupPlan, setSetupPlan] = React.useState<BillingPlanId | null>(null);
+  const { busy, startCheckout, openPortal } = useCheckout(setSetupPlan);
 
-  const [selectedTeacherPlan, setSelectedTeacherPlan] = React.useState<TeacherPaidPlan | null>(null);
-  const [selectedStudentPlan, setSelectedStudentPlan] = React.useState<StudentPaidPlan | null>(null);
-
-  const [telegram, setTelegram] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [notes, setNotes] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
-
-  const activeModalPlan = selectedTeacherPlan ?? selectedStudentPlan;
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!activeModalPlan) return;
-    setSubmitting(true);
-    try {
-      const res = selectedTeacherPlan
-        ? await requestActivationAction({
-            requestedPlan: selectedTeacherPlan,
-            telegramUsername: telegram,
-            phone,
-            notes,
-          })
-        : selectedStudentPlan
-          ? await requestStudentActivationAction({
-              requestedPlan: selectedStudentPlan,
-              telegramUsername: telegram,
-              phone,
-              notes,
-            })
-          : { ok: false, error: "No plan selected" };
-
-      if (!res.ok) {
-        toast.error(res.error || "Could not submit request");
-        return;
-      }
-      toast.success("Activation request sent! An administrator will activate your plan shortly.");
-      setSelectedTeacherPlan(null);
-      setSelectedStudentPlan(null);
-      setTelegram("");
-      setPhone("");
-      setNotes("");
-      router.refresh();
-    } finally {
-      setSubmitting(false);
+  function renderPaidButton(
+    plan: BillingPlanId,
+    planName: string,
+    buyerRole: "student" | "teacher",
+    highlighted: boolean,
+  ) {
+    const className = cn(
+      "h-10 w-full rounded-lg font-medium",
+      highlighted && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
+    );
+    const variant = highlighted ? "default" : "outline";
+    if (viewerRole === null) {
+      return (
+        <Button className={className} variant={variant} asChild>
+          <Link href="/signup">
+            {buyerRole === "teacher" ? "Start 7-day free trial" : "Create an account"}
+          </Link>
+        </Button>
+      );
     }
+    if (viewerRole !== buyerRole) {
+      return (
+        <Button className={className} variant="outline" disabled>
+          For {buyerRole} accounts
+        </Button>
+      );
+    }
+    if (hasPaidSubscription) {
+      return (
+        <Button className={className} variant={variant} disabled={busy} onClick={() => void openPortal()}>
+          {currentPlan === planName ? "Manage subscription" : "Change plan"}
+        </Button>
+      );
+    }
+    return (
+      <Button
+        className={className}
+        variant={variant}
+        disabled={busy}
+        onClick={() => void startCheckout(plan, buyerRole === "teacher" ? "month" : interval)}
+      >
+        {busy ? "Opening…" : `Get ${buyerRole === "teacher" ? TEACHER_PLANS[planName as TeacherPlanId].name : planName === "max" ? "Max" : "Pro"}`}
+      </Button>
+    );
   }
 
   return (
@@ -219,15 +223,32 @@ export function PricingClient({
           <Sparkles className="size-3.5 text-summit" />
           <span>Digital SAT® · IELTS Academic</span>
         </Badge>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          Simple, Transparent Plans
-        </h1>
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Simple, Transparent Plans</h1>
         <p className="mt-3 text-muted-foreground">
-          Choose independent B2C Student Pro prep or scale your academy with unified B2B teacher seats (your enrolled students get Full Pro Access automatically).
+          Study on your own, or teach a class and give every enrolled student Pro access.
         </p>
       </div>
 
-      <Tabs defaultValue={defaultTab} className="space-y-8">
+      {checkoutSucceeded && (
+        <div
+          role="status"
+          className="mx-auto max-w-3xl rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-sm"
+        >
+          {hasPaidSubscription
+            ? "Payment received. Your plan is active."
+            : "Thank you! We are confirming your payment. Your plan usually activates within a minute; refresh this page to check."}
+        </div>
+      )}
+      {hasPaidSubscription && (
+        <div className="flex justify-center">
+          <Button variant="outline" className="gap-2" disabled={busy} onClick={() => void openPortal()}>
+            <CreditCard className="size-4" />
+            <span>Manage billing, invoices or cancel</span>
+          </Button>
+        </div>
+      )}
+
+      <Tabs defaultValue={viewerRole === "teacher" ? "b2b" : "b2c"} className="space-y-8">
         <div className="flex justify-center">
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="b2c" className="gap-1.5">
@@ -244,283 +265,104 @@ export function PricingClient({
         <TabsContent value="b2c" className="space-y-6">
           {studentAccessSource === "b2b_class" && (
             <div className="mx-auto max-w-3xl rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-sm">
-              You already have <strong>Full Pro Access</strong> via your teacher&apos;s active B2B class!
+              You already have <strong>Pro access</strong> through your teacher&apos;s class.
             </div>
           )}
 
+          <div className="flex justify-center">
+            <div
+              role="group"
+              aria-label="Billing period"
+              className="inline-flex rounded-lg border border-[#CBD5E1] bg-white p-1"
+            >
+              {(["month", "year"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={interval === value}
+                  onClick={() => setInterval(value)}
+                  className={cn(
+                    "min-h-9 rounded-md px-4 text-sm font-medium",
+                    interval === value ? "bg-[#0B1B34] text-white" : "text-[#475569]",
+                  )}
+                >
+                  {value === "month" ? "Monthly" : "Yearly"}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-            {STUDENT_PLANS.map((plan) => (
-              <Card
-                key={plan.id}
-                className={cn(
-                  "flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white",
-                  plan.popular
-                    ? "border-[#0B1B34] border-t-2 border-t-[#8F7448] shadow-[0_1px_3px_rgba(11,27,52,0.08)]"
-                    : "border-[#E2E8F0]",
-                )}
-              >
-                <CardHeader className={cn(plan.popular && "border-b border-[#1E3A5F] bg-[#0B1B34] text-white")}>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className={cn("text-lg font-semibold", plan.popular ? "text-white" : "text-[#0B1B34]")}>
-                      {plan.name}
-                    </CardTitle>
-                    {plan.popular && (
-                      <Badge className="rounded-md border border-[#8F7448] bg-[#13294B] font-mono text-[10px] font-semibold text-white hover:bg-[#13294B]">
-                        RECOMMENDED
-                      </Badge>
-                    )}
-                  </div>
-                  <CardDescription className={plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]"}>
-                    {plan.subtitle}
-                  </CardDescription>
-                  <div className="pt-3">
-                    <p className="orbis-mono text-2xl font-semibold">{plan.priceUzs}</p>
-                    <p className={cn("text-xs", plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]")}>
-                      {plan.id === "free" ? "Forever free" : "/ month"}
-                    </p>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-5">
-                  <ul className="space-y-2.5 text-sm text-[#0A1220]">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-[#0B1B34]" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-                <CardFooter className="border-t border-[#E2E8F0] pt-4">
-                  {plan.id === "free" ? (
-                    <Button className="h-9 w-full rounded-lg border-[#CBD5E1]" variant="outline" asChild>
+            {STUDENT_TIERS.map((tier) => {
+              if (tier.id === "free") {
+                return (
+                  <PlanCard key={tier.id} {...tier} price="$0" priceNote="Free forever">
+                    <Button className="h-10 w-full rounded-lg border-[#CBD5E1]" variant="outline" asChild>
                       <Link href={viewerRole ? "/dashboard" : "/signup"}>
-                        {viewerRole ? "Open Portal" : "Start Free"}
+                        {viewerRole ? "Open portal" : "Start free"}
                       </Link>
                     </Button>
-                  ) : viewerRole === "student" ? (
-                    <Button
-                      className={cn(
-                        "h-9 w-full gap-1.5 rounded-lg font-medium",
-                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
-                      )}
-                      variant={plan.popular ? "default" : "outline"}
-                      onClick={() => setSelectedStudentPlan(plan.id as StudentPaidPlan)}
-                    >
-                      <Crown className="size-4" />
-                      <span>
-                        {currentPlan === plan.id ? "Current Plan · Extend" : "Request Activation"}
-                      </span>
-                    </Button>
-                  ) : (
-                    <Button
-                      className={cn(
-                        "h-9 w-full rounded-lg font-medium",
-                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
-                      )}
-                      variant={plan.popular ? "default" : "outline"}
-                      asChild
-                    >
-                      <Link href="/signup">Sign up as Student</Link>
-                    </Button>
-                  )}
-                </CardFooter>
-              </Card>
-            ))}
+                  </PlanCard>
+                );
+              }
+              const prices = STUDENT_PRICES_USD[tier.id];
+              const savedPct = Math.floor((1 - prices.year / (prices.month * 12)) * 100);
+              return (
+                <PlanCard
+                  key={tier.id}
+                  name={tier.name}
+                  subtitle={tier.subtitle}
+                  features={tier.features}
+                  badge={tier.popular ? "RECOMMENDED" : undefined}
+                  price={`$${prices[interval]}`}
+                  priceNote={
+                    interval === "month"
+                      ? "per month"
+                      : `per year · save ${savedPct}% compared with monthly`
+                  }
+                >
+                  {renderPaidButton(tier.id, tier.id, "student", Boolean(tier.popular))}
+                </PlanCard>
+              );
+            })}
           </div>
 
           <div className="mx-auto max-w-3xl rounded-xl border bg-muted/30 p-4 text-center text-sm text-muted-foreground">
-            Studying with a tutor or learning center?{" "}
+            Studying with a teacher or learning center?{" "}
             <Link href="/classes" className="font-medium text-primary underline underline-offset-2">
-              Enter your Teacher&apos;s Class Code
+              Enter your class code
             </Link>{" "}
-            for Free Full Pro Access!
+            for Pro access at no cost.
           </div>
         </TabsContent>
 
         <TabsContent value="b2b" className="space-y-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="outline">
-              7-day free trial (10 seats) included for every new tutor · Students in active classes get Full Pro automatically
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {TEACHER_PLANS.map((plan) => (
-              <Card
-                key={plan.id}
-                className={cn(
-                  "flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white",
-                  plan.popular
-                    ? "border-[#0B1B34] border-t-2 border-t-[#8F7448] shadow-[0_1px_3px_rgba(11,27,52,0.08)]"
-                    : "border-[#E2E8F0]",
-                )}
-              >
-                <CardHeader className={cn(plan.popular && "border-b border-[#1E3A5F] bg-[#0B1B34] text-white")}>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className={cn("text-lg font-semibold", plan.popular ? "text-white" : "text-[#0B1B34]")}>
-                      {plan.name}
-                    </CardTitle>
-                    {plan.popular && (
-                      <Badge className="rounded-md border border-[#8F7448] bg-[#13294B] font-mono text-[10px] font-semibold text-white hover:bg-[#13294B]">
-                        POPULAR
-                      </Badge>
-                    )}
-                  </div>
-                  <CardDescription className={plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]"}>
-                    {plan.seats} active student seats
-                  </CardDescription>
-                  <div className="pt-3">
-                    <p className="orbis-mono text-2xl font-semibold">{plan.priceUzs}</p>
-                    <p className={cn("text-xs", plan.popular ? "text-[#CBD5E1]" : "text-[#64748B]")}>
-                      / month · {plan.perStudent}
-                    </p>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-5">
-                  <ul className="space-y-2.5 text-sm text-[#0A1220]">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-[#0B1B34]" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-                <CardFooter className="border-t border-[#E2E8F0] pt-4">
-                  {viewerRole === "teacher" ? (
-                    <Button
-                      className={cn(
-                        "h-9 w-full rounded-lg font-medium",
-                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
-                      )}
-                      variant={plan.popular ? "default" : "outline"}
-                      onClick={() => setSelectedTeacherPlan(plan.id)}
-                    >
-                      {currentPlan === plan.id ? "Current Plan · Extend" : "Request Activation"}
-                    </Button>
-                  ) : (
-                    <Button
-                      className={cn(
-                        "h-9 w-full rounded-lg font-medium",
-                        plan.popular && "bg-[#0B1B34] text-white hover:bg-[#13294B]",
-                      )}
-                      variant={plan.popular ? "default" : "outline"}
-                      asChild
-                    >
-                      <Link href="/signup">Start 7-Day Free Trial</Link>
-                    </Button>
-                  )}
-                </CardFooter>
-              </Card>
-            ))}
+          <p className="mx-auto max-w-2xl text-center text-sm text-muted-foreground">
+            New teachers start with a 7-day free trial (10 seats). Students in an active class get Pro
+            access automatically.
+          </p>
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+            {TEACHER_ORDER.map((id) => {
+              const plan = TEACHER_PLANS[id];
+              return (
+                <PlanCard
+                  key={id}
+                  name={plan.name}
+                  subtitle={`${plan.seats} student seats`}
+                  badge={id === "pro" ? "POPULAR" : undefined}
+                  price={`$${plan.priceUsd}`}
+                  priceNote={`per month · $${(plan.priceUsd / plan.seats).toFixed(2)} per student`}
+                  features={TEACHER_FEATURES[id]}
+                >
+                  {renderPaidButton(`teacher_${id}`, id, "teacher", id === "pro")}
+                </PlanCard>
+              );
+            })}
           </div>
         </TabsContent>
       </Tabs>
 
-      <Dialog
-        open={Boolean(activeModalPlan)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSelectedTeacherPlan(null);
-            setSelectedStudentPlan(null);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="capitalize">
-              Request {activeModalPlan?.replaceAll("_", " ")} Activation
-            </DialogTitle>
-            <DialogDescription>
-              Share your Telegram handle and phone number. Our team activates paid access manually after payment confirmation.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-muted-foreground">Payment Card:</span>
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono font-semibold">
-                  {BILLING_CONFIG.paymentCardNumber} · {BILLING_CONFIG.paymentCardHolder}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-6 gap-1 px-2 text-[11px]"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(BILLING_CONFIG.paymentCardNumber);
-                    toast.success("Card number copied to clipboard.");
-                  }}
-                >
-                  <Copy className="size-3" />
-                  <span>Copy</span>
-                </Button>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-muted-foreground">Verify Payment:</span>
-              <a
-                href={buildTelegramReceiptUrl({
-                  planLabel: activeModalPlan?.replaceAll("_", " ") ?? "Pro",
-                  amountUzs:
-                    selectedStudentPlan === "student_all_access"
-                      ? "119,000 UZS"
-                      : selectedStudentPlan === "student_pro"
-                        ? "79,000 UZS"
-                        : TEACHER_PLANS.find((p) => p.id === selectedTeacherPlan)?.priceUzs ?? "Paid Plan",
-                  telegramHandle: telegram,
-                })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2"
-              >
-                <Send className="size-3" />
-                <span>Send Receipt to Support ({BILLING_CONFIG.supportTelegram})</span>
-              </a>
-            </div>
-            <p className="pt-0.5 text-muted-foreground">{BILLING_CONFIG.paymentInstructions}</p>
-          </div>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="req-tg">Contact Handle</Label>
-              <Input
-                id="req-tg"
-                required
-                placeholder="@username"
-                value={telegram}
-                onChange={(e) => setTelegram(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="req-phone">Phone Number</Label>
-              <Input
-                id="req-phone"
-                required
-                placeholder="+1 (555) 234-5678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="req-notes">Notes (optional)</Label>
-              <Textarea
-                id="req-notes"
-                rows={3}
-                placeholder={
-                  selectedTeacherPlan
-                    ? "School / academy name or custom seat count..."
-                    : "Preferred exam track (SAT / IELTS)..."
-                }
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Sending…" : "Submit Request"}
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <ActivationRequestDialog plan={setupPlan} onClose={() => setSetupPlan(null)} />
     </div>
   );
 }

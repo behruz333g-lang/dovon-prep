@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { canAccessPlan, isAccessRequiredError, type PlanTier } from "@/lib/access/types";
 import { selectPreferredEnglishVoice } from "@/lib/audio/tts-voice";
 import type { FullExamQuestion, SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
@@ -32,22 +33,22 @@ export function StartMultiMockButton({
   mockId,
   mockTitle,
   examType,
-  isFree,
-  hasFullAccess,
+  requiredPlan,
+  tier,
   hasInProgress,
 }: {
   mockId: string;
   mockTitle: string;
   examType: "ielts";
-  isFree: boolean;
-  hasFullAccess: boolean;
+  requiredPlan: string;
+  tier: PlanTier;
   hasInProgress: boolean;
 }) {
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
 
-  const isLocked = !isFree && !hasFullAccess;
+  const isLocked = !canAccessPlan(tier, requiredPlan);
 
   async function handleStart() {
     if (isLocked) {
@@ -58,7 +59,7 @@ export function StartMultiMockButton({
     const res = await startMultiExamAttemptAction(mockId, examType);
     setLoading(false);
     if (!res.ok) {
-      if (res.error === "PRO_ACCESS_REQUIRED") {
+      if (isAccessRequiredError(res.error)) {
         setUpgradeOpen(true);
         return;
       }

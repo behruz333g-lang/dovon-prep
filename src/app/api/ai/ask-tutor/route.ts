@@ -426,7 +426,7 @@ export async function POST(request: Request) {
         {
           error:
             quota.reason === "upgrade_required"
-              ? "Free trial AI limit reached. Upgrade to Student Pro for 25/day."
+              ? "Daily free Ask AI limit reached. Upgrade to Pro for 35 questions per day."
               : "Daily Ask AI limit reached. Resets at midnight UTC.",
           reason: quota.reason ?? "limit_reached",
           upgradeRequired: quota.reason === "upgrade_required",

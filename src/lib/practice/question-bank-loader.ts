@@ -1,4 +1,5 @@
 import "server-only";
+import { getStudentAccess } from "@/lib/access/student-access";
 import type { QuestionBankItem } from "@/components/focus/question-bank-builder";
 import {
   normalizeSafeExamQuestion,
@@ -10,7 +11,32 @@ import {
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
+/** Free accounts get this many questions per skill as a preview of the bank. */
+const FREE_QUESTIONS_PER_SKILL = 5;
+
+function limitToPreview(items: QuestionBankItem[]): QuestionBankItem[] {
+  const perSkill = new Map<string, number>();
+  return items.filter((item) => {
+    const key = `${item.sectionKey}|${item.domain}|${item.subLabel}`;
+    const used = perSkill.get(key) ?? 0;
+    perSkill.set(key, used + 1);
+    return used < FREE_QUESTIONS_PER_SKILL;
+  });
+}
+
 export async function loadQuestionBankData(userId: string, examType: ExamTrack) {
+  const [access, { items, bookmarkedIds }] = await Promise.all([
+    getStudentAccess(userId),
+    loadAllQuestions(userId, examType),
+  ]);
+  return {
+    items: access.has_full_access ? items : limitToPreview(items),
+    bookmarkedIds,
+    lockedCount: access.has_full_access ? 0 : items.length - limitToPreview(items).length,
+  };
+}
+
+async function loadAllQuestions(userId: string, examType: ExamTrack) {
   const supabase = await createClient();
 
   if (examType === "sat") {

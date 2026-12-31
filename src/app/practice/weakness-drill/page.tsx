@@ -1,4 +1,6 @@
+import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
+import { getStudentAccess } from "@/lib/access/student-access";
 import { WeaknessDrillClient } from "@/components/ecosystem/weakness-drill-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
@@ -14,6 +16,19 @@ import { createClient } from "@/lib/supabase/server";
 
 export default async function WeaknessDrillPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
+  const access = await getStudentAccess(user.id);
+  if (!access.has_full_access) {
+    return (
+      <PortalShell profile={profile}>
+        <PlanGateCard
+          title="Weakness Drill"
+          description="A practice set built from your weakest topics. Included with Pro and Max."
+          backHref="/dashboard"
+          backLabel="Back to Dashboard"
+        />
+      </PortalShell>
+    );
+  }
   const examType: ExamTrack = isExamTrack(profile.active_exam)
     ? profile.active_exam
     : "sat";

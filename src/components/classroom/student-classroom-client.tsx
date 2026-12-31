@@ -160,7 +160,7 @@ export function StudentClassroomEmptyHub({ prefillCode }: { prefillCode?: string
                 Full Pro Access
               </h3>
               <p className="mt-1 text-xs text-[#475569]">
-                Unlock all 60+ Mock Exams and daily AI evaluations included with your class.
+                Every Pro mock and monthly AI evaluations are included with your class.
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4">

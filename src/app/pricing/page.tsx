@@ -2,20 +2,29 @@ import { PricingClient } from "@/components/pricing/pricing-client";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getStudentAccess } from "@/lib/access/student-access";
+import type { StudentAccessSource } from "@/lib/access/types";
 import { getSessionContext } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const { checkout } = await searchParams;
   let viewerRole: string | null = null;
   let currentPlan: string | null = null;
-  let studentAccessSource: "b2c_pro" | "b2b_class" | "free" | null = null;
+  let studentAccessSource: StudentAccessSource | null = null;
+  let hasPaidSubscription = false;
 
   try {
     const { user, profile } = await getSessionContext();
     if (user && !user.isAnonymous && profile) {
       viewerRole = profile.role;
-      const supabase = await createClient();
+      const access = await getStudentAccess(user.id);
+      hasPaidSubscription = access.has_paid_subscription;
       if (profile.role === "teacher") {
+        const supabase = await createClient();
         const { data: sub } = await supabase
           .from("subscriptions")
           .select("plan_name")
@@ -23,7 +32,6 @@ export default async function PricingPage() {
           .maybeSingle();
         currentPlan = sub?.plan_name ?? null;
       } else if (profile.role === "student") {
-        const access = await getStudentAccess(user.id);
         studentAccessSource = access.access_source;
         currentPlan = access.plan_name;
       }
@@ -40,6 +48,8 @@ export default async function PricingPage() {
           viewerRole={viewerRole}
           currentPlan={currentPlan}
           studentAccessSource={studentAccessSource}
+          hasPaidSubscription={hasPaidSubscription}
+          checkoutSucceeded={checkout === "success"}
         />
       </main>
       <SiteFooter />

@@ -1,33 +1,12 @@
-/**
- * Public monetization & manual activation contact config.
- * Override any value via Vercel / `.env.local` environment variables without modifying UI code.
- */
+/** Public support contact. Override with NEXT_PUBLIC_SUPPORT_TELEGRAM. */
+const supportTelegram = process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@orbis_support";
+
 export const BILLING_CONFIG = {
-  supportTelegram: process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@orbis_support",
-  supportTelegramUrl: (() => {
-    const handle = (process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || "@orbis_support").replace(/^@/, "");
-    return `https://t.me/${handle}`;
-  })(),
-  paymentCardNumber:
-    process.env.NEXT_PUBLIC_PAYMENT_CARD_NUMBER?.trim() ||
-    process.env.NEXT_PUBLIC_PAYMENT_CARD?.trim() ||
-    "8600 •••• •••• 0000",
-  paymentCardHolder:
-    process.env.NEXT_PUBLIC_PAYMENT_CARD_HOLDER?.trim() ||
-    process.env.NEXT_PUBLIC_PAYMENT_HOLDER?.trim() ||
-    "Orbis Education",
-  paymentInstructions:
-    process.env.NEXT_PUBLIC_PAYMENT_INSTRUCTIONS?.trim() ||
-    "Send your payment receipt screenshot to Support after transfer. Paid seats are activated within 15 minutes.",
+  supportTelegram,
+  supportTelegramUrl: `https://t.me/${supportTelegram.replace(/^@/, "")}`,
 } as const;
 
-export function buildTelegramReceiptUrl(params: {
-  planLabel: string;
-  amountUzs: string;
-  telegramHandle?: string;
-}): string {
-  const base = BILLING_CONFIG.supportTelegramUrl;
-  const userPart = params.telegramHandle?.trim() ? ` (${params.telegramHandle.trim()})` : "";
-  const text = `Hello! I am sending the payment receipt for Orbis ${params.planLabel} (${params.amountUzs}).${userPart}`;
-  return `${base}?text=${encodeURIComponent(text)}`;
+export function buildSupportUrl(planLabel: string): string {
+  const text = `Hello! I would like to activate Orbis ${planLabel}.`;
+  return `${BILLING_CONFIG.supportTelegramUrl}?text=${encodeURIComponent(text)}`;
 }

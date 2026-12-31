@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getStudentAccess } from "@/lib/access/student-access";
+import { accessRequiredCode, canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { OptionKey } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +17,7 @@ export async function startMockAttemptAction(
 
   const { data: exam } = await supabase
     .from("mock_exams")
-    .select("id, is_free")
+    .select("id, required_plan")
     .eq("id", mockExamId)
     .maybeSingle();
 
@@ -24,10 +25,10 @@ export async function startMockAttemptAction(
     return { ok: false, error: "Mock test not found" };
   }
 
-  if (!exam.is_free) {
+  if (exam.required_plan !== "free") {
     const access = await getStudentAccess(user.id);
-    if (!access.has_full_access) {
-      return { ok: false, error: "PRO_ACCESS_REQUIRED" };
+    if (!canAccessPlan(access.tier, exam.required_plan)) {
+      return { ok: false, error: accessRequiredCode(exam.required_plan) };
     }
   }
 

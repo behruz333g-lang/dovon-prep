@@ -28,7 +28,7 @@ import { IeltsCbtSimulator } from "@/components/exam/ielts-cbt/ielts-cbt-simulat
 import {
   MultiMockResultsView,
 } from "@/components/exam/multi-mock-engine";
-import { ProGateCard } from "@/components/paywall/upgrade-modal";
+import { PlanGateCard } from "@/components/paywall/upgrade-modal";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { SpeakingStudioClient } from "@/components/speaking/speaking-studio-client";
 import { LessonsClient } from "@/components/student/lessons-client";
@@ -38,6 +38,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { WritingStudioClient } from "@/components/writing/writing-studio-client";
 import { getStudentAccess } from "@/lib/access/student-access";
+import { canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import {
   normalizeFullExamQuestion,
@@ -530,7 +531,7 @@ export async function renderMultiMockCatalogPage(examType: "ielts") {
           title: mk.title,
           description: mk.description,
           sort_order: mk.sort_order,
-          is_free: mk.is_free,
+          required_plan: mk.required_plan,
           listeningCount: mk.listening_question_ids.length,
           readingCount: mk.reading_question_ids.length,
           writingCount: mk.writing_prompt_ids.length,
@@ -578,12 +579,19 @@ export async function renderMultiMockAttemptPage(
 
   if (!mock) notFound();
 
-  if (attempt.status !== "completed" && !mock.is_free) {
+  if (attempt.status !== "completed" && mock.required_plan !== "free") {
     const access = await getStudentAccess(user.id);
-    if (!access.has_full_access) {
+    if (!canAccessPlan(access.tier, mock.required_plan)) {
       return (
         <PortalShell profile={profile}>
-          <ProGateCard mockTitle={mock.title} backHref={`/${examType}/mock-tests`} />
+          <PlanGateCard
+            title="Mock Test Locked"
+            description={`${mock.title} is not included in your current plan.`}
+            requiredPlan={mock.required_plan}
+            mockTitle={mock.title}
+            backHref={`/${examType}/mock-tests`}
+            backLabel="Back to Mock Catalog"
+          />
         </PortalShell>
       );
     }

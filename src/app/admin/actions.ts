@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const updateSubscriptionSchema = z.object({
   teacherId: z.string().uuid(),
-  planName: z.enum(["trial", "starter", "pro", "center", "markaz"]),
+  planName: z.enum(["trial", "starter", "pro", "academy"]),
   maxStudents: z.number().int().min(1).max(100000),
   status: z.enum(["active", "expired", "cancelled"]),
   expiresAt: z.string().min(1),
@@ -17,11 +17,37 @@ const updateSubscriptionSchema = z.object({
 
 const updateStudentSubSchema = z.object({
   studentId: z.string().uuid(),
-  planName: z.enum(["free", "student_pro", "student_all_access"]),
+  planName: z.enum(["free", "pro", "max"]),
   status: z.enum(["active", "expired", "cancelled"]),
-  expiresAt: z.string().min(1),
+  /** null = no end date */
+  expiresAt: z.string().min(1).nullable(),
   requestId: z.string().uuid().optional(),
 });
+
+const grantPlanSchema = z.object({
+  studentId: z.string().uuid(),
+  plan: z.enum(["free", "pro", "max"]),
+  duration: z.enum(["7d", "30d", "1y", "lifetime"]),
+});
+
+/** Admin-only here and again inside the database function, which also writes the audit log. */
+export async function grantStudentPlanAction(
+  input: z.infer<typeof grantPlanSchema>,
+): Promise<{ ok: boolean; error?: string; hasPaidSubscription?: boolean }> {
+  const parsed = grantPlanSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Invalid plan or duration." };
+  await requireOnboardedUser(["admin"]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_grant_student_plan", {
+    p_user_id: parsed.data.studentId,
+    p_plan: parsed.data.plan,
+    p_duration: parsed.data.duration,
+  });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
+  const result = data as { has_paid_subscription?: boolean } | null;
+  return { ok: true, hasPaidSubscription: result?.has_paid_subscription === true };
+}
 
 export async function updateTeacherSubscriptionAction(
   input: z.infer<typeof updateSubscriptionSchema>,
@@ -40,6 +66,8 @@ export async function updateTeacherSubscriptionAction(
         teacher_id: parsed.data.teacherId,
         plan_name: parsed.data.planName,
         max_students: parsed.data.maxStudents,
+        // A manual edit replaces the paid plan until the next billing event.
+        billing_subscription_id: null,
         status: parsed.data.status,
         expires_at: new Date(parsed.data.expiresAt).toISOString(),
         updated_at: new Date().toISOString(),
@@ -93,7 +121,7 @@ export async function updateStudentSubscriptionAction(
         student_id: parsed.data.studentId,
         plan_name: parsed.data.planName,
         status: parsed.data.status,
-        expires_at: new Date(parsed.data.expiresAt).toISOString(),
+        expires_at: parsed.data.expiresAt ? new Date(parsed.data.expiresAt).toISOString() : null,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "student_id" },

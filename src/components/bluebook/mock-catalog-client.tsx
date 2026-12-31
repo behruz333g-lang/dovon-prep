@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Award, CheckCircle2, Clock, FileCheck2, Layers, Lock, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, Clock, FileCheck2, Layers, Sparkles } from "lucide-react";
 import { StartMockButton } from "@/components/bluebook/start-mock-button";
 import { AccessStatusBanner, MockTierBadge } from "@/components/paywall/upgrade-modal";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import type { StudentAccessStatus } from "@/lib/access/types";
+import { canAccessPlan, type StudentAccessStatus } from "@/lib/access/types";
 import { useI18n } from "@/lib/i18n/provider";
 
 export interface CatalogMockExam {
@@ -24,7 +24,7 @@ export interface CatalogMockExam {
   title: string;
   description: string | null;
   sort_order: number;
-  is_free: boolean;
+  required_plan: string;
   rwCount: number;
   mathCount: number;
 }
@@ -107,7 +107,7 @@ export function MockCatalogClient({
     for (const exam of exams) {
       const hasInProg = inProgressByExam.has(exam.id);
       const hasComp = completedByExam.has(exam.id);
-      if (exam.is_free) freeCount++;
+      if (exam.required_plan === "free") freeCount++;
       else proCount++;
       if (hasInProg) inProgCount++;
       if (hasComp) compCount++;
@@ -127,8 +127,8 @@ export function MockCatalogClient({
     return exams.filter((exam) => {
       const hasInProg = inProgressByExam.has(exam.id);
       const hasComp = completedByExam.has(exam.id);
-      if (filter === "free") return exam.is_free;
-      if (filter === "pro") return !exam.is_free;
+      if (filter === "free") return exam.required_plan === "free";
+      if (filter === "pro") return exam.required_plan !== "free";
       if (filter === "new") return !hasInProg && !hasComp;
       if (filter === "in_progress") return hasInProg;
       if (filter === "completed") return hasComp;
@@ -155,7 +155,7 @@ export function MockCatalogClient({
   function renderExamCard(exam: CatalogMockExam) {
     const inProg = inProgressByExam.get(exam.id);
     const comp = completedByExam.get(exam.id);
-    const isLocked = !exam.is_free && !access.has_full_access;
+    const isLocked = !canAccessPlan(access.tier, exam.required_plan);
     const { eyebrow, displayTitle } = parseMockHeadline(
       exam.title,
       c.fullMockEyebrow,
@@ -185,7 +185,7 @@ export function MockCatalogClient({
               </CardTitle>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5">
-              <MockTierBadge isFree={exam.is_free} hasFullAccess={access.has_full_access} />
+              <MockTierBadge requiredPlan={exam.required_plan} tier={access.tier} />
             </div>
           </div>
 
@@ -238,17 +238,17 @@ export function MockCatalogClient({
             <StartMockButton
               mockExamId={exam.id}
               mockTitle={exam.title}
-              isFree={exam.is_free}
-              hasFullAccess={access.has_full_access}
-              label={c.unlockPro}
+              requiredPlan={exam.required_plan}
+              tier={access.tier}
+              label={exam.required_plan === "max" ? "Unlock Max" : c.unlockPro}
               className="w-full"
             />
           ) : inProg ? (
             <StartMockButton
               mockExamId={exam.id}
               mockTitle={exam.title}
-              isFree={exam.is_free}
-              hasFullAccess={access.has_full_access}
+              requiredPlan={exam.required_plan}
+              tier={access.tier}
               resumeAttemptId={inProg.id}
               label={c.continue}
               className="w-full"
@@ -264,8 +264,8 @@ export function MockCatalogClient({
               <StartMockButton
                 mockExamId={exam.id}
                 mockTitle={exam.title}
-                isFree={exam.is_free}
-                hasFullAccess={access.has_full_access}
+                requiredPlan={exam.required_plan}
+                tier={access.tier}
                 forceNew
                 label={c.retake}
                 className="w-full"
@@ -275,8 +275,8 @@ export function MockCatalogClient({
             <StartMockButton
               mockExamId={exam.id}
               mockTitle={exam.title}
-              isFree={exam.is_free}
-              hasFullAccess={access.has_full_access}
+              requiredPlan={exam.required_plan}
+              tier={access.tier}
               label={c.start}
               className="w-full"
             />
@@ -286,8 +286,8 @@ export function MockCatalogClient({
     );
   }
 
-  const freeGroup = filteredExams.filter((e) => e.is_free);
-  const proGroup = filteredExams.filter((e) => !e.is_free);
+  const freeGroup = filteredExams.filter((e) => e.required_plan === "free");
+  const proGroup = filteredExams.filter((e) => e.required_plan !== "free");
 
   return (
     <div className="space-y-7">
@@ -312,23 +312,6 @@ export function MockCatalogClient({
       </div>
 
       <AccessStatusBanner access={access} />
-
-      {!access.has_full_access && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
-            <Lock className="size-4 shrink-0" />
-            <span>{c.freeBanner}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button size="xs" variant="outline" asChild>
-              <Link href="/classes">Join Class</Link>
-            </Button>
-            <Button size="xs" asChild>
-              <Link href="/pricing">{c.unlockPro}</Link>
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Top Filter Pills */}
       <div

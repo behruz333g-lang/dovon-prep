@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { DEFAULT_FREE_ACCESS, type StudentAccessStatus } from "@/lib/access/types";
+import { DEFAULT_FREE_ACCESS, formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
@@ -309,12 +309,10 @@ export function SpeakingStudioClient({
           <span>
             {initialAccess.has_full_access
               ? format(t.portal.monetization.aiQuotaToday, {
-                  remaining: aiRemaining,
-                  limit: initialAccess.ai_speaking_limit,
+                  quota: formatQuota(aiRemaining, initialAccess.ai_speaking_limit),
                 })
               : format(t.portal.monetization.aiQuotaTrial, {
-                  remaining: aiRemaining,
-                  limit: initialAccess.ai_speaking_limit,
+                  quota: formatQuota(aiRemaining, initialAccess.ai_speaking_limit),
                 })}
           </span>
         </Badge>

@@ -16,14 +16,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import type { StudentAccessStatus } from "@/lib/access/types";
+import { canAccessPlan, type StudentAccessStatus } from "@/lib/access/types";
 
 export interface CatalogMultiMock {
   id: string;
   title: string;
   description: string;
   sort_order: number;
-  is_free: boolean;
+  required_plan: string;
   listeningCount: number;
   readingCount: number;
   writingCount: number;
@@ -56,7 +56,7 @@ export function MultiMockCatalog({
   access: StudentAccessStatus;
 }) {
   const [filter, setFilter] = React.useState<FilterTab>("all");
-  const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+  const [upgradeMock, setUpgradeMock] = React.useState<CatalogMultiMock | null>(null);
 
   const { inProgressByMock, completedByMock } = React.useMemo(() => {
     const inProg = new Map<string, CatalogMultiAttempt>();
@@ -78,7 +78,7 @@ export function MultiMockCatalog({
     let inProgCount = 0;
     let compCount = 0;
     for (const m of mocks) {
-      if (m.is_free) freeCount++;
+      if (m.required_plan === "free") freeCount++;
       else proCount++;
       const hasInProg = inProgressByMock.has(m.id);
       const hasComp = completedByMock.has(m.id);
@@ -98,8 +98,8 @@ export function MultiMockCatalog({
 
   const filtered = React.useMemo(() => {
     return mocks.filter((m) => {
-      if (filter === "free") return m.is_free;
-      if (filter === "pro") return !m.is_free;
+      if (filter === "free") return m.required_plan === "free";
+      if (filter === "pro") return m.required_plan !== "free";
       if (filter === "in_progress") return inProgressByMock.has(m.id);
       if (filter === "completed") return completedByMock.has(m.id);
       if (filter === "new") return !inProgressByMock.has(m.id) && !completedByMock.has(m.id);
@@ -112,8 +112,8 @@ export function MultiMockCatalog({
 
   const tabs: { key: FilterTab; label: string; count: number }[] = [
     { key: "all", label: "All Papers", count: counts.all },
-    { key: "free", label: "Free (#1–#10)", count: counts.free },
-    { key: "pro", label: "Pro (#11–#30)", count: counts.pro },
+    { key: "free", label: "Free", count: counts.free },
+    { key: "pro", label: "Pro", count: counts.pro },
     { key: "new", label: "New Tests", count: counts.new },
     { key: "in_progress", label: "In Progress", count: counts.in_progress },
     { key: "completed", label: "Completed", count: counts.completed },
@@ -127,10 +127,10 @@ export function MultiMockCatalog({
             IELTS Academic Mock Exams
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight">
-            30 Full-Length IELTS Academic Mocks
+            {mocks.length} Full-Length IELTS Academic Mocks
           </h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">
-            30 computer-delivered IELTS Academic papers (#1–#10 Free, #11–#30 Pro) with 40 Listening + 40 Reading questions, Writing Task 1 &amp; 2, Speaking Parts 1–3, and instant Band 1.0–9.0 scoring.
+            Computer-delivered IELTS Academic papers (#1–#3 are free) with 40 Listening + 40 Reading questions, Writing Task 1 &amp; 2, Speaking Parts 1–3, and instant Band 1.0–9.0 scoring.
           </p>
         </div>
 
@@ -184,13 +184,13 @@ export function MultiMockCatalog({
           {filtered.map((mk) => {
             const inProg = inProgressByMock.get(mk.id);
             const comp = completedByMock.get(mk.id);
-            const locked = !mk.is_free && !access.has_full_access;
+            const locked = !canAccessPlan(access.tier, mk.required_plan);
 
             return (
               <Card key={mk.id} className="flex h-full flex-col justify-between">
                 <CardHeader className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <MockTierBadge isFree={mk.is_free} hasFullAccess={access.has_full_access} />
+                    <MockTierBadge requiredPlan={mk.required_plan} tier={access.tier} />
                     {comp ? (
                       <Badge className="gap-1 bg-emerald-600 text-white hover:bg-emerald-600">
                         <Award className="size-3" />
@@ -235,10 +235,10 @@ export function MultiMockCatalog({
                       variant="outline"
                       size="sm"
                       className="w-full gap-1.5"
-                      onClick={() => setUpgradeOpen(true)}
+                      onClick={() => setUpgradeMock(mk)}
                     >
                       <Lock className="size-3.5" />
-                      <span>Unlock Pro Mock</span>
+                      <span>{mk.required_plan === "max" ? "Unlock Max Mock" : "Unlock Pro Mock"}</span>
                     </Button>
                   ) : (
                     <div className="flex w-full flex-wrap items-center justify-end gap-2">
@@ -254,8 +254,8 @@ export function MultiMockCatalog({
                         mockId={mk.id}
                         mockTitle={mk.title}
                         examType={examType}
-                        isFree={mk.is_free}
-                        hasFullAccess={access.has_full_access}
+                        requiredPlan={mk.required_plan}
+                        tier={access.tier}
                         hasInProgress={Boolean(inProg)}
                       />
                     </div>
@@ -299,8 +299,10 @@ export function MultiMockCatalog({
       )}
 
       <UpgradeModal
-        open={upgradeOpen}
-        onOpenChange={setUpgradeOpen}
+        open={upgradeMock !== null}
+        onOpenChange={(open) => !open && setUpgradeMock(null)}
+        mockTitle={upgradeMock?.title}
+        requiredPlan={upgradeMock?.required_plan}
       />
     </div>
   );

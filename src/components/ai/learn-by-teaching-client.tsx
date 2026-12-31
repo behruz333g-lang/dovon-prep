@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import type { StudentAccessStatus } from "@/lib/access/types";
+import { isUnlimited, type StudentAccessStatus } from "@/lib/access/types";
 import type { ExamTrack } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -232,7 +232,7 @@ export function LearnByTeachingClient({
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={remaining > 0 ? "secondary" : "destructive"} className="gap-1 px-3 py-1.5">
             <Sparkles className="size-3.5" />
-            <span>{remaining} turns left today</span>
+            <span>{isUnlimited(remaining) ? "Unlimited turns" : `${remaining} turns left today`}</span>
           </Badge>
         </div>
       </div>

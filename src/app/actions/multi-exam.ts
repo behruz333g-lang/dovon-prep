@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getStudentAccess } from "@/lib/access/student-access";
+import { accessRequiredCode, canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import type { IeltsSection } from "@/lib/scoring/ielts-scoring";
 import { createClient } from "@/lib/supabase/server";
@@ -143,7 +144,7 @@ export async function startMultiExamAttemptAction(
 
   const { data: mock } = await supabase
     .from("multi_exam_mocks")
-    .select("id, is_free")
+    .select("id, required_plan")
     .eq("id", mockId)
     .maybeSingle();
 
@@ -151,10 +152,10 @@ export async function startMultiExamAttemptAction(
     return { ok: false, error: "Mock exam not found" };
   }
 
-  if (!mock.is_free) {
+  if (mock.required_plan !== "free") {
     const access = await getStudentAccess(user.id);
-    if (!access.has_full_access) {
-      return { ok: false, error: "PRO_ACCESS_REQUIRED" };
+    if (!canAccessPlan(access.tier, mock.required_plan)) {
+      return { ok: false, error: accessRequiredCode(mock.required_plan) };
     }
   }
 

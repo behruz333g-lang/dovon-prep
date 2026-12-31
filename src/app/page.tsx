@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { TEACHER_PLANS } from "@/lib/billing/plans";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function HomePage() {
@@ -23,12 +24,7 @@ export default async function HomePage() {
     { value: "2", label: "SAT · IELTS Academic" },
   ];
 
-  const planPreview = [
-    { name: "Starter", seats: "10", price: "500,000 UZS" },
-    { name: "Pro", seats: "15", price: "675,000 UZS" },
-    { name: "Center", seats: "25", price: "1,000,000 UZS" },
-    { name: "Academy", seats: "50+", price: "1,750,000+ UZS" },
-  ];
+  const planPreview = Object.values(TEACHER_PLANS);
 
   return (
     <div className="flex min-h-dvh flex-col bg-white text-[#0A1220]">
@@ -256,7 +252,7 @@ export default async function HomePage() {
               </Button>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
               {planPreview.map((tier) => (
                 <Card key={tier.name} className="flex h-full flex-col justify-between rounded-xl border-[#E2E8F0] bg-white">
                   <CardHeader className="pb-2">
@@ -266,7 +262,7 @@ export default async function HomePage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <p className="orbis-mono text-xl font-semibold text-[#0B1B34]">{tier.price}</p>
+                    <p className="orbis-mono text-xl font-semibold text-[#0B1B34]">${tier.priceUsd}</p>
                     <p className="text-xs text-[#64748B]">/ month</p>
                   </CardContent>
                 </Card>
