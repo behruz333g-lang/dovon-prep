@@ -42,11 +42,13 @@ export function WritingStudioClient({
   prompts,
   initialSubmissions,
   initialAccess = DEFAULT_FREE_ACCESS,
+  assignmentId = null,
 }: {
   examType: "ielts";
   prompts: Tables<"writing_prompts">[];
   initialSubmissions: Tables<"writing_submissions">[];
   initialAccess?: StudentAccessStatus;
+  assignmentId?: string | null;
 }) {
   const { t } = useI18n();
   const [activePromptId, setActivePromptId] = React.useState(prompts[0]?.id ?? "");
@@ -115,6 +117,7 @@ export function WritingStudioClient({
       examType,
       essayText,
       timeSpentSec: secondsElapsed,
+      assignmentId,
     });
     setSubmitting(false);
 
@@ -128,7 +131,8 @@ export function WritingStudioClient({
       id: res.submissionId,
       user_id: "",
       prompt_id: activePrompt.id,
-      assignment_id: null,
+      assignment_id: assignmentId,
+      multi_exam_attempt_id: null,
       essay_text: essayText.trim(),
       word_count: res.wordCount,
       time_spent_sec: secondsElapsed,

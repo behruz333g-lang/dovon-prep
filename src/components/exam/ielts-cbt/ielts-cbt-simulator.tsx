@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import {
   completeMultiExamAttemptAction,
   saveMultiExamProgressAction,
+  startMultiExamSectionAction,
   submitSpeakingAttemptAction,
   submitWritingEssayAction,
 } from "@/app/actions/multi-exam";
@@ -43,11 +44,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { selectPreferredEnglishVoice } from "@/lib/audio/tts-voice";
 import type { SafeExamQuestion } from "@/lib/questions";
+import {
+  IELTS_SECTION_SECONDS,
+  IELTS_SECTIONS,
+  type IeltsSection,
+} from "@/lib/scoring/ielts-scoring";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/types/database";
 
-type IeltsSection = "listening" | "reading" | "writing" | "speaking";
+const SECTION_LABELS: Record<IeltsSection, string> = {
+  listening: "Listening",
+  reading: "Reading",
+  writing: "Writing",
+  speaking: "Speaking",
+};
 type ContrastTheme = "standard" | "dark" | "high_contrast";
 type FontSizeMode = "standard" | "large" | "xlarge";
 
@@ -150,6 +161,7 @@ export function IeltsCbtSimulator({
   speakingPrompts,
   initialAnswers,
   initialWritingTexts,
+  initialSecondsLeft,
 }: {
   attemptId: string;
   userId: string;
@@ -161,12 +173,29 @@ export function IeltsCbtSimulator({
   speakingPrompts: Tables<"speaking_prompts">[];
   initialAnswers: Record<string, string>;
   initialWritingTexts: Record<string, string>;
+  /** Server-computed seconds left; sections that have not been started are absent. */
+  initialSecondsLeft: Partial<Record<IeltsSection, number>>;
 }) {
   const router = useRouter();
   const candidateId = `CAND-${attemptId.slice(0, 6).toUpperCase()}`;
 
+  const sections = React.useMemo(() => {
+    const counts: Record<IeltsSection, number> = {
+      listening: listeningQuestions.length,
+      reading: readingQuestions.length,
+      writing: writingPrompts.length,
+      speaking: speakingPrompts.length,
+    };
+    return IELTS_SECTIONS.filter((s) => counts[s] > 0);
+  }, [listeningQuestions, readingQuestions, writingPrompts, speakingPrompts]);
+
+  // Resume a running section first, then the next one that has not been started.
   const [section, setSection] = React.useState<IeltsSection>(
-    listeningQuestions.length > 0 ? "listening" : "reading",
+    () =>
+      sections.find((s) => (initialSecondsLeft[s] ?? 0) > 0) ??
+      sections.find((s) => initialSecondsLeft[s] === undefined) ??
+      sections[0] ??
+      "listening",
   );
   const [answers, setAnswers] = React.useState<Record<string, string>>(initialAnswers);
   const [writingTexts, setWritingTexts] =
@@ -176,13 +205,18 @@ export function IeltsCbtSimulator({
     Record<string, CbtTextHighlight[]>
   >({});
 
-  // Timers (Listening ~30m, Reading 60m, Writing 60m shared)
-  const [sectionSeconds, setSectionSeconds] = React.useState<Record<IeltsSection, number>>({
-    listening: 1800,
-    reading: 3600,
-    writing: 3600,
-    speaking: 900,
-  });
+  // Section clocks are owned by the server; these deadlines only drive the display.
+  const [sectionSeconds, setSectionSeconds] =
+    React.useState<Partial<Record<IeltsSection, number>>>(initialSecondsLeft);
+  const deadlinesRef = React.useRef<Partial<Record<IeltsSection, number>>>({});
+  const [startingSection, setStartingSection] = React.useState(false);
+  const autoSubmittedRef = React.useRef(false);
+  // Sections whose expiry was already handled (including before this page load)
+  const expiredRef = React.useRef(
+    new Set(IELTS_SECTIONS.filter((s) => initialSecondsLeft[s] === 0)),
+  );
+  const savedEssaysRef = React.useRef<Record<string, string>>({});
+  const savedAudioRef = React.useRef<Blob | null>(null);
 
   // Listening state
   const [listeningMode, setListeningMode] = React.useState<"strict" | "practice">("strict");
@@ -234,16 +268,76 @@ export function IeltsCbtSimulator({
     [readingQuestions],
   );
 
-  // Section clock tick
+  // Section clock tick (every started section keeps running, as on the server)
   React.useEffect(() => {
+    for (const s of IELTS_SECTIONS) {
+      const left = initialSecondsLeft[s];
+      if (left !== undefined && deadlinesRef.current[s] === undefined) {
+        deadlinesRef.current[s] = Date.now() + left * 1000;
+      }
+    }
     const tmr = window.setInterval(() => {
-      setSectionSeconds((prev) => ({
-        ...prev,
-        [section]: Math.max(0, prev[section] - 1),
-      }));
+      const next: Partial<Record<IeltsSection, number>> = {};
+      for (const s of IELTS_SECTIONS) {
+        const deadline = deadlinesRef.current[s];
+        if (deadline !== undefined) {
+          next[s] = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        }
+      }
+      setSectionSeconds(next);
     }, 1000);
     return () => window.clearInterval(tmr);
-  }, [section]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const sectionStarted = sectionSeconds[section] !== undefined;
+  const sectionLocked = sectionSeconds[section] === 0;
+  const allSectionsExpired =
+    sections.length > 0 && sections.every((s) => sectionSeconds[s] === 0);
+
+  // A section just ran out: lock it once and offer the next one.
+  React.useEffect(() => {
+    for (const s of sections) {
+      if (sectionSeconds[s] !== 0 || expiredRef.current.has(s)) continue;
+      expiredRef.current.add(s);
+      if (s === "listening") stopTts();
+      if (s === "speaking") {
+        setSpeakingPhase("idle");
+        if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+      }
+      toast.info(`Time is up for ${SECTION_LABELS[s]}. Your answers are saved.`);
+      const next = sections.find((x) => sectionSeconds[x] === undefined);
+      if (next && s === section && s !== "speaking") setSection(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionSeconds]);
+
+  // Every section has run out: submit without waiting for the candidate.
+  React.useEffect(() => {
+    if (!allSectionsExpired || autoSubmittedRef.current) return;
+    if (recording || savingWriting || submitting) return;
+    autoSubmittedRef.current = true;
+    toast.info("Time is up. Submitting your mock exam.");
+    void handleSubmitMockExam();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allSectionsExpired, recording, savingWriting, submitting]);
+
+  async function handleStartSection() {
+    setStartingSection(true);
+    const res = await startMultiExamSectionAction(attemptId, section);
+    setStartingSection(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    deadlinesRef.current[section] = Date.now() + res.secondsLeft * 1000;
+    setSectionSeconds((prev) => ({ ...prev, [section]: res.secondsLeft }));
+  }
+
+  function setAnswer(questionId: string, value: string) {
+    if (sectionLocked) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  }
 
   // 2-minute official CD-IELTS Listening Review countdown
   React.useEffect(() => {
@@ -364,6 +458,40 @@ export function IeltsCbtSimulator({
     );
   }
 
+  async function saveEssay(prompt: Tables<"writing_prompts">, text: string) {
+    // Store the draft first: once time is up the server accepts only the stored text.
+    await saveMultiExamProgressAction(attemptId, { answers, writingTexts });
+    const saved = await submitWritingEssayAction({
+      promptId: prompt.id,
+      examType: "ielts",
+      essayText: text,
+      timeSpentSec: IELTS_SECTION_SECONDS.writing - (sectionSeconds.writing ?? 0),
+      mockAttemptId: attemptId,
+    });
+    if (saved.ok) savedEssaysRef.current[prompt.id] = text;
+    return saved;
+  }
+
+  async function saveSpeaking(prompt: Tables<"speaking_prompts">, blob: Blob) {
+    const filePath = `${userId}/${crypto.randomUUID()}.webm`;
+    const { error: upErr } = await createClient()
+      .storage.from("speaking-audio")
+      .upload(filePath, blob, { contentType: "audio/webm" });
+    if (upErr) {
+      return { ok: false as const, error: "Could not upload your recording. Please try again." };
+    }
+    const res = await submitSpeakingAttemptAction({
+      promptId: prompt.id,
+      examType: "ielts",
+      audioUrl: filePath,
+      notes: "",
+      selfScore: null,
+      mockAttemptId: attemptId,
+    });
+    if (res.ok) savedAudioRef.current = blob;
+    return res;
+  }
+
   async function handleSaveAndGradeWriting(prompt: Tables<"writing_prompts">) {
     const text = (writingTexts[prompt.id] ?? "").trim();
     if (text.split(/\s+/).filter(Boolean).length < 15) {
@@ -372,12 +500,7 @@ export function IeltsCbtSimulator({
     }
     setSavingWriting(true);
     try {
-      const saved = await submitWritingEssayAction({
-        promptId: prompt.id,
-        examType: "ielts",
-        essayText: text,
-        timeSpentSec: Math.max(60, 3600 - sectionSeconds.writing),
-      });
+      const saved = await saveEssay(prompt, text);
       if (!saved.ok) {
         toast.error(saved.error);
         return;
@@ -398,7 +521,7 @@ export function IeltsCbtSimulator({
         }));
         toast.success(`Writing evaluated: Band ${data.feedback.overall_band ?? "—"}`);
       } else {
-        toast.success("Essay saved to your profile.");
+        toast.warning(`Essay saved, but not graded. ${data.error ?? ""}`.trim());
       }
     } finally {
       setSavingWriting(false);
@@ -408,7 +531,6 @@ export function IeltsCbtSimulator({
   async function toggleMicRecording() {
     if (recording && recorderRef.current) {
       recorderRef.current.stop();
-      setRecording(false);
       return;
     }
     try {
@@ -421,6 +543,7 @@ export function IeltsCbtSimulator({
       mr.onstop = () => {
         stream.getTracks().forEach((tr) => tr.stop());
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        setRecording(false);
         setAudioBlob(blob);
         if (audioPreviewUrl) URL.revokeObjectURL(audioPreviewUrl);
         setAudioPreviewUrl(URL.createObjectURL(blob));
@@ -434,36 +557,23 @@ export function IeltsCbtSimulator({
   }
 
   async function handleSubmitSpeaking(prompt: Tables<"speaking_prompts">) {
+    if (!audioBlob || audioBlob.size === 0) return;
     setSavingWriting(true);
     try {
-      let audioPath: string | null = null;
-      if (audioBlob && audioBlob.size > 0) {
-        const supabase = createClient();
-        const filePath = `${userId}/${crypto.randomUUID()}.webm`;
-        const { error: upErr } = await supabase.storage
-          .from("speaking-audio")
-          .upload(filePath, audioBlob, { contentType: "audio/webm" });
-        if (!upErr) audioPath = filePath;
-      }
-      const res = await submitSpeakingAttemptAction({
-        promptId: prompt.id,
-        examType: "ielts",
-        audioUrl: audioPath,
-        notes: "",
-        selfScore: null,
-      });
+      const res = await saveSpeaking(prompt, audioBlob);
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
       const form = new FormData();
       form.append("attemptId", res.attemptId);
-      if (audioBlob && audioBlob.size <= 4 * 1024 * 1024) {
+      if (audioBlob.size <= 4 * 1024 * 1024) {
         form.append("audio", audioBlob, "speaking.webm");
       }
       const evalRes = await fetch("/api/ai/evaluate-speaking", { method: "POST", body: form });
       const data = (await evalRes.json()) as {
         feedback?: { overall_band?: number; transcript?: string };
+        error?: string;
       };
       if (evalRes.ok && data.feedback) {
         setSpeakingResultText(
@@ -471,7 +581,7 @@ export function IeltsCbtSimulator({
         );
         toast.success(`Speaking graded: Band ${data.feedback.overall_band ?? "—"}`);
       } else {
-        toast.success("Speaking recording saved.");
+        toast.warning(`Recording saved, but not graded. ${data.error ?? ""}`.trim());
       }
     } finally {
       setSavingWriting(false);
@@ -481,17 +591,23 @@ export function IeltsCbtSimulator({
   async function handleSubmitMockExam() {
     setSubmitting(true);
     stopTts();
-    const allQs = [...listeningQuestions, ...readingQuestions];
-    const payload = allQs.map((q) => ({
-      examQuestionId: q.id,
-      submittedAnswer: answers[q.id] ?? "",
-      timeSpentSec: 30,
-    }));
+    // Keep essays and a recording the candidate never sent for grading.
+    let unsaved = false;
+    for (const prompt of writingPrompts) {
+      const text = (writingTexts[prompt.id] ?? "").trim();
+      if (text.length < 10 || savedEssaysRef.current[prompt.id] === text) continue;
+      unsaved = !(await saveEssay(prompt, text)).ok || unsaved;
+    }
+    const spoken = speakingPrompts[activeSpeakingIdx];
+    if (spoken && audioBlob && audioBlob.size > 0 && savedAudioRef.current !== audioBlob) {
+      unsaved = !(await saveSpeaking(spoken, audioBlob)).ok || unsaved;
+    }
+    if (unsaved) toast.warning("Part of your Writing or Speaking work could not be saved.");
 
     const res = await completeMultiExamAttemptAction({
       attemptId,
       examType: "ielts",
-      answers: payload,
+      progress: { answers, writingTexts },
     });
     setSubmitting(false);
 
@@ -528,7 +644,7 @@ export function IeltsCbtSimulator({
   const textSizeClass =
     fontSize === "xlarge" ? "text-lg" : fontSize === "large" ? "text-base" : "text-sm";
 
-  const secsLeft = sectionSeconds[section];
+  const secsLeft = sectionSeconds[section] ?? IELTS_SECTION_SECONDS[section];
   const minsLeft = Math.ceil(secsLeft / 60);
   const clockUrgent = secsLeft <= 300;
   const clockWarn = secsLeft <= 600 && secsLeft > 300;
@@ -700,6 +816,7 @@ export function IeltsCbtSimulator({
         <Button
           type="button"
           size="xs"
+          disabled={submitting || savingWriting || recording}
           onClick={() => setSubmitOpen(true)}
           className="bg-[#15623B] text-white hover:bg-[#15623B]/90"
         >
@@ -708,9 +825,35 @@ export function IeltsCbtSimulator({
       </div>
 
       {/* Main Content Area */}
+      {sectionLocked && (
+        <p className="shrink-0 border-b border-[#92560E]/30 bg-[#FDF6EA] px-4 py-2 text-xs font-medium text-[#92560E] sm:px-6">
+          Time is up for {SECTION_LABELS[section]}. Your answers are saved and can no longer be
+          changed.
+        </p>
+      )}
       <div className="min-h-0 flex-1 overflow-hidden">
+        {!sectionStarted && (
+          <div className="flex h-full items-center justify-center p-6">
+            <div className={cn("max-w-md space-y-4 rounded-xl border p-6 text-center", surfaceClasses)}>
+              <h2 className="text-xl font-semibold">{SECTION_LABELS[section]}</h2>
+              <p className="text-sm opacity-80">
+                You have {IELTS_SECTION_SECONDS[section] / 60} minutes. The clock starts when you
+                begin and keeps running if you switch sections, reload, or leave the page.
+              </p>
+              <Button
+                type="button"
+                disabled={startingSection}
+                onClick={() => void handleStartSection()}
+                className="bg-[#0B1B34] text-white hover:bg-[#13294B]"
+              >
+                {startingSection ? "Starting..." : `Start ${SECTION_LABELS[section]}`}
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* LISTENING SECTION */}
-        {section === "listening" && activeListeningGroup && (
+        {sectionStarted && section === "listening" && activeListeningGroup && (
           <div className="flex h-full flex-col overflow-y-auto px-4 py-5 sm:px-8">
             <div className="mx-auto w-full max-w-4xl space-y-5">
               {/* Strict Official CD-IELTS vs Practice Mode Audio Controller */}
@@ -861,9 +1004,8 @@ export function IeltsCbtSimulator({
                             </span>
                             <Input
                               value={answers[q.id] ?? ""}
-                              onChange={(e) =>
-                                setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                              }
+                              disabled={sectionLocked}
+                              onChange={(e) => setAnswer(q.id, e.target.value)}
                               placeholder="Type exact answer..."
                               className="max-w-xs border-current/30 bg-transparent font-mono"
                             />
@@ -874,9 +1016,8 @@ export function IeltsCbtSimulator({
                               <button
                                 key={k}
                                 type="button"
-                                onClick={() =>
-                                  setAnswers((prev) => ({ ...prev, [q.id]: k }))
-                                }
+                                disabled={sectionLocked}
+                                onClick={() => setAnswer(q.id, k)}
                                 className={cn(
                                   "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                                   answers[q.id] === k
@@ -902,7 +1043,7 @@ export function IeltsCbtSimulator({
         )}
 
         {/* READING SECTION — DRAGGABLE SPLIT SCREEN */}
-        {section === "reading" && activeReadingGroup && (
+        {sectionStarted && section === "reading" && activeReadingGroup && (
           <div ref={splitContainerRef} className="flex h-full flex-col md:flex-row">
             {/* Left Passage Pane */}
             <section
@@ -1024,9 +1165,8 @@ export function IeltsCbtSimulator({
                             </span>
                             <Input
                               value={answers[q.id] ?? ""}
-                              onChange={(e) =>
-                                setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                              }
+                              disabled={sectionLocked}
+                              onChange={(e) => setAnswer(q.id, e.target.value)}
                               placeholder="Type exact word..."
                               className="max-w-xs border-current/30 bg-transparent font-mono"
                             />
@@ -1037,9 +1177,8 @@ export function IeltsCbtSimulator({
                               <button
                                 key={k}
                                 type="button"
-                                onClick={() =>
-                                  setAnswers((prev) => ({ ...prev, [q.id]: k }))
-                                }
+                                disabled={sectionLocked}
+                                onClick={() => setAnswer(q.id, k)}
                                 className={cn(
                                   "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                                   answers[q.id] === k
@@ -1065,7 +1204,7 @@ export function IeltsCbtSimulator({
         )}
 
         {/* WRITING SECTION — 60:00 SHARED TIMER, FREE SWITCHING */}
-        {section === "writing" && (
+        {sectionStarted && section === "writing" && (
           <div className="flex h-full flex-col overflow-hidden">
             <div className={cn("flex items-center justify-between border-b px-4 py-2 sm:px-6", chromeClasses)}>
               <div className="flex items-center gap-2">
@@ -1129,6 +1268,7 @@ export function IeltsCbtSimulator({
                         </div>
                         <Textarea
                           value={essay}
+                          readOnly={sectionLocked}
                           onChange={(e) =>
                             setWritingTexts((prev) => ({ ...prev, [wp.id]: e.target.value }))
                           }
@@ -1157,7 +1297,7 @@ export function IeltsCbtSimulator({
         )}
 
         {/* SPEAKING SECTION */}
-        {section === "speaking" && (
+        {sectionStarted && section === "speaking" && (
           <div className="h-full overflow-y-auto px-4 py-6 sm:px-8">
             <div className="mx-auto max-w-3xl space-y-5">
               <div className="flex flex-wrap gap-2">
@@ -1166,6 +1306,7 @@ export function IeltsCbtSimulator({
                     key={sp.id}
                     type="button"
                     size="sm"
+                    disabled={recording || savingWriting}
                     variant={activeSpeakingIdx === idx ? "default" : "outline"}
                     onClick={() => {
                       setActiveSpeakingIdx(idx);
@@ -1240,6 +1381,7 @@ export function IeltsCbtSimulator({
                         <Button
                           type="button"
                           variant={recording ? "destructive" : "default"}
+                          disabled={sectionLocked && !recording}
                           onClick={() => void toggleMicRecording()}
                         >
                           {recording ? (
@@ -1284,7 +1426,7 @@ export function IeltsCbtSimulator({
       </div>
 
       {/* Iconic IDP Bottom Navigation Bar (Listening & Reading) */}
-      {(section === "listening" || section === "reading") && (
+      {sectionStarted && (section === "listening" || section === "reading") && (
         <footer
           className={cn(
             "flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 sm:px-6",
@@ -1473,7 +1615,7 @@ export function IeltsCbtSimulator({
           <DialogHeader>
             <DialogTitle>Submit IELTS Academic Mock Exam?</DialogTitle>
             <DialogDescription>
-              Your Listening and Reading sections will be graded immediately for your official 0.5-band report.
+              Listening and Reading are graded now. Writing and Speaking count toward your overall band only if every task in them has already been graded.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA] p-3.5 text-sm">

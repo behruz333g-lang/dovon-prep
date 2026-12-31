@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extractJsonObject, generateGeminiContent, type GeminiPart } from "@/lib/ai/gemini";
+import { AI_UNAVAILABLE_MESSAGE, refundAiUsage } from "@/lib/ai/usage";
 import { getSessionContext } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { validateMagicBytes, verifySameOrigin } from "@/lib/security/validators";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -37,6 +39,7 @@ export interface IeltsSpeakingAiFeedback {
   weaknesses: string[];
   pronunciation_tips: string[];
   improved_response: string;
+  /** "rubric" exists only on results saved before formula-based scoring was removed. */
   evaluator_mode: "gemini" | "rubric";
 }
 
@@ -46,89 +49,16 @@ function roundHalf(val: number): number {
   return Math.min(9.0, Math.max(1.0, Math.round(val * 2) / 2));
 }
 
-function buildSpeakingFallback(input: {
-  topic: string;
-  partLabel: string;
-  notes: string;
-  hasAudio: boolean;
-  sampleAnswer: string;
-}): AiSpeakingFeedback {
-  const noteWords = input.notes.trim().split(/\s+/).filter(Boolean).length;
-  const fluencyRatio = input.hasAudio ? 0.72 : Math.min(0.68, 0.45 + noteWords / 120);
-  const vocabRatio = Math.min(0.75, 0.52 + noteWords / 140);
-  const grammarRatio = 0.68;
-  const pronRatio = input.hasAudio ? 0.7 : 0.6;
-
-  const transcript = input.hasAudio
-    ? input.notes.trim()
-      ? `Audio recorded (evaluated via rubric engine). Preparation notes: ${input.notes.trim()}`
-      : `Audio recording saved for "${input.topic}". Enable GEMINI_API_KEY in production for verbatim speech-to-text transcription and phoneme feedback.`
-    : input.notes.trim() || `No audio uploaded; outline evaluated for "${input.topic}".`;
-
-  const strengths = [
-    input.hasAudio
-      ? "Completed a live spoken response under exam timing."
-      : "Prepared structured speaking notes addressing the cue card.",
-    noteWords >= 12
-      ? "Included concrete supporting keywords and talking points."
-      : "Stay focused on expanding each bullet point with a quick personal example.",
-  ];
-
-  const weaknesses = [
-    "Vary discourse markers naturally (e.g., 'To be honest', 'What stood out to me', 'On top of that') instead of pausing.",
-    "Extend responses by adding contrast or reflection ('Looking back, I realize...').",
-  ];
-
-  const pronunciationTips = [
-    "Keep word-final consonants crisp and use rising-falling intonation when emphasizing key details.",
-    "Group ideas into smooth thought chunks rather than rushing isolated words.",
-  ];
-
-  const improvedResponse =
-    input.sampleAnswer.trim().slice(0, 650) ||
-    `Speaking about ${input.topic}, I would begin with a clear direct answer, share a vivid personal example, and conclude with why the experience remained memorable.`;
-
-  const fc = roundHalf(4.5 + fluencyRatio * 2.5);
-  const lr = roundHalf(4.5 + vocabRatio * 2.5);
-  const gr = roundHalf(4.5 + grammarRatio * 2.5);
-  const pr = roundHalf(4.5 + pronRatio * 2.5);
-  const band = roundHalf((fc + lr + gr + pr) / 4);
-  const cefr = band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1";
-
-  return {
-    exam_type: "ielts",
-    overall_band: band,
-    cefr_level: cefr,
-    criteria: {
-      fluency_coherence: fc,
-      lexical_resource: lr,
-      grammatical_range: gr,
-      pronunciation: pr,
-    },
-    transcript,
-    strengths,
-    weaknesses,
-    pronunciation_tips: pronunciationTips,
-    improved_response: improvedResponse,
-    evaluator_mode: "rubric",
-  };
-}
-
 async function callGeminiSpeakingEvaluator(input: {
   systemPrompt: string;
   textPrompt: string;
-  audioBase64?: string | null;
+  audioBase64: string;
   mimeType: string;
 }): Promise<Record<string, unknown> | null> {
-  const userParts: GeminiPart[] = [{ text: input.textPrompt }];
-  if (input.audioBase64) {
-    userParts.push({
-      inline_data: {
-        mime_type: input.mimeType,
-        data: input.audioBase64,
-      },
-    });
-  }
+  const userParts: GeminiPart[] = [
+    { text: input.textPrompt },
+    { inline_data: { mime_type: input.mimeType, data: input.audioBase64 } },
+  ];
 
   const rawText = await generateGeminiContent({
     systemPrompt: input.systemPrompt,
@@ -230,6 +160,41 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Speaking prompt not found" }, { status: 404 });
     }
 
+    // If audio wasn't attached directly, try downloading from speaking-audio storage bucket
+    if (!uploadedAudioBase64 && attempt.audio_url) {
+      try {
+        const { data: downloaded } = await supabase.storage
+          .from("speaking-audio")
+          .download(attempt.audio_url);
+        if (downloaded && downloaded.size > 0 && downloaded.size <= MAX_AUDIO_BYTES) {
+          const buf = Buffer.from(await downloaded.arrayBuffer());
+          uploadedAudioBase64 = buf.toString("base64");
+          const lower = attempt.audio_url.toLowerCase();
+          uploadedMimeType = lower.endsWith(".mp4")
+            ? "audio/mp4"
+            : lower.endsWith(".ogg")
+              ? "audio/ogg"
+              : lower.endsWith(".wav")
+                ? "audio/wav"
+                : lower.endsWith(".mp3")
+                  ? "audio/mpeg"
+                  : "audio/webm";
+        }
+      } catch {
+        // Reported as a missing recording below
+      }
+    }
+
+    if (!uploadedAudioBase64) {
+      return NextResponse.json(
+        { error: "No recording found. Record your answer (up to 4 MB) to get a band score." },
+        { status: 422 },
+      );
+    }
+
+    // Browser roles cannot write AI scores; access to the attempt was checked above.
+    const admin = createAdminClient();
+
     // Check daily/trial AI limit BEFORE invoking Gemini
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
       p_feature: "speaking",
@@ -262,31 +227,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // If audio wasn't attached directly, try downloading from speaking-audio storage bucket
-    if (!uploadedAudioBase64 && attempt.audio_url) {
-      try {
-        const { data: downloaded } = await supabase.storage
-          .from("speaking-audio")
-          .download(attempt.audio_url);
-        if (downloaded && downloaded.size > 0 && downloaded.size <= MAX_AUDIO_BYTES) {
-          const buf = Buffer.from(await downloaded.arrayBuffer());
-          uploadedAudioBase64 = buf.toString("base64");
-          const lower = attempt.audio_url.toLowerCase();
-          uploadedMimeType = lower.endsWith(".mp4")
-            ? "audio/mp4"
-            : lower.endsWith(".ogg")
-              ? "audio/ogg"
-              : lower.endsWith(".wav")
-                ? "audio/wav"
-                : lower.endsWith(".mp3")
-                  ? "audio/mpeg"
-                  : "audio/webm";
-        }
-      } catch {
-        // Storage download fallback handled below
-      }
-    }
-
     const systemPrompt = `You are a certified IELTS Speaking Examiner. Listen closely to the student's audio recording (and consider their preparation notes if provided) and return ONLY valid JSON matching:
 {
   "overall_band": number (1.0 to 9.0 in 0.5 steps),
@@ -301,7 +241,8 @@ export async function POST(request: Request) {
   "weaknesses": string[] (2-4 actionable bullets),
   "pronunciation_tips": string[] (2-3 concrete delivery/intonation/phoneme tips),
   "improved_response": string (a natural Band 8.5 model response keeping the student's main ideas)
-}`;
+}
+Never guess: if the recording has no intelligible English speech, return {"no_speech": true} instead.`;
 
     const bullets = Array.isArray(promptRow.cue_card_bullets_json)
       ? (promptRow.cue_card_bullets_json as string[]).join("; ")
@@ -313,56 +254,56 @@ Student notes: ${attempt.notes || "None"}`;
 
     let feedback: AiSpeakingFeedback | null = null;
 
-    if (uploadedAudioBase64 || attempt.notes.trim().length > 10) {
-      try {
-        const gem = await callGeminiSpeakingEvaluator({
-          systemPrompt,
-          textPrompt,
-          audioBase64: uploadedAudioBase64,
-          mimeType: uploadedMimeType,
-        });
+    try {
+      const gem = await callGeminiSpeakingEvaluator({
+        systemPrompt,
+        textPrompt,
+        audioBase64: uploadedAudioBase64,
+        mimeType: uploadedMimeType,
+      });
 
-        if (gem && typeof gem.overall_band === "number") {
-          const band = roundHalf(gem.overall_band);
-          const crit = (gem.criteria ?? {}) as Record<string, number>;
-          feedback = {
-            exam_type: "ielts",
-            overall_band: band,
-            cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
-            criteria: {
-              fluency_coherence: roundHalf(Number(crit.fluency_coherence ?? band)),
-              lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
-              grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
-              pronunciation: roundHalf(Number(crit.pronunciation ?? band)),
-            },
-            transcript: String(gem.transcript ?? ""),
-            strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
-            weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
-            pronunciation_tips: Array.isArray(gem.pronunciation_tips)
-              ? gem.pronunciation_tips.map(String)
-              : [],
-            improved_response: String(gem.improved_response ?? ""),
-            evaluator_mode: "gemini",
-          };
-        }
-      } catch {
-        feedback = null;
+      if (gem?.no_speech === true) {
+        return NextResponse.json(
+          { error: "We could not hear any English speech in this recording. Please record again." },
+          { status: 422 },
+        );
       }
+
+      if (gem && typeof gem.overall_band === "number") {
+        const band = roundHalf(gem.overall_band);
+        const crit = (gem.criteria ?? {}) as Record<string, number>;
+        feedback = {
+          exam_type: "ielts",
+          overall_band: band,
+          cefr_level: band >= 8.5 ? "C2" : band >= 7.0 ? "C1" : band >= 5.5 ? "B2" : "B1",
+          criteria: {
+            fluency_coherence: roundHalf(Number(crit.fluency_coherence ?? band)),
+            lexical_resource: roundHalf(Number(crit.lexical_resource ?? band)),
+            grammatical_range: roundHalf(Number(crit.grammatical_range ?? band)),
+            pronunciation: roundHalf(Number(crit.pronunciation ?? band)),
+          },
+          transcript: String(gem.transcript ?? ""),
+          strengths: Array.isArray(gem.strengths) ? gem.strengths.map(String) : [],
+          weaknesses: Array.isArray(gem.weaknesses) ? gem.weaknesses.map(String) : [],
+          pronunciation_tips: Array.isArray(gem.pronunciation_tips)
+            ? gem.pronunciation_tips.map(String)
+            : [],
+          improved_response: String(gem.improved_response ?? ""),
+          evaluator_mode: "gemini",
+        };
+      }
+    } catch {
+      feedback = null;
     }
 
     if (!feedback) {
-      feedback = buildSpeakingFallback({
-        topic: promptRow.topic,
-        partLabel: promptRow.part_label,
-        notes: attempt.notes,
-        hasAudio: Boolean(uploadedAudioBase64 || attempt.audio_url),
-        sampleAnswer: promptRow.sample_answer,
-      });
+      await refundAiUsage(admin, user.id, "speaking");
+      return NextResponse.json({ error: AI_UNAVAILABLE_MESSAGE }, { status: 503 });
     }
 
     const aiScore = feedback.overall_band;
 
-    const { error: updateErr } = await supabase
+    const { error: updateErr } = await admin
       .from("speaking_attempts")
       .update({
         ai_score: aiScore,

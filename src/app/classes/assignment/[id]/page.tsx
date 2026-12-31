@@ -37,7 +37,12 @@ export default async function StudentAssignmentRunnerPage({
     notFound();
   }
 
-  if (submission?.status === "completed") {
+  // Writing/Speaking stays open after submission so the student can read the feedback.
+  if (
+    submission?.status === "completed" &&
+    !assignment.writing_prompt_id &&
+    !assignment.speaking_prompt_id
+  ) {
     redirect("/classes");
   }
 
@@ -60,6 +65,7 @@ export default async function StudentAssignmentRunnerPage({
           <WritingStudioClient
             examType={assignment.exam_type}
             prompts={[prompt]}
+            assignmentId={assignment.id}
             initialSubmissions={(subs ?? []) as Tables<"writing_submissions">[]}
           />
         </PortalShell>
@@ -85,6 +91,7 @@ export default async function StudentAssignmentRunnerPage({
             examType={assignment.exam_type}
             userId={user.id}
             prompts={[prompt]}
+            assignmentId={assignment.id}
             initialAttempts={(attempts ?? []) as Tables<"speaking_attempts">[]}
           />
         </PortalShell>

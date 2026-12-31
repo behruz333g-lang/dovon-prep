@@ -1,3 +1,36 @@
+export type IeltsSection = "listening" | "reading" | "writing" | "speaking";
+
+export const IELTS_SECTIONS: readonly IeltsSection[] = [
+  "listening",
+  "reading",
+  "writing",
+  "speaking",
+];
+
+/** Display lengths; the server enforces them in private.ielts_section_seconds (migration 025). */
+export const IELTS_SECTION_SECONDS: Record<IeltsSection, number> = {
+  listening: 1920, // 30 min audio + 2 min answer check
+  reading: 3600,
+  writing: 3600,
+  speaking: 900,
+};
+
+/** Seconds left per started section; sections that have not been started are omitted. */
+export function ieltsSectionSecondsLeft(
+  startedJson: unknown,
+  nowMs: number,
+): Partial<Record<IeltsSection, number>> {
+  const started = (startedJson ?? {}) as Partial<Record<IeltsSection, string>>;
+  const out: Partial<Record<IeltsSection, number>> = {};
+  for (const section of IELTS_SECTIONS) {
+    const startMs = Date.parse(started[section] ?? "");
+    if (Number.isNaN(startMs)) continue;
+    const left = IELTS_SECTION_SECONDS[section] - (nowMs - startMs) / 1000;
+    out[section] = Math.max(0, Math.floor(left));
+  }
+  return out;
+}
+
 export type CefrLevel = "A2" | "B1" | "B2" | "C1" | "C2";
 
 /**

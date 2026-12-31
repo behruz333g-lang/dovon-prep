@@ -27,7 +27,7 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
               <Sparkles className="size-4 text-primary" />
               <CardTitle className="text-lg">AI Speaking Evaluation</CardTitle>
               <Badge variant="outline" className="text-[10px] uppercase">
-                {feedback.evaluator_mode === "gemini" ? "Gemini 2.5 Flash Audio" : "Rubric Engine"}
+                {feedback.evaluator_mode === "gemini" ? "Gemini" : "Automatic estimate, not AI graded"}
               </Badge>
             </div>
             <CardDescription className="mt-1">

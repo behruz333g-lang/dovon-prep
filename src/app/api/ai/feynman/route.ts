@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateGeminiContent } from "@/lib/ai/gemini";
+import { AI_UNAVAILABLE_MESSAGE, refundAiUsage } from "@/lib/ai/usage";
 import { getSessionContext } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -67,31 +69,6 @@ function buildFallbackTurn(topic: string, turnNum: number): string {
   return turnNum <= 1
     ? `That makes sense so far! About "${topic}", could you clarify one thing for me: what is the most common exception or trap students fall into here?`
     : `Got it! Can you walk me through one concrete example of "${topic}" so I can be sure I understand how to apply it on exam day?`;
-}
-
-function buildFallbackGrade(messages: FeynmanMessage[], topic: string): FeynmanGradeReport {
-  const userWords = messages
-    .filter((m) => m.role === "user")
-    .map((m) => m.content)
-    .join(" ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  const mastery = Math.min(92, Math.max(55, 50 + Math.round(userWords * 0.45)));
-  return {
-    mastery_score: mastery,
-    clarity_score: Math.min(95, mastery + 3),
-    accuracy_score: Math.max(50, mastery - 2),
-    strengths: [
-      `Clear everyday framing of ${topic}.`,
-      "Logical step-by-step explanation tailored to a beginner.",
-    ],
-    gaps:
-      userWords < 40
-        ? ["Add a concrete exam example and explain common distractor traps."]
-        : ["Double-check edge cases and exceptions under timed exam pressure."],
-    summary: `You demonstrated solid command of ${topic} (${mastery}% mastery). Teaching with a concrete example and explicitly naming one common exam trap will lock this concept in at Band 9 / 1500+ level.`,
-  };
 }
 
 export async function POST(req: Request) {
@@ -252,7 +229,8 @@ Return strict JSON with keys:
     }
   }
   if (!report) {
-    report = buildFallbackGrade(existingMessages, topicTitle);
+    await refundAiUsage(createAdminClient(), ctx.user.id, "feynman");
+    return NextResponse.json({ error: AI_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
 
   let xpAwarded = 0;

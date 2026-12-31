@@ -48,6 +48,7 @@ import {
 import {
   calculateIeltsOverallBand,
   formatIeltsBand,
+  ieltsSectionSecondsLeft,
   rawToIeltsBand,
 } from "@/lib/scoring/ielts-scoring";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
@@ -617,6 +618,8 @@ export async function renderMultiMockAttemptPage(
           title={mock.title}
           listeningScore={attempt.listening_score}
           readingScore={attempt.reading_score}
+          writingScore={attempt.writing_score}
+          speakingScore={attempt.speaking_score}
           overallScore={attempt.overall_score}
           cefrLevel={attempt.cefr_level}
           items={items}
@@ -685,6 +688,7 @@ export async function renderMultiMockAttemptPage(
       speakingPrompts={speakingPrompts}
       initialAnswers={savedAnswers}
       initialWritingTexts={savedWritingTexts}
+      initialSecondsLeft={ieltsSectionSecondsLeft(attempt.section_started_json, Date.now())}
     />
   );
 }

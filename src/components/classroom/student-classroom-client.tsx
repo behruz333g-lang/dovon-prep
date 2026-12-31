@@ -89,12 +89,6 @@ function getDueBadge(deadline: string | null, status: string) {
 }
 
 function getAssignmentLaunchHref(a: StudentAssignmentItem): string {
-  if (a.assignmentKind === "writing") {
-    return "/ielts/writing";
-  }
-  if (a.assignmentKind === "speaking") {
-    return "/ielts/speaking";
-  }
   if (a.assignmentKind === "mock") {
     if (a.examType === "ielts") return "/ielts/mock-tests";
     return "/mock-tests";

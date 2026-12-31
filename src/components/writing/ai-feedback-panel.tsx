@@ -27,7 +27,7 @@ export function AiFeedbackPanel({ feedback }: { feedback: AiWritingFeedback }) {
               <Sparkles className="size-4 text-primary" />
               <CardTitle className="text-lg">AI Writing Evaluation</CardTitle>
               <Badge variant="outline" className="text-[10px] uppercase">
-                {feedback.evaluator_mode === "rubric" ? "Instant Rubric Engine" : feedback.evaluator_mode}
+                {feedback.evaluator_mode === "rubric" ? "Automatic estimate, not AI graded" : feedback.evaluator_mode}
               </Badge>
             </div>
             <CardDescription className="mt-1">

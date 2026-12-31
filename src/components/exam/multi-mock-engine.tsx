@@ -164,17 +164,10 @@ export function MultiMockEngine({
   async function handleSubmitExam() {
     setSubmitting(true);
     handleStopTts();
-    const allQs = [...listeningQuestions, ...readingQuestions];
-    const payload = allQs.map((q) => ({
-      examQuestionId: q.id,
-      submittedAnswer: answers[q.id] ?? "",
-      timeSpentSec: 30,
-    }));
-
     const res = await completeMultiExamAttemptAction({
       attemptId,
       examType,
-      answers: payload,
+      progress: { answers },
     });
     setSubmitting(false);
 
@@ -324,6 +317,8 @@ export function MultiMockResultsView({
   title,
   listeningScore,
   readingScore,
+  writingScore,
+  speakingScore,
   overallScore,
   cefrLevel,
   items,
@@ -332,26 +327,31 @@ export function MultiMockResultsView({
   title: string;
   listeningScore: number | null;
   readingScore: number | null;
+  writingScore: number | null;
+  speakingScore: number | null;
   overallScore: number | null;
   cefrLevel: string | null;
   items: { question: FullExamQuestion; submittedAnswer: string; isCorrect: boolean }[];
 }) {
   const correctCount = items.filter((i) => i.isCorrect).length;
+  const fourSkills = writingScore !== null && speakingScore !== null;
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <Badge variant="outline" className="w-fit uppercase">
-            IELTS Official Score Report
+            IELTS Mock Score Report
           </Badge>
           <CardTitle className="mt-2 text-2xl">{title}</CardTitle>
           <CardDescription>
             {correctCount}/{items.length} objective questions answered correctly
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-4">
+        <CardContent className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
           <div className="rounded-xl border bg-muted/40 p-4">
-            <p className="text-xs text-muted-foreground">Overall</p>
+            <p className="text-xs text-muted-foreground">
+              {fourSkills ? "Overall" : "Listening + Reading"}
+            </p>
             <p className="mt-1 font-mono text-3xl font-bold text-primary">
               {overallScore ?? "—"}
             </p>
@@ -365,9 +365,23 @@ export function MultiMockResultsView({
             <p className="mt-1 font-mono text-2xl font-bold">{readingScore ?? "—"}</p>
           </div>
           <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">Writing</p>
+            <p className="mt-1 font-mono text-2xl font-bold">{writingScore ?? "—"}</p>
+          </div>
+          <div className="rounded-xl border bg-muted/40 p-4">
+            <p className="text-xs text-muted-foreground">Speaking</p>
+            <p className="mt-1 font-mono text-2xl font-bold">{speakingScore ?? "—"}</p>
+          </div>
+          <div className="rounded-xl border bg-muted/40 p-4">
             <p className="text-xs text-muted-foreground">CEFR Level</p>
             <p className="mt-1 font-mono text-2xl font-bold">{cefrLevel ?? "—"}</p>
           </div>
+          {!fourSkills && (
+            <p className="col-span-full text-xs text-muted-foreground">
+              Writing and Speaking were not fully graded, so this band covers Listening and Reading
+              only.
+            </p>
+          )}
         </CardContent>
       </Card>
 

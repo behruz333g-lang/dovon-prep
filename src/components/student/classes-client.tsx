@@ -186,7 +186,7 @@ export function StudentClassesClient({
                         <div className="flex items-center gap-3">
                           {hw.status === "completed" ? (
                             <Badge variant="secondary" className="font-mono">
-                              Completed · {hw.scorePercent ?? 0}%
+                              Completed{hw.scorePercent !== null ? ` · ${hw.scorePercent}%` : ""}
                             </Badge>
                           ) : (
                             <Button size="sm" asChild className="gap-1.5">

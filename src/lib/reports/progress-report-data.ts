@@ -91,11 +91,13 @@ export async function loadStudentProgressReport(input: {
     return !a?.exam_type || a.exam_type === input.examType;
   });
   const completedSubs = scopedSubs.filter((s) => s.status === "completed");
+  // Writing/Speaking homework has no percentage, so it must not count as 0%.
+  const scoredSubs = completedSubs.filter((s) => s.score_percent !== null);
   const avgHw =
-    completedSubs.length > 0
+    scoredSubs.length > 0
       ? Math.round(
-          completedSubs.reduce((sum, s) => sum + Number(s.score_percent ?? 0), 0) /
-            completedSubs.length,
+          scoredSubs.reduce((sum, s) => sum + Number(s.score_percent), 0) /
+            scoredSubs.length,
         )
       : null;
 

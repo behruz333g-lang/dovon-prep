@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import type { IeltsSection } from "@/lib/scoring/ielts-scoring";
 import { createClient } from "@/lib/supabase/server";
-import type { Json, TablesInsert } from "@/types/database";
+import type { TablesInsert } from "@/types/database";
 
 export async function submitExamPracticeAction(input: {
   examQuestionId: string;
@@ -51,6 +52,7 @@ export async function submitWritingEssayAction(input: {
   essayText: string;
   timeSpentSec: number;
   assignmentId?: string | null;
+  mockAttemptId?: string | null;
 }): Promise<{ ok: true; submissionId: string; wordCount: number } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const trimmed = input.essayText.trim();
@@ -67,6 +69,7 @@ export async function submitWritingEssayAction(input: {
       user_id: user.id,
       prompt_id: input.promptId,
       assignment_id: input.assignmentId ?? null,
+      multi_exam_attempt_id: input.mockAttemptId ?? null,
       essay_text: trimmed.slice(0, 25000),
       word_count: wordCount,
       time_spent_sec: Math.max(0, Math.round(input.timeSpentSec)),
@@ -78,18 +81,10 @@ export async function submitWritingEssayAction(input: {
     return { ok: false, error: error?.message ?? "Could not submit essay" };
   }
 
+  // The database marks linked homework as completed (migration 025).
   if (input.assignmentId) {
-    await supabase.from("assignment_submissions").upsert(
-      {
-        assignment_id: input.assignmentId,
-        student_id: user.id,
-        status: "completed",
-        completed_at: new Date().toISOString(),
-        score_percent: 100,
-        total_time_sec: Math.max(0, Math.round(input.timeSpentSec)),
-      },
-      { onConflict: "assignment_id,student_id" },
-    );
+    revalidatePath("/classes");
+    revalidatePath("/classroom");
   }
 
   revalidatePath(`/${input.examType}/writing`);
@@ -105,6 +100,7 @@ export async function submitSpeakingAttemptAction(input: {
   notes: string;
   selfScore: number | null;
   assignmentId?: string | null;
+  mockAttemptId?: string | null;
 }): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   const { user } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
@@ -115,6 +111,7 @@ export async function submitSpeakingAttemptAction(input: {
       user_id: user.id,
       prompt_id: input.promptId,
       assignment_id: input.assignmentId ?? null,
+      multi_exam_attempt_id: input.mockAttemptId ?? null,
       audio_url: input.audioUrl,
       notes: input.notes.slice(0, 10000),
       self_score: input.selfScore,
@@ -124,6 +121,11 @@ export async function submitSpeakingAttemptAction(input: {
 
   if (error || !data) {
     return { ok: false, error: error?.message ?? "Could not save speaking attempt" };
+  }
+
+  if (input.assignmentId) {
+    revalidatePath("/classes");
+    revalidatePath("/classroom");
   }
 
   revalidatePath(`/${input.examType}/speaking`);
@@ -188,56 +190,53 @@ export async function startMultiExamAttemptAction(
   return { ok: true, attemptId: data.id };
 }
 
+/** Starts a section clock on the server (or resumes it) and returns the seconds left. */
+export async function startMultiExamSectionAction(
+  attemptId: string,
+  section: IeltsSection,
+): Promise<{ ok: true; secondsLeft: number } | { ok: false; error: string }> {
+  await requireOnboardedUser(["student"]);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("start_multi_exam_section", {
+    p_attempt_id: attemptId,
+    p_section: section,
+  });
+  if (error || typeof data !== "number") {
+    return { ok: false, error: error?.message ?? "Could not start this section" };
+  }
+  return { ok: true, secondsLeft: data };
+}
+
+interface MultiExamProgress {
+  answers: Record<string, string>;
+  writingTexts?: Record<string, string>;
+}
+
+/** Saves answers for sections that are still open; the database ignores late changes. */
 export async function saveMultiExamProgressAction(
   attemptId: string,
-  progress: Json,
-): Promise<void> {
-  const { user } = await requireOnboardedUser(["student"]);
+  progress: MultiExamProgress,
+): Promise<{ ok: boolean; error?: string }> {
+  await requireOnboardedUser(["student"]);
   const supabase = await createClient();
-  await supabase
-    .from("multi_exam_attempts")
-    .update({ progress_json: progress ?? {} })
-    .eq("id", attemptId)
-    .eq("user_id", user.id)
-    .eq("status", "in_progress");
+  const { error } = await supabase.rpc("save_multi_exam_progress", {
+    p_attempt_id: attemptId,
+    p_answers: progress.answers,
+    p_writing: progress.writingTexts ?? {},
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
 }
 
 export async function completeMultiExamAttemptAction(input: {
   attemptId: string;
   examType: "ielts";
-  answers: { examQuestionId: string; submittedAnswer: string; timeSpentSec: number }[];
+  progress: MultiExamProgress;
 }): Promise<{ ok: boolean; error?: string }> {
-  const { user } = await requireOnboardedUser(["student"]);
+  // The database grades the saved progress, so the last answers must be stored first.
+  const saved = await saveMultiExamProgressAction(input.attemptId, input.progress);
+  if (!saved.ok) return saved;
+
   const supabase = await createClient();
-
-  const { data: existingRows, error: existingErr } = await supabase
-    .from("exam_user_answers")
-    .select("exam_question_id")
-    .eq("user_id", user.id)
-    .eq("multi_exam_attempt_id", input.attemptId);
-
-  if (existingErr) {
-    return { ok: false, error: existingErr.message };
-  }
-
-  const existingIds = new Set((existingRows ?? []).map((r) => r.exam_question_id));
-  const missingRows: TablesInsert<"exam_user_answers">[] = input.answers
-    .filter((a) => !existingIds.has(a.examQuestionId))
-    .map((a) => ({
-      user_id: user.id,
-      exam_question_id: a.examQuestionId,
-      multi_exam_attempt_id: input.attemptId,
-      submitted_answer: a.submittedAnswer.trim(),
-      time_spent_sec: Math.min(86400, Math.max(0, Math.round(a.timeSpentSec))),
-    }));
-
-  if (missingRows.length > 0) {
-    const { error: insertErr } = await supabase.from("exam_user_answers").insert(missingRows);
-    if (insertErr && insertErr.code !== "23505") {
-      return { ok: false, error: insertErr.message };
-    }
-  }
-
   const { error: completeErr } = await supabase.rpc("complete_multi_exam_attempt", {
     p_attempt_id: input.attemptId,
   });

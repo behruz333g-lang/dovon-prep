@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extractJsonObject, generateGeminiContent } from "@/lib/ai/gemini";
+import { AI_UNAVAILABLE_MESSAGE, refundAiUsage } from "@/lib/ai/usage";
 import { getSessionContext } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -34,6 +36,7 @@ export interface IeltsAiFeedback {
   weaknesses: string[];
   grammar_corrections: AiGrammarCorrection[];
   improved_paragraph: string;
+  /** "rubric" exists only on results saved before formula-based scoring was removed. */
   evaluator_mode: "gemini" | "anthropic" | "rubric";
 }
 
@@ -41,152 +44,6 @@ export type AiWritingFeedback = IeltsAiFeedback;
 
 function roundHalf(val: number): number {
   return Math.min(9.0, Math.max(1.0, Math.round(val * 2) / 2));
-}
-
-function buildHeuristicEvaluation(input: {
-  taskType: string;
-  promptText: string;
-  essayText: string;
-  minWords: number;
-  sampleAnswer: string;
-}): AiWritingFeedback {
-  const words = input.essayText.trim().split(/\s+/).filter(Boolean);
-  const wordCount = words.length;
-  const paragraphs = input.essayText
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const sentences = input.essayText
-    .split(/[.!?]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const uniqueWords = new Set(words.map((w) => w.toLowerCase().replace(/[^a-z']/g, "")).filter(Boolean));
-  const lexicalDiversity = wordCount > 0 ? uniqueWords.size / wordCount : 0;
-  const avgSentenceLen = sentences.length > 0 ? wordCount / sentences.length : wordCount;
-
-  const cohesionMarkers = [
-    "however",
-    "moreover",
-    "furthermore",
-    "consequently",
-    "nevertheless",
-    "in contrast",
-    "on the other hand",
-    "for instance",
-    "for example",
-    "therefore",
-    "although",
-    "whereas",
-    "overall",
-    "firstly",
-    "secondly",
-    "in conclusion",
-  ];
-  const lowerEssay = input.essayText.toLowerCase();
-  const markerHits = cohesionMarkers.filter((m) => lowerEssay.includes(m)).length;
-
-  const lengthRatio = Math.min(1.2, wordCount / Math.max(1, input.minWords));
-  const structureScore = Math.min(1, paragraphs.length / 4);
-  const lexicalScore = Math.min(1, lexicalDiversity / 0.58);
-  const cohesionScore = Math.min(1, markerHits / 4);
-  const grammarComplexity = avgSentenceLen >= 13 && avgSentenceLen <= 26 ? 0.85 : avgSentenceLen >= 9 ? 0.72 : 0.55;
-
-  const grammarCorrections: AiGrammarCorrection[] = [];
-  if (/\bi\b/.test(input.essayText)) {
-    grammarCorrections.push({
-      original: "i think / i believe",
-      corrected: "I think / I believe",
-      explanation: "Always capitalize the first-person pronoun 'I' in formal and informal English writing.",
-    });
-  }
-  const repeatedMatch = /\b([a-z]+)\s+\1\b/i.exec(input.essayText);
-  if (repeatedMatch) {
-    grammarCorrections.push({
-      original: repeatedMatch[0],
-      corrected: repeatedMatch[1],
-      explanation: "Remove accidental duplicated word to improve clarity and proofreading accuracy.",
-    });
-  }
-  if (/\ba lot of\b/i.test(input.essayText)) {
-    grammarCorrections.push({
-      original: "a lot of",
-      corrected: "a substantial number of / a significant amount of",
-      explanation: "Replace informal quantifiers with academic collocations for higher Lexical Resource.",
-    });
-  }
-  if (/\bvery good\b/i.test(input.essayText)) {
-    grammarCorrections.push({
-      original: "very good",
-      corrected: "highly effective / remarkably beneficial",
-      explanation: "Precise evaluative adjectives strengthen lexical sophistication.",
-    });
-  }
-  if (grammarCorrections.length === 0 && sentences[0]) {
-    grammarCorrections.push({
-      original: sentences[0].slice(0, 90),
-      corrected: `${sentences[0].slice(0, 90).replace(/^[a-z]/, (c) => c.toUpperCase())}`,
-      explanation: "Consider varying clause openings with subordinate structures (e.g., 'While...', 'Although...') to boost Grammatical Range.",
-    });
-  }
-
-  const strengths: string[] = [];
-  const weaknesses: string[] = [];
-
-  if (wordCount >= input.minWords) {
-    strengths.push(`Met the target length requirement (${wordCount} words vs. ${input.minWords}+ recommended).`);
-  } else {
-    weaknesses.push(`Essay is below the recommended minimum (${wordCount}/${input.minWords} words); develop supporting reasons further.`);
-  }
-  if (paragraphs.length >= 3) {
-    strengths.push(`Organized response into ${paragraphs.length} distinct paragraphs.`);
-  } else {
-    weaknesses.push("Separate introduction, body arguments, and conclusion into 3–4 clear paragraphs.");
-  }
-  if (markerHits >= 2) {
-    strengths.push("Uses cohesive linking devices to connect ideas across sentences.");
-  } else {
-    weaknesses.push("Add explicit discourse markers (e.g., 'Moreover', 'Conversely', 'Consequently') to improve flow.");
-  }
-  if (lexicalDiversity >= 0.48) {
-    strengths.push("Demonstrates solid vocabulary variety with minimal repetition.");
-  } else {
-    weaknesses.push("Expand lexical range by substituting repeated high-frequency words with precise synonyms.");
-  }
-
-  const firstPara = paragraphs[0] ?? input.essayText.slice(0, 260);
-  const sampleFirst = input.sampleAnswer.split(/\n{2,}/)[0] ?? input.sampleAnswer.slice(0, 280);
-  const improvedParagraph =
-    firstPara.length > 30
-      ? `${sampleFirst}`
-      : input.sampleAnswer.slice(0, 280);
-
-  const taskAchievement = roundHalf(4.5 + lengthRatio * 2.5 + (wordCount >= input.minWords ? 0.5 : 0));
-  const coherenceCohesion = roundHalf(4.5 + structureScore * 1.5 + cohesionScore * 1.5);
-  const lexicalResource = roundHalf(4.5 + lexicalScore * 2.5);
-  const grammaticalRange = roundHalf(4.5 + grammarComplexity * 2.5);
-  const overall = roundHalf(
-    (taskAchievement + coherenceCohesion + lexicalResource + grammaticalRange) / 4,
-  );
-  const cefr =
-    overall >= 8.5 ? "C2" : overall >= 7.0 ? "C1" : overall >= 5.5 ? "B2" : "B1";
-
-  return {
-    exam_type: "ielts",
-    overall_band: overall,
-    cefr_level: cefr,
-    criteria: {
-      task_achievement: taskAchievement,
-      coherence_cohesion: coherenceCohesion,
-      lexical_resource: lexicalResource,
-      grammatical_range: grammaticalRange,
-    },
-    strengths,
-    weaknesses,
-    grammar_corrections: grammarCorrections,
-    improved_paragraph: improvedParagraph,
-    evaluator_mode: "rubric",
-  };
 }
 
 async function callGeminiEvaluator(systemPrompt: string, userPrompt: string): Promise<Record<string, unknown> | null> {
@@ -289,6 +146,9 @@ export async function POST(request: Request) {
     if (!promptRow) {
       return NextResponse.json({ error: "Writing prompt not found" }, { status: 404 });
     }
+
+    // Browser roles cannot write AI scores; access to the submission was checked above.
+    const admin = createAdminClient();
 
     const { data: quotaRaw, error: quotaErr } = await supabase.rpc("check_and_log_ai_usage", {
       p_feature: "writing",
@@ -400,18 +260,13 @@ ${submission.essay_text}`;
     }
 
     if (!feedback) {
-      feedback = buildHeuristicEvaluation({
-        taskType: promptRow.task_type,
-        promptText: promptRow.prompt_text,
-        essayText: submission.essay_text,
-        minWords: promptRow.min_words,
-        sampleAnswer: promptRow.sample_answer,
-      });
+      await refundAiUsage(admin, user.id, "writing");
+      return NextResponse.json({ error: AI_UNAVAILABLE_MESSAGE }, { status: 503 });
     }
 
     const aiScore = feedback.overall_band;
 
-    const { error: updateErr } = await supabase
+    const { error: updateErr } = await admin
       .from("writing_submissions")
       .update({
         ai_score: aiScore,

@@ -25,12 +25,14 @@ export function SpeakingStudioClient({
   prompts,
   initialAttempts,
   initialAccess = DEFAULT_FREE_ACCESS,
+  assignmentId = null,
 }: {
   examType: "ielts";
   userId: string;
   prompts: Tables<"speaking_prompts">[];
   initialAttempts: Tables<"speaking_attempts">[];
   initialAccess?: StudentAccessStatus;
+  assignmentId?: string | null;
 }) {
   const { t } = useI18n();
   const [activeId, setActiveId] = React.useState(prompts[0]?.id ?? "");
@@ -163,6 +165,7 @@ export function SpeakingStudioClient({
         audioUrl: uploadedUrl,
         notes,
         selfScore: parsedScore !== null && Number.isFinite(parsedScore) ? parsedScore : null,
+        assignmentId,
       });
 
       if (!res.ok) {
@@ -176,7 +179,8 @@ export function SpeakingStudioClient({
           id: res.attemptId,
           user_id: userId,
           prompt_id: activePrompt.id,
-          assignment_id: null,
+          assignment_id: assignmentId,
+          multi_exam_attempt_id: null,
           audio_url: uploadedUrl,
           notes,
           self_score: parsedScore,

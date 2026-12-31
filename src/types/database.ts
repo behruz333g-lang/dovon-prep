@@ -1416,6 +1416,7 @@ export type Database = {
           overall_score: number | null
           progress_json: NonNullable<Json>
           reading_score: number | null
+          section_started_json: NonNullable<Json>
           speaking_score: number | null
           started_at: string
           status: string
@@ -1433,6 +1434,7 @@ export type Database = {
           overall_score?: number | null
           progress_json?: NonNullable<Json>
           reading_score?: number | null
+          section_started_json?: NonNullable<Json>
           speaking_score?: number | null
           started_at?: string
           status?: string
@@ -1449,6 +1451,7 @@ export type Database = {
           overall_score?: number | null
           progress_json?: NonNullable<Json>
           reading_score?: number | null
+          section_started_json?: NonNullable<Json>
           speaking_score?: number | null
           started_at?: string
           status?: string
@@ -1853,6 +1856,7 @@ export type Database = {
           audio_url: string | null
           created_at: string
           id: string
+          multi_exam_attempt_id: string | null
           notes: string
           prompt_id: string
           self_score: number | null
@@ -1870,6 +1874,7 @@ export type Database = {
           audio_url?: string | null
           created_at?: string
           id?: string
+          multi_exam_attempt_id?: string | null
           notes?: string
           prompt_id: string
           self_score?: number | null
@@ -1886,6 +1891,7 @@ export type Database = {
           audio_url?: string | null
           created_at?: string
           id?: string
+          multi_exam_attempt_id?: string | null
           notes?: string
           prompt_id?: string
           self_score?: number | null
@@ -2342,6 +2348,7 @@ export type Database = {
           created_at: string
           essay_text: string
           id: string
+          multi_exam_attempt_id: string | null
           prompt_id: string
           rubric_scores_json: Json | null
           status: string
@@ -2360,6 +2367,7 @@ export type Database = {
           created_at?: string
           essay_text: string
           id?: string
+          multi_exam_attempt_id?: string | null
           prompt_id: string
           rubric_scores_json?: Json | null
           status?: string
@@ -2377,6 +2385,7 @@ export type Database = {
           created_at?: string
           essay_text?: string
           id?: string
+          multi_exam_attempt_id?: string | null
           prompt_id?: string
           rubric_scores_json?: Json | null
           status?: string
@@ -2468,6 +2477,14 @@ export type Database = {
         Args: { p_exam_type: string; p_task_id: string }
         Returns: Json
       }
+      save_multi_exam_progress: {
+        Args: { p_answers: Json; p_attempt_id: string; p_writing?: Json }
+        Returns: undefined
+      }
+      start_multi_exam_section: {
+        Args: { p_attempt_id: string; p_section: string }
+        Returns: number
+      }
       complete_multi_exam_attempt: {
         Args: { p_attempt_id: string }
         Returns: {
@@ -2480,6 +2497,7 @@ export type Database = {
           overall_score: number | null
           progress_json: NonNullable<Json>
           reading_score: number | null
+          section_started_json: NonNullable<Json>
           speaking_score: number | null
           started_at: string
           status: string
