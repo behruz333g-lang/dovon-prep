@@ -16,7 +16,7 @@ export const runtime = "nodejs";
 // Two slow grading attempts, plus loading and saving.
 export const maxDuration = 240;
 
-const bodySchema = z.object({ submissionId: z.string().uuid("Valid submissionId is required") });
+const bodySchema = z.object({ submissionId: z.guid("Valid submissionId is required") });
 
 const EXAMINER_PROMPT = `You are a certified IELTS Academic Writing examiner. Grade the essay with the public IELTS band descriptors.
 - Band each criterion from 1.0 to 9.0 in 0.5 steps and justify it by citing the essay. Most candidates score between 5.0 and 7.0. Do not inflate. An essay under the minimum length or off topic cannot score above 5.0 for Task Achievement / Response.

@@ -2,6 +2,7 @@ import "server-only";
 import type { ExamTrack } from "@/lib/questions";
 import { fetchWeaknessProfile, type WeaknessTopic } from "@/lib/study-plan/daily-plan";
 import { createClient } from "@/lib/supabase/server";
+import { formatShortDate } from "@/lib/format-date";
 
 export interface ReportScorePoint {
   label: string;
@@ -119,7 +120,7 @@ export async function loadStudentProgressReport(input: {
     bestScoreDisplay = best > 0 ? `${best} / 1600` : "—";
     scoreTrend = rows.map((r, idx) => ({
       label: r.completed_at
-        ? new Date(r.completed_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        ? formatShortDate(r.completed_at)
         : `Mock ${idx + 1}`,
       score: r.total_score ?? 400,
     }));
@@ -146,7 +147,7 @@ export async function loadStudentProgressReport(input: {
     bestScoreDisplay = best > 0 ? `Band ${best.toFixed(1)}` : "—";
     scoreTrend = rows.map((r, idx) => ({
       label: r.completed_at
-        ? new Date(r.completed_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+        ? formatShortDate(r.completed_at)
         : `Mock ${idx + 1}`,
       score: Number(r.overall_score ?? 0),
     }));

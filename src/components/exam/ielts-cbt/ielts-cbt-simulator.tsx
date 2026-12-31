@@ -353,7 +353,10 @@ export function IeltsCbtSimulator({
     if (recording || savingWriting || submitting) return;
     autoSubmittedRef.current = true;
     toast.info("Time is up. Submitting your mock exam.");
-    void handleSubmitMockExam();
+    // Keep trying: a dropped connection must not cost the candidate the exam.
+    void handleSubmitMockExam().then((done) => {
+      if (!done) window.setTimeout(() => (autoSubmittedRef.current = false), 5000);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allSectionsExpired, recording, savingWriting, submitting]);
 
@@ -642,7 +645,8 @@ export function IeltsCbtSimulator({
     }
   }
 
-  async function handleSubmitMockExam() {
+  /** Resolves to false when the exam still has to be submitted. */
+  async function handleSubmitMockExam(): Promise<boolean> {
     setSubmitting(true);
     stopTts();
     // Keep essays and a recording the candidate never sent for grading.
@@ -650,11 +654,11 @@ export function IeltsCbtSimulator({
     for (const prompt of writingPrompts) {
       const text = (writingTexts[prompt.id] ?? "").trim();
       if (text.length < 10 || savedEssaysRef.current[prompt.id] === text) continue;
-      unsaved = !(await saveEssay(prompt, text)).ok || unsaved;
+      unsaved = !(await saveEssay(prompt, text).catch(() => ({ ok: false }))).ok || unsaved;
     }
     const spoken = speakingPrompts[activeSpeakingIdx];
     if (spoken && audioBlob && audioBlob.size > 0 && savedAudioRef.current !== audioBlob) {
-      unsaved = !(await saveSpeaking(spoken, audioBlob)).ok || unsaved;
+      unsaved = !(await saveSpeaking(spoken, audioBlob).catch(() => ({ ok: false }))).ok || unsaved;
     }
     if (unsaved) toast.warning("Part of your Writing or Speaking work could not be saved.");
 
@@ -662,15 +666,19 @@ export function IeltsCbtSimulator({
       attemptId,
       examType: "ielts",
       progress: { answers, writingTexts },
-    });
+    }).catch(() => ({
+      ok: false,
+      error: "Connection problem. Your answers are still here; please try again.",
+    }));
     setSubmitting(false);
 
     if (!res.ok) {
       toast.error(res.error || "Could not submit exam");
-      return;
+      return false;
     }
     toast.success("IELTS Academic Mock graded!");
     router.refresh();
+    return true;
   }
 
   // Contrast & Font classes

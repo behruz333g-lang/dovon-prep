@@ -22,6 +22,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AiFeedbackPanel } from "@/components/writing/ai-feedback-panel";
 import { IdeaBank } from "@/components/writing/idea-bank";
@@ -30,6 +40,7 @@ import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Json, Tables } from "@/types/database";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format-date";
 
 const RUBRIC_ITEMS = [
   "Clear overview / thesis answering all parts of the prompt",
@@ -261,18 +272,27 @@ export function WritingStudioClient({
         </Card>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
-            {prompts.map((p) => (
-              <Button
-                key={p.id}
-                type="button"
-                size="sm"
-                variant={activePrompt?.id === p.id ? "default" : "outline"}
-                onClick={() => setActivePromptId(p.id)}
-              >
-                {p.task_type.toUpperCase().replace(/_/g, " ")} · {p.title}
-              </Button>
-            ))}
+          <div className="max-w-xl space-y-1.5">
+            <Label htmlFor="writing-topic">Topic ({prompts.length})</Label>
+            <Select value={activePrompt?.id ?? ""} onValueChange={setActivePromptId}>
+              <SelectTrigger id="writing-topic">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[...new Set(prompts.map((p) => p.task_type))].map((task) => (
+                  <SelectGroup key={task}>
+                    <SelectLabel>{task.toUpperCase().replace(/_/g, " ")}</SelectLabel>
+                    {prompts
+                      .filter((p) => p.task_type === task)
+                      .map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.title}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {activePrompt && (
@@ -308,7 +328,7 @@ export function WritingStudioClient({
                             {visual.chartType === "line" ? (
                               <LineChart data={visual.data}>
                                 <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                                <XAxis interval={0} dataKey="name" tick={{ fontSize: 11 }} />
                                 <YAxis tick={{ fontSize: 11 }} />
                                 <Tooltip />
                                 {(visual.series ?? ["value"]).map((key, i) => (
@@ -324,7 +344,7 @@ export function WritingStudioClient({
                             ) : (
                               <BarChart data={visual.data}>
                                 <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                                <XAxis interval={0} dataKey="name" tick={{ fontSize: 11 }} />
                                 <YAxis tick={{ fontSize: 11 }} />
                                 <Tooltip />
                                 {(visual.series ?? ["value"]).map((key, i) => (
@@ -467,7 +487,7 @@ export function WritingStudioClient({
                           <div>
                             <p className="font-medium">
                               {sub.word_count} words ·{" "}
-                              {new Date(sub.created_at).toLocaleDateString()}
+                              {formatDate(sub.created_at)}
                             </p>
                             {sub.teacher_feedback && (
                               <p className="mt-1 text-muted-foreground">

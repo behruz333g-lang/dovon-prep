@@ -28,6 +28,7 @@ import {
 import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
+import { pickHomeworkQuestions, pinnedFirst } from "@/lib/practice/pick-homework-questions";
 
 interface LiveResultsPayload {
   correct_option: OptionKey;
@@ -84,6 +85,8 @@ function toUnifiedExam(q: LiveExamItem): UnifiedLiveQuestion | null {
   };
 }
 
+const QUESTIONS_PER_PAGE = 50;
+
 export function LiveHostConsole({
   userId,
   classes,
@@ -118,6 +121,8 @@ export function LiveHostConsole({
   const [selectedQIds, setSelectedQIds] = React.useState<string[]>(() =>
     satQuestions.slice(0, 5).map((q) => q.id),
   );
+  const [pinnedIds, setPinnedIds] = React.useState<string[]>([]);
+  const [shown, setShown] = React.useState(QUESTIONS_PER_PAGE);
   const [creating, setCreating] = React.useState(false);
 
   const [participants, setParticipants] = React.useState<PresenceParticipant[]>([]);
@@ -177,7 +182,14 @@ export function LiveHostConsole({
   }, [examTrack, sourceMode, selectedAssignmentId, satQuestions, examQuestions, assignments, userId]);
 
   React.useEffect(() => {
-    setSelectedQIds(availablePool.slice(0, 5).map((q) => q.id));
+    const picks = pickHomeworkQuestions(
+      availablePool.map((q) => ({ id: q.id, group: null })),
+      5,
+      new Set(),
+    );
+    setSelectedQIds(picks);
+    setPinnedIds(picks);
+    setShown(QUESTIONS_PER_PAGE);
   }, [examTrack, sourceMode, selectedAssignmentId, availablePool]);
 
   const sessionId = session?.id;
@@ -422,7 +434,7 @@ export function LiveHostConsole({
               <div className="space-y-1.5">
                 <Label>Audience</Label>
                 <Select value={classId} onValueChange={setClassId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Audience">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -487,7 +499,7 @@ export function LiveHostConsole({
                   No 4-option multiple-choice questions available in this source.
                 </p>
               ) : (
-                availablePool.map((q) => {
+                pinnedFirst(availablePool, pinnedIds, shown).map((q) => {
                   const checked = selectedQIds.includes(q.id);
                   return (
                     <label
@@ -515,6 +527,17 @@ export function LiveHostConsole({
                     </label>
                   );
                 })
+              )}
+              {availablePool.length > shown && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setShown((n) => n + QUESTIONS_PER_PAGE)}
+                >
+                  Show more ({availablePool.length - shown} left)
+                </Button>
               )}
             </div>
 

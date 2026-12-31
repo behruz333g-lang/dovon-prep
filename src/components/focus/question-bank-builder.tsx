@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ExamTrack } from "@/lib/questions";
+import { pickHomeworkQuestions } from "@/lib/practice/pick-homework-questions";
 import { cn } from "@/lib/utils";
 
 export interface QuestionBankItem extends FocusQuestion {
@@ -185,7 +186,19 @@ export function QuestionBankBuilder({
       return;
     }
     const count = volume === "all" ? filteredPool.length : Math.min(Number(volume), filteredPool.length);
-    setActiveSessionQs(filteredPool.slice(0, count));
+    if (count === filteredPool.length) {
+      setActiveSessionQs(filteredPool);
+      return;
+    }
+    // A new random set every time, questions the student has not solved yet first.
+    const solved = new Set(filteredPool.filter((q) => q.solvedState !== "unsolved").map((q) => q.id));
+    const byId = new Map(filteredPool.map((q) => [q.id, q]));
+    const picks = pickHomeworkQuestions(
+      filteredPool.map((q) => ({ id: q.id, group: null })),
+      count,
+      solved,
+    );
+    setActiveSessionQs(picks.flatMap((id) => byId.get(id) ?? []));
   }
 
   const sliderLabel =
@@ -274,7 +287,7 @@ export function QuestionBankBuilder({
                 SELECT DOMAINS
               </span>
               <Badge variant="outline" className="border-[#CBD5E1] bg-[#EEF2F7] font-mono text-xs text-[#0B1B34]">
-                {filteredPool.length.toLocaleString()} questions
+                {filteredPool.length.toLocaleString("en-US")} questions
               </Badge>
             </div>
 

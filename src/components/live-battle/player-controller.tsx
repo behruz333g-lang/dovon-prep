@@ -463,7 +463,7 @@ export function LivePlayerController({
               {answerFeedback && (
                 <Badge variant={answerFeedback.is_correct ? "default" : "secondary"} className="font-mono">
                   {answerFeedback.is_correct
-                    ? `+${answerFeedback.points_earned.toLocaleString()} pts | ${answerFeedback.new_streak} Streak`
+                    ? `+${answerFeedback.points_earned.toLocaleString("en-US")} pts | ${answerFeedback.new_streak} Streak`
                     : "+0 pts"}
                 </Badge>
               )}

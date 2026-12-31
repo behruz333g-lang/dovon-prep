@@ -16,7 +16,7 @@ const saveBankSchema = z.object({
 const saveAssignSchema = z.object({
   examTrack: examTrackSchema,
   questions: z.array(importedQuestionSchema).min(1).max(100),
-  classId: z.string().uuid("Select a valid class"),
+  classId: z.guid("Select a valid class"),
   title: z.string().trim().min(2, "Assignment title is required").max(160),
   instructions: z.string().trim().max(2000),
   deadline: z.string().nullable(),
@@ -25,7 +25,7 @@ const saveAssignSchema = z.object({
 const saveLiveSchema = z.object({
   examTrack: examTrackSchema,
   questions: z.array(importedQuestionSchema).min(1).max(100),
-  classId: z.string().uuid().nullable(),
+  classId: z.guid().nullable(),
   secondsPerQuestion: z.number().int().min(5).max(300),
 });
 

@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { formatDate } from "@/lib/format-date";
 
 export interface TeacherOverviewProps {
   usedSeats: number;
@@ -318,7 +319,7 @@ export function TeacherOverviewClient({
                   </div>
                   <p className="mt-0.5 text-xs text-[#64748B]">
                     {a.className} · {a.itemCount} item(s)
-                    {a.deadline ? ` · Due ${new Date(a.deadline).toLocaleDateString()}` : ""}
+                    {a.deadline ? ` · Due ${formatDate(a.deadline)}` : ""}
                   </p>
                 </div>
                 <ArrowRight className="size-4 shrink-0 text-[#64748B]" />

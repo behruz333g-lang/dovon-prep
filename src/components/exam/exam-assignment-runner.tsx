@@ -6,11 +6,17 @@ import { Headphones, Send } from "lucide-react";
 import { toast } from "sonner";
 import { submitExamAssignmentAnswersAction } from "@/app/actions/multi-exam";
 import { ExamAudioPlayer } from "@/components/exam/exam-audio-player";
+import { SubmitBlanksDialog } from "@/components/exam/submit-blanks-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { speakEnglish } from "@/lib/audio/tts-voice";
+import {
+  clearHomeworkDraft,
+  loadHomeworkDraft,
+  saveHomeworkDraft,
+} from "@/lib/exam/homework-draft";
 import type { SafeExamQuestion } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
@@ -31,9 +37,20 @@ export function ExamAssignmentRunner({
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [submitting, setSubmitting] = React.useState(false);
 
-  async function handleSubmit() {
-    if (questions.some((q) => !(answers[q.id] ?? "").trim())) {
-      toast.error("Please answer every question before submitting.");
+  const [blanksOpen, setBlanksOpen] = React.useState(false);
+  const blanks = questions.filter((q) => !(answers[q.id] ?? "").trim()).length;
+
+  React.useEffect(() => {
+    setAnswers(loadHomeworkDraft(assignmentId));
+  }, [assignmentId]);
+
+  React.useEffect(() => {
+    if (Object.keys(answers).length > 0) saveHomeworkDraft(assignmentId, answers);
+  }, [assignmentId, answers]);
+
+  async function handleSubmit(blanksAccepted = false) {
+    if (!blanksAccepted && blanks > 0) {
+      setBlanksOpen(true);
       return;
     }
     setSubmitting(true);
@@ -44,13 +61,17 @@ export function ExamAssignmentRunner({
         submittedAnswer: answers[q.id] ?? "",
         timeSpentSec: 30,
       })),
-    });
+    }).catch(() => ({
+      ok: false,
+      error: "Connection problem. Your answers are still here; please try again.",
+    }));
     setSubmitting(false);
 
     if (!res.ok) {
       toast.error(res.error || "Could not submit assignment");
       return;
     }
+    clearHomeworkDraft(assignmentId);
     toast.success("Assignment submitted!");
     router.push("/classes");
     router.refresh();
@@ -136,6 +157,13 @@ export function ExamAssignmentRunner({
           </Card>
         ))}
       </div>
+      <SubmitBlanksDialog
+        open={blanksOpen}
+        blanks={blanks}
+        submitLabel="Submit Assignment"
+        onOpenChange={setBlanksOpen}
+        onConfirm={() => void handleSubmit(true)}
+      />
     </div>
   );
 }

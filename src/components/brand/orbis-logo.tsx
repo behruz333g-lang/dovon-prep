@@ -80,7 +80,7 @@ export function OrbisLogo({
         {!compact && (
           <span
             className={cn(
-              "mt-0.5 font-mono text-[9px] font-medium tracking-[0.12em] uppercase",
+              "mt-0.5 hidden font-mono text-[9px] font-medium tracking-[0.12em] whitespace-nowrap uppercase min-[440px]:block",
               inverted ? "text-[#CBD5E1]" : "text-[#64748B]",
             )}
           >

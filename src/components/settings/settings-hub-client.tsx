@@ -48,6 +48,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatQuota, type StudentAccessStatus } from "@/lib/access/types";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/types/database";
+import { formatDate } from "@/lib/format-date";
 
 export interface EnrolledClassItem {
   id: string;
@@ -598,7 +599,7 @@ export function SettingsHubClient({
                           </div>
                           <p className="text-xs text-[#475569]">
                             Instructor: {cls.teacherName} · Joined{" "}
-                            {new Date(cls.joinedAt).toLocaleDateString()}
+                            {formatDate(cls.joinedAt)}
                           </p>
                         </div>
 

@@ -38,6 +38,8 @@ export interface ContestResultPayload {
   time_spent_sec: number;
   xp_awarded: number;
   rank: number;
+  /** Handed in after the clock ran out: graded for review, no points. */
+  late: boolean;
   breakdown: ContestBreakdownItem[];
 }
 
@@ -45,60 +47,99 @@ export function ContestRunnerClient({
   contestId,
   title,
   examType,
-  durationMinutes,
+  initialSecondsLeft,
   questions,
   initialResult,
 }: {
   contestId: string;
   title: string;
   examType: string;
-  durationMinutes: number;
+  initialSecondsLeft: number;
   questions: ContestQuestionItem[];
   initialResult: ContestResultPayload | null;
 }) {
+  const draftKey = `orbis-contest-${contestId}`;
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
-  const [secondsLeft, setSecondsLeft] = React.useState(durationMinutes * 60);
+  const answersRef = React.useRef(answers);
+  const [secondsLeft, setSecondsLeft] = React.useState(initialSecondsLeft);
   const [submitting, setSubmitting] = React.useState(false);
   const [result, setResult] = React.useState<ContestResultPayload | null>(initialResult);
-  const submittedRef = React.useRef(Boolean(initialResult));
+  const busyRef = React.useRef(false);
+  const finished = result !== null;
 
-  const handleSubmit = React.useCallback(async () => {
-    if (submittedRef.current) return;
-    submittedRef.current = true;
-    setSubmitting(true);
-    const timeSpent = Math.max(1, durationMinutes * 60 - secondsLeft);
-    const supabase = createClient();
-    const { data, error } = await supabase.rpc("submit_contest_entry", {
-      p_contest_id: contestId,
-      p_answers: answers,
-      p_time_spent_sec: timeSpent,
-    });
-    setSubmitting(false);
-
-    if (error || !data) {
-      submittedRef.current = false;
-      toast.error(error?.message ?? "Failed to submit contest");
-      return;
+  // Answers survive a reload.
+  React.useEffect(() => {
+    if (finished) return;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(draftKey) ?? "null");
+      if (!saved || typeof saved !== "object") return;
+      const draft = Object.fromEntries(
+        Object.entries(saved).filter((e): e is [string, string] => typeof e[1] === "string"),
+      );
+      answersRef.current = draft;
+      setAnswers(draft);
+    } catch {
+      // No usable draft on this device.
     }
+  }, [draftKey, finished]);
 
-    const parsed = data as unknown as ContestResultPayload;
-    setResult(parsed);
-    toast.success(`Contest submitted! Rank #${parsed.rank} · +${parsed.xp_awarded} XP`);
-  }, [answers, contestId, durationMinutes, secondsLeft]);
+  function answer(questionId: string, value: string) {
+    const next = { ...answersRef.current, [questionId]: value };
+    answersRef.current = next;
+    setAnswers(next);
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(next));
+    } catch {
+      // Storage is full or blocked: the answers stay in memory.
+    }
+  }
+
+  const handleSubmit = React.useCallback(async (): Promise<boolean> => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setSubmitting(true);
+    try {
+      const { data, error } = await createClient().rpc("submit_contest_entry", {
+        p_contest_id: contestId,
+        p_answers: answersRef.current,
+        p_time_spent_sec: 0,
+      });
+      if (error || !data) throw new Error(error?.message ?? "Empty response");
+      const parsed = data as unknown as ContestResultPayload;
+      setResult(parsed);
+      localStorage.removeItem(draftKey);
+      toast.success(
+        parsed.late
+          ? `Contest submitted after time · +${parsed.xp_awarded} XP`
+          : `Contest submitted! Rank #${parsed.rank} · +${parsed.xp_awarded} XP`,
+      );
+      return true;
+    } catch {
+      toast.error("Could not submit the contest. Your answers are saved. Please try again.", {
+        id: "contest-submit",
+      });
+      return false;
+    } finally {
+      busyRef.current = false;
+      setSubmitting(false);
+    }
+  }, [contestId, draftKey]);
 
   React.useEffect(() => {
-    if (result) return;
-    const tmr = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          void handleSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
+    if (finished) return;
+    // The server measured the time left, so a wrong device clock or a sleeping tab cannot stretch it.
+    const endsAt = performance.now() + initialSecondsLeft * 1000;
+    let retryAt = 0;
+    const timer = setInterval(() => {
+      const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+      setSecondsLeft(left);
+      if (left === 0 && performance.now() >= retryAt) {
+        retryAt = performance.now() + 5000;
+        void handleSubmit();
+      }
     }, 1000);
-    return () => clearInterval(tmr);
-  }, [result, handleSubmit]);
+    return () => clearInterval(timer);
+  }, [finished, initialSecondsLeft, handleSubmit]);
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
@@ -121,7 +162,11 @@ export function ContestRunnerClient({
               </Button>
             </div>
             <CardTitle className="mt-2 text-2xl">{title}</CardTitle>
-            <CardDescription>Official server-graded scorecard</CardDescription>
+            <CardDescription>
+              {result.late
+                ? "Submitted after the time ran out: graded for review, no contest points."
+                : "Official server-graded scorecard"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-4">
             <div className="rounded-xl border bg-background p-4">
@@ -239,7 +284,8 @@ export function ContestRunnerClient({
               {q.is_gap_fill || q.options.length === 0 ? (
                 <Input
                   value={answers[q.id] ?? ""}
-                  onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                  onChange={(e) => answer(q.id, e.target.value)}
+                  aria-label={`Answer to question ${idx + 1}`}
                   placeholder="Type your exact answer..."
                 />
               ) : (
@@ -248,7 +294,7 @@ export function ContestRunnerClient({
                     <button
                       key={opt.key}
                       type="button"
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
+                      onClick={() => answer(q.id, opt.key)}
                       className={cn(
                         "flex items-start gap-2 rounded-lg border p-2.5 text-left text-sm transition",
                         answers[q.id] === opt.key

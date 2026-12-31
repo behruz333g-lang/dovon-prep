@@ -845,6 +845,7 @@ export type Database = {
           is_featured: boolean
           question_ids: string[]
           question_source: string
+          settled_at: string | null
           starts_at: string
           title: string
           xp_reward_first: number
@@ -862,6 +863,7 @@ export type Database = {
           is_featured?: boolean
           question_ids?: string[]
           question_source: string
+          settled_at?: string | null
           starts_at: string
           title: string
           xp_reward_first?: number
@@ -878,6 +880,7 @@ export type Database = {
           is_featured?: boolean
           question_ids?: string[]
           question_source?: string
+          settled_at?: string | null
           starts_at?: string
           title?: string
           xp_reward_first?: number
@@ -3217,6 +3220,9 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ensure_contest_schedule: { Args: never; Returns: undefined }
+      get_contest_result: { Args: { p_contest_id: string }; Returns: Json }
+      start_contest_entry: { Args: { p_contest_id: string }; Returns: string }
       submit_contest_entry: {
         Args: {
           p_answers: Json

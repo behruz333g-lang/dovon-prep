@@ -7,25 +7,25 @@ import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
 
 const updateSubscriptionSchema = z.object({
-  teacherId: z.string().uuid(),
+  teacherId: z.guid(),
   planName: z.enum(["trial", "starter", "pro", "academy"]),
   maxStudents: z.number().int().min(1).max(100000),
   status: z.enum(["active", "expired", "cancelled"]),
   expiresAt: z.string().min(1),
-  requestId: z.string().uuid().optional(),
+  requestId: z.guid().optional(),
 });
 
 const updateStudentSubSchema = z.object({
-  studentId: z.string().uuid(),
+  studentId: z.guid(),
   planName: z.enum(["free", "pro", "max"]),
   status: z.enum(["active", "expired", "cancelled"]),
   /** null = no end date */
   expiresAt: z.string().min(1).nullable(),
-  requestId: z.string().uuid().optional(),
+  requestId: z.guid().optional(),
 });
 
 const grantPlanSchema = z.object({
-  studentId: z.string().uuid(),
+  studentId: z.guid(),
   plan: z.enum(["free", "pro", "max"]),
   duration: z.enum(["7d", "30d", "1y", "lifetime"]),
 });

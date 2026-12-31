@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { StudentAccessStatus } from "@/lib/access/types";
+import { formatDateTime } from "@/lib/format-date";
 
 export interface CatalogMultiMock {
   id: string;
@@ -123,7 +124,7 @@ export function MultiMockCatalog({
                   className="flex items-center justify-between rounded-lg border p-3 text-sm transition hover:bg-muted/50"
                 >
                   <span className="text-muted-foreground">
-                    Completed {att.completed_at ? new Date(att.completed_at).toLocaleString() : ""}
+                    Completed {att.completed_at ? formatDateTime(att.completed_at) : ""}
                   </span>
                   <Badge className="gap-1">
                     <Sparkles className="size-3" />

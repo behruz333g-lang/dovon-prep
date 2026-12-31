@@ -23,6 +23,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
+import { formatDate, formatShortDate } from "@/lib/format-date";
 
 export default async function StudentDashboardPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
@@ -112,7 +113,7 @@ export default async function StudentDashboardPage() {
 
   const scoreTrend: ScoreTrendPoint[] = (attempts ?? []).map((a, idx) => ({
     label: a.completed_at
-      ? new Date(a.completed_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+      ? formatShortDate(a.completed_at)
       : `Test ${idx + 1}`,
     total: a.total_score ?? 400,
     rw: a.rw_score ?? 200,
@@ -302,7 +303,7 @@ export default async function StudentDashboardPage() {
                             <p className="text-sm font-medium">{hw.title}</p>
                             <p className="text-xs text-muted-foreground">
                               {clsName} · {hw.question_ids.length} Qs
-                              {hw.deadline ? ` · Due ${new Date(hw.deadline).toLocaleDateString()}` : ""}
+                              {hw.deadline ? ` · Due ${formatDate(hw.deadline)}` : ""}
                             </p>
                           </div>
                         </div>

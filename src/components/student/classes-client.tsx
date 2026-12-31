@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { SafeExamQuestion, SafeQuestion } from "@/lib/questions";
+import { formatDateTime } from "@/lib/format-date";
 
 export interface StudentClassBundle {
   id: string;
@@ -178,7 +179,7 @@ export function StudentClassesClient({
                             )}
                             <p className="mt-1 text-xs text-muted-foreground">
                               {hw.questionCount} questions
-                              {hw.deadline ? ` · Due ${new Date(hw.deadline).toLocaleString()}` : ""}
+                              {hw.deadline ? ` · Due ${formatDateTime(hw.deadline)}` : ""}
                             </p>
                           </div>
                         </div>

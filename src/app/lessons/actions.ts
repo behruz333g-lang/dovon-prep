@@ -7,7 +7,7 @@ import { QUIZ_LENGTH, quizResultSchema, type QuizResult } from "@/lib/lessons/ty
 import { createClient } from "@/lib/supabase/server";
 
 const inputSchema = z.object({
-  lessonId: z.uuid(),
+  lessonId: z.guid(),
   answers: z.array(z.number().int().min(0).max(3)).length(QUIZ_LENGTH),
 });
 

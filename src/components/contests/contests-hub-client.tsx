@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ExamTrack } from "@/lib/questions";
+import { formatDate } from "@/lib/format-date";
 
 export interface ContestItem {
   id: string;
@@ -160,10 +161,10 @@ export function ContestsHubClient({
                   </div>
                   <p>
                     {tab === "upcoming"
-                      ? `Starts ${startsDate.toLocaleDateString()}`
+                      ? `Starts ${formatDate(startsDate)}`
                       : tab === "live"
-                        ? `Ends ${endsDate.toLocaleDateString()}`
-                        : `Ended ${endsDate.toLocaleDateString()}`}
+                        ? `Ends ${formatDate(endsDate)}`
+                        : `Ended ${formatDate(endsDate)}`}
                   </p>
                 </CardContent>
 
@@ -179,11 +180,15 @@ export function ContestsHubClient({
                         <span>View Results ({c.entry_score ?? 0} pts)</span>
                       </Link>
                     </Button>
+                  ) : tab === "past" && c.entry_status === "none" ? (
+                    <Button type="button" variant="outline" disabled className="w-full">
+                      Closed
+                    </Button>
                   ) : (
                     <Button asChild className="w-full gap-1.5">
                       <Link href={`/contests/${c.id}`}>
                         <Play className="size-4" />
-                        <span>Enter Contest</span>
+                        <span>{c.entry_status === "in_progress" ? "Continue" : "Enter Contest"}</span>
                       </Link>
                     </Button>
                   )}

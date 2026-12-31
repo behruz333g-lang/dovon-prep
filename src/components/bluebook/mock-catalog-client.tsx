@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { StudentAccessStatus } from "@/lib/access/types";
 import { useI18n } from "@/lib/i18n/provider";
+import { formatDateTime } from "@/lib/format-date";
 
 export interface CatalogMockExam {
   id: string;
@@ -124,7 +125,7 @@ export function MockCatalogClient({
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(attempt.started_at).toLocaleString()}
+                      {formatDateTime(attempt.started_at)}
                       {attempt.status === "completed" &&
                       attempt.rw_score !== null &&
                       attempt.math_score !== null

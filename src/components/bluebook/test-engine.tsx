@@ -37,6 +37,7 @@ import {
 } from "@/app/mock-tests/actions";
 import { DesmosModal } from "@/components/bluebook/desmos-modal";
 import { ReferenceSheetModal } from "@/components/bluebook/reference-sheet-modal";
+import { SubmitBlanksDialog } from "@/components/exam/submit-blanks-dialog";
 import { MathText } from "@/components/math/math-text";
 import { PassageText } from "@/components/math/passage-text";
 import { SprInput } from "@/components/math/spr-input";
@@ -44,6 +45,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  clearHomeworkDraft,
+  loadHomeworkDraft,
+  saveHomeworkDraft,
+} from "@/lib/exam/homework-draft";
+import { measureClockSkew } from "@/lib/exam/server-clock";
 import type { OptionKey, SafeQuestion } from "@/lib/questions";
 import {
   useExamStore,
@@ -100,6 +107,9 @@ export function TestEngine({
   const [reviewScreen, setReviewScreen] = React.useState(false);
   const [navPopoverOpen, setNavPopoverOpen] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  const [blanksOpen, setBlanksOpen] = React.useState(false);
+  /** ms the device clock is ahead of the server; null until measured. */
+  const [clockSkew, setClockSkew] = React.useState<number | null>(null);
   const [resumingBreak, setResumingBreak] = React.useState(false);
   const [splitRatio, setSplitRatio] = React.useState(50);
   const [fontScale, setFontScale] = React.useState<"sm" | "base" | "lg">("base");
@@ -133,15 +143,23 @@ export function TestEngine({
   const questionEnterRef = React.useRef<number>(Date.now());
   const timeSpentMapRef = React.useRef<Record<string, number>>({});
   const autoSubmittedRef = React.useRef(false);
+  /** True from handing a module in until the next one loads: nothing may be autosaved then. */
+  const handingInRef = React.useRef(false);
   const autoResumedBreakRef = React.useRef(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const resizingRef = React.useRef(false);
 
   // Hydrate store when module changes
   React.useEffect(() => {
+    handingInRef.current = false;
     store.reset();
     if (initialProgress) {
-      store.hydrate(initialProgress);
+      store.hydrate({
+        ...initialProgress,
+        currentIndex: Math.min(initialProgress.currentIndex ?? 0, questions.length - 1),
+      });
+    } else if (mode === "assignment") {
+      store.hydrate({ answers: loadHomeworkDraft(attemptOrAssignmentId) });
     }
     setOnBreak(Boolean(initialProgress?.onBreak));
     if (initialProgress?.breakDeadline) {
@@ -163,11 +181,19 @@ export function TestEngine({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attemptOrAssignmentId, moduleLabel]);
 
+  React.useEffect(() => {
+    let active = true;
+    void measureClockSkew().then((ms) => active && setClockSkew(ms));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Intermission Break Timer
   React.useEffect(() => {
-    if (!onBreak) return;
+    if (!onBreak || clockSkew === null) return;
     const deadlineMs = initialProgress?.breakDeadline
-      ? new Date(initialProgress.breakDeadline).getTime()
+      ? new Date(initialProgress.breakDeadline).getTime() + clockSkew
       : Date.now() + breakSecondsLeft * 1000;
     const timer = window.setInterval(() => {
       const rem = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
@@ -179,27 +205,31 @@ export function TestEngine({
     }, 1000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onBreak, initialProgress?.breakDeadline]);
+  }, [onBreak, initialProgress?.breakDeadline, clockSkew]);
 
   // Module Countdown timer (auto-unhides at <= 5:00)
   React.useEffect(() => {
-    if (!deadlineIso || onBreak) return;
+    if (!deadlineIso || onBreak || clockSkew === null) return;
+    const deadlineMs = new Date(deadlineIso).getTime() + clockSkew;
     const update = () => {
-      const diff = Math.max(0, Math.floor((new Date(deadlineIso).getTime() - Date.now()) / 1000));
+      const diff = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
       setSecondsLeft(diff);
       if (diff <= 300 && useExamStore.getState().timerHidden) {
         useExamStore.getState().setTimerHidden(false);
       }
       if (diff === 0 && mode === "mock" && !autoSubmittedRef.current) {
         autoSubmittedRef.current = true;
-        void handleSubmit(true);
+        // Keep trying: a dropped connection must not cost the student the module.
+        void handleSubmit(true).then((done) => {
+          if (!done) window.setTimeout(() => (autoSubmittedRef.current = false), 5000);
+        });
       }
     };
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deadlineIso, mode, onBreak]);
+  }, [deadlineIso, mode, onBreak, clockSkew]);
 
   // Resizable split pane drag
   React.useEffect(() => {
@@ -223,10 +253,11 @@ export function TestEngine({
   const currentQuestion = questions[store.currentIndex] ?? questions[0];
 
   function recordTimeForCurrent() {
-    if (!currentQuestion) return;
+    // Read the live store: the countdown calls this from an older render.
+    const current = questions[useExamStore.getState().currentIndex];
+    if (!current) return;
     const delta = Math.max(0, Math.round((Date.now() - questionEnterRef.current) / 1000));
-    timeSpentMapRef.current[currentQuestion.id] =
-      (timeSpentMapRef.current[currentQuestion.id] ?? 0) + delta;
+    timeSpentMapRef.current[current.id] = (timeSpentMapRef.current[current.id] ?? 0) + delta;
     questionEnterRef.current = Date.now();
   }
 
@@ -266,6 +297,7 @@ export function TestEngine({
   React.useEffect(() => {
     if (mode !== "mock" || onBreak) return;
     const timeout = window.setTimeout(() => {
+      if (handingInRef.current) return;
       void saveMockProgressAction(attemptOrAssignmentId, {
         answers: store.answers,
         eliminated: store.eliminated,
@@ -287,6 +319,12 @@ export function TestEngine({
     store.highlights,
     store.currentIndex,
   ]);
+
+  React.useEffect(() => {
+    if (mode === "assignment" && Object.keys(store.answers).length > 0) {
+      saveHomeworkDraft(attemptOrAssignmentId, store.answers);
+    }
+  }, [mode, attemptOrAssignmentId, store.answers]);
 
   async function handleResumeBreak() {
     if (resumingBreak) return;
@@ -371,37 +409,40 @@ export function TestEngine({
     setSelectionMenu(null);
   }
 
-  async function handleSubmit(forcedByTimer = false) {
-    if (submitting) return;
+  /** Hands the module or homework in. Resolves to false when it has to be tried again. */
+  async function handleSubmit(blanksAccepted = false): Promise<boolean> {
+    if (handingInRef.current) return false;
     recordTimeForCurrent();
 
-    const unansweredCount = questions.filter((q) => !store.answers[q.id]).length;
-    if (!forcedByTimer && unansweredCount > 0) {
-      setReviewScreen(true);
-      toast.error(`Review unanswered questions first (${unansweredCount} remaining).`);
-      return;
+    // Read the live store: the countdown calls this from an older render.
+    const { answers, notes } = useExamStore.getState();
+    if (!blanksAccepted && questions.some((q) => !answers[q.id])) {
+      setBlanksOpen(true);
+      return false;
     }
 
+    handingInRef.current = true;
+    let done = false;
     setSubmitting(true);
     try {
       const payload = questions.map((q) => ({
         questionId: q.id,
-        answer: store.answers[q.id] || null,
+        answer: answers[q.id] || null,
         format: q.question_format,
         timeSpentSec: timeSpentMapRef.current[q.id] ?? 0,
-        notes: store.notes[q.id] ?? "",
+        notes: notes[q.id] ?? "",
       }));
 
       if (mode === "mock") {
         const saveRes = await submitModuleAnswersAction(attemptOrAssignmentId, payload);
         if (!saveRes.ok) {
           toast.error(saveRes.error || "Failed to submit module answers.");
-          return;
+          return false;
         }
         const advRes = await advanceMockModuleAction(attemptOrAssignmentId);
         if (!advRes.ok) {
           toast.error(advRes.error || "Failed to advance module.");
-          return;
+          return false;
         }
         toast.success(
           advRes.completed
@@ -413,13 +454,20 @@ export function TestEngine({
         const subRes = await submitAssignmentAnswersAction(attemptOrAssignmentId, payload);
         if (!subRes.ok) {
           toast.error(subRes.error || "Failed to submit assignment.");
-          return;
+          return false;
         }
+        clearHomeworkDraft(attemptOrAssignmentId);
         toast.success("Assignment submitted!");
         router.push(exitHref);
         router.refresh();
       }
+      done = true;
+      return true;
+    } catch {
+      toast.error("Connection problem. Your answers are still here; please try again.");
+      return false;
     } finally {
+      handingInRef.current = done;
       setSubmitting(false);
     }
   }
@@ -1110,6 +1158,13 @@ export function TestEngine({
 
       <DesmosModal open={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <ReferenceSheetModal open={refSheetOpen} onOpenChange={setRefSheetOpen} />
+      <SubmitBlanksDialog
+        open={blanksOpen}
+        blanks={questions.length - answeredCount}
+        submitLabel={mode === "mock" ? "Submit Module" : "Submit Assignment"}
+        onOpenChange={setBlanksOpen}
+        onConfirm={() => void handleSubmit(true)}
+      />
     </div>
   );
 }

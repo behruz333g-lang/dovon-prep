@@ -27,3 +27,16 @@ export function pickHomeworkQuestions(
     .flat()
     .slice(0, count);
 }
+
+/** The first `limit` items, with the `pinned` ones on top so picked questions stay in view. */
+export function pinnedFirst<T extends { id: string }>(
+  items: T[],
+  pinned: readonly string[],
+  limit: number,
+): T[] {
+  const top = new Set(pinned);
+  return [...items.filter((q) => top.has(q.id)), ...items.filter((q) => !top.has(q.id))].slice(
+    0,
+    limit,
+  );
+}

@@ -26,6 +26,7 @@ import {
 import type { OptionKey, SafeExamQuestion, SafeQuestion } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { formatTime } from "@/lib/format-date";
 
 export interface ChatParticipant {
   id: string;
@@ -309,10 +310,7 @@ export function ClassChatClient({
                       </Badge>
                     )}
                     <span>
-                      {new Date(msg.created_at).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {formatTime(msg.created_at)}
                     </span>
                   </div>
 

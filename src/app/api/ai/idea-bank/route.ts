@@ -9,7 +9,7 @@ import type { Json } from "@/types/database";
 export const runtime = "nodejs";
 export const maxDuration = 90;
 
-const bodySchema = z.object({ promptId: z.string().uuid() });
+const bodySchema = z.object({ promptId: z.guid() });
 
 const IDEA_PROMPT = `You help IELTS Academic candidates who are stuck before writing. Give raw material only, never essay sentences, an introduction, an outline or a model answer.
 - arguments: exactly 3. For an essay question give balanced sides (for, against, nuanced). For a chart, table, map or process give the 3 most important features to report.

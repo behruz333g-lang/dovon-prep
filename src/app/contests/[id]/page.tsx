@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContestLobby } from "@/components/contests/contest-lobby";
 import {
   ContestRunnerClient,
   type ContestQuestionItem,
@@ -12,6 +13,7 @@ import { requireOnboardedUser } from "@/lib/auth/session";
 import { SAFE_EXAM_QUESTION_COLUMNS, SAFE_QUESTION_COLUMNS } from "@/lib/questions";
 import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
+import { formatDateTime } from "@/lib/format-date";
 
 export default async function ContestDetailPage({
   params,
@@ -46,7 +48,7 @@ export default async function ContestDetailPage({
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-4 text-sm text-[#475569]">
-                Starts at: {new Date(contest.starts_at).toLocaleString()} ({contest.duration_minutes} min)
+                Starts at: {formatDateTime(contest.starts_at)} ({contest.duration_minutes} min)
               </div>
               <Button asChild variant="outline">
                 <Link href="/contests">Back to Contests</Link>
@@ -64,6 +66,25 @@ export default async function ContestDetailPage({
     .eq("contest_id", contest.id)
     .eq("user_id", user.id)
     .maybeSingle();
+
+  const submitted = existingEntry?.status === "submitted";
+  const lobby = {
+    contestId: contest.id,
+    title: contest.title,
+    description: contest.description,
+    examType: contest.exam_type,
+    durationMinutes: contest.duration_minutes,
+    questionCount: contest.question_ids.length,
+    isOver: new Date(contest.ends_at).getTime() < nowMs,
+  };
+  // Questions are sent only after the server has started this student's clock.
+  if (!existingEntry) {
+    return (
+      <PortalShell profile={profile}>
+        <ContestLobby {...lobby} />
+      </PortalShell>
+    );
+  }
 
   let questions: ContestQuestionItem[] = [];
   if (contest.question_source === "sat_questions") {
@@ -121,19 +142,17 @@ export default async function ContestDetailPage({
   }
 
   let initialResult: ContestResultPayload | null = null;
-  if (existingEntry?.status === "submitted") {
-    initialResult = {
-      correct_count: existingEntry.correct_count,
-      total_questions: existingEntry.total_questions,
-      score_points: existingEntry.score_points,
-      speed_bonus: 0,
-      accuracy_pct: Number(existingEntry.accuracy_pct ?? 0),
-      time_spent_sec: existingEntry.time_spent_sec,
-      xp_awarded: contest.xp_reward_participation,
-      rank: 1,
-      breakdown: [],
-    };
+  if (submitted) {
+    const { data, error } = await supabase.rpc("get_contest_result", { p_contest_id: contest.id });
+    if (error || !data) throw new Error("Could not load the contest result");
+    initialResult = data as unknown as ContestResultPayload;
   }
+  const secondsLeft = Math.max(
+    0,
+    Math.round(
+      (new Date(existingEntry.started_at).getTime() + contest.duration_minutes * 60_000 - nowMs) / 1000,
+    ),
+  );
 
   return (
     <PortalShell profile={profile}>
@@ -141,7 +160,7 @@ export default async function ContestDetailPage({
         contestId={contest.id}
         title={contest.title}
         examType={contest.exam_type}
-        durationMinutes={contest.duration_minutes}
+        initialSecondsLeft={secondsLeft}
         questions={questions}
         initialResult={initialResult}
       />

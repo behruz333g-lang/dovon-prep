@@ -187,7 +187,7 @@ export function parsePolarEvent(body: unknown, nowMs = Date.now()): ParsedPolarE
   const plan = getPlanByProductId(sub.product_id) ?? metadataPlan;
   if (!plan) return { kind: "ignored", reason: "unknown product" };
 
-  const userId = z.string().uuid().safeParse(customer.external_id ?? sub.metadata?.user_id);
+  const userId = z.guid().safeParse(customer.external_id ?? sub.metadata?.user_id);
   if (!userId.success) return { kind: "ignored", reason: "no Orbis user id" };
 
   let accessUntilMs: number;

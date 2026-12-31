@@ -34,9 +34,9 @@ const askSchema = z.object({
     .nullable()
     .optional(),
   contextType: z.enum(["general", "sat_question", "exam_question"]).default("general"),
-  contextId: z.string().uuid().nullable().optional(),
+  contextId: z.guid().nullable().optional(),
   selectedAnswer: z.string().max(500).nullable().optional(),
-  threadId: z.string().uuid().nullable().optional(),
+  threadId: z.guid().nullable().optional(),
   imageBase64: z.string().max(MAX_IMAGE_BASE64_CHARS).nullable().optional(),
   imageMimeType: z.enum(["image/png", "image/jpeg", "image/webp"]).nullable().optional(),
 });

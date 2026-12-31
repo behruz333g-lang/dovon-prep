@@ -301,7 +301,7 @@ export const SAT_GOLDEN_GRAMMAR_RULES: GrammarRuleItem[] = [
     category: "Parallelism",
     title: "Match Grammatical Forms in Lists & Comparisons",
     rule: "Items joined by `and`, `or`, `both...and`, `not only...but also`, `rather than` must match in form (noun with noun, gerund with gerund).",
-    trap: "Compare apples to apples: \"The population of Tashkent is larger than THAT of Samarkand\" (not \"larger than Samarkand\").",
+    trap: "Compare apples to apples: \"The population of Chicago is larger than THAT of Boston\" (not \"larger than Boston\").",
   },
   {
     id: 11,

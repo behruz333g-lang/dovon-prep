@@ -18,8 +18,8 @@ const feynmanSchema = z.object({
   examType: z.enum(["sat", "ielts"]),
   topicTitle: z.string().trim().min(2).max(300),
   message: z.string().trim().max(3000).optional(),
-  sessionId: z.string().uuid().nullable().optional(),
-  sourceQuestionId: z.string().uuid().nullable().optional(),
+  sessionId: z.guid().nullable().optional(),
+  sourceQuestionId: z.guid().nullable().optional(),
 });
 
 const turnSchema = z.object({

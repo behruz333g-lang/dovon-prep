@@ -30,12 +30,12 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start") }),
   z.object({
     action: z.literal("follow_ups"),
-    sessionId: z.string().uuid(),
+    sessionId: z.guid(),
     recording: recordingSchema,
   }),
   z.object({
     action: z.literal("grade"),
-    sessionId: z.string().uuid(),
+    sessionId: z.guid(),
     turns: z
       .array(
         recordingSchema.extend({

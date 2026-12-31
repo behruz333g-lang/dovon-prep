@@ -8,6 +8,10 @@ export default async function ContestsPage() {
   const { user, profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
 
+  // Opens the next sprint, challenge or olympiad when none is running. The page works without it.
+  const { error: scheduleError } = await supabase.rpc("ensure_contest_schedule");
+  if (scheduleError) console.error("Contest schedule failed:", scheduleError.message);
+
   const [{ data: contests }, { data: entries }] = await Promise.all([
     supabase
       .from("contests")

@@ -28,6 +28,7 @@ import {
 import { useI18n } from "@/lib/i18n/provider";
 import type { StudentProgressReportData } from "@/lib/reports/progress-report-data";
 import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
+import { formatDate } from "@/lib/format-date";
 
 export function ProgressReportClient({
   report,
@@ -38,7 +39,7 @@ export function ProgressReportClient({
 }) {
   const { t } = useI18n();
   const rp = t.portal.ecosystem.report;
-  const generatedDate = new Date().toLocaleDateString();
+  const generatedDate = formatDate(new Date());
 
   return (
     <div className="space-y-6">
@@ -109,7 +110,7 @@ export function ProgressReportClient({
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Asia/Tashkent daily activity
+            Daily activity
           </CardContent>
         </Card>
 
@@ -240,7 +241,7 @@ export function ProgressReportClient({
                     <TableCell className="font-mono font-semibold">{m.scoreDisplay}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">{m.subScores}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {m.completedAt ? new Date(m.completedAt).toLocaleDateString() : "—"}
+                      {m.completedAt ? formatDate(m.completedAt) : "—"}
                     </TableCell>
                   </TableRow>
                 ))}

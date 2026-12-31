@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AiFeedbackPanel } from "@/components/writing/ai-feedback-panel";
+import { formatDateTime } from "@/lib/format-date";
 
 export interface TeacherWritingGradeItem {
   id: string;
@@ -198,7 +199,7 @@ export function GradingQueueClient({
                       </div>
                       <CardDescription className="mt-1">
                         {item.taskType.toUpperCase()} · {item.wordCount} words ·{" "}
-                        {new Date(item.createdAt).toLocaleString()}
+                        {formatDateTime(item.createdAt)}
                       </CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
@@ -290,7 +291,7 @@ export function GradingQueueClient({
                         </CardTitle>
                       </div>
                       <CardDescription className="mt-1">
-                        {new Date(item.createdAt).toLocaleString()}
+                        {formatDateTime(item.createdAt)}
                         {item.selfScore !== null ? ` · Self-estimate: ${item.selfScore}` : ""}
                       </CardDescription>
                     </div>

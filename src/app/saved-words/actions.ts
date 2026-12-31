@@ -78,7 +78,7 @@ export async function deleteSavedWordAction(
 }
 
 const reviewSchema = z.object({
-  vocabId: z.string().uuid(),
+  vocabId: z.guid(),
   status: z.enum(["new", "learning", "mastered"]),
 });
 

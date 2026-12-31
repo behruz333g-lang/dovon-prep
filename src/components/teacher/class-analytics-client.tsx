@@ -94,6 +94,7 @@ import type {
 } from "@/lib/questions";
 import { rawToIeltsBand } from "@/lib/scoring/ielts-scoring";
 import { cn } from "@/lib/utils";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 
 export interface MatrixSubmissionRow {
   assignmentId: string;
@@ -886,7 +887,7 @@ export function ClassAnalyticsClient({
                             <h4 className="text-sm font-semibold text-[#0A1220]">{a.title}</h4>
                           </div>
                           <p className="text-xs text-[#64748B]">
-                            {new Date(a.created_at).toLocaleString()}
+                            {formatDateTime(a.created_at)}
                           </p>
                         </div>
                         <div className="flex items-center gap-1">
@@ -1028,7 +1029,7 @@ export function ClassAnalyticsClient({
                             </Badge>
                             {a.deadline && (
                               <Badge variant="outline" className="font-mono text-[10px] text-[#475569]">
-                                Due {new Date(a.deadline).toLocaleDateString()}
+                                Due {formatDate(a.deadline)}
                               </Badge>
                             )}
                           </div>
@@ -1324,7 +1325,7 @@ export function ClassAnalyticsClient({
                           <div>
                             <p className="text-[10px] text-[#64748B]">Last Active</p>
                             <p className="orbis-mono text-[11px] text-[#475569]">
-                              {new Date(st.lastActiveAt).toLocaleDateString()}
+                              {formatDate(st.lastActiveAt)}
                             </p>
                           </div>
                         </div>
@@ -1405,7 +1406,7 @@ export function ClassAnalyticsClient({
                               {st.latestScore}
                             </TableCell>
                             <TableCell className="orbis-mono text-xs whitespace-nowrap text-[#475569]">
-                              {new Date(st.lastActiveAt).toLocaleDateString()}
+                              {formatDate(st.lastActiveAt)}
                             </TableCell>
                             <TableCell className="text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
@@ -1786,7 +1787,7 @@ export function ClassAnalyticsClient({
               <div className="space-y-1.5">
                 <Label className="text-xs">Select Mock Exam</Label>
                 <Select value={assignMockId} onValueChange={setAssignMockId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Select Mock Exam">
                     <SelectValue placeholder="Choose mock exam..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -1804,7 +1805,7 @@ export function ClassAnalyticsClient({
               <div className="space-y-1.5">
                 <Label className="text-xs">Select Prompt</Label>
                 <Select value={assignPromptId} onValueChange={setAssignPromptId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Select Prompt">
                     <SelectValue placeholder="Choose prompt..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -1822,7 +1823,7 @@ export function ClassAnalyticsClient({
               <div className="space-y-1.5">
                 <Label className="text-xs">Topic</Label>
                 <Select value={assignTopic} onValueChange={setAssignTopic}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Topic">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -20,7 +20,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { pickHomeworkQuestions, pinnedFirst } from "@/lib/practice/pick-homework-questions";
 import type { SafeExamQuestion, SafeQuestion } from "@/lib/questions";
+import { formatDateTime } from "@/lib/format-date";
 
 export interface TeacherAssignmentSummary {
   id: string;
@@ -33,6 +35,9 @@ export interface TeacherAssignmentSummary {
   deadline: string | null;
   completedCount: number;
 }
+
+const QUESTIONS_PER_PAGE = 50;
+const NONE_ASSIGNED: ReadonlySet<string> = new Set();
 
 export function AssignmentsClient({
   classes,
@@ -74,6 +79,8 @@ export function AssignmentsClient({
   const [selectedSpeakingId, setSelectedSpeakingId] = React.useState<string>("");
 
   const [submitting, setSubmitting] = React.useState(false);
+  const [pinnedIds, setPinnedIds] = React.useState<string[]>([]);
+  const [shown, setShown] = React.useState(QUESTIONS_PER_PAGE);
 
   const filteredQuestions = React.useMemo(() => {
     return questions.filter((q) => {
@@ -101,14 +108,27 @@ export function AssignmentsClient({
     [speakingPrompts, activeExamType],
   );
 
+  const poolSize =
+    activeExamType === "sat" ? filteredQuestions.length : filteredExamQuestions.length;
+
   function handleAutoSelect() {
     if (activeExamType === "sat") {
-      const picks = filteredQuestions.slice(0, autoCount).map((q) => q.id);
+      const picks = pickHomeworkQuestions(
+        filteredQuestions.map((q) => ({ id: q.id, group: null })),
+        autoCount,
+        NONE_ASSIGNED,
+      );
       setSelectedIds(picks);
+      setPinnedIds(picks);
       toast.success(`Selected ${picks.length} SAT question(s).`);
     } else {
-      const picks = filteredExamQuestions.slice(0, autoCount).map((q) => q.id);
+      const picks = pickHomeworkQuestions(
+        filteredExamQuestions.map((q) => ({ id: q.id, group: q.passage_or_transcript || null })),
+        autoCount,
+        NONE_ASSIGNED,
+      );
       setSelectedExamIds(picks);
+      setPinnedIds(picks);
       toast.success(`Selected ${picks.length} ${activeExamType.toUpperCase()} question(s).`);
     }
   }
@@ -302,7 +322,7 @@ export function AssignmentsClient({
                     <div className="w-44 space-y-1">
                       <Label className="text-xs">Section</Label>
                       <Select value={sectionFilter} onValueChange={setSectionFilter}>
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Section">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -316,7 +336,7 @@ export function AssignmentsClient({
                     <div className="w-44 space-y-1">
                       <Label className="text-xs">Skill</Label>
                       <Select value={examSkillFilter} onValueChange={setExamSkillFilter}>
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Skill">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -331,7 +351,7 @@ export function AssignmentsClient({
                   <div className="w-36 space-y-1">
                     <Label className="text-xs">Difficulty</Label>
                     <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Difficulty">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -361,7 +381,7 @@ export function AssignmentsClient({
 
                 <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border p-3">
                   {activeExamType === "sat"
-                    ? filteredQuestions.map((q) => {
+                    ? pinnedFirst(filteredQuestions, pinnedIds, shown).map((q) => {
                         const checked = selectedIds.includes(q.id);
                         return (
                           <label
@@ -390,7 +410,7 @@ export function AssignmentsClient({
                           </label>
                         );
                       })
-                    : filteredExamQuestions.map((q) => {
+                    : pinnedFirst(filteredExamQuestions, pinnedIds, shown).map((q) => {
                         const checked = selectedExamIds.includes(q.id);
                         return (
                           <label
@@ -418,6 +438,17 @@ export function AssignmentsClient({
                           </label>
                         );
                       })}
+                  {poolSize > shown && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setShown((n) => n + QUESTIONS_PER_PAGE)}
+                    >
+                      Show more ({poolSize - shown} left)
+                    </Button>
+                  )}
                 </div>
               </>
             )}
@@ -493,7 +524,7 @@ export function AssignmentsClient({
                       {a.deadline && (
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="size-3" />
-                          Due {new Date(a.deadline).toLocaleString()}
+                          Due {formatDateTime(a.deadline)}
                         </span>
                       )}
                     </p>

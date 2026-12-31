@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ExamTrack } from "@/lib/questions";
 import { ORBIS_CHART_COLORS } from "@/lib/theme/chart-colors";
+import { formatDate } from "@/lib/format-date";
 
 export interface DeepAnalyticsPayload {
   total_answered: number;
@@ -359,7 +360,7 @@ export function AnalyticsHubClient({
                     <tr key={m.id} className="border-b border-[#E2E8F0]/70 last:border-0">
                       <td className="px-4 py-3 font-medium">{m.title}</td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
-                        {new Date(m.completed_at).toLocaleDateString()}
+                        {formatDate(m.completed_at)}
                       </td>
                       <td className="px-4 py-3 font-mono whitespace-nowrap">{m.section_1_score ?? "—"}</td>
                       <td className="px-4 py-3 font-mono whitespace-nowrap">{m.section_2_score ?? "—"}</td>

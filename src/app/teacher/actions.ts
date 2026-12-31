@@ -198,14 +198,14 @@ export async function regenerateClassInviteCodeAction(
 }
 
 const assignmentSchema = z.object({
-  classId: z.string().uuid(),
+  classId: z.guid(),
   examType: z.enum(["sat", "ielts"]).default("sat"),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000),
-  questionIds: z.array(z.string().uuid()).max(200).default([]),
-  examQuestionIds: z.array(z.string().uuid()).max(200).default([]),
-  writingPromptId: z.string().uuid().nullable().optional(),
-  speakingPromptId: z.string().uuid().nullable().optional(),
+  questionIds: z.array(z.guid()).max(200).default([]),
+  examQuestionIds: z.array(z.guid()).max(200).default([]),
+  writingPromptId: z.guid().nullable().optional(),
+  speakingPromptId: z.guid().nullable().optional(),
   deadline: z.string().nullable(),
 });
 
@@ -339,7 +339,7 @@ export async function gradeSpeakingAttemptAction(input: {
 }
 
 const announcementSchema = z.object({
-  classId: z.string().uuid(),
+  classId: z.guid(),
   title: z.string().trim().min(2).max(180),
   content: z.string().trim().min(2).max(4000),
   isPinned: z.boolean().default(false),
@@ -428,16 +428,16 @@ export async function deleteAnnouncementAction(
 }
 
 const classroomAssignmentSchema = z.object({
-  classId: z.string().uuid(),
+  classId: z.guid(),
   assignmentKind: z.enum(["mock", "practice", "writing", "speaking"]),
   examType: z.enum(["sat", "ielts"]),
   title: z.string().trim().min(2).max(160),
   instructions: z.string().trim().max(2000).default(""),
   deadline: z.string().nullable(),
-  mockExamId: z.string().uuid().nullable().optional(),
-  multiMockId: z.string().uuid().nullable().optional(),
-  writingPromptId: z.string().uuid().nullable().optional(),
-  speakingPromptId: z.string().uuid().nullable().optional(),
+  mockExamId: z.guid().nullable().optional(),
+  multiMockId: z.guid().nullable().optional(),
+  writingPromptId: z.guid().nullable().optional(),
+  speakingPromptId: z.guid().nullable().optional(),
   questionCount: z.number().int().min(1).max(30).default(10),
   /** SAT domain, or IELTS "listening" / "reading". Empty means a mix. */
   practiceTopic: z.string().trim().max(60).default(""),

@@ -27,7 +27,7 @@ const ALLOWED_AUDIO_MIMES = new Set([
 ]);
 
 const inputSchema = z.object({
-  attemptId: z.string().uuid("Valid attemptId is required"),
+  attemptId: z.guid("Valid attemptId is required"),
   /** Length of the recording, measured by the browser. Used only for words per minute. */
   seconds: z.coerce.number().min(1).max(600).nullable().catch(null),
 });

@@ -31,6 +31,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format-date";
 
 export interface StudentAssignmentItem {
   id: string;
@@ -352,7 +353,7 @@ export function StudentClassroomClient({
                     <CardContent className="flex items-center justify-between gap-2 pt-3">
                       <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
                         <Clock className="size-3.5" />
-                        {a.deadline ? new Date(a.deadline).toLocaleDateString() : "No deadline"}
+                        {a.deadline ? formatDate(a.deadline) : "No deadline"}
                       </span>
                       <Button asChild className="min-h-[40px] gap-1.5 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13294B]">
                         <Link href={`/classes/assignment/${a.id}`}>
@@ -427,7 +428,7 @@ export function StudentClassroomClient({
                       <CardTitle className="text-base text-[#0A1220]">{a.title}</CardTitle>
                     </div>
                     <span className="orbis-mono text-[11px] text-[#64748B]">
-                      {new Date(a.created_at).toLocaleDateString()}
+                      {formatDate(a.created_at)}
                     </span>
                   </div>
                 </CardHeader>
@@ -477,7 +478,7 @@ export function StudentClassroomClient({
                   ) : (
                     <p className="text-xs text-[#64748B]">
                       Status: {fb.status.replace("_", " ")} ·{" "}
-                      {new Date(fb.date).toLocaleDateString()}
+                      {formatDate(fb.date)}
                     </p>
                   )}
                 </CardContent>

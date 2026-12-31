@@ -27,6 +27,7 @@ import { format } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 import type { Json, Tables } from "@/types/database";
+import { formatDateTime } from "@/lib/format-date";
 
 export function SpeakingStudioClient({
   examType,
@@ -593,7 +594,7 @@ export function SpeakingStudioClient({
                         >
                           <div>
                             <p className="font-medium">
-                              {new Date(a.created_at).toLocaleString()}
+                              {formatDateTime(a.created_at)}
                             </p>
                             {a.teacher_feedback && (
                               <p className="mt-1 text-muted-foreground">

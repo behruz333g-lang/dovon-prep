@@ -1,3 +1,4 @@
+import "@/lib/validation/friendly-messages";
 import "server-only";
 import { redirect } from "next/navigation";
 import { getExamHomeRoute } from "@/lib/questions";
