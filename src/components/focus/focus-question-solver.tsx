@@ -362,7 +362,7 @@ export function FocusQuestionSolver({
   return (
     <div className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#F7F8FA] text-[#0A1220]">
       {/* Zone 1: Compact Floating Top Utility Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#FFFFFF] px-3 sm:px-6">
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2 sm:px-6">
         {/* Left Group */}
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
@@ -379,7 +379,7 @@ export function FocusQuestionSolver({
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#0B1B34] font-mono text-sm font-bold text-[#FFFFFF]">
             {index + 1}
           </span>
-          <span className="hidden max-w-44 truncate text-xs font-medium text-[#475569] md:inline">
+          <span className="hidden max-w-44 truncate text-xs font-medium text-[#475569] xl:inline">
             {title} · {q.domain}
           </span>
 
@@ -394,7 +394,7 @@ export function FocusQuestionSolver({
             )}
           >
             <Bookmark className={cn("size-3.5", isBookmarked && "fill-[#8F7448] text-[#8F7448]")} />
-            <span className="hidden sm:inline">Mark for Review</span>
+            <span className="sr-only xl:not-sr-only">Mark for Review</span>
           </Button>
 
           {q.options.length > 0 && (
@@ -409,13 +409,13 @@ export function FocusQuestionSolver({
               )}
             >
               <Strikethrough className="size-3.5" />
-              <span className="hidden sm:inline">Eliminate</span>
+              <span className="sr-only xl:not-sr-only">Eliminate</span>
             </Button>
           )}
         </div>
 
         {/* Right Group */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {q.isMath && (
             <>
               <Button
@@ -426,7 +426,7 @@ export function FocusQuestionSolver({
                 className="gap-1 border-[#CBD5E1]"
               >
                 <Calculator className="size-3.5" />
-                <span className="hidden lg:inline">Desmos</span>
+                <span className="sr-only xl:not-sr-only">Desmos</span>
               </Button>
               <Button
                 type="button"
@@ -436,7 +436,7 @@ export function FocusQuestionSolver({
                 className="gap-1 border-[#CBD5E1]"
               >
                 <FileSpreadsheet className="size-3.5" />
-                <span className="hidden lg:inline">Ref</span>
+                <span className="sr-only xl:not-sr-only">Ref</span>
               </Button>
             </>
           )}
@@ -460,7 +460,7 @@ export function FocusQuestionSolver({
             className="gap-1 text-[#475569] hover:text-[#9B2226]"
           >
             <Flag className="size-3.5" />
-            <span className="hidden md:inline">Report</span>
+            <span className="sr-only xl:not-sr-only">Report</span>
           </Button>
 
           <Popover>
@@ -472,7 +472,7 @@ export function FocusQuestionSolver({
                 className="gap-1.5 border-[#E2E8F0] bg-[#F7F8FA]/60"
               >
                 <History className="size-3 text-[#475569]" />
-                <span className="hidden sm:inline">Attempts</span>
+                <span className="sr-only xl:not-sr-only">Attempts</span>
                 <span className="inline-flex size-4 items-center justify-center rounded-full bg-[#0B1B34] font-mono text-[10px] font-bold text-[#FFFFFF]">
                   {attemptsTotal}
                 </span>
@@ -760,17 +760,17 @@ export function FocusQuestionSolver({
       </div>
 
       {/* Zone 3: Fixed Bottom Navigation Bar */}
-      <footer className="flex h-16 shrink-0 items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#FFFFFF] px-4 sm:px-6">
+      <footer className="flex h-16 shrink-0 items-center justify-between gap-2 border-t border-[#E2E8F0] bg-[#FFFFFF] px-3 sm:gap-3 sm:px-6">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="gap-1.5 rounded-full border-[#CBD5E1] px-4 text-[#0B1B34]"
+          className="gap-1.5 rounded-full border-[#CBD5E1] px-3 text-[#0B1B34] sm:px-4"
         >
           <ArrowLeft className="size-4" />
-          <span>Previous</span>
+          <span className="sr-only sm:not-sr-only">Previous</span>
         </Button>
 
         <Popover open={navOpen} onOpenChange={setNavOpen}>
@@ -779,11 +779,12 @@ export function FocusQuestionSolver({
               type="button"
               variant="outline"
               size="sm"
-              className="gap-2 rounded-full border-[#CBD5E1] bg-[#F7F8FA]/70 px-4 font-mono text-xs font-semibold text-[#0B1B34]"
+              className="gap-2 rounded-full border-[#CBD5E1] bg-[#F7F8FA]/70 px-3 font-mono sm:px-4 text-xs font-semibold text-[#0B1B34]"
             >
               <LayoutGrid className="size-3.5" />
               <span>
-                Question {index + 1} of {questions.length}
+                <span className="sr-only sm:not-sr-only">Question </span>
+                {index + 1} of {questions.length}
               </span>
             </Button>
           </PopoverTrigger>
@@ -835,7 +836,7 @@ export function FocusQuestionSolver({
               size="sm"
               disabled={submitting || !currentDraft.trim()}
               onClick={() => void handleCheck()}
-              className="gap-1.5 rounded-full bg-[#0B1B34] px-4 text-[#FFFFFF] hover:bg-[#13294B]"
+              className="gap-1.5 rounded-full bg-[#0B1B34] px-3 text-[#FFFFFF] sm:px-4 hover:bg-[#13294B]"
             >
               <Check className="size-4" />
               <span>{submitting ? "Checking..." : "Check"}</span>
@@ -851,7 +852,7 @@ export function FocusQuestionSolver({
             disabled={index >= questions.length - 1}
             onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
             className={cn(
-              "gap-1.5 rounded-full px-4",
+              "gap-1.5 rounded-full px-3 sm:px-4",
               currentChecked
                 ? "bg-[#0B1B34] text-[#FFFFFF] hover:bg-[#13294B]"
                 : "border-[#CBD5E1] text-[#0B1B34]",
