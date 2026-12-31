@@ -13,7 +13,7 @@ import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import type { Json, Tables } from "@/types/database";
 
 export const runtime = "nodejs";
-// Two grading attempts of up to 110 s each, plus loading and saving.
+// Two slow grading attempts, plus loading and saving.
 export const maxDuration = 240;
 
 const bodySchema = z.object({ submissionId: z.string().uuid("Valid submissionId is required") });
@@ -62,6 +62,7 @@ export async function POST(request: Request) {
 
     const essay = submission.essay_text;
     const isTask1 = /task_?1/i.test(prompt.task_type);
+    let fastModel = false;
     const answer = await generateJson({
       tier: "strong",
       system: EXAMINER_PROMPT,
@@ -86,11 +87,15 @@ export async function POST(request: Request) {
       check: (a, isRetry) => isUsableWritingAnswer(a, essay, isRetry),
       temperature: 0.2,
       maxOutputTokens: 16_384,
-      attemptMs: 110_000,
+      attemptMs: 60_000,
+      onFastModel: () => (fastModel = true),
     });
     if (!answer) return aiUnavailable();
 
-    const feedback = buildWritingReport(answer, essay, { isTask1, minWords: prompt.min_words });
+    const feedback = {
+      ...buildWritingReport(answer, essay, { isTask1, minWords: prompt.min_words }),
+      ...(fastModel ? { fast_model: true } : {}),
+    };
     const charge = await chargeAiUsage(supabase, "writing", "ielts");
     if (!charge.ok) return charge.response;
 

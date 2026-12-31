@@ -15,7 +15,7 @@ import { tryCreateAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/database";
 
 export const runtime = "nodejs";
-// Two grading attempts of up to 110 s each, plus loading and saving.
+// Two slow grading attempts, plus loading and saving.
 export const maxDuration = 240;
 
 // Gemini accepts 20 MB per request, and base64 adds a third.

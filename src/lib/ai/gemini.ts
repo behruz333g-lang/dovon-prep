@@ -17,12 +17,12 @@ export interface GeminiMessage {
  */
 export type AiTier = "fast" | "strong";
 
-// Checked against the live /models list and with real requests on 2026-12-31.
-// `backup` is used for the single retry: Gemini counts quota per model, so asking
-// the same model again after a 429 cannot succeed.
+// Checked with real requests on 2026-12-31. gemini-4-hydrogen is not used: on the
+// live site it needed more than 110 s for one essay. Gemini counts quota per model,
+// so every retry goes to another model.
 const MODELS: Record<AiTier, { primary: string; backup: string }> = {
   fast: { primary: "gemini-3.5-flash-lite", backup: "gemini-3.5-flash" },
-  strong: { primary: "gemini-4-hydrogen", backup: "gemini-3.8-flash" },
+  strong: { primary: "gemini-3.8-flash", backup: "gemini-3.5-flash-lite" },
 };
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -54,7 +54,9 @@ export interface AiRequest {
   maxOutputTokens?: number;
 }
 
-function requestBody(req: AiRequest, json?: z.ZodType, isRetry = false): string {
+type Thinking = "low" | "medium" | "high";
+
+function requestBody(req: AiRequest, thinking: Thinking, json?: z.ZodType): string {
   return JSON.stringify({
     system_instruction: { parts: [{ text: req.system }] },
     contents: req.contents,
@@ -62,7 +64,7 @@ function requestBody(req: AiRequest, json?: z.ZodType, isRetry = false): string 
       temperature: req.temperature ?? 0.3,
       // Thinking tokens count towards this limit.
       maxOutputTokens: req.maxOutputTokens ?? 8192,
-      thinkingConfig: { thinkingLevel: req.tier === "fast" || isRetry ? "low" : "medium" },
+      thinkingConfig: { thinkingLevel: thinking },
       ...(json
         ? { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(json) }
         : {}),
@@ -71,14 +73,26 @@ function requestBody(req: AiRequest, json?: z.ZodType, isRetry = false): string 
 }
 
 /** The key travels in a header, so it never appears in a URL or an error message. */
-function post(model: string, method: string, key: string, body: string, signal: AbortSignal) {
-  return fetch(`${API}/${encodeURIComponent(model)}:${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body,
-    signal,
-    cache: "no-store",
-  });
+async function post(
+  model: string,
+  method: string,
+  key: string,
+  body: string,
+  signal: AbortSignal,
+): Promise<Response> {
+  const send = () =>
+    fetch(`${API}/${encodeURIComponent(model)}:${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body,
+      signal,
+      cache: "no-store",
+    });
+  const res = await send();
+  if (res.status !== 500 && res.status !== 503) return res;
+  // "High demand" errors come back at once and usually clear within seconds.
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  return send();
 }
 
 interface GeminiChunk {
@@ -108,18 +122,24 @@ export async function generateJson<T>(
     schema: z.ZodType<T>;
     check?: (value: T, isRetry: boolean) => boolean;
     attemptMs?: number;
+    /** Called when the fast model answered in place of the strong one. */
+    onFastModel?: () => void;
   },
 ): Promise<T | null> {
   const key = apiKey();
   if (!key) return null;
   for (const [attempt, model] of modelsFor(req.tier).entries()) {
     try {
-      // The retry thinks less, so a slow first try is not followed by a second slow one.
+      // The fast model thinks longer when it stands in for the strong one.
       const res = await post(
         model,
         "generateContent",
         key,
-        requestBody(req, req.schema, attempt > 0),
+        requestBody(
+          req,
+          req.tier === "fast" ? "low" : attempt === 0 ? "medium" : "high",
+          req.schema,
+        ),
         AbortSignal.timeout(req.attemptMs ?? 50_000),
       );
       if (!res.ok) {
@@ -135,6 +155,7 @@ export async function generateJson<T>(
         logFailure(model, "answer failed the content check");
         continue;
       }
+      if (req.tier === "strong" && attempt > 0) req.onFastModel?.();
       return parsed.data;
     } catch (err) {
       logFailure(model, err);
@@ -193,13 +214,13 @@ export async function streamAnswer(
     if (req.signal.aborted) return null;
     const abort = new AbortController();
     const signal = AbortSignal.any([req.signal, abort.signal]);
-    let timer = setTimeout(() => abort.abort(), req.firstTokenMs ?? 45_000);
+    let timer = setTimeout(() => abort.abort(), req.firstTokenMs ?? 25_000);
     try {
       const res = await post(
         model,
         "streamGenerateContent?alt=sse",
         key,
-        requestBody({ ...req, tier }),
+        requestBody(req, tier === "fast" ? "low" : "medium"),
         signal,
       );
       if (!res.ok || !res.body) {

@@ -42,6 +42,7 @@ export function AiFeedbackPanel({ feedback }: { feedback: AiWritingFeedback }) {
             </div>
             <CardDescription className="mt-1">
               AI estimate based on the public IELTS band descriptors, not an official score.
+              {feedback.fast_model && " Graded by our fast model because the strong one was busy."}
             </CardDescription>
           </div>
           <BandBox band={feedback.overall_band} />

@@ -47,6 +47,7 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
             </div>
             <CardDescription className="mt-1">
               AI estimate from your recording, based on the public IELTS band descriptors.
+              {feedback.fast_model && " Graded by our fast model because the strong one was busy."}
             </CardDescription>
           </div>
           <BandBox band={feedback.overall_band} />

@@ -37,6 +37,7 @@ export async function gradeSpeaking(
   if (notes.trim()) {
     content.push({ text: `Preparation notes (context only, do not grade): ${notes.slice(0, 2000)}` });
   }
+  let fastModel = false;
   const answer = await generateJson({
     tier: "strong",
     system: EXAMINER_PROMPT,
@@ -45,10 +46,12 @@ export async function gradeSpeaking(
     check: (a, isRetry) => isUsableSpeakingAnswer(a, parts.length, isRetry),
     temperature: 0.2,
     maxOutputTokens: 16_384,
-    attemptMs: 110_000,
+    attemptMs: 80_000,
+    onFastModel: () => (fastModel = true),
   });
   if (!answer) return null;
-  return answer.no_speech ? "no_speech" : buildSpeakingReport(answer, parts);
+  if (answer.no_speech) return "no_speech";
+  return { ...buildSpeakingReport(answer, parts), ...(fastModel ? { fast_model: true } : {}) };
 }
 
 const MIME_BY_EXTENSION: Record<string, string> = {

@@ -61,6 +61,8 @@ export const writingAnswerSchema = z.object({
 export type WritingAnswer = z.infer<typeof writingAnswerSchema>;
 
 export interface AiWritingFeedback {
+  /** The strong model was busy, so the fast one graded this. Shown to the student. */
+  fast_model?: boolean;
   exam_type: "ielts";
   overall_band: number;
   criteria: {
@@ -201,6 +203,8 @@ export const speakingAnswerSchema = z.object({
 export type SpeakingAnswer = z.infer<typeof speakingAnswerSchema>;
 
 export interface AiSpeakingFeedback {
+  /** The strong model was busy, so the fast one graded this. Shown to the student. */
+  fast_model?: boolean;
   exam_type: "ielts";
   overall_band: number;
   criteria: {
