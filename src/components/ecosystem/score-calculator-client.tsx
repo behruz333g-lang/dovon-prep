@@ -61,8 +61,8 @@ export function ScoreCalculatorClient({
   const rwRoute = rwRouteOverride === "auto" ? rwAutoRoute : rwRouteOverride;
   const mathRoute = mathRouteOverride === "auto" ? mathAutoRoute : mathRouteOverride;
 
-  const rwScore = calculateSectionScore(rwRoute, rwM1 + rwM2, 54);
-  const mathScore = calculateSectionScore(mathRoute, mathM1 + mathM2, 44);
+  const rwScore = calculateSectionScore("reading_writing", rwRoute, rwM1 + rwM2, 54);
+  const mathScore = calculateSectionScore("math", mathRoute, mathM1 + mathM2, 44);
   const satTotal = calculateTotalSatScore(rwScore, mathScore);
   const satPercentile = estimateSatPercentile(satTotal);
   const satDelta = satTotal - satTarget;

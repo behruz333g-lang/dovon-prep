@@ -340,7 +340,7 @@ export function PortalShell({
                     <span>Upgrade to Pro</span>
                   </div>
                   <p className="mt-0.5 truncate text-[11px] text-[#CBD5E1]">
-                    Unlock 60 Pro Mocks + AI
+                    Unlock Every Pro Mock + AI
                   </p>
                 </div>
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-[#8F7448] bg-[#13294B] text-white">

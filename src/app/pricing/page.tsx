@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getStudentAccess } from "@/lib/access/student-access";
 import type { StudentAccessSource } from "@/lib/access/types";
 import { getSessionContext } from "@/lib/auth/session";
+import { getMockCounts } from "@/lib/mocks/catalog-counts";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PricingPage({
@@ -11,7 +12,7 @@ export default async function PricingPage({
 }: {
   searchParams: Promise<{ canceled?: string }>;
 }) {
-  const { canceled } = await searchParams;
+  const [{ canceled }, mockCounts] = await Promise.all([searchParams, getMockCounts()]);
   let viewerRole: string | null = null;
   let currentPlan: string | null = null;
   let studentAccessSource: StudentAccessSource | null = null;
@@ -50,6 +51,7 @@ export default async function PricingPage({
           studentAccessSource={studentAccessSource}
           hasPaidSubscription={hasPaidSubscription}
           checkoutCanceled={canceled === "1"}
+          mockCounts={mockCounts}
         />
       </main>
       <SiteFooter />

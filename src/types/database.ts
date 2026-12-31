@@ -3113,6 +3113,7 @@ export type Database = {
       get_question_of_the_day: { Args: { p_exam_type: string }; Returns: Json }
       get_lesson: { Args: { p_slug: string }; Returns: Json }
       submit_lesson_quiz: { Args: { p_answers: number[]; p_lesson_id: string }; Returns: Json }
+      get_mock_catalog_counts: { Args: Record<string, never>; Returns: Json }
       get_student_access_status: { Args: { p_user_id?: string }; Returns: Json }
       get_student_deep_analytics: {
         Args: { p_exam_type: string }

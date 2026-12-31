@@ -25,6 +25,7 @@ import {
   type StudentPlanId,
   type TeacherPlanId,
 } from "@/lib/billing/plans";
+import type { MockCounts } from "@/lib/mocks/catalog-counts";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -36,13 +37,17 @@ interface StudentTier {
   features: string[];
 }
 
-const STUDENT_TIERS: StudentTier[] = [
+const MOCK_FACTS = "98 questions each, scored 400–1600";
+
+function studentTiers(mocks: MockCounts | null): StudentTier[] {
+  const open = mocks ? mocks.free + mocks.pro : 0;
+  return [
   {
     id: "free",
     name: "Free",
     subtitle: "Start practicing today",
     features: [
-      "3 full mocks: #1–#3",
+      `3 full mocks (#1–#3): ${MOCK_FACTS}`,
       "The first lesson in each track",
       "Question bank preview",
       "5 Ask AI questions and 2 Feynman turns per day",
@@ -54,7 +59,7 @@ const STUDENT_TIERS: StudentTier[] = [
     subtitle: "Full SAT preparation",
     popular: true,
     features: [
-      "Every Pro mock",
+      open > 0 ? `${open} full mocks (3 Free + ${open - 3} Pro Hard): ${MOCK_FACTS}` : `Every Pro Hard mock: ${MOCK_FACTS}`,
       "All lessons and the full question bank",
       "Weakness drill, mistake bank, analytics and PDF reports",
       "40 Ask AI questions and 10 Feynman turns per day",
@@ -66,12 +71,15 @@ const STUDENT_TIERS: StudentTier[] = [
     subtitle: "For 1550+ goals",
     features: [
       "Everything in Pro",
-      "Every Elite mock, starting with #9–#12",
+      mocks && mocks.max > 0
+        ? `${mocks.max} Elite Hard mocks on top: ${open + mocks.max} full mocks in total`
+        : "Elite Hard mocks (#34 and up) as soon as they are released",
       "Unlimited Ask AI and Feynman, screenshots included",
       "The strongest AI model on every question",
     ],
   },
-];
+  ];
+}
 
 const TEACHER_FEATURES: Record<TeacherPlanId, string[]> = {
   starter: [
@@ -156,12 +164,14 @@ export function PricingClient({
   studentAccessSource,
   hasPaidSubscription,
   checkoutCanceled,
+  mockCounts,
 }: {
   viewerRole: string | null;
   currentPlan: string | null;
   studentAccessSource: StudentAccessSource | null;
   hasPaidSubscription: boolean;
   checkoutCanceled: boolean;
+  mockCounts: MockCounts | null;
 }) {
   const { t } = useI18n();
   const [interval, setInterval] = React.useState<BillingInterval>("month");
@@ -286,7 +296,7 @@ export function PricingClient({
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-            {STUDENT_TIERS.map((tier) => {
+            {studentTiers(mockCounts).map((tier) => {
               if (tier.id === "free") {
                 return (
                   <PlanCard key={tier.id} {...tier} price="$0" priceNote="Free forever">

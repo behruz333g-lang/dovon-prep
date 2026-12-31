@@ -23,12 +23,12 @@ const PLAN_LABEL: Record<StudentPlanId, string> = { pro: "Pro", max: "Max" };
 
 const PLAN_SUMMARY: Record<StudentPlanId, string[]> = {
   pro: [
-    "Every Pro mock",
+    "Every Pro Hard mock, scored 400–1600",
     "40 Ask AI questions per day",
     "Weakness drill, mistake bank, analytics and PDF reports",
   ],
   max: [
-    "Everything in Pro, plus every Elite mock",
+    "Everything in Pro, plus the Elite Hard mocks (#34 and up) as they are released",
     "Unlimited Ask AI and Feynman",
   ],
 };

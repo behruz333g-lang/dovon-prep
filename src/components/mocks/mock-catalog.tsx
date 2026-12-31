@@ -22,7 +22,8 @@ export interface CatalogItem {
   description: string | null;
   requiredPlan: string;
   difficultyTier: string;
-  targetLabel: string;
+  /** "400–1600" */
+  scaleLabel: string;
   facts: string;
   status: MockStatus;
   /** "Module 2/4", "1480 / 1600" */
@@ -30,14 +31,13 @@ export interface CatalogItem {
   actions: React.ReactNode;
 }
 
-const SHELF_PAGE = 6;
+const SHELF_PAGE = 9;
 
 const SHELVES: { id: string; title: string; hint: string; match: (m: CatalogItem) => boolean }[] = [
   { id: "diagnostic", title: "Warm-up diagnostic", hint: "A short first check", match: (m) => m.number < 1 },
   { id: "free", title: "Free mocks", hint: "Open to everyone", match: (m) => m.requiredPlan === "free" },
-  { id: "standard", title: "Standard mocks", hint: "Included with Pro and Max", match: (m) => m.difficultyTier === "standard" },
-  { id: "hard", title: "Hard mocks", hint: "Included with Pro and Max", match: (m) => m.difficultyTier === "hard" },
-  { id: "elite", title: "Elite series", hint: "Included with Max", match: () => true },
+  { id: "pro", title: "Pro Hard mocks", hint: "Included with Pro, Max and class access", match: (m) => m.requiredPlan === "pro" },
+  { id: "max", title: "Elite Hard mocks", hint: "Included with Max", match: () => true },
 ];
 
 const STATUS_OPTIONS: { id: StatusFilter; label: string }[] = [
@@ -48,9 +48,9 @@ const STATUS_OPTIONS: { id: StatusFilter; label: string }[] = [
 ];
 
 const DIFFICULTY: Record<string, { label: string; className: string }> = {
-  standard: { label: "Standard", className: "border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]" },
+  standard: { label: "Exam-Realistic", className: "border-[#CBD5E1] bg-[#EEF2F7] text-[#0B1B34]" },
   hard: { label: "Hard", className: "border-[#0B1B34] bg-[#0B1B34] text-white" },
-  elite: { label: "Elite", className: "border-[#8F7448] bg-[#8F7448] text-white" },
+  elite: { label: "Elite Hard", className: "border-[#8F7448] bg-[#8F7448] text-white" },
 };
 
 function MockCard({ item, access }: { item: CatalogItem; access: StudentAccessStatus }) {
@@ -75,8 +75,8 @@ function MockCard({ item, access }: { item: CatalogItem; access: StudentAccessSt
             </span>
             <span className="inline-flex items-center gap-1 font-medium text-foreground/85">
               <Target className="size-3.5 text-[#8F7448]" aria-hidden />
-              <span className="sr-only">Target score:</span>
-              {item.targetLabel}
+              <span className="sr-only">Score scale:</span>
+              {item.scaleLabel}
             </span>
           </div>
         )}
@@ -107,15 +107,12 @@ function MockCard({ item, access }: { item: CatalogItem; access: StudentAccessSt
 export function MockCatalog({
   title,
   subtitle,
-  eliteLabel,
   items,
   access,
   children,
 }: {
   title: string;
   subtitle: string;
-  /** "Elite 1550+" */
-  eliteLabel: string;
   items: CatalogItem[];
   access: StudentAccessStatus;
   children?: React.ReactNode;
@@ -132,9 +129,10 @@ export function MockCatalog({
   const tabs: { id: PlanFilter; label: string; count: number }[] = [
     { id: "all", label: "All", count: full.length },
     { id: "free", label: "Free", count: countOf("free") },
-    { id: "pro", label: "Standard & Hard — Pro", count: countOf("pro") },
-    { id: "max", label: `${eliteLabel} — Max`, count: countOf("max") },
+    { id: "pro", label: "Pro Hard", count: countOf("pro") },
+    { id: "max", label: "Elite Max", count: countOf("max") },
   ];
+  const shownTabs = tabs.filter((tab) => tab.id === "all" || tab.count > 0);
 
   const visible = items.filter(
     (m) =>
@@ -157,7 +155,7 @@ export function MockCatalog({
         <div className="space-y-2 rounded-xl border bg-card p-4">
           <p className="flex items-baseline justify-between gap-2 text-sm font-medium">
             <span>
-              Completed: {completed} / {full.length} Full Mocks
+              Completed: {completed} / {full.length} Full SAT Mocks
             </span>
             <span className="font-mono text-[#8F7448]">{pct}%</span>
           </p>
@@ -169,7 +167,7 @@ export function MockCatalog({
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by plan">
-          {tabs.map((tab) => (
+          {shownTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"

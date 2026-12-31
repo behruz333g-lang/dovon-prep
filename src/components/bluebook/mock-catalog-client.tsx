@@ -19,7 +19,6 @@ export interface CatalogMockExam {
   sort_order: number;
   required_plan: string;
   difficulty_tier: string;
-  target_score_label: string;
   rwCount: number;
   mathCount: number;
 }
@@ -37,6 +36,8 @@ export interface CatalogMockAttempt {
   examTitle: string | null;
 }
 
+/** Every full mock is scored on the whole Digital SAT scale. */
+const SCORE_SCALE = "400–1600";
 const MODULE_STEP: Record<string, number> = { rw_m1: 1, rw_m2: 2, math_m1: 3, math_m2: 4 };
 
 export function MockCatalogClient({
@@ -65,7 +66,7 @@ export function MockCatalogClient({
       description: exam.description,
       requiredPlan: exam.required_plan,
       difficultyTier: exam.difficulty_tier,
-      targetLabel: exam.target_score_label,
+      scaleLabel: SCORE_SCALE,
       facts: c.questionsAdministered
         .replace("{rw}", String(exam.rwCount))
         .replace("{math}", String(exam.mathCount))
@@ -102,7 +103,6 @@ export function MockCatalogClient({
     <MockCatalog
       title={c.title}
       subtitle={c.subtitle}
-      eliteLabel="Elite 1550+"
       items={items}
       access={access}
     >

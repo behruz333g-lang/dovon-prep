@@ -11,7 +11,7 @@ two mocks or in both sets of one mock.
 
 A question is used only when it is complete and has a real worked explanation. Reading and Writing
 and Algebra are the limits: the clean bank fills 12 complete mocks and no more.
-generate_full_sat_mocks.py writes the next ones.
+generate_57_sat_mocks.py writes #13-#57.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from generate_100_mocks import MATH, RANK, RW, SEEDS, spr_value, tier_of, to_sql, uid
+from generate_57_sat_mocks import MATH, RANK, RW, SEEDS, describe, spr_value, to_sql, uid
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sat-bank-data")
 PLAN = os.path.join(DATA, "full_mocks_plan.json")
@@ -56,6 +56,13 @@ MIX = {  # easy, medium, hard
     "elite": {RW: {"m1": (4, 14, 9), "m2e": (12, 11, 4), "m2h": (0, 10, 17)},
               MATH: {"m1": (3, 8, 11), "m2e": (8, 10, 4), "m2h": (0, 5, 17)}},
 }
+
+
+def mix_of(n: int) -> str:
+    """The mix each mock was built with. Students have started some of them, so the questions stay."""
+    return "standard" if n <= 4 else "hard" if n <= 8 else "elite"
+
+
 ROUNDS = 60_000
 NONE: set[str] = set()
 GRID_INS = {"m1": 6, "m2e": 5, "m2h": 5}
@@ -253,7 +260,7 @@ def choose(bank: dict[str, dict], section: str, mocks: range, taken: set[str]) -
     def module_cost(key: str) -> float:
         qs = [bank[picked[i]] for i in members[key]]
         levels = Counter(q["difficulty"] for q in qs)
-        total = sum((levels[d] - want) ** 2 for d, want in zip(LEVEL, MIX[tier_of(int(key[:2]))][section][key[3:]]))
+        total = sum((levels[d] - want) ** 2 for d, want in zip(LEVEL, MIX[mix_of(int(key[:2]))][section][key[3:]]))
         if section == MATH:  # variety of skills, enough grid-ins, harder topics not all in one domain
             total += 0.4 * sum((n - 2) ** 2 for n in Counter(q["skill"].lower() for q in qs).values() if n > 2)
             total += 3 * max(0, GRID_INS[key[3:]] + 2 - sum(grid_answer(q) is not None for q in qs))
@@ -401,9 +408,8 @@ def main() -> int:
     for n in FULL:
         ids = {f"rw_{m}": plan["rw"][f"{n:02d}_{m}"] for m in MODULES}
         ids |= {f"math_{m}": [grid_id(q) if q in grid else q for q in plan["math"][f"{n:02d}_{m}"]] for m in MODULES}
-        label = {"standard": "Full-length", "hard": "Hard full-length", "elite": "Elite Hard full-length"}[tier_of(n)]
         exams.append({"id": uid("30000000", n, 100 + n), "title": f"Full Mock #{n}",
-                      "description": f"{label} Digital SAT: 54 Reading and Writing and 44 Math questions with grid-ins, in the official order and timing.",
+                      "description": describe(n),
                       "rw_m1_ids": ids["rw_m1"], "rw_m2_easy_ids": ids["rw_m2e"], "rw_m2_hard_ids": ids["rw_m2h"],
                       "math_m1_ids": ids["math_m1"], "math_m2_easy_ids": ids["math_m2e"], "math_m2_hard_ids": ids["math_m2h"],
                       "sort_order": n, "is_published": True})
@@ -420,7 +426,7 @@ def main() -> int:
               "  title = CASE WHEN title LIKE '%(archived)' THEN title ELSE title || ' (archived)' END\n"
               "WHERE id::text LIKE '30000000-0000-4000-8000-%';")
     sql = to_sql("SAT Full Mocks #1-#12 from the clean question bank", [("questions", rows), ("mock_exams", exams)])
-    sql = sql.replace("generate_100_mocks.py; needs migration 030", "assemble_full_sat_mocks.py; needs migration 035 and original_math.sql")
+    sql = sql.replace("generate_57_sat_mocks.py; needs migration 037", "assemble_full_sat_mocks.py; needs migration 037 and original_math.sql")
     sql = sql.replace("BEGIN;\n", "BEGIN;\n" + "\n".join([retire, *fixes]) + "\n", 1)
     if not a.report:
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:
