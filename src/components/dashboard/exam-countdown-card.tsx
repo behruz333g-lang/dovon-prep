@@ -32,8 +32,8 @@ const SAT_2027_DATES = [
 ];
 
 const MOTIVATION_QUOTES = [
-  "Every mistake reviewed today is 20 points saved on test day.",
-  "Consistency beats intensity: 25 focused minutes every day builds 1500+ confidence.",
+  "Every mistake reviewed today is one you will not repeat on test day.",
+  "Consistency beats intensity: 25 focused minutes every day builds test-day confidence.",
   "Top scorers don't just practice what they already know — they drill their weakest domains first.",
   "Master the trap patterns, and the right answer jumps off the screen.",
   "Small daily streaks compound into top university admissions.",
@@ -69,8 +69,12 @@ export function ExamCountdownCard({
   const [open, setOpen] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
+  // Date-based text is filled in after mount: the server's day can differ from the visitor's.
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+
   const daysLeft = computeDaysLeft(examDate);
-  const quoteIdx = new Date().getDate() % MOTIVATION_QUOTES.length;
+  const quoteIdx = mounted ? new Date().getDate() % MOTIVATION_QUOTES.length : 0;
   const quote = MOTIVATION_QUOTES[quoteIdx] ?? MOTIVATION_QUOTES[0];
 
   async function handleSaveDate(nextDate: string | null) {
@@ -109,7 +113,7 @@ export function ExamCountdownCard({
             </CardTitle>
             {examDate && (
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {new Date(`${examDate}T00:00:00Z`).toLocaleDateString(undefined, {
+                {new Date(`${examDate}T00:00:00Z`).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                   day: "numeric",

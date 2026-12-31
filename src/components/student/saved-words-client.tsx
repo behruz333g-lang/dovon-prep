@@ -280,7 +280,7 @@ export function SavedWordsClient({
             <Card>
               <CardContent className="py-12 text-center text-sm text-muted-foreground">
                 No saved words yet. Highlight any word in an Article or Digital Test—or click Save
-                Word in the Official SAT Bank—to save it in one click.
+                Word in the SAT Word Bank—to save it in one click.
               </CardContent>
             </Card>
           ) : mode === "flashcards" && currentCard ? (

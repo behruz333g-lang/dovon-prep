@@ -412,7 +412,7 @@ export function LiveHostConsole({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="official">Official Bank</SelectItem>
+                    <SelectItem value="official">Orbis Bank</SelectItem>
                     <SelectItem value="imported">My Imported Questions</SelectItem>
                     <SelectItem value="assignment">Class Assignment</SelectItem>
                   </SelectContent>

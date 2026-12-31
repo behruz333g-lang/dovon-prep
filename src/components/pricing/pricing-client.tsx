@@ -231,11 +231,11 @@ export function PricingClient({
         <div className="flex justify-center">
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="b2c" className="gap-1.5">
-              <GraduationCap className="size-4" />
+              <GraduationCap className="hidden size-4 sm:block" />
               <span>{t.portal.monetization.pricingB2cTab}</span>
             </TabsTrigger>
             <TabsTrigger value="b2b" className="gap-1.5">
-              <Users className="size-4" />
+              <Users className="hidden size-4 sm:block" />
               <span>{t.portal.monetization.pricingB2bTab}</span>
             </TabsTrigger>
           </TabsList>

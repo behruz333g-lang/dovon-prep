@@ -36,9 +36,9 @@ export async function SiteHeader() {
           <Link href="/pricing">{t.portal.nav.pricing}</Link>
         </Button>
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/live" className="gap-1.5">
+          <Link href="/live" className="gap-1.5" aria-label={t.portal.nav.liveJoin}>
             <Radio className="size-3.5 text-primary" />
-            <span>{t.portal.nav.liveJoin}</span>
+            <span className="hidden sm:inline">{t.portal.nav.liveJoin}</span>
           </Link>
         </Button>
         {portalHref ? (
@@ -47,7 +47,7 @@ export async function SiteHeader() {
           </Button>
         ) : (
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
+            <Button variant="outline" size="sm" asChild>
               <Link href="/login">{t.portal.header.signIn}</Link>
             </Button>
             <Button size="sm" asChild>

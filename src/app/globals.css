@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The app has one light theme. Without this, `dark:` utilities follow the visitor's
+   system setting and put light text on light backgrounds. */
+@custom-variant dark (&:is(.dark *));
+
 /*
  * Orbis Design System — "Oxford Institutional"
  * Crisp Architectural White (#FFFFFF), Cool Alabaster (#F7F8FA),

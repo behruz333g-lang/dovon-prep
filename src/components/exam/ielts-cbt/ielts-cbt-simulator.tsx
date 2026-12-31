@@ -421,7 +421,7 @@ export function IeltsCbtSimulator({
       if (cascadeStrict) {
         setStrictPlaybackDone(true);
         setReviewCheckSeconds(120);
-        toast.info("Listening audio complete. 2-minute official answer review started.");
+        toast.info("Listening audio complete. 2-minute answer review started.");
       }
       return;
     }
@@ -945,7 +945,7 @@ export function IeltsCbtSimulator({
                         {listeningMode === "strict"
                           ? strictPlaybackDone
                             ? "Recording Finished"
-                            : "Start Official Listening Audio (Parts 1–4)"
+                            : "Start Listening Audio (Parts 1–4)"
                           : `Play Part ${activeListenPart} Audio`}
                       </span>
                     </Button>
@@ -1376,7 +1376,7 @@ export function IeltsCbtSimulator({
                             }
                           }}
                         >
-                          <Clock className="mr-1.5 size-4" /> Start Official Timer
+                          <Clock className="mr-1.5 size-4" /> Start Timer
                         </Button>
                         <Button
                           type="button"

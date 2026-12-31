@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { isValidUuid } from "@/lib/security/validators";
+import { pickHomeworkQuestions } from "@/lib/practice/pick-homework-questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 
@@ -437,6 +439,8 @@ const classroomAssignmentSchema = z.object({
   writingPromptId: z.string().uuid().nullable().optional(),
   speakingPromptId: z.string().uuid().nullable().optional(),
   questionCount: z.number().int().min(1).max(30).default(10),
+  /** SAT domain, or IELTS "listening" / "reading". Empty means a mix. */
+  practiceTopic: z.string().trim().max(60).default(""),
 });
 
 export async function createClassroomAssignmentAction(
@@ -466,19 +470,45 @@ export async function createClassroomAssignmentAction(
   let examQuestionIds: string[] = [];
 
   if (d.assignmentKind === "practice") {
+    const { data: earlier } = await supabase
+      .from("assignments")
+      .select("question_ids,exam_question_ids")
+      .eq("class_id", d.classId);
+    const alreadyAssigned = new Set(
+      (earlier ?? []).flatMap((a) => [...a.question_ids, ...a.exam_question_ids]),
+    );
+
     if (d.examType === "sat") {
-      const { data: qs } = await supabase
-        .from("questions")
-        .select("id")
-        .limit(d.questionCount);
-      questionIds = (qs ?? []).map((q) => q.id);
+      const { data: pool } = await fetchAllRows((from, to) => {
+        const query = supabase.from("questions").select("id").is("created_by", null);
+        return (d.practiceTopic ? query.eq("domain", d.practiceTopic) : query)
+          .order("id")
+          .range(from, to);
+      });
+      questionIds = pickHomeworkQuestions(
+        pool.map((q) => ({ id: q.id, group: null })),
+        d.questionCount,
+        alreadyAssigned,
+      );
     } else {
-      const { data: eqs } = await supabase
-        .from("exam_questions")
-        .select("id")
-        .eq("exam_type", d.examType)
-        .limit(d.questionCount);
-      examQuestionIds = (eqs ?? []).map((q) => q.id);
+      const { data: pool } = await fetchAllRows((from, to) => {
+        const query = supabase
+          .from("exam_questions")
+          .select("id,passage_group_id")
+          .eq("exam_type", d.examType)
+          .is("created_by", null);
+        return (d.practiceTopic ? query.eq("skill", d.practiceTopic) : query)
+          .order("id")
+          .range(from, to);
+      });
+      examQuestionIds = pickHomeworkQuestions(
+        pool.map((q) => ({ id: q.id, group: q.passage_group_id })),
+        d.questionCount,
+        alreadyAssigned,
+      );
+    }
+    if (questionIds.length + examQuestionIds.length === 0) {
+      return { ok: false, error: "No questions found for this topic." };
     }
   }
 

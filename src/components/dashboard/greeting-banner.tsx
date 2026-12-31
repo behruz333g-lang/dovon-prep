@@ -18,24 +18,27 @@ export function GreetingBanner({
   daysLeft?: number | null;
   readinessPct?: number | null;
 }) {
-  const [now, setNow] = React.useState<Date>(() => new Date());
+  // Set after mount: the server does not know the visitor's time zone.
+  const [now, setNow] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
     setNow(new Date());
   }, []);
 
   const firstName = fullName.trim().split(/\s+/)[0] || fullName;
-  const hour = now.getHours();
+  const hour = now?.getHours();
 
   const greeting =
-    hour < 12
+    hour === undefined
+      ? `Welcome back, ${firstName}`
+      : hour < 12
       ? `Good Morning, ${firstName}`
       : hour < 18
         ? `Good Afternoon, ${firstName}`
         : `Good Evening, ${firstName}`;
 
   const dateLabel = now
-    .toLocaleDateString("en-US", {
+    ?.toLocaleDateString("en-US", {
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -63,7 +66,7 @@ export function GreetingBanner({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="orbis-mono text-[11px] font-medium tracking-[0.14em] text-[#CBD5E1]">
-              {dateLabel}
+              {dateLabel ?? "\u00A0"}
             </span>
             <span className="text-[#475569]">·</span>
             <span className="orbis-mono rounded border border-[#1E3A5F] bg-[#13294B] px-2 py-0.5 text-[10px] font-medium tracking-[0.1em] text-[#CBD5E1]">

@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function StudentDashboardPage() {
@@ -40,10 +41,14 @@ export default async function StudentDashboardPage() {
       .eq("user_id", user.id)
       .eq("status", "completed")
       .order("completed_at", { ascending: true }),
-    supabase
-      .from("user_answers")
-      .select("is_correct, questions(domain)")
-      .eq("user_id", user.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("user_answers")
+        .select("is_correct, questions(domain)")
+        .eq("user_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("class_members").select("class_id").eq("student_id", user.id),
     supabase
       .from("assignment_submissions")

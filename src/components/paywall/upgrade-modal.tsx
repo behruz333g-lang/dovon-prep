@@ -211,7 +211,7 @@ export function UpgradeModal({
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-primary" />
-                <span>Full adaptive analytics &amp; official model answers</span>
+                <span>Full adaptive analytics &amp; model answers</span>
               </li>
             </ul>
 

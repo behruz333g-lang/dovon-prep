@@ -184,7 +184,7 @@ function main() {
     const isFree = mockNum <= 10;
     const title = isFree ? `Full Mock #${mockNum}` : `Full Mock #${mockNum} (Pro)`;
     const description = isFree
-      ? `Official Digital SAT Adaptive Practice Test #${mockNum} (54 R&W + 44 Math administered).`
+      ? `Full-length adaptive practice test for the Digital SAT #${mockNum} (54 R&W + 44 Math administered).`
       : `High-difficulty Digital SAT Pro Simulation Test #${mockNum} (54 R&W + 44 Math administered).`;
 
     const usedRw = new Set<string>();

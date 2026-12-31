@@ -11,6 +11,9 @@ export async function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-baseline sm:justify-between">
         <div className="flex flex-wrap items-center gap-4">
           <p>{format(t.footer.copyright, { year: new Date().getFullYear(), brand: BRAND.name })}</p>
+          <Link href="/pricing" className="text-xs underline-offset-4 hover:text-foreground hover:underline">
+            {t.portal.nav.pricing}
+          </Link>
           <Link href="/privacy" className="text-xs underline-offset-4 hover:text-foreground hover:underline">
             {t.footer.privacy}
           </Link>

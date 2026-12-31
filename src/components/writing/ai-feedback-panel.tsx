@@ -31,7 +31,7 @@ export function AiFeedbackPanel({ feedback }: { feedback: AiWritingFeedback }) {
               </Badge>
             </div>
             <CardDescription className="mt-1">
-              Official criteria breakdown and sentence-level revisions.
+              Criteria breakdown and sentence-level revisions.
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">

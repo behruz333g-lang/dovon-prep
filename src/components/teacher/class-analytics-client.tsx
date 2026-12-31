@@ -44,6 +44,7 @@ import {
 } from "@/app/teacher/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { endOfLocalDayIso } from "@/lib/deadline";
+import { MATH_DOMAINS, RW_DOMAINS } from "@/lib/import/question-parser";
 import {
   Dialog,
   DialogContent,
@@ -302,6 +303,7 @@ export function ClassAnalyticsClient({
   );
   const [assignPromptId, setAssignPromptId] = React.useState("");
   const [assignCount, setAssignCount] = React.useState(15);
+  const [assignTopic, setAssignTopic] = React.useState("all");
   const [assignBusy, setAssignBusy] = React.useState(false);
 
   // Add Student Modal
@@ -502,6 +504,7 @@ export function ClassAnalyticsClient({
         writingPromptId: assignKind === "writing" ? assignPromptId || null : null,
         speakingPromptId: assignKind === "speaking" ? assignPromptId || null : null,
         questionCount: assignCount,
+        practiceTopic: assignTopic === "all" ? "" : assignTopic,
       });
       if (!res.ok) {
         toast.error(res.error);
@@ -1728,6 +1731,7 @@ export function ClassAnalyticsClient({
                   onValueChange={(v) => {
                     const next = v as "sat" | "ielts";
                     setAssignExam(next);
+                    setAssignTopic("all");
                     if (next === "sat") {
                       setAssignMockId(resources.satMocks[0]?.id ?? "");
                       if (assignKind === "writing" || assignKind === "speaking") setAssignKind("mock");
@@ -1809,6 +1813,32 @@ export function ClassAnalyticsClient({
                         {p.title}
                       </SelectItem>
                     ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {assignKind === "practice" && (
+              <div className="space-y-1.5">
+                <Label className="text-xs">Topic</Label>
+                <Select value={assignTopic} onValueChange={setAssignTopic}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Mixed topics</SelectItem>
+                    {assignExam === "sat" ? (
+                      [...RW_DOMAINS, ...MATH_DOMAINS].map((domain) => (
+                        <SelectItem key={domain} value={domain}>
+                          {domain}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <>
+                        <SelectItem value="listening">Listening</SelectItem>
+                        <SelectItem value="reading">Reading</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

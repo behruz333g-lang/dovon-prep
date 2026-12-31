@@ -7,6 +7,7 @@ import {
   SAFE_QUESTION_COLUMNS,
   type ExamTrack,
 } from "@/lib/questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 export async function loadQuestionBankData(userId: string, examType: ExamTrack) {
@@ -20,12 +21,18 @@ export async function loadQuestionBankData(userId: string, examType: ExamTrack) 
       { data: bookmarks },
       { data: mistakes },
     ] = await Promise.all([
-      supabase.from("questions").select(SAFE_QUESTION_COLUMNS),
-      supabase
-        .from("user_answers")
-        .select("question_id,is_correct,created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
+      fetchAllRows((from, to) =>
+        supabase.from("questions").select(SAFE_QUESTION_COLUMNS).order("id").range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase
+          .from("user_answers")
+          .select("question_id,is_correct,created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      ),
       supabase
         .from("mock_exams")
         .select("rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids"),
@@ -96,15 +103,23 @@ export async function loadQuestionBankData(userId: string, examType: ExamTrack) 
 
   const [{ data: eqs }, { data: answers }, { data: mocks }, { data: bookmarks }] =
     await Promise.all([
-      supabase
-        .from("exam_questions")
-        .select(SAFE_EXAM_QUESTION_COLUMNS)
-        .eq("exam_type", examType),
-      supabase
-        .from("exam_user_answers")
-        .select("exam_question_id,is_correct,created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false }),
+      fetchAllRows((from, to) =>
+        supabase
+          .from("exam_questions")
+          .select(SAFE_EXAM_QUESTION_COLUMNS)
+          .eq("exam_type", examType)
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase
+          .from("exam_user_answers")
+          .select("exam_question_id,is_correct,created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      ),
       supabase
         .from("multi_exam_mocks")
         .select("listening_question_ids,reading_question_ids")

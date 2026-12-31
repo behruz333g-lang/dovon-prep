@@ -20,6 +20,7 @@ import {
   SAFE_EXAM_QUESTION_COLUMNS,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function TeacherClassDetailPage({
@@ -162,16 +163,24 @@ export default async function TeacherClassDetailPage({
       ? supabase.from("assignment_submissions").select("*").in("assignment_id", assignmentIds)
       : Promise.resolve({ data: [] }),
     isSat && assignmentIds.length > 0
-      ? supabase
-          .from("user_answers")
-          .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
-          .in("assignment_id", assignmentIds)
+      ? fetchAllRows((from, to) =>
+          supabase
+            .from("user_answers")
+            .select("assignment_id,user_id,question_id,is_correct,time_spent_sec")
+            .in("assignment_id", assignmentIds)
+            .order("id")
+            .range(from, to),
+        )
       : Promise.resolve({ data: [] }),
     !isSat && assignmentIds.length > 0
-      ? supabase
-          .from("exam_user_answers")
-          .select("assignment_id,user_id,exam_question_id,is_correct,time_spent_sec")
-          .in("assignment_id", assignmentIds)
+      ? fetchAllRows((from, to) =>
+          supabase
+            .from("exam_user_answers")
+            .select("assignment_id,user_id,exam_question_id,is_correct,time_spent_sec")
+            .in("assignment_id", assignmentIds)
+            .order("id")
+            .range(from, to),
+        )
       : Promise.resolve({ data: [] }),
     studentIds.length > 0
       ? supabase

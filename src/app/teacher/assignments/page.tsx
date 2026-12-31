@@ -10,6 +10,7 @@ import {
   SAFE_EXAM_QUESTION_COLUMNS,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function TeacherAssignmentsPage() {
@@ -30,8 +31,12 @@ export default async function TeacherAssignmentsPage() {
       .eq("teacher_id", user.id)
       .eq("is_active", true)
       .order("created_at", { ascending: false }),
-    supabase.from("questions").select(SAFE_QUESTION_COLUMNS),
-    supabase.from("exam_questions").select(SAFE_EXAM_QUESTION_COLUMNS),
+    fetchAllRows((from, to) =>
+      supabase.from("questions").select(SAFE_QUESTION_COLUMNS).order("id").range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase.from("exam_questions").select(SAFE_EXAM_QUESTION_COLUMNS).order("id").range(from, to),
+    ),
     supabase.from("writing_prompts").select("id,exam_type,task_type,title"),
     supabase.from("speaking_prompts").select("id,exam_type,part_label,topic"),
     supabase
@@ -66,8 +71,11 @@ export default async function TeacherAssignmentsPage() {
     <PortalShell profile={profile}>
       <AssignmentsClient
         classes={classes ?? []}
-        questions={(questions ?? []).map(normalizeSafeQuestion)}
-        examQuestions={(examQuestions ?? []).map(normalizeSafeExamQuestion)}
+        // The picker never shows passages; leaving them out saves several megabytes.
+        questions={questions.map((q) => normalizeSafeQuestion({ ...q, passage: null }))}
+        examQuestions={examQuestions.map((q) =>
+          normalizeSafeExamQuestion({ ...q, passage_or_transcript: "" }),
+        )}
         writingPrompts={writingPrompts ?? []}
         speakingPrompts={speakingPrompts ?? []}
         initialAssignments={summaries}

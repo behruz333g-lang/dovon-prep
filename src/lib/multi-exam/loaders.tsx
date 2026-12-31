@@ -52,6 +52,7 @@ import {
   rawToIeltsBand,
 } from "@/lib/scoring/ielts-scoring";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -67,10 +68,14 @@ export async function renderExamDashboard(examType: "ielts") {
     { data: memberships },
     { data: submissions },
   ] = await Promise.all([
-    supabase
-      .from("exam_user_answers")
-      .select("is_correct, exam_questions(exam_type,skill)")
-      .eq("user_id", user.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("exam_user_answers")
+        .select("is_correct, exam_questions(exam_type,skill)")
+        .eq("user_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("writing_submissions")
       .select("ai_score,teacher_score,writing_prompts(exam_type)")
@@ -397,10 +402,14 @@ export async function renderExamSkillPage(
       .eq("exam_type", examType)
       .eq("skill", skill)
       .order("part_number", { ascending: true }),
-    supabase
-      .from("exam_user_answers")
-      .select("exam_question_id")
-      .eq("user_id", user.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("exam_user_answers")
+        .select("exam_question_id")
+        .eq("user_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
 
   const title =

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { ProfileView } from "@/components/profile/profile-view";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -61,10 +62,14 @@ export default async function PublicProfilePage({
       .select("total_score")
       .eq("user_id", targetProfile.id)
       .eq("status", "completed"),
-    supabase
-      .from("user_answers")
-      .select("is_correct")
-      .eq("user_id", targetProfile.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("user_answers")
+        .select("is_correct")
+        .eq("user_id", targetProfile.id)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
 
   const completedMocks = attempts?.length ?? 0;

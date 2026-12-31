@@ -432,7 +432,7 @@ export function TestEngine({
             <Coffee className="size-7 text-[#8F7448]" />
           </div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-            Official 10-Minute Intermission
+            10-Minute Intermission
           </p>
           <h1 className=" mt-2 text-3xl font-semibold text-[#0B1B34]">
             Take a Short Break

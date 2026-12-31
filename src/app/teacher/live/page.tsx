@@ -7,6 +7,7 @@ import {
   SAFE_EXAM_QUESTION_COLUMNS,
   SAFE_QUESTION_COLUMNS,
 } from "@/lib/questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function TeacherLivePage() {
@@ -26,11 +27,21 @@ export default async function TeacherLivePage() {
       .eq("teacher_id", user.id)
       .eq("is_active", true)
       .order("created_at", { ascending: false }),
-    supabase.from("questions").select(`${SAFE_QUESTION_COLUMNS},created_by`),
-    supabase
-      .from("exam_questions")
-      .select(SAFE_EXAM_QUESTION_COLUMNS)
-      .not("options_json", "is", null),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("questions")
+        .select(`${SAFE_QUESTION_COLUMNS},created_by`)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("exam_questions")
+        .select(SAFE_EXAM_QUESTION_COLUMNS)
+        .not("options_json", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("assignments")
       .select("id,title,exam_type,question_ids,exam_question_ids")

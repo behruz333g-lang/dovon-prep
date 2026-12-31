@@ -156,16 +156,16 @@ function main() {
   // Upgrade existing zero-attempt mocks #2..#5 -> Full Mock #1..#4, add Full Mock #5..#10, and keep #11/#12 Pro!
   // Preserve 30000000-0000-4000-8000-000000000001 (Adaptive Mini Mock 1, has 1 active attempt) untouched at sort_order=0.
   const MOCK_SPECS: MockSpec[] = [
-    { id: "30000000-0000-4000-8000-000000000002", title: "Full Mock #1", description: "Official Digital SAT Adaptive Practice Test #1 (54 R&W + 44 Math administered).", sortOrder: 1, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000003", title: "Full Mock #2", description: "Official Digital SAT Adaptive Practice Test #2 (54 R&W + 44 Math administered).", sortOrder: 2, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000004", title: "Full Mock #3", description: "Official Digital SAT Adaptive Practice Test #3 (54 R&W + 44 Math administered).", sortOrder: 3, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000005", title: "Full Mock #4", description: "Official Digital SAT Adaptive Practice Test #4 (54 R&W + 44 Math administered).", sortOrder: 4, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000015", title: "Full Mock #5", description: "Official Digital SAT Adaptive Practice Test #5 (54 R&W + 44 Math administered).", sortOrder: 5, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000016", title: "Full Mock #6", description: "Official Digital SAT Adaptive Practice Test #6 (54 R&W + 44 Math administered).", sortOrder: 6, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000017", title: "Full Mock #7", description: "Official Digital SAT Adaptive Practice Test #7 (54 R&W + 44 Math administered).", sortOrder: 7, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000018", title: "Full Mock #8", description: "Official Digital SAT Adaptive Practice Test #8 (54 R&W + 44 Math administered).", sortOrder: 8, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000019", title: "Full Mock #9", description: "Official Digital SAT Adaptive Practice Test #9 (54 R&W + 44 Math administered).", sortOrder: 9, isFree: true },
-    { id: "30000000-0000-4000-8000-000000000020", title: "Full Mock #10", description: "Official Digital SAT Adaptive Practice Test #10 (54 R&W + 44 Math administered).", sortOrder: 10, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000002", title: "Full Mock #1", description: "Full-length adaptive practice test for the Digital SAT #1 (54 R&W + 44 Math administered).", sortOrder: 1, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000003", title: "Full Mock #2", description: "Full-length adaptive practice test for the Digital SAT #2 (54 R&W + 44 Math administered).", sortOrder: 2, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000004", title: "Full Mock #3", description: "Full-length adaptive practice test for the Digital SAT #3 (54 R&W + 44 Math administered).", sortOrder: 3, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000005", title: "Full Mock #4", description: "Full-length adaptive practice test for the Digital SAT #4 (54 R&W + 44 Math administered).", sortOrder: 4, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000015", title: "Full Mock #5", description: "Full-length adaptive practice test for the Digital SAT #5 (54 R&W + 44 Math administered).", sortOrder: 5, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000016", title: "Full Mock #6", description: "Full-length adaptive practice test for the Digital SAT #6 (54 R&W + 44 Math administered).", sortOrder: 6, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000017", title: "Full Mock #7", description: "Full-length adaptive practice test for the Digital SAT #7 (54 R&W + 44 Math administered).", sortOrder: 7, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000018", title: "Full Mock #8", description: "Full-length adaptive practice test for the Digital SAT #8 (54 R&W + 44 Math administered).", sortOrder: 8, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000019", title: "Full Mock #9", description: "Full-length adaptive practice test for the Digital SAT #9 (54 R&W + 44 Math administered).", sortOrder: 9, isFree: true },
+    { id: "30000000-0000-4000-8000-000000000020", title: "Full Mock #10", description: "Full-length adaptive practice test for the Digital SAT #10 (54 R&W + 44 Math administered).", sortOrder: 10, isFree: true },
     { id: "30000000-0000-4000-8000-000000000006", title: "Full Mock #11 (Pro)", description: "High-difficulty Digital SAT Pro Simulation Test #11 (54 R&W + 44 Math administered).", sortOrder: 11, isFree: false },
     { id: "30000000-0000-4000-8000-000000000022", title: "Full Mock #12 (Pro)", description: "High-difficulty Digital SAT Pro Simulation Test #12 (54 R&W + 44 Math administered).", sortOrder: 12, isFree: false },
   ];

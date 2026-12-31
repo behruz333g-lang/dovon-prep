@@ -154,7 +154,7 @@ export function ReferenceSheetModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto bg-[#FFFFFF]">
         <DialogHeader>
-          <DialogTitle className="text-[#0B1B34]">Official SAT® Math Reference Sheet</DialogTitle>
+          <DialogTitle className="text-[#0B1B34]">SAT® Math Reference Sheet</DialogTitle>
           <DialogDescription>
             Standard geometry diagrams and formulas available throughout both Math modules.
           </DialogDescription>

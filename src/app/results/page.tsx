@@ -8,6 +8,7 @@ import {
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { formatIeltsBand } from "@/lib/scoring/ielts-scoring";
 import { isExamTrack, type ExamTrack } from "@/lib/questions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
 function calcDomainBars(
@@ -43,20 +44,28 @@ export default async function ResultsPage() {
     { data: examAnswers },
     { data: multiAttempts },
   ] = await Promise.all([
-    supabase
-      .from("user_answers")
-      .select("question_id,mock_attempt_id,is_correct,questions(section,domain)")
-      .eq("user_id", user.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("user_answers")
+        .select("question_id,mock_attempt_id,is_correct,questions(section,domain)")
+        .eq("user_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("mock_attempts")
       .select("*, mock_exams(title,rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids)")
       .eq("user_id", user.id)
       .eq("status", "completed")
       .order("completed_at", { ascending: false }),
-    supabase
-      .from("exam_user_answers")
-      .select("exam_question_id,multi_exam_attempt_id,is_correct,exam_questions(exam_type,skill,part_number)")
-      .eq("user_id", user.id),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("exam_user_answers")
+        .select("exam_question_id,multi_exam_attempt_id,is_correct,exam_questions(exam_type,skill,part_number)")
+        .eq("user_id", user.id)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("multi_exam_attempts")
       .select("*, multi_exam_mocks(title,listening_question_ids,reading_question_ids)")
