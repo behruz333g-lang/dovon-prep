@@ -54,6 +54,7 @@ import {
 } from "@/lib/scoring/ielts-scoring";
 import { ensureTodayStudyPlan } from "@/lib/study-plan/daily-plan";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { isFullIeltsMock } from "@/lib/mocks/integrity";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -514,6 +515,7 @@ export async function renderMultiMockCatalogPage(examType: "ielts") {
       .from("multi_exam_mocks")
       .select("*")
       .eq("exam_type", examType)
+      .eq("is_published", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
     supabase
@@ -529,7 +531,7 @@ export async function renderMultiMockCatalogPage(examType: "ielts") {
     <PortalShell profile={profile}>
       <MultiMockCatalog
         examType={examType}
-        mocks={(mocks ?? []).map((mk) => ({
+        mocks={(mocks ?? []).filter(isFullIeltsMock).map((mk) => ({
           id: mk.id,
           title: mk.title,
           description: mk.description,

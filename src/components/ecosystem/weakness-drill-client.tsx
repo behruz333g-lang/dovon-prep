@@ -8,6 +8,7 @@ import { submitPracticeAnswerAction } from "@/app/practice/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -278,7 +279,7 @@ export function WeaknessDrillClient({
               <CardContent className="space-y-4 pt-5">
                 {activeSatQ.passage && (
                   <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
-                    <MathText text={activeSatQ.passage} />
+                    <PassageText text={activeSatQ.passage} />
                   </div>
                 )}
                 <div className="text-base font-medium leading-relaxed">

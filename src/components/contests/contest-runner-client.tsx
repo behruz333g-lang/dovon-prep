@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, Send, Trophy, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -228,7 +229,7 @@ export function ContestRunnerClient({
             <CardContent className="space-y-3">
               {q.passage && (
                 <div className="max-h-52 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
-                  <MathText text={q.passage} />
+                  <PassageText text={q.passage} />
                 </div>
               )}
               <div className="font-medium">

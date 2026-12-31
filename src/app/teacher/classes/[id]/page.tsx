@@ -96,11 +96,13 @@ export default async function TeacherClassDetailPage({
     supabase
       .from("mock_exams")
       .select("id,title")
+      .eq("is_published", true)
       .neq("required_plan", "max") // a class gives Pro, not Max
       .order("sort_order", { ascending: true }),
     supabase
       .from("multi_exam_mocks")
       .select("id,title,exam_type")
+      .eq("is_published", true)
       .neq("required_plan", "max")
       .order("sort_order", { ascending: true }),
     supabase.from("writing_prompts").select("id,title,exam_type,task_type").limit(60),

@@ -310,7 +310,7 @@ export function TestEngine({
     const range = sel.getRangeAt(0);
     if (!passageRef.current.contains(range.commonAncestorContainer)) return;
 
-    const passage = currentQuestion.passage;
+    const passage = stripUnderline(currentQuestion.passage);
     const preRange = document.createRange();
     preRange.selectNodeContents(passageRef.current);
     preRange.setEnd(range.startContainer, range.startOffset);
@@ -1114,6 +1114,8 @@ export function TestEngine({
   );
 }
 
+const stripUnderline = (text: string) => text.replace(/<\/?u>/g, "");
+
 function FormattedBluebookPassage({
   text,
   highlights,
@@ -1160,15 +1162,26 @@ function FormattedBluebookPassage({
     return <div className="whitespace-pre-line"><PassageText text={text} /></div>;
   }
 
+  const plain = stripUnderline(text);
+  const uStart = text.indexOf("<u>");
+  const uEnd = text.indexOf("</u>") - 3;
+  /** Visible text between two offsets, keeping the underlined part underlined. */
+  const slice = (from: number, to: number) => {
+    if (uStart < 0 || uEnd <= uStart || to <= uStart || from >= uEnd) return plain.slice(from, to);
+    const a = Math.max(from, uStart);
+    const b = Math.min(to, uEnd);
+    return `${plain.slice(from, a)}<u>${plain.slice(a, b)}</u>${plain.slice(b, to)}`;
+  };
+
   const sorted = [...highlights].sort((a, b) => a.start - b.start);
   const parts: React.ReactNode[] = [];
   let cursor = 0;
 
   for (const h of sorted) {
     const start = Math.max(cursor, h.start);
-    const end = Math.max(start, Math.min(text.length, h.end));
+    const end = Math.max(start, Math.min(plain.length, h.end));
     if (start > cursor) {
-      parts.push(<MathText key={`t-${cursor}`} text={text.slice(cursor, start)} />);
+      parts.push(<MathText key={`t-${cursor}`} text={slice(cursor, start)} />);
     }
     if (end > start) {
       parts.push(
@@ -1177,7 +1190,7 @@ function FormattedBluebookPassage({
           title={h.note || undefined}
           className={cn("group relative rounded px-0.5", HIGHLIGHT_CLASSES[h.color])}
         >
-          {text.slice(start, end)}
+          <MathText text={slice(start, end)} />
           <button
             type="button"
             onClick={(e) => {
@@ -1195,8 +1208,8 @@ function FormattedBluebookPassage({
     cursor = end;
   }
 
-  if (cursor < text.length) {
-    parts.push(<MathText key={`t-${cursor}`} text={text.slice(cursor)} />);
+  if (cursor < plain.length) {
+    parts.push(<MathText key={`t-${cursor}`} text={slice(cursor, plain.length)} />);
   }
 
   return <div className="whitespace-pre-line">{parts}</div>;

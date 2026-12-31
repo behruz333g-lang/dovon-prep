@@ -1,0 +1,858 @@
+{
+ "00000000-0000-4000-e004-000000000003": {
+  "desmos": "Type 500(1.2)^2 and read 720."
+ },
+ "20000000-0000-4000-8000-000000000006": {
+  "desmos": "Graph y=x+7 and y=19; the lines cross at x=12."
+ },
+ "00000000-0000-4000-b005-000000000010": {
+  "desmos": "Graph y=x^2-5x-24 and click the x-intercepts, -3 and 8. Enter the positive one.",
+  "solution": "Factor: $x^2 - 5x - 24 = (x - 8)(x + 3) = 0$, so $x = 8$ or $x = -3$. The question asks for the positive solution, $8$. A sign slip in the factors gives $3$ instead."
+ },
+ "00000000-0000-4000-b004-000000000013": {
+  "desmos": "Graph y=2(x+4) and y=18. They cross at x=5, so x+4=9. Dividing by 2 is faster.",
+  "solution": "Divide both sides of $2(x + 4) = 18$ by $2$: $x + 4 = 9$. The question asks for $x + 4$, not for $x$, which is $5$."
+ },
+ "00000000-0000-4000-b005-000000000017": {
+  "desmos": "Test with numbers: set m=2 and v=3, so K=9. Type each option; only sqrt(2*9/2) returns 3."
+ },
+ "00000000-0000-4000-e004-000000000020": {
+  "desmos": "Graph y=12/(x-3) and y=4; they cross at x=6."
+ },
+ "00000000-0000-4000-e004-000000000037": {
+  "desmos": "Set x=2 and y=3 as sliders, type the original expression, then each option. Only 8x^9y^6 gives the same value."
+ },
+ "20000000-0000-4000-8000-000000000004": {
+  "desmos": "Graph 2x+3y=19 and 3x+2y=21. They cross at (5, 3), and 5+3=8."
+ },
+ "00000000-0000-4000-b006-000000000011": {
+  "desmos": "Type 58-4 and 58+4. The interval is 54 to 62, and only 61 is inside it."
+ },
+ "00000000-0000-4000-b005-000000000019": {
+  "desmos": "Graph y=9^(x-1) and y=27^(2x-4); the curves cross at x=2.5.",
+  "solution": "Write both sides with base $3$: $3^{2(x - 1)} = 3^{3(2x - 4)}$. Then $2x - 2 = 6x - 12$, so $4x = 10$ and $x = \\frac{5}{2}$. You may enter 5/2 or 2.5."
+ },
+ "00000000-0000-4000-e002-000000000022": {
+  "desmos": "Graph y=(3x-2)/4 and y=(2x+5)/3; the lines cross at x=26. Zoom out to see it.",
+  "solution": "Cross-multiply: $3(3x - 2) = 4(2x + 5)$, so $9x - 6 = 8x + 20$ and $x = 26$. Check: $\\frac{76}{4} = 19$ and $\\frac{57}{3} = 19$."
+ },
+ "00000000-0000-4000-e004-000000000023": {
+  "desmos": "Graph y=4x^2-kx+9 with a slider for k. The parabola touches the x-axis at k=12."
+ },
+ "00000000-0000-4000-e002-000000000024": {
+  "desmos": "Graph both inequalities and plot the four points; only (1, 4) lies in the overlap. Watch the dashed line."
+ },
+ "00000000-0000-4000-e003-000000000031": {
+  "desmos": "Enter the two points in a table and type y1~mx1+b. Desmos returns m=3.5 and b=9."
+ },
+ "00000000-0000-4000-b004-000000000032": {
+  "desmos": "Type 12.5(2-2)+18. The height equals 18 exactly when d=2."
+ },
+ "00000000-0000-4000-b006-000000000042": {
+  "desmos": "Graph x^2+y^2+10x-6y+k=0 with a slider for k. At k=18 the circle runs from x=-9 to x=-1, so its radius is 4.",
+  "solution": "Complete the squares: $(x + 5)^2 + (y - 3)^2 = 25 + 9 - k = 34 - k$. The radius is $4$, so $34 - k = 16$ and $k = 18$. Using $4$ instead of $4^2$ would give $30$."
+ },
+ "00000000-0000-4000-b004-000000000044": {
+  "desmos": "Use x for p and y for q: graph 2x+4y=20 and 6x-8y=20. They cross at (6, 2), and 6+2=8."
+ },
+ "00000000-0000-4000-b006-000000000044": {
+  "desmos": "Type sqrt(6^2+8^2) to get the radius 10. The circumference is 2*pi*10."
+ },
+ "00000000-0000-4000-b004-000000000049": {
+  "desmos": "Graph y=60+5x-8(x-3) and y=39; the lines cross at x=15."
+ },
+ "00000000-0000-4000-b005-000000000050": {
+  "desmos": "Graph y=4^x-c*2^x+16 with a slider for c. The curve just touches the x-axis at c=8."
+ },
+ "00000000-0000-4000-e001-000000000050": {
+  "desmos": "Graph y=x*tan(60 degrees) and y=(x+100)*tan(30 degrees) in degree mode. They cross at a height of 86.6, which is 50sqrt(3)."
+ },
+ "21000000-0000-4000-8000-000000000060": {
+  "desmos": "Type 240/(120/40+120/60) and read 48.",
+  "solution": "Average speed is total distance divided by total time. The trip out takes $\\frac{120}{40} = 3$ hours and the return takes $\\frac{120}{60} = 2$ hours, so the average is $\\frac{240}{5} = 48$. The mean of the two speeds, $50$, ignores that more time is spent at the slower speed."
+ },
+ "00000000-0000-4000-e004-000000000004": {
+  "desmos": "Graph y=x^2+3-7 and read the y-intercept, (0, -4)."
+ },
+ "00000000-0000-4000-b004-000000000005": {
+  "desmos": "Graph x+y=19 and x-y=5; they cross at (12, 7).",
+  "solution": "Subtract the second equation from the first: $2y = 14$, so $y = 7$. Then $x = 12$, and $12 - 7 = 5$ checks."
+ },
+ "00000000-0000-4000-b005-000000000005": {
+  "desmos": "Type f(x)=3x^2-5x+2, then f(4), and read 30."
+ },
+ "00000000-0000-4000-b006-000000000007": {
+  "desmos": "Type (250-200)/250 and read 0.2."
+ },
+ "00000000-0000-4000-e002-000000000007": {
+  "desmos": "Type f(x)=7x-11, then f(3), and read 10."
+ },
+ "00000000-0000-4000-e002-000000000011": {
+  "desmos": "Build the inequality from the words. Graphing 6x+7<=85 confirms that at most 13 notebooks fit the budget."
+ },
+ "00000000-0000-4000-e002-000000000016": {
+  "desmos": "Graph 3x+2y=21 and 2x+3y=19. They cross at (5, 3), and 5+3=8."
+ },
+ "00000000-0000-4000-e004-000000000021": {
+  "desmos": "Graph y=3^(2x-1) and y=27; they cross at x=2."
+ },
+ "21000000-0000-4000-8000-000000000024": {
+  "desmos": "Graph y=(x-5)(x+8) and read the x-intercepts, -8 and 5."
+ },
+ "21000000-0000-4000-8000-000000000026": {
+  "desmos": "Type 45/3*10 and read 150.",
+  "solution": "The rate is $\\frac{45}{3} = 15$ pages per minute, so in $10$ minutes it prints $15 \\cdot 10 = 150$ pages."
+ },
+ "21000000-0000-4000-8000-000000000027": {
+  "desmos": "Type 180-48-67 and read 65."
+ },
+ "00000000-0000-4000-e004-000000000039": {
+  "desmos": "Graph y=3x^2-12x-36 and each option; only 3(x-6)(x+2) lies on the same curve."
+ },
+ "00000000-0000-4000-e003-000000000015": {
+  "desmos": "Type (20000-16000)/16000 and read 0.25."
+ },
+ "00000000-0000-4000-b004-000000000019": {
+  "desmos": "Type (1-5)/(4+2) for the slope of p, then graph y-7=1.5(x-2). The y-intercept is 4.",
+  "solution": "The slope of line $p$ is $\\frac{1 - 5}{4 - (-2)} = -\\frac{2}{3}$, so the slope of line $q$ is $\\frac{3}{2}$. Through $(2, 7)$: $7 = \\frac{3}{2}(2) + b$, so $b = 4$."
+ },
+ "00000000-0000-4000-b004-000000000020": {
+  "desmos": "Type 3*14+5 and read 47. Tripling the given equation is the whole solution."
+ },
+ "00000000-0000-4000-e004-000000000025": {
+  "desmos": "Graph y=sqrt(x+12) and y=x; they cross only at x=4, which shows that -3 is extraneous."
+ },
+ "00000000-0000-4000-e001-000000000029": {
+  "desmos": "Type 210*pi/180, then compare its decimal, 3.665, with 7pi/6."
+ },
+ "00000000-0000-4000-e002-000000000034": {
+  "desmos": "Graph y-13=-2.5(x-2) and read the value at x=8, which is -2."
+ },
+ "00000000-0000-4000-b006-000000000036": {
+  "desmos": "In degree mode type cos(90-arcsin(0.62)) and read 0.62.",
+  "solution": "In a right triangle, angles $X$ and $Y$ are complementary, so $\\sin X = \\cos Y$. Therefore $\\cos Y = 0.62$."
+ },
+ "00000000-0000-4000-e003-000000000046": {
+  "desmos": "Type 1/sqrt(250) and 1/sqrt(1000). The error shrinks as the sample grows; here it is halved."
+ },
+ "20000000-0000-4000-8000-000000000013": {
+  "desmos": "Graph y=x^2-6x+13 and y=2x+b with a slider for b. The line touches the parabola at b=-3."
+ },
+ "00000000-0000-4000-b005-000000000040": {
+  "desmos": "Graph y=x/(x-3)+2/(x+1)-12/(x^2-2x-3). The only x-intercept is -6; at x=3 there is a hole.",
+  "solution": "Multiply by $(x - 3)(x + 1)$: $x(x + 1) + 2(x - 3) = 12$, so $x^2 + 3x - 18 = 0$ and $(x + 6)(x - 3) = 0$. The value $x = 3$ makes a denominator zero, so it is rejected. The only solution is $-6$, which is therefore the sum."
+ },
+ "00000000-0000-4000-b005-000000000004": {
+  "desmos": "Type 250(1.08)^0 and read 250, the value when t=0."
+ },
+ "00000000-0000-4000-e001-000000000008": {
+  "desmos": "Type 5/sqrt(5^2+12^2) and compare it with 5/13.",
+  "solution": "The hypotenuse is $PR = \\sqrt{5^2 + 12^2} = 13$. The side opposite angle $R$ is $PQ = 5$, so $\\sin R = \\frac{5}{13}$."
+ },
+ "00000000-0000-4000-e003-000000000006": {
+  "desmos": "Type 18*3^2 and read 162.",
+  "solution": "One square yard is $3^2 = 9$ square feet, so the area is $18 \\cdot 9 = 162$ square feet. Multiplying by $3$ converts length, not area."
+ },
+ "00000000-0000-4000-e004-000000000009": {
+  "desmos": "Graph y=-2x^2+12x+5 (c=5 comes from f(1)=15) and click the vertex, (3, 23)."
+ },
+ "00000000-0000-4000-e003-000000000023": {
+  "desmos": "Try a small list: compare mean and stdev of L=[1,2,6] with those of L+10. The mean rises by 10 and stdev does not change."
+ },
+ "00000000-0000-4000-e002-000000000027": {
+  "desmos": "Graph both lines and click the intersection, (4, 5)."
+ },
+ "00000000-0000-4000-e002-000000000030": {
+  "desmos": "Graph y=-2x+3+4 and click the x-intercept, (3.5, 0)."
+ },
+ "00000000-0000-4000-b005-000000000032": {
+  "desmos": "Type 1.03^(4*0.25) and read 1.03, a 3% increase."
+ },
+ "00000000-0000-4000-e002-000000000036": {
+  "desmos": "Type (1200-170)/65 and read 15.8, then round down to 15.",
+  "solution": "The crates may weigh at most $1200 - 170 = 1030$ pounds. Since $\\frac{1030}{65} \\approx 15.8$ and only whole crates count, the maximum is $15$. Sixteen crates would weigh $1040$ pounds."
+ },
+ "00000000-0000-4000-e003-000000000039": {
+  "desmos": "Type 27/(27+15+33) and compare 0.36 with the options."
+ },
+ "00000000-0000-4000-e004-000000000016": {
+  "desmos": "Type (324/12)^(1/3) to get b=3, then 12/3 to step back from f(2) to f(1)."
+ },
+ "00000000-0000-4000-b006-000000000023": {
+  "desmos": "Graph y=2/6+x(1/6+1/10) and y=1; they cross at x=2.5."
+ },
+ "00000000-0000-4000-e001-000000000037": {
+  "desmos": "Type sqrt(10^2-6^2) for the height 8, then (1/3)*12^2*8."
+ },
+ "00000000-0000-4000-b004-000000000038": {
+  "desmos": "Type 18/3 for the slope 6, then graph y=4+6(x-1) and y=40. They cross at x=7.",
+  "solution": "An increase of $3$ in the input raises $f$ by $18$, so the slope is $6$. From $f(1) = 4$, $4 + 6(k - 1) = 40$, so $k - 1 = 6$ and $k = 7$."
+ },
+ "00000000-0000-4000-b005-000000000038": {
+  "desmos": "Graph y=0.8^(x/4) and y=0.512; they cross at x=12.",
+  "solution": "Since $0.512 = 0.8^3$, the exponent $\\frac{t}{4}$ must equal $3$, so $t = 12$."
+ },
+ "00000000-0000-4000-b005-000000000041": {
+  "desmos": "Graph the function and count the x-intercepts: -5, 0 and 2."
+ },
+ "00000000-0000-4000-e002-000000000041": {
+  "desmos": "Graph y-4=-2(x-3) and click the intercepts, (5, 0) and (0, 10)."
+ },
+ "00000000-0000-4000-b004-000000000042": {
+  "desmos": "Graph y=abs(2x-5) and y=9; they cross at -2 and 7, and there are 10 integers from -2 to 7."
+ },
+ "21000000-0000-4000-8000-000000000044": {
+  "desmos": "Type 1.06^2 and read 1.1236."
+ },
+ "00000000-0000-4000-b004-000000000047": {
+  "desmos": "No graph is needed: take the largest x, 2, and the smallest y, -1. Type 2*2-(-1)."
+ },
+ "00000000-0000-4000-b006-000000000048": {
+  "desmos": "Type (4/3)*pi*3^3/(pi*5^2) and read 1.44."
+ },
+ "00000000-0000-4000-e004-000000000048": {
+  "desmos": "Type (7^2-2*9)/9^2 and compare 0.3827 with 31/81."
+ },
+ "00000000-0000-4000-b005-000000000001": {
+  "desmos": "Graph the original sum and each option; only 8x^2+4x+3 gives the same curve."
+ },
+ "00000000-0000-4000-e002-000000000002": {
+  "desmos": "Graph y=3x+5 and y=26 to get x=7, then type 6*7-2."
+ },
+ "00000000-0000-4000-b006-000000000005": {
+  "desmos": "Type 10/(6+10+4) and read 0.5.",
+  "solution": "There are $6 + 10 + 4 = 20$ candies and $10$ are lemon, so the probability is $\\frac{10}{20} = \\frac{1}{2}$. You may enter 1/2 or .5."
+ },
+ "00000000-0000-4000-e004-000000000005": {
+  "desmos": "Graph y=(x-6)(x+2); the x-intercepts are -2 and 6, and their sum is 4."
+ },
+ "00000000-0000-4000-b004-000000000015": {
+  "desmos": "Graph y=60+45x and y=240; the lines cross at x=4.",
+  "solution": "The hourly part of the bill is $240 - 60 = 180$ dollars, and $\\frac{180}{45} = 4$ hours."
+ },
+ "00000000-0000-4000-e003-000000000029": {
+  "desmos": "Type 31-(3.4*5+12) and read 2."
+ },
+ "00000000-0000-4000-b006-000000000031": {
+  "desmos": "Graph y=(3x+15)+(2x+35) and y=180; they cross at x=26."
+ },
+ "20000000-0000-4000-8000-000000000003": {
+  "desmos": "Type 1-0.85^2 and read 0.2775."
+ },
+ "21000000-0000-4000-8000-000000000003": {
+  "desmos": "Graph y=x^2-7x-18; the x-intercepts are -2 and 9, and their sum is 7."
+ },
+ "00000000-0000-4000-b004-000000000024": {
+  "desmos": "Graph x/2+y/3=7 and x-y=4; they cross at (10, 6).",
+  "solution": "From $x - y = 4$, $y = x - 4$. Multiply the first equation by $6$: $3x + 2y = 42$. Then $3x + 2(x - 4) = 42$, so $5x = 50$ and $x = 10$."
+ },
+ "00000000-0000-4000-b005-000000000025": {
+  "desmos": "Graph y=x^(5/3)/x^(2/3) for x>1; it lies on the line y=x."
+ },
+ "00000000-0000-4000-e001-000000000026": {
+  "desmos": "In degree mode type cos(arctan(4/3)) and read 0.6.",
+  "solution": "With $\\tan L = \\frac{4}{3}$, take the opposite side as $4$ and the adjacent side as $3$. The hypotenuse is $5$, so $\\cos L = \\frac{3}{5}$. You may enter 3/5 or .6."
+ },
+ "00000000-0000-4000-b004-000000000028": {
+  "desmos": "Graph y=(2x-1)/3+(x+5)/6 and y=4; they cross at x=4.2, which is 21/5."
+ },
+ "00000000-0000-4000-e002-000000000021": {
+  "desmos": "Graph 2x+5y=15 and y+3=(5/2)(x-2); the second line meets the y-axis at -8."
+ },
+ "00000000-0000-4000-e004-000000000040": {
+  "desmos": "Graph the expression and each option for x>0; only x^(4/3) gives the same curve."
+ },
+ "00000000-0000-4000-e004-000000000015": {
+  "desmos": "Graph y=x^2-8x+k with a slider for k. The minimum is 5 at k=21; then type 7^2-8*7+21.",
+  "solution": "Complete the square: $f(x) = (x - 4)^2 + k - 16$. The minimum is $k - 16 = 5$, so $f(7) = (7 - 4)^2 + 5 = 14$."
+ },
+ "00000000-0000-4000-b006-000000000017": {
+  "desmos": "Type 0.75*1.6 and read 1.2, a 20% increase."
+ },
+ "00000000-0000-4000-b004-000000000036": {
+  "desmos": "Graph y=abs(2x-9)+5 and y=2x; they cross once, at x=3.5."
+ },
+ "00000000-0000-4000-b005-000000000036": {
+  "desmos": "Type (10/2)^2-2*(7/2) and read 18.",
+  "solution": "The sum of the solutions is $r + s = \\frac{10}{2} = 5$ and the product is $rs = \\frac{7}{2}$. Then $r^2 + s^2 = (r + s)^2 - 2rs = 25 - 7 = 18$."
+ },
+ "00000000-0000-4000-b004-000000000043": {
+  "desmos": "Graph y-3=-2(x-6), the line through the midpoint (6, 3), and read y=-1 at x=8."
+ },
+ "00000000-0000-4000-e002-000000000043": {
+  "desmos": "Type 17+14. Adding the two equations gives 7x+y directly, with no graph needed."
+ },
+ "00000000-0000-4000-b006-000000000050": {
+  "desmos": "Type 2*4-1 and 2*3-7: the center is the midpoint of the diagonal PR."
+ },
+ "00000000-0000-4000-b004-000000000001": {
+  "desmos": "Graph y=7x-12 and y=23 to get x=5, then type 3*5+2.",
+  "solution": "Add $12$ and divide by $7$: $7x = 35$, so $x = 5$. Then $3x + 2 = 17$."
+ },
+ "00000000-0000-4000-e001-000000000002": {
+  "desmos": "Type 2(18+7) and read 50.",
+  "solution": "The perimeter is $2(18 + 7) = 50$ meters. The product $126$ would be the area."
+ },
+ "00000000-0000-4000-e004-000000000002": {
+  "desmos": "Graph the function and click the vertex, (4, -7)."
+ },
+ "00000000-0000-4000-b004-000000000006": {
+  "desmos": "Type (85-6)/14 and read 5.64, then round down to 5."
+ },
+ "00000000-0000-4000-b005-000000000006": {
+  "desmos": "Graph y=x^2-64 and each option; only (x-8)(x+8) gives the same curve."
+ },
+ "00000000-0000-4000-b004-000000000008": {
+  "desmos": "Graph y=420-15x: each step of 1 to the right drops the line by 15."
+ },
+ "00000000-0000-4000-e002-000000000008": {
+  "desmos": "Graph 3x+2y=18 and click the y-intercept, (0, 9)."
+ },
+ "00000000-0000-4000-e002-000000000010": {
+  "desmos": "Graph y=4x and x+y=35; they cross at (7, 28)."
+ },
+ "00000000-0000-4000-b005-000000000014": {
+  "desmos": "Graph the parabola and click where it meets the y-axis, (0, 23)."
+ },
+ "00000000-0000-4000-e002-000000000014": {
+  "desmos": "Graph y=5x-2 and the options; only y=5x+9 is parallel and passes through (0, 9)."
+ },
+ "00000000-0000-4000-e003-000000000019": {
+  "desmos": "Type median([5,5,6,6,6,6,6,8,8,8,10,10,10,10,10]) and read 8."
+ },
+ "00000000-0000-4000-e004-000000000036": {
+  "desmos": "Set x=2 and y=1 as sliders: the original gives 15, and only (4x-7y)(4x+7y) also gives 15."
+ },
+ "20000000-0000-4000-8000-000000000005": {
+  "desmos": "Type pi*((8-2)^2+(5+3)^2) and compare it with 100pi."
+ },
+ "00000000-0000-4000-e004-000000000008": {
+  "desmos": "Define f(x)=(x-3)^2-5 and graph y=f(x+2)+4; the vertex is (1, -1)."
+ },
+ "21000000-0000-4000-8000-000000000015": {
+  "desmos": "Type (5+7)/(5+7+8) and read 0.6.",
+  "solution": "There are $20$ marbles, and $5 + 7 = 12$ of them are not green. The probability is $\\frac{12}{20} = \\frac{3}{5}$. You may enter 3/5 or .6."
+ },
+ "00000000-0000-4000-b006-000000000016": {
+  "desmos": "Type 15*(40/2.5)^2 and read 3840."
+ },
+ "00000000-0000-4000-e002-000000000019": {
+  "desmos": "Graph both equations with a slider for k; the lines become one at k=3."
+ },
+ "00000000-0000-4000-e001-000000000024": {
+  "desmos": "Type pi*((5-2)^2+(3+1)^2) and compare it with 25pi."
+ },
+ "00000000-0000-4000-b005-000000000030": {
+  "desmos": "Type 15/5 to get a=3, then 2*3-5 for b.",
+  "solution": "Expand the left side: $2x^2 + (2a - 5)x - 5a$. Matching constants gives $-5a = -15$, so $a = 3$. Then $b = 2(3) - 5 = 1$."
+ },
+ "00000000-0000-4000-b005-000000000033": {
+  "desmos": "Type f(x)=x^2+4, g(x)=3x-2 and f(g(2)); read 20."
+ },
+ "00000000-0000-4000-e003-000000000033": {
+  "desmos": "Enter the table and graph y=640(0.75)^(x/4); the curve passes through all four points."
+ },
+ "00000000-0000-4000-b005-000000000045": {
+  "desmos": "Graph the equation; it is the single point (3, -4). Then type 3+(-4).",
+  "solution": "Complete the squares: $(x - 3)^2 + (y + 4)^2 = 9 + 16 - 25 = 0$. A sum of two squares is zero only when both are zero, so $x = 3$ and $y = -4$, and $x + y = -1$."
+ },
+ "00000000-0000-4000-e003-000000000004": {
+  "desmos": "Type 1.25*240 and read 300.",
+  "solution": "Mass equals density times volume: $1.25 \\cdot 240 = 300$ grams."
+ },
+ "00000000-0000-4000-e002-000000000017": {
+  "desmos": "Graph y=18-1.5x: it starts at 18 and falls to 0 at x=12, as a burning candle should."
+ },
+ "21000000-0000-4000-8000-000000000009": {
+  "desmos": "Graph 5-3x>23; the shaded region is x<-6."
+ },
+ "21000000-0000-4000-8000-000000000019": {
+  "desmos": "Type 500*2^(12/3) and read 8000."
+ },
+ "00000000-0000-4000-b004-000000000022": {
+  "desmos": "Type 5*80/25 and read 16.",
+  "solution": "Five fewer trees free $5 \\cdot 80 = 400$ dollars. Each shrub costs $25$ dollars, so $\\frac{400}{25} = 16$ more shrubs can be bought."
+ },
+ "00000000-0000-4000-e004-000000000044": {
+  "desmos": "Graph the original and each option; only 2(x-3)^2+5 gives the same parabola, with vertex (3, 5)."
+ },
+ "00000000-0000-4000-e001-000000000030": {
+  "desmos": "Type distance((-4,7),(8,2)) and read 13.",
+  "solution": "The horizontal change is $12$ and the vertical change is $-5$, so the length is $\\sqrt{12^2 + 5^2} = \\sqrt{169} = 13$."
+ },
+ "00000000-0000-4000-b005-000000000031": {
+  "desmos": "Graph the sum and each option; only (6x-10)/((x-3)(x+1)) gives the same curve."
+ },
+ "00000000-0000-4000-b004-000000000033": {
+  "desmos": "Type (15-7)/4 for the slope 2; the perpendicular slope is -1/2."
+ },
+ "00000000-0000-4000-e003-000000000040": {
+  "desmos": "Type 2400*(77/80) and read 2310."
+ },
+ "20000000-0000-4000-8000-000000000012": {
+  "desmos": "Graph y=(x+2)/(x-1)-(2x-1)/(x+1); the x-intercepts are about -0.162 and 6.162. Multiply them to get -1."
+ },
+ "00000000-0000-4000-e004-000000000030": {
+  "desmos": "Graph y=2x^2-8x+k with a slider for k in steps of 1. At k=8 it touches the axis; at k=9 it clears it."
+ },
+ "00000000-0000-4000-e002-000000000037": {
+  "desmos": "Type -4/(2/3) to get the factor -6, then -6*(1/2)+(-6)*7."
+ },
+ "21000000-0000-4000-8000-000000000041": {
+  "desmos": "Graph y=abs(2x-7) and y=x+5; they cross at x=2/3 and x=12. Add the two values."
+ },
+ "00000000-0000-4000-e001-000000000042": {
+  "desmos": "Type 90/(5+12+13) to get the scale 3, then 12*3.",
+  "solution": "Since $\\sin A = \\frac{5}{13}$, the sides are $5k$, $12k$ and $13k$, with $AC = 12k$ next to angle $A$. The perimeter is $30k = 90$, so $k = 3$ and $AC = 36$."
+ },
+ "00000000-0000-4000-b006-000000000045": {
+  "desmos": "Type 2^2*(1/2) and read 2."
+ },
+ "00000000-0000-4000-b005-000000000046": {
+  "desmos": "Type 25000/1.25^3 and read 12800."
+ },
+ "00000000-0000-4000-e002-000000000046": {
+  "desmos": "Type 25/5 to get A=5, then graph 5x+By=25 with a slider for B; it is perpendicular to 3x-5y=10 at B=3."
+ },
+ "00000000-0000-4000-b005-000000000048": {
+  "desmos": "Graph y=sqrt(x+11)-sqrt(x-4) and y=3; they cross at x=5.",
+  "solution": "Write $\\sqrt{x + 11} = 3 + \\sqrt{x - 4}$ and square: $x + 11 = 9 + 6\\sqrt{x - 4} + x - 4$. Then $6\\sqrt{x - 4} = 6$, so $x - 4 = 1$ and $x = 5$. Check: $4 - 1 = 3$."
+ },
+ "21000000-0000-4000-8000-000000000050": {
+  "desmos": "Graph the fraction and y=2x-1-1/(x-2); the curves match, so a=-1 and b=-1."
+ },
+ "21000000-0000-4000-8000-000000000054": {
+  "desmos": "Graph y=0.4x+0.15*12 and y=0.25(x+12); they cross at x=8."
+ },
+ "21000000-0000-4000-8000-000000000058": {
+  "desmos": "Graph y=(3x-5)/(x+2) and y=2; they cross at x=9."
+ },
+ "00000000-0000-4000-e001-000000000001": {
+  "desmos": "Type 180-42-67 and read 71."
+ },
+ "00000000-0000-4000-b005-000000000007": {
+  "desmos": "Graph y=sqrt(3x+1) and y=5; they cross at x=8."
+ },
+ "00000000-0000-4000-b006-000000000008": {
+  "desmos": "Type 28/70 and read 0.4.",
+  "solution": "The group is the $70$ chess players, and $28$ of them play Go: $\\frac{28}{70} = \\frac{2}{5}$. Dividing by all $120$ members answers a different question. You may enter 2/5 or .4."
+ },
+ "00000000-0000-4000-b004-000000000014": {
+  "desmos": "Type (6+18)/2 and read 12, because x=2 is halfway between 0 and 4.",
+  "solution": "The slope is $\\frac{18 - 6}{4 - 0} = 3$, so $g(x) = 3x + 6$ and $g(2) = 12$."
+ },
+ "00000000-0000-4000-e001-000000000015": {
+  "desmos": "Type pi*3^2*10 and compare it with 90pi."
+ },
+ "00000000-0000-4000-b006-000000000004": {
+  "desmos": "Type median([74,88,91,65,82,102,79]) and read 82."
+ },
+ "00000000-0000-4000-e004-000000000035": {
+  "desmos": "Graph the difference and each option; only 2x^2-9x+9 gives the same curve."
+ },
+ "21000000-0000-4000-8000-000000000004": {
+  "desmos": "Graph y=2^(x+3) and y=32^(x-1); they cross at x=2."
+ },
+ "00000000-0000-4000-b005-000000000020": {
+  "desmos": "Graph y=5/(x-2) and y=3/(x+4); they cross at x=-13. Zoom out to see it.",
+  "solution": "Cross-multiply: $5(x + 4) = 3(x - 2)$, so $5x + 20 = 3x - 6$, $2x = -26$ and $x = -13$. Neither denominator is zero there."
+ },
+ "21000000-0000-4000-8000-000000000020": {
+  "desmos": "Graph 3x+2y=22 and x-y=4. They cross at (6, 2), and 6+2=8."
+ },
+ "00000000-0000-4000-b005-000000000023": {
+  "desmos": "Graph each option; only 320(0.5)^(x/6) passes through (6, 160)."
+ },
+ "00000000-0000-4000-e004-000000000026": {
+  "desmos": "Graph both equations; they touch at (2, 5).",
+  "solution": "Set the expressions equal: $x^2 - 3x + 7 = x + 3$, so $x^2 - 4x + 4 = 0$ and $(x - 2)^2 = 0$. Then $x = 2$ and $y = 2 + 3 = 5$. The question asks for $y$, not $x$."
+ },
+ "00000000-0000-4000-b004-000000000029": {
+  "desmos": "Graph y>4x-3; its dashed boundary passes through (0, -3) and (2, 5), with the region above shaded."
+ },
+ "00000000-0000-4000-e002-000000000029": {
+  "desmos": "Graph 4(x-2)<2x+7; the region is x<7.5, so the greatest integer is 7."
+ },
+ "00000000-0000-4000-e002-000000000035": {
+  "desmos": "Graph y=abs(2x-7) and y=11; they cross at x=-2 and x=9, and the sum is 7."
+ },
+ "20000000-0000-4000-8000-000000000011": {
+  "desmos": "Use x for k: graph y=(x+2)^2-16x. The x-intercepts are symmetric about x=6, so their sum is 12."
+ },
+ "00000000-0000-4000-b006-000000000018": {
+  "desmos": "Type 18/9 to get 2, the change in the mean. The middle value does not move."
+ },
+ "00000000-0000-4000-b004-000000000037": {
+  "desmos": "Graph 3x+4y<29 and x>2y+1. The region ends at y=2.6; at y=2 the point (6, 2) works."
+ },
+ "00000000-0000-4000-b004-000000000040": {
+  "desmos": "Graph 2x+y=14 and y=mx+8 with a slider for m. The crossing is in the first quadrant only between -8/7 and 0."
+ },
+ "00000000-0000-4000-b004-000000000041": {
+  "desmos": "Graph y=50(x+1.5) and y=80x; they cross at (2.5, 200).",
+  "solution": "At 9:30 the freight train is $50 \\cdot 1.5 = 75$ kilometers ahead. The express gains $80 - 50 = 30$ kilometers each hour, so it needs $\\frac{75}{30} = 2.5$ hours and travels $80 \\cdot 2.5 = 200$ kilometers."
+ },
+ "00000000-0000-4000-b005-000000000044": {
+  "desmos": "Graph y=(2x+7)/(x-3) and y=5; they cross at x=7.33, which is 22/3."
+ },
+ "00000000-0000-4000-b006-000000000047": {
+  "desmos": "Type sqrt(13^2-5^2)/5 and read 2.4.",
+  "solution": "The altitude from $P$ cuts $QR$ into two segments of length $5$. Its length is $\\sqrt{13^2 - 5^2} = 12$, so $\\tan Q = \\frac{12}{5}$. You may enter 12/5 or 2.4."
+ },
+ "00000000-0000-4000-b005-000000000003": {
+  "desmos": "Graph y=x^10/x^2 for x>0; only x^8 gives the same curve."
+ },
+ "00000000-0000-4000-b006-000000000003": {
+  "desmos": "Type 54/3*5 and read 90."
+ },
+ "00000000-0000-4000-e002-000000000004": {
+  "desmos": "Graph the line: moving 4 to the right lowers it by 3."
+ },
+ "00000000-0000-4000-e001-000000000006": {
+  "desmos": "Type 4*5*11 and read 220.",
+  "solution": "The volume is $4 \\cdot 5 \\cdot 11 = 220$ cubic centimeters."
+ },
+ "00000000-0000-4000-e003-000000000010": {
+  "desmos": "Type 80*1.15 and read 92."
+ },
+ "00000000-0000-4000-b004-000000000012": {
+  "desmos": "Graph x+y=25 and 3x+4y=87; they cross at (13, 12), where y is the number of croissants.",
+  "solution": "If all $25$ pastries were muffins, sales would be $75$ dollars. The extra $87 - 75 = 12$ dollars come from croissants, which cost $1$ dollar more each, so $12$ croissants were sold."
+ },
+ "00000000-0000-4000-b005-000000000016": {
+  "desmos": "Graph y=(x-4)^2 and y=49; they cross at -3 and 11. Keep the negative one."
+ },
+ "00000000-0000-4000-e002-000000000018": {
+  "desmos": "Graph -3x>18; the shaded region is x<-6."
+ },
+ "00000000-0000-4000-b005-000000000012": {
+  "desmos": "Graph y=2000(1.06)^x: it starts at 2000 and reaches 2120 after one year, a 6% gain."
+ },
+ "21000000-0000-4000-8000-000000000021": {
+  "desmos": "Graph y=4x-9 and y=15 to get x=6, then double it."
+ },
+ "21000000-0000-4000-8000-000000000030": {
+  "desmos": "Type median([14,6,22,9,11,18]) and read 12.5."
+ },
+ "21000000-0000-4000-8000-000000000031": {
+  "desmos": "Graph y=x/5+3 and y=9; they cross at x=30."
+ },
+ "00000000-0000-4000-e004-000000000006": {
+  "desmos": "Graph each option; only 400(3)^(x/6) passes through (6, 1200)."
+ },
+ "00000000-0000-4000-e002-000000000020": {
+  "desmos": "Graph y=20+18x: each step of 1 to the right raises the line by 18."
+ },
+ "00000000-0000-4000-e001-000000000023": {
+  "desmos": "Graph y=(3x+4)+(5x-12) and y=128; they cross at x=17."
+ },
+ "00000000-0000-4000-e002-000000000033": {
+  "desmos": "Graph x+y=20 and 4x+7y=104, with x for nails; they cross at (12, 8)."
+ },
+ "00000000-0000-4000-b005-000000000026": {
+  "desmos": "Graph both equations; they cross at x=2 and x=5, and the sum is 7.",
+  "solution": "Set the expressions equal: $x^2 - 5x + 13 = 2x + 3$, so $x^2 - 7x + 10 = 0$. The sum of the solutions is $7$; they are $2$ and $5$."
+ },
+ "00000000-0000-4000-b005-000000000028": {
+  "desmos": "Type 48/12 and read 4.",
+  "solution": "Factor: $x^2 - y^2 = (x + y)(x - y)$, so $48 = 12(x - y)$ and $x - y = 4$."
+ },
+ "00000000-0000-4000-e004-000000000029": {
+  "desmos": "Graph y=x^4-13x^2+36; the positive x-intercepts are 2 and 3."
+ },
+ "00000000-0000-4000-b005-000000000034": {
+  "desmos": "Graph y=x^2+10x+19 and click the vertex, (-5, -6)."
+ },
+ "21000000-0000-4000-8000-000000000045": {
+  "desmos": "Type (30*86-18*82)/12 and read 92.",
+  "solution": "All $30$ students score $30 \\cdot 86 = 2580$ points in total. Class A has $18 \\cdot 82 = 1476$, so Class B has $1104$ and its mean is $\\frac{1104}{12} = 92$. A simple average of the two means would ignore the class sizes."
+ },
+ "00000000-0000-4000-b006-000000000046": {
+  "desmos": "Graph (x-5)^2+(y+2)^2=25; it touches the y-axis, so the radius is 5 and the area is 25pi."
+ },
+ "00000000-0000-4000-e002-000000000015": {
+  "desmos": "Graph y=2(x+6) and y=3x-4; they cross at x=16."
+ },
+ "00000000-0000-4000-b006-000000000026": {
+  "desmos": "Type (180-44)/2 and read 68.",
+  "solution": "The two base angles share $180 - 44 = 136$ degrees equally, so $x = 68$."
+ },
+ "20000000-0000-4000-8000-000000000001": {
+  "desmos": "Graph y=3(2x-5) and y=4x+17; they cross at x=16."
+ },
+ "00000000-0000-4000-e004-000000000012": {
+  "desmos": "Enter the table and type y1~ax1^2+bx1+c. Desmos returns a=2, b=0 and c=5, and c is f(0)."
+ },
+ "21000000-0000-4000-8000-000000000016": {
+  "desmos": "Type 90*1000/3600*40 and read 1000.",
+  "solution": "$90$ kilometers per hour is $\\frac{90000}{3600} = 25$ meters per second. In $40$ seconds the train travels $25 \\cdot 40 = 1000$ meters."
+ },
+ "00000000-0000-4000-b004-000000000018": {
+  "desmos": "Graph both equations with a slider for k; the lines are parallel at k=-12.",
+  "solution": "There is no solution when the lines are parallel, so $\\frac{k}{6} = \\frac{8}{-4} = -2$ and $k = -12$. The constants are not in the same ratio ($\\frac{15}{10} \\ne -2$), so the lines are different."
+ },
+ "00000000-0000-4000-b005-000000000021": {
+  "desmos": "Graph y=(x+3)(x-7), which passes through (1, -24), and click the vertex, (2, -25)."
+ },
+ "00000000-0000-4000-e002-000000000026": {
+  "desmos": "Graph y=a(x-3)+5 and y=6x-13 with a slider for a; the lines become one at a=6."
+ },
+ "00000000-0000-4000-b005-000000000029": {
+  "desmos": "Graph the parabola; the x-intercepts are 0.764 and 5.236. Compare them with 3-sqrt(5) and 3+sqrt(5)."
+ },
+ "00000000-0000-4000-b004-000000000034": {
+  "desmos": "Type 140/(18+22) and read 3.5."
+ },
+ "00000000-0000-4000-b006-000000000022": {
+  "desmos": "Type 5*14-(10+10+12+13) and read 25."
+ },
+ "00000000-0000-4000-e004-000000000032": {
+  "desmos": "Graph y=sqrt(3x+13)-x and y=3; they cross only at x=1, which shows that -4 is extraneous."
+ },
+ "00000000-0000-4000-e004-000000000034": {
+  "desmos": "Graph y=2(x-3-sqrt(5))(x-3+sqrt(5)) and y=2x^2-12x+8; the curves match, so b+c=-4."
+ },
+ "00000000-0000-4000-b005-000000000035": {
+  "desmos": "Graph the parabola and y=4x+c with a slider for c; the line touches it at c=-7.",
+  "solution": "Set the expressions equal: $2x^2 - 12x + 11 - c = 0$. A tangent line gives one solution, so the discriminant is zero: $144 - 8(11 - c) = 0$. Then $11 - c = 18$ and $c = -7$."
+ },
+ "00000000-0000-4000-e002-000000000040": {
+  "desmos": "Solve 2x+1=5 to get x=2, then type 6*2+11."
+ },
+ "00000000-0000-4000-e001-000000000041": {
+  "desmos": "Type 48*((216/64)^(1/3))^2 and read 108.",
+  "solution": "The volume ratio is $\\frac{216}{64} = \\frac{27}{8}$, so the length ratio is $\\frac{3}{2}$ and the area ratio is $\\frac{9}{4}$. The larger surface area is $48 \\cdot \\frac{9}{4} = 108$ square centimeters."
+ },
+ "21000000-0000-4000-8000-000000000042": {
+  "desmos": "Type 10/2 to get a=5, then 18-3*5 for b."
+ },
+ "21000000-0000-4000-8000-000000000043": {
+  "desmos": "Graph y=3x^2-kx+12 with a slider for k in steps of 1. It touches the axis at k=12, so the greatest value is 11."
+ },
+ "21000000-0000-4000-8000-000000000046": {
+  "desmos": "Type 40/120 and compare it with 1/3."
+ },
+ "21000000-0000-4000-8000-000000000048": {
+  "desmos": "Type 10pi/15*180/pi and read 120."
+ },
+ "00000000-0000-4000-e003-000000000049": {
+  "desmos": "Type 52-3.5 and 48+3. The intervals 48.5 to 55.5 and 45 to 51 overlap."
+ },
+ "00000000-0000-4000-e004-000000000049": {
+  "desmos": "Graph the expression for x>4; it is the horizontal line y=2."
+ },
+ "00000000-0000-4000-e002-000000000003": {
+  "desmos": "Graph y=12x+15: it starts at the 15-dollar fee and rises 12 each month."
+ },
+ "20000000-0000-4000-8000-000000000007": {
+  "desmos": "Type 6*5/2 and read 15.",
+  "solution": "Each part is $\\frac{6}{2} = 3$ ounces, so the flour is $5 \\cdot 3 = 15$ ounces."
+ },
+ "00000000-0000-4000-b005-000000000008": {
+  "desmos": "Set m=1 and n=2 as sliders: the original gives 256, and only 16m^12n^4 also gives 256."
+ },
+ "00000000-0000-4000-b005-000000000009": {
+  "desmos": "Graph the function and click the vertex, (-5, -11).",
+  "solution": "The square $(x + 5)^2$ is never negative and equals zero at $x = -5$, so the minimum value is $-11$. The question asks for the value of the function, not for $x$."
+ },
+ "00000000-0000-4000-e001-000000000010": {
+  "desmos": "Type (180-36)/2 and read 72."
+ },
+ "00000000-0000-4000-e004-000000000038": {
+  "desmos": "Graph the product and each option; only 6x^2-7x-20 gives the same curve."
+ },
+ "21000000-0000-4000-8000-000000000039": {
+  "desmos": "Graph the original and each option; only (4x+2)(x-3) gives the same curve."
+ },
+ "00000000-0000-4000-e003-000000000007": {
+  "desmos": "Type 45/(7-2)*3 and read 27.",
+  "solution": "Deer and hawks differ by $7 - 2 = 5$ parts, and $5$ parts equal $45$, so one part is $9$. Foxes are $3 \\cdot 9 = 27$."
+ },
+ "00000000-0000-4000-b005-000000000018": {
+  "desmos": "Graph the parabola; the x-intercepts are 0.5 and 5, and the sum is 5.5."
+ },
+ "00000000-0000-4000-e001-000000000021": {
+  "desmos": "In degree mode type 10*sin(60) and compare 8.66 with 5sqrt(3)."
+ },
+ "00000000-0000-4000-b004-000000000023": {
+  "desmos": "Graph y=4(x+k)-2x and y=2(x+6) with a slider for k; the lines become one at k=3.",
+  "solution": "Simplify both sides: $2x + 4k = 2x + 12$. The equation is true for every $x$ when $4k = 12$, so $k = 3$."
+ },
+ "00000000-0000-4000-b005-000000000024": {
+  "desmos": "Graph y=x^3-4x^2+kx+6 with a slider for k; the curve passes through (3, 0) at k=1."
+ },
+ "00000000-0000-4000-b004-000000000025": {
+  "desmos": "Graph y=abs(3x-6) and y=12; they cross at x=-2 and x=6. Multiply to get -12."
+ },
+ "00000000-0000-4000-b004-000000000026": {
+  "desmos": "Enter the two points in a table and type y1~mx1+b. Then type -3*7+7 and read -14."
+ },
+ "00000000-0000-4000-e003-000000000047": {
+  "desmos": "Desmos does not help here. Random assignment supports cause; volunteers limit who the result applies to."
+ },
+ "00000000-0000-4000-e004-000000000017": {
+  "desmos": "Define f(x)=2(x+3)^2-10 and graph y=f(x-5)+6; the vertex is at x=2."
+ },
+ "00000000-0000-4000-e004-000000000033": {
+  "desmos": "Graph y=x/(x-3)+6/(x+3)-18/(x^2-9); the only x-intercept is -12, and there is a hole at x=3."
+ },
+ "00000000-0000-4000-b004-000000000039": {
+  "desmos": "Graph y=(a/2)x+b and y=7x-15 with sliders. At a=14 the lines are parallel, and they never meet unless b=-15."
+ },
+ "00000000-0000-4000-e002-000000000039": {
+  "desmos": "Graph 4x+y=25 and x-y=5; they cross at (6, 1). Then solve 6-a=4.",
+  "solution": "Add $4x + y = 25$ and $x - y = 5$: $5x = 30$, so $x = 6$ and $y = 1$. Then $6 - a(1) = 4$, so $a = 2$."
+ },
+ "00000000-0000-4000-b006-000000000043": {
+  "desmos": "Type 39*12/13 and 39*5/13 to get 36 and 15, then 36+15+39.",
+  "solution": "$AB = 39 \\cdot \\frac{12}{13} = 36$ and $BC = \\sqrt{39^2 - 36^2} = 15$. The perimeter is $36 + 15 + 39 = 90$."
+ },
+ "00000000-0000-4000-b004-000000000045": {
+  "desmos": "Type (12-8)*9/5 and read 7.2."
+ },
+ "00000000-0000-4000-e002-000000000047": {
+  "desmos": "Graph y>x+6, y<4x-2 and the line y=3x-4; the line is inside the region only for x>5."
+ },
+ "00000000-0000-4000-b004-000000000003": {
+  "desmos": "Enter the points in a table and type y1~mx1+b. Desmos returns b=1."
+ },
+ "00000000-0000-4000-e001-000000000005": {
+  "desmos": "Graph y=54+2x+10 and y=180; they cross at x=58."
+ },
+ "00000000-0000-4000-b006-000000000006": {
+  "desmos": "Type 15*3600/1000 and read 54."
+ },
+ "00000000-0000-4000-e002-000000000006": {
+  "desmos": "Graph 5x+3<=28; the shaded region is x<=5."
+ },
+ "00000000-0000-4000-b005-000000000011": {
+  "desmos": "Graph the product and each option; only 2x^2+7x-15 gives the same curve."
+ },
+ "00000000-0000-4000-b005-000000000013": {
+  "desmos": "Graph the fraction and each option; only 3x^2-2x gives the same curve."
+ },
+ "00000000-0000-4000-e002-000000000013": {
+  "desmos": "Type (17-5)/(4-1) and read 4."
+ },
+ "00000000-0000-4000-b005-000000000015": {
+  "desmos": "Type p(x)=x^3-2x, then p(-3), and read -21.",
+  "solution": "$p(-3) = (-3)^3 - 2(-3) = -27 + 6 = -21$. Losing the second minus sign would give $-33$."
+ },
+ "00000000-0000-4000-b004-000000000017": {
+  "desmos": "Graph 6x-3y=15; the line rises 2 for each step of 1 to the right.",
+  "solution": "Solve for $y$: $-3y = -6x + 15$, so $y = 2x - 5$. The slope is $2$."
+ },
+ "00000000-0000-4000-e003-000000000027": {
+  "desmos": "Graph y=6.5x+52: each step of 1 to the right raises the predicted score by 6.5."
+ },
+ "21000000-0000-4000-8000-000000000036": {
+  "desmos": "Graph y=15x+45: it starts at 45 and rises 15 each week."
+ },
+ "00000000-0000-4000-e003-000000000037": {
+  "desmos": "Type (56+40)/150 and compare 0.64 with 16/25."
+ },
+ "00000000-0000-4000-e004-000000000011": {
+  "desmos": "Graph y=2(x-2)^2-8, which passes through (5, 10), and read the y-intercept, (0, 0)."
+ },
+ "00000000-0000-4000-b006-000000000015": {
+  "desmos": "Type 27-(46-0.25*64) and read -3.",
+  "solution": "The predicted value is $46 - 0.25(64) = 30$. The residual is observed minus predicted: $27 - 30 = -3$."
+ },
+ "00000000-0000-4000-b005-000000000022": {
+  "desmos": "Graph y=sqrt(2x+7) and y=x+2; they cross only at x=1, which shows that -3 is extraneous."
+ },
+ "00000000-0000-4000-e004-000000000024": {
+  "desmos": "Graph the parabola: its axis of symmetry is x=-2, so the solutions add to -4."
+ },
+ "00000000-0000-4000-b004-000000000027": {
+  "desmos": "Graph x+y=300 and 55x+35y=13700; they cross at (160, 140), and the difference is 20."
+ },
+ "00000000-0000-4000-e001-000000000028": {
+  "desmos": "Graph y=(4/3)*pi*x^3 and y=36pi to get r=3, then type 4*pi*3^2."
+ },
+ "00000000-0000-4000-b004-000000000031": {
+  "desmos": "Graph y=5x-3(x+c) and y=2x-15 with a slider for c. The lines are parallel except at c=5, where they are the same."
+ },
+ "00000000-0000-4000-b006-000000000038": {
+  "desmos": "Type distance((-3,2),(5,8))/2 and read 5.",
+  "solution": "The diameter is $\\sqrt{(5 + 3)^2 + (8 - 2)^2} = \\sqrt{100} = 10$, so the radius is $5$."
+ },
+ "00000000-0000-4000-b005-000000000037": {
+  "desmos": "Use x for a and y for b: graph 4x+y=1 and x+y=4. They cross at (-1, 5).",
+  "solution": "By the remainder theorem, $f(2) = 24 + 4a - 10 + b = 15$ and $f(-1) = -3 + a + 5 + b = 6$. These give $4a + b = 1$ and $a + b = 4$. Subtracting, $3a = -3$ and $a = -1$."
+ },
+ "00000000-0000-4000-b005-000000000039": {
+  "desmos": "No graph is needed: list the factor pairs of 16, which are 1 and 16, 2 and 8, 4 and 4, each with both signs."
+ },
+ "00000000-0000-4000-b006-000000000001": {
+  "desmos": "Type 0.18*450 and read 81.",
+  "solution": "$18\\%$ of $450$ is $0.18 \\cdot 450 = 81$."
+ },
+ "00000000-0000-4000-e004-000000000018": {
+  "desmos": "Graph the parabola and click the positive x-intercept, 7."
+ },
+ "20000000-0000-4000-8000-000000000002": {
+  "desmos": "Graph the function and click the vertex, (5, -4)."
+ },
+ "21000000-0000-4000-8000-000000000005": {
+  "desmos": "Type 120*0.75*1.08 and read 97.2."
+ },
+ "00000000-0000-4000-e004-000000000010": {
+  "desmos": "Graph the function and click the y-intercept, (0, -2)."
+ },
+ "00000000-0000-4000-e001-000000000016": {
+  "desmos": "Type 24pi*75/360 and compare it with 5pi."
+ },
+ "00000000-0000-4000-e002-000000000028": {
+  "desmos": "Graph y=-(2/3)(x-9) and y=4; they cross at x=3.",
+  "solution": "Use the slope: $\\frac{0 - 4}{9 - k} = -\\frac{2}{3}$, so $2(9 - k) = 12$, $9 - k = 6$ and $k = 3$."
+ },
+ "00000000-0000-4000-b004-000000000030": {
+  "desmos": "Graph 2x+5y=31 and 4x+3y=27. They cross at (3, 5), and 3+5=8.",
+  "solution": "Double the first equation: $4a + 10b = 62$. Subtract the second: $7b = 35$, so $b = 5$ and $a = 3$. Then $a + b = 8$."
+ },
+ "00000000-0000-4000-e003-000000000038": {
+  "desmos": "Type 32/70 and compare it with 16/35."
+ },
+ "00000000-0000-4000-e004-000000000042": {
+  "desmos": "Graph the polynomial; the x-intercepts are -3, -2 and 2, which match (x-2)(x+2)(x+3)."
+ },
+ "00000000-0000-4000-e004-000000000014": {
+  "desmos": "Define f(x)=(x-3)(x+5) and graph y=f(x-4); the x-intercepts are -1 and 7."
+ },
+ "20000000-0000-4000-8000-000000000015": {
+  "desmos": "Graph y=(1+x/100)(1+(x+10)/100) and y=1.56 with a y-window from 1 to 2; for x>0 they cross at x=20."
+ },
+ "00000000-0000-4000-e002-000000000038": {
+  "desmos": "Graph both sides with a slider for k; the lines are parallel at k=6."
+ },
+ "00000000-0000-4000-b005-000000000042": {
+  "desmos": "Set x=2 and y=3 as sliders: the original gives 4, and only 3x^2/y also gives 4."
+ },
+ "00000000-0000-4000-e002-000000000042": {
+  "desmos": "Graph y=abs(3x-5) and y=11; they cross at -2 and 16/3. The integers strictly between are -1 to 5."
+ },
+ "00000000-0000-4000-b005-000000000043": {
+  "desmos": "Graph y=-x^2+6x+3 (k=3 comes from the point) and subtract the x-intercepts: 6.93, which is 4sqrt(3)."
+ },
+ "00000000-0000-4000-e001-000000000043": {
+  "desmos": "Graph the circle: it runs from y=-7 to y=3. Count the integers strictly between, -6 to 2.",
+  "solution": "Complete the squares: $(x - 3)^2 + (y + 2)^2 = 12 + 9 + 4 = 25$. The circle runs from $y = -7$ to $y = 3$. A line meets it twice only strictly between these values, so $m$ is one of $-6, -5, \\ldots, 2$, which is $9$ integers. At $-7$ and $3$ the line is tangent."
+ },
+ "00000000-0000-4000-e002-000000000045": {
+  "desmos": "Type (460-352)/24 to get 4.5 liters per minute, then (460-172)/4.5 to get 64 minutes."
+ },
+ "00000000-0000-4000-b004-000000000046": {
+  "desmos": "Graph y=4x+5, the line through (2, 13) with y-intercept 5, and read y=25 at x=5."
+ },
+ "00000000-0000-4000-b005-000000000047": {
+  "desmos": "Type 5^2-2 and read 23.",
+  "solution": "Square both sides: $x^2 + 2 + \\frac{1}{x^2} = 25$, so $x^2 + \\frac{1}{x^2} = 23$. Forgetting the middle term gives $25$."
+ },
+ "21000000-0000-4000-8000-000000000047": {
+  "desmos": "Graph the equation; the circle runs from x=-2 to x=10, so the radius is 6."
+ },
+ "21000000-0000-4000-8000-000000000057": {
+  "desmos": "Type 18*5/6 and read 15."
+ }
+}

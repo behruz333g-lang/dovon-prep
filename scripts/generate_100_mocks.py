@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate original SAT and IELTS mocks #31-#50 with Gemini. Standard library only.
+"""Generate original SAT mocks #5-#50 and IELTS mocks #31-#50 with Gemini. Standard library only.
 
   python scripts/generate_100_mocks.py --exam sat --from 36 --to 36
   python scripts/generate_100_mocks.py --exam all            # everything still missing
@@ -33,7 +33,8 @@ from fractions import Fraction
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", ".gen_cache")
 SEEDS = os.path.join(ROOT, "supabase", "seeds")
-FIRST, LAST = 31, 50
+FIRST, LAST = {"sat": 5, "ielts": 31}, 50  # SAT #1-#4 come from assemble_full_sat_mocks.py
+BANK_RW = range(5, 13)  # these SAT mocks take Reading and Writing from the bank and need Math only
 # Strongest first. Only models that answered on this key are listed.
 WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-4-helium", "gemini-3.5-flash"]
 SOLVERS = ["gemini-3-flash-preview", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-4-helium"]
@@ -82,10 +83,10 @@ MATH_PLAN = [  # one 22-question module; angle lists rotate by mock number
     ("Geometry and Trigonometry", "Circles", ["circle equation needing completing the square and a tangent", "arc length and sector area with radians"]),
 ]
 SPR_SLOTS = {1, 4, 9, 13, 15, 19}  # 6 grid-ins per module, like the real test
-MODULES = {  # difficulty mix (easy, medium, hard) of each module; hard series and elite series
-    "m1": {"hard": (0.15, 0.55, 0.30), "elite": (0.0, 0.45, 0.55)},
-    "m2e": {"hard": (0.40, 0.50, 0.10), "elite": (0.10, 0.70, 0.20)},
-    "m2h": {"hard": (0.0, 0.30, 0.70), "elite": (0.0, 0.0, 1.0)},
+MODULES = {  # difficulty mix (easy, medium, hard) of each module, by series
+    "m1": {"standard": (0.32, 0.36, 0.32), "hard": (0.15, 0.55, 0.30), "elite": (0.0, 0.45, 0.55)},
+    "m2e": {"standard": (0.55, 0.36, 0.09), "hard": (0.40, 0.50, 0.10), "elite": (0.10, 0.70, 0.20)},
+    "m2h": {"standard": (0.09, 0.36, 0.55), "hard": (0.0, 0.30, 0.70), "elite": (0.0, 0.0, 1.0)},
 }
 
 THEMES = """lichen growth used to date rockfalls|Andean quipu record keeping|cuttlefish camouflage|Harlem Renaissance theater|tidal power in estuaries|Byzantine mosaics|sleep in migrating birds|Yoruba bronze casting|urban noise and birdsong|early cinema sound effects|soil fungi and drought|the economics of queueing|Inuit cartography|volcanic glass trade|bacterial quorum sensing|Bauhaus weaving|glacier acoustics|Swahili coastal architecture|memory and handwriting|meteorite chemistry|Mughal garden design|sign language emergence|honeybee waggle dances|public housing murals|desert ant navigation|the history of zero|coral spawning cues|Polynesian wayfinding|minimum wage studies|Japanese joinery|octopus arm neurons|letterpress typography|mangrove carbon storage|medieval tide mills|bilingual poetry|exoplanet atmospheres|street vendors and city law|tardigrade survival|Ottoman coffeehouses|ice core dust|crowd behavior in stations|African American quilting|seagrass restoration|the invention of the index|squid propulsion|labor songs|paper money in Song China|frog antifungal bacteria|open-air museums|cave pearl formation|radio drama|whale falls|Nahuatl manuscripts|behavioral nudges in savings|kelp forests and urchins|Shakespearean staging|permafrost microbes|the grammar of rumor|pigment chemistry in frescoes|rooftop runoff|chess expertise|Etruscan metalwork|plant electrical signals|libraries during wartime|mirror test in fish|jazz improvisation and the brain|dark sky reserves|sediment records of floods|early women astronomers|salt marsh migration|children's counterfactual reasoning|Sahel tree regeneration|the standardization of time zones|spider silk proteins|immigrant newspapers|stone tool wear|lake stratification|museum labels|termite mound ventilation|epistolary novels|subway tile design|carbonate caves and climate|dialect leveling|cooperative banks|pterosaur flight|woodblock prints|metabolic scaling|disability design history|cloud seeding|botanical illustration|trust games across cultures|ancient grain storage|neutrino detectors|folk tale transmission|oyster reef breakwaters|prosody in infant speech|architecture of silence|lead isotope sourcing|citizen science and moths|the canning industry|echo location in shrews|oral histories of mining|satellite archaeology|pollinator nectar chemistry|board games in antiquity|river dolphins|photographic retouching|geothermal greenhouses|census categories|sea otter tool use|poetry translation|asteroid spin|heirloom seed exchange|opera subtitles|fog harvesting|rail gauge politics|bird eggshell color|textile dyes and trade|autobiographical comics|deep sea mining rules|counting in crows|landscape painting and weather|tool sharing libraries|sourdough microbiology|cartographic silences|plate boundary tremor|garment repair economies|bamboo flowering|courtroom sketching""".split("|")
@@ -277,7 +278,7 @@ class Library:
         self.lock = threading.Lock()
         for path in glob.glob(os.path.join(SEEDS, "*.sql")):
             name = os.path.basename(path)
-            if name.startswith(("mocks_", "vocab", "ml_", "ielts_vocab", "deep_")):
+            if name.startswith(("mocks_", "sat_full_mocks", "vocab", "ml_", "ielts_vocab", "deep_")):
                 continue
             sql = open(path, encoding="utf-8", errors="replace").read()
             for m in re.finditer(r"\$(\w*)\$(.*?)\$\1\$|'((?:[^']|'')*)'", sql, re.S):
@@ -449,17 +450,17 @@ def spr_value(s: str) -> Fraction | None:
 
 # ---------------------------------------------------------------------------- SAT
 def tier_of(n: int) -> str:
-    return "hard" if n <= 35 else "elite"
+    return "standard" if n <= 20 else "hard" if n <= 35 else "elite"
 
 
 def sat_slots(n: int) -> list[dict]:
-    """147 slots: three R&W modules of 27 and three Math modules of 22."""
+    """147 slots: three R&W modules of 27 and three Math modules of 22 (66 when the bank gives R&W)."""
     slots, rng = [], random.Random(f"sat{n}")
-    passage_no = (n - FIRST) * 81
+    passage_no = (n - 31) % 50 * 81
     for mod in ("m1", "m2e", "m2h"):
         easy, medium, _ = MODULES[mod][tier_of(n)]
         rows = [(RW, d, s, None) for d, s, k in RW_PLAN for _ in range(k)]
-        for sec, plan in ((RW, rows), (MATH, [(MATH, d, s, a) for d, s, a in MATH_PLAN])):
+        for sec, plan in ((RW, [] if n in BANK_RW else rows), (MATH, [(MATH, d, s, a) for d, s, a in MATH_PLAN])):
             size = len(plan)
             diffs = ["easy"] * round(easy * size) + ["medium"] * round(medium * size)
             diffs += ["hard"] * (size - len(diffs))
@@ -469,7 +470,7 @@ def sat_slots(n: int) -> list[dict]:
                         "section": sec, "domain": domain, "skill": skill, "difficulty": diffs[i],
                         "spr": sec == MATH and i in SPR_SLOTS}
                 if sec == RW:
-                    # (theme, facet) pairs never repeat: 129 themes x 14 facets > 1,620 passages
+                    # (theme, facet) pairs do not repeat within any 22 mocks in a row (129 x 14 passages)
                     slot["theme"] = f"{THEMES[passage_no % len(THEMES)]}: {FACETS[(passage_no // len(THEMES) + passage_no % len(THEMES)) % len(FACETS)]}"
                     if skill == "Command of Evidence" and i % 3 == 0:
                         slot["theme"] += " (quantitative: put a small table in the passage)"
@@ -1017,11 +1018,14 @@ def sat_rows(m: dict) -> list[tuple[str, list[dict]]]:
         # Math runs from easier to harder; Reading and Writing keeps the official skill order.
         modules.setdefault(s["module"], []).append((order[s["difficulty"]] if math else RANK[s["skill"]], order[s["difficulty"]], i, qid))
     ids = {k: [x[3] for x in sorted(v)] for k, v in modules.items()}
-    label = "Elite Hard" if tier_of(n) == "elite" else "Hard"
+    if n in BANK_RW:
+        from assemble_full_sat_mocks import rw_ids
+        ids |= {f"rw_{mod}": v for mod, v in rw_ids(n).items()}
+    label = {"standard": "Full-length", "hard": "Hard", "elite": "Elite Hard"}[tier_of(n)]
     exam = {"id": uid("30000000", n, 100 + n), "title": f"Full Mock #{n}",
             "description": f"{label} Digital SAT simulation: 54 Reading and Writing and 44 Math questions, adaptive modules, grid-ins and dense academic passages.",
             "rw_m1_ids": ids["rw_m1"], "rw_m2_easy_ids": ids["rw_m2e"], "rw_m2_hard_ids": ids["rw_m2h"],
-            "math_m1_ids": ids["math_m1"], "math_m2_easy_ids": ids["math_m2e"], "math_m2_hard_ids": ids["math_m2h"], "sort_order": n}
+            "math_m1_ids": ids["math_m1"], "math_m2_easy_ids": ids["math_m2e"], "math_m2_hard_ids": ids["math_m2h"], "sort_order": n, "is_published": True}
     return [("questions", rows), ("mock_exams", [exam])]
 
 
@@ -1062,7 +1066,7 @@ def ielts_rows(m: dict) -> list[tuple[str, list[dict]]]:
     mock = {"id": uid("d1000000", n, n), "exam_type": "ielts", "title": f"IELTS Academic Full Mock #{n}",
             "description": f"{'Elite' if tier_of(n) == 'elite' else 'Hard'} computer-delivered IELTS Academic simulation. Reading: {titles['r1']}; {titles['r2']}; {titles['r3']}. Four Listening parts, Writing Tasks 1 and 2, Speaking Parts 1-3.",
             "listening_question_ids": ids["listening"], "reading_question_ids": ids["reading"],
-            "writing_prompt_ids": [w["id"] for w in writing], "speaking_prompt_ids": [s["id"] for s in speaking], "sort_order": n}
+            "writing_prompt_ids": [w["id"] for w in writing], "speaking_prompt_ids": [s["id"] for s in speaking], "sort_order": n, "is_published": True}
     return [("exam_questions", rows), ("writing_prompts", writing), ("speaking_prompts", speaking), ("multi_exam_mocks", [mock])]
 
 
@@ -1085,7 +1089,7 @@ def literal(column: str, v) -> str:
 
 
 def to_sql(name: str, tables: list[tuple[str, list[dict]]]) -> str:
-    out = [f"-- {name}. Written by scripts/generate_100_mocks.py; needs migration 030. Safe to run twice.", "BEGIN;"]
+    out = [f"-- {name}. Written by scripts/generate_100_mocks.py; needs migrations 030 and 031. Safe to run twice.", "BEGIN;"]
     for table, rows in tables:
         cols = list(rows[0])
         out.append(f"INSERT INTO public.{table} ({', '.join(cols)}) VALUES")
@@ -1104,21 +1108,23 @@ def rest(method: str, path: str, body=None, prefer: str = "") -> bytes:
 
 
 def publish(tables: list[tuple[str, list[dict]]]) -> None:
-    """Questions go first and stay invisible until the mock row, written last, links them."""
+    """Questions go first, hidden. The mock row is last: the database publishes it only when all
+    98 questions of both routes are there (migration 031), otherwise it refuses the row."""
     for table, rows in tables:
         for i in range(0, len(rows), 50):
             rest("POST", f"{table}?on_conflict=id", rows[i:i + 50], "resolution=merge-duplicates,return=minimal")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exam", choices=["sat", "ielts", "all"], default="all")
-    ap.add_argument("--from", dest="first", type=int, default=FIRST)
+    ap.add_argument("--from", dest="first", type=int)
     ap.add_argument("--to", dest="last", type=int, default=LAST)
     ap.add_argument("--validate-only", action="store_true", help="check cached mocks without calling Gemini or Supabase")
-    a = ap.parse_args()
-    if not FIRST <= a.first <= a.last <= LAST:
-        ap.error(f"mock numbers must be between {FIRST} and {LAST}")
+    a = ap.parse_args(argv)
+    a.first = a.first or min(FIRST[e] for e in FIRST if a.exam in (e, "all"))
+    if not min(FIRST.values()) <= a.first <= a.last <= LAST:
+        ap.error(f"mock numbers must be between {min(FIRST.values())} and {LAST}")
     os.makedirs(CACHE, exist_ok=True)
     lib = Library()
     log(f"{len(lib.hashes)} existing texts loaded for the duplicate check")
@@ -1127,15 +1133,17 @@ def main() -> int:
     exams = ["sat", "ielts"] if a.exam == "all" else [a.exam]
     # Generated mocks already in the cache count as existing content for every other mock.
     for e in ("sat", "ielts"):
-        for n in range(FIRST, LAST + 1):
-            if os.path.exists(os.path.join(SEEDS, f"mocks_{e}_{n}.sql")):
+        for n in range(FIRST[e], LAST + 1):
+            if os.path.exists(os.path.join(SEEDS, f"mocks_{e}_{n:02d}.sql")):
                 (build_sat if e == "sat" else build_ielts)(None, n, lib)
     ready: list[str] = []
     missing: list[str] = []
     paused = False
     for n in range(a.first, a.last + 1):
         for e in exams:
-            name, path = f"{e.upper()} #{n}", os.path.join(SEEDS, f"mocks_{e}_{n}.sql")
+            if n < FIRST[e]:
+                continue
+            name, path = f"{e.upper()} #{n}", os.path.join(SEEDS, f"mocks_{e}_{n:02d}.sql")
             build, rows = (build_sat, sat_rows) if e == "sat" else (build_ielts, ielts_rows)
             m = build(None, n, lib)
             if m["problems"] and g is not None and not paused:

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { submitPracticeAnswerAction } from "@/app/practice/actions";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -247,7 +248,7 @@ export function PracticeClient({ initialQuestions }: { initialQuestions: Practic
               <CardContent className="space-y-5 pt-6">
                 {activeQuestion.passage && (
                   <div className="rounded-xl border bg-muted/40 p-4 text-sm leading-relaxed">
-                    <MathText text={activeQuestion.passage} />
+                    <PassageText text={activeQuestion.passage} />
                   </div>
                 )}
 

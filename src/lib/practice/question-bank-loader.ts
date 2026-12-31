@@ -61,7 +61,8 @@ async function loadAllQuestions(userId: string, examType: ExamTrack) {
       ),
       supabase
         .from("mock_exams")
-        .select("rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids"),
+        .select("rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids")
+        .eq("is_published", true),
       supabase
         .from("question_bookmarks")
         .select("question_id")

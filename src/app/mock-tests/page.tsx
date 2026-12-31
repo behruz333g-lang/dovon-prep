@@ -6,6 +6,7 @@ import {
 import { PortalShell } from "@/components/portal/portal-shell";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { requireOnboardedUser } from "@/lib/auth/session";
+import { isFullSatMock } from "@/lib/mocks/integrity";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function MockTestsPage() {
@@ -16,8 +17,9 @@ export default async function MockTestsPage() {
     supabase
       .from("mock_exams")
       .select(
-        "id, title, description, sort_order, required_plan, difficulty_tier, target_score_label, rw_m1_ids, rw_m2_easy_ids, math_m1_ids, math_m2_easy_ids",
+        "id, title, description, sort_order, required_plan, difficulty_tier, target_score_label, rw_m1_ids, rw_m2_easy_ids, rw_m2_hard_ids, math_m1_ids, math_m2_easy_ids, math_m2_hard_ids",
       )
+      .eq("is_published", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
     supabase
@@ -28,7 +30,7 @@ export default async function MockTestsPage() {
     getStudentAccess(user.id),
   ]);
 
-  const catalogExams: CatalogMockExam[] = (exams ?? []).map((exam) => ({
+  const catalogExams: CatalogMockExam[] = (exams ?? []).filter(isFullSatMock).map((exam) => ({
     id: exam.id,
     title: exam.title,
     description: exam.description,

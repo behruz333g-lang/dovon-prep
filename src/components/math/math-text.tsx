@@ -35,6 +35,27 @@ function parseMathSegments(input: string): Segment[] {
   return segments;
 }
 
+function withBreaks(value: string): React.ReactNode[] {
+  return value.split("\n").map((line, i, all) => (
+    <React.Fragment key={i}>
+      {line}
+      {i < all.length - 1 ? <br /> : null}
+    </React.Fragment>
+  ));
+}
+
+/** Bank texts mark an underlined sentence as <u>…</u> and a bold label as **…**. */
+function formatInline(value: string): React.ReactNode[] {
+  return value.split(/(<u>[\s\S]+?<\/u>|\*\*[^*\n]+\*\*)/).map((part, i) => {
+    if (i % 2 === 0) return <React.Fragment key={i}>{withBreaks(part)}</React.Fragment>;
+    return part.startsWith("<u>") ? (
+      <u key={i} className="underline-offset-2">{withBreaks(part.slice(3, -4))}</u>
+    ) : (
+      <strong key={i}>{part.slice(2, -2)}</strong>
+    );
+  });
+}
+
 export function MathText({
   text,
   className,
@@ -61,12 +82,7 @@ export function MathText({
         }
         return (
           <React.Fragment key={idx}>
-            {seg.value.split("\n").map((line, lineIdx, arr) => (
-              <React.Fragment key={lineIdx}>
-                {line}
-                {lineIdx < arr.length - 1 ? <br /> : null}
-              </React.Fragment>
-            ))}
+            {formatInline(seg.value)}
           </React.Fragment>
         );
       })}

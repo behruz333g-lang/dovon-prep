@@ -5,6 +5,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -256,7 +257,7 @@ export function QotdCard({
               <div className="space-y-4">
                 {passageText && (
                   <div className="max-h-52 overflow-y-auto rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed whitespace-pre-line">
-                    <MathText text={passageText} />
+                    <PassageText text={passageText} />
                   </div>
                 )}
 

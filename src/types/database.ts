@@ -1580,6 +1580,7 @@ export type Database = {
           difficulty_tier: string
           id: string
           is_free: boolean
+          is_published: boolean
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
@@ -1598,6 +1599,7 @@ export type Database = {
           difficulty_tier?: string
           id?: string
           is_free?: boolean
+          is_published?: boolean
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
@@ -1615,6 +1617,7 @@ export type Database = {
           difficulty_tier?: string
           id?: string
           is_free?: boolean
+          is_published?: boolean
           math_m1_ids?: string[]
           math_m2_easy_ids?: string[]
           math_m2_hard_ids?: string[]
@@ -1706,6 +1709,7 @@ export type Database = {
           exam_type: string
           id: string
           is_free: boolean
+          is_published: boolean
           listening_question_ids: string[]
           reading_question_ids: string[]
           required_plan: string
@@ -1723,6 +1727,7 @@ export type Database = {
           exam_type: string
           id?: string
           is_free?: boolean
+          is_published?: boolean
           listening_question_ids?: string[]
           reading_question_ids?: string[]
           required_plan?: string
@@ -1739,6 +1744,7 @@ export type Database = {
           exam_type?: string
           id?: string
           is_free?: boolean
+          is_published?: boolean
           listening_question_ids?: string[]
           reading_question_ids?: string[]
           required_plan?: string

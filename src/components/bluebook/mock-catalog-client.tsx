@@ -67,7 +67,8 @@ export function MockCatalogClient({
       targetLabel: exam.target_score_label,
       facts: c.questionsAdministered
         .replace("{rw}", String(exam.rwCount))
-        .replace("{math}", String(exam.mathCount)),
+        .replace("{math}", String(exam.mathCount))
+        .replace("{total}", String(exam.rwCount + exam.mathCount)),
       status: active ? "in_progress" : done ? "completed" : "new",
       statusLabel: active
         ? moduleLabel(active)
