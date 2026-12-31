@@ -49,7 +49,7 @@ import {
   highlightTranscriptClues,
   selectPreferredEnglishVoice,
 } from "@/lib/audio/tts-voice";
-import type { ExamTrack, OptionKey, VisualMapData } from "@/lib/questions";
+import type { ExamTrack, VisualMapData } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 
 export interface FocusQuestion {
@@ -219,7 +219,7 @@ export function FocusQuestionSolver({
       if (q.source === "sat") {
         const res = await submitPracticeAnswerAction({
           questionId: q.id,
-          selectedOption: ans as OptionKey,
+          selectedOption: ans,
           timeSpentSec: Math.max(1, questionElapsed),
         });
         if (!res.ok) {

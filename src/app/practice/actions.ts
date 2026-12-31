@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import type { ExamTrack, OptionKey } from "@/lib/questions";
+import type { ExamTrack } from "@/lib/questions";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isValidUuid } from "@/lib/security/validators";
 import { createClient } from "@/lib/supabase/server";
@@ -75,10 +75,11 @@ export async function submitQuestionReportAction(input: {
 
 export async function submitPracticeAnswerAction(input: {
   questionId: string;
-  selectedOption: OptionKey;
+  /** Option letter, or the typed number for a grid-in. */
+  selectedOption: string;
   timeSpentSec: number;
 }): Promise<
-  | { ok: true; isCorrect: boolean; correctOption: OptionKey; explanation: string }
+  | { ok: true; isCorrect: boolean; correctOption: string; explanation: string }
   | { ok: false; error: string }
 > {
   await requireOnboardedUser(["student"]);
@@ -99,9 +100,6 @@ export async function submitPracticeAnswerAction(input: {
     correct_option?: unknown;
     explanation?: unknown;
   };
-  const opt = payload.correct_option;
-  const correct: OptionKey =
-    opt === "A" || opt === "B" || opt === "C" || opt === "D" ? opt : "A";
 
   revalidatePath("/dashboard");
   revalidatePath("/practice");
@@ -110,7 +108,7 @@ export async function submitPracticeAnswerAction(input: {
   return {
     ok: true,
     isCorrect: Boolean(payload.is_correct),
-    correctOption: correct,
+    correctOption: typeof payload.correct_option === "string" ? payload.correct_option : "",
     explanation: typeof payload.explanation === "string" ? payload.explanation : "",
   };
 }

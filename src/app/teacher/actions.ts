@@ -465,6 +465,16 @@ export async function createClassroomAssignmentAction(
   if (d.assignmentKind === "mock" && !(d.examType === "sat" ? d.mockExamId : d.multiMockId)) {
     return { ok: false, error: "Select a mock exam." };
   }
+  if (d.assignmentKind === "mock") {
+    const { data: mock } =
+      d.examType === "sat"
+        ? await supabase.from("mock_exams").select("required_plan").eq("id", d.mockExamId!).maybeSingle()
+        : await supabase.from("multi_exam_mocks").select("required_plan").eq("id", d.multiMockId!).maybeSingle();
+    // The database refuses this too: a class gives its students Pro, not Max.
+    if (mock?.required_plan === "max") {
+      return { ok: false, error: "Elite mocks need the Max plan, so they cannot be assigned to a class." };
+    }
+  }
 
   let questionIds: string[] = [];
   let examQuestionIds: string[] = [];

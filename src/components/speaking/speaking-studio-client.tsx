@@ -609,7 +609,7 @@ export function SpeakingStudioClient({
                           <div className="flex flex-wrap items-center gap-2">
                             {a.ai_score !== null && (
                               <Badge variant="secondary">
-                                AI: {a.ai_score} ({a.ai_cefr_level ?? "Graded"})
+                                AI: {a.ai_score}
                               </Badge>
                             )}
                             {a.self_score !== null && (

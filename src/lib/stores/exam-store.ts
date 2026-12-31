@@ -15,7 +15,8 @@ export type PassageHighlight = {
 };
 
 export interface PersistedModuleProgress {
-  answers: Record<string, OptionKey>;
+  /** Option letter, or the typed number for a grid-in. */
+  answers: Record<string, string>;
   eliminated: Record<string, OptionKey[]>;
   flagged: string[];
   notes: Record<string, string>;
@@ -31,7 +32,7 @@ interface ExamStoreState extends PersistedModuleProgress {
   abcMode: boolean;
   activeHighlightColor: HighlightColor;
   hydrate: (data: Partial<PersistedModuleProgress>) => void;
-  setAnswer: (questionId: string, option: OptionKey) => void;
+  setAnswer: (questionId: string, answer: string) => void;
   toggleEliminated: (questionId: string, option: OptionKey) => void;
   toggleFlagged: (questionId: string) => void;
   setNote: (questionId: string, note: string) => void;
@@ -72,9 +73,9 @@ export const useExamStore = create<ExamStoreState>((set) => ({
       onBreak: data.onBreak,
       breakDeadline: data.breakDeadline,
     }),
-  setAnswer: (questionId, option) =>
+  setAnswer: (questionId, answer) =>
     set((s) => ({
-      answers: { ...s.answers, [questionId]: option },
+      answers: { ...s.answers, [questionId]: answer },
     })),
   toggleEliminated: (questionId, option) =>
     set((s) => {

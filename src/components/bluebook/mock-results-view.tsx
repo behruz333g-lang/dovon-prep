@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckCircle2, ArrowLeft, XCircle } from "lucide-react";
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,8 @@ import { cn } from "@/lib/utils";
 
 export interface ReviewedAnswer {
   question: FullQuestion;
-  selectedOption: OptionKey | null;
+  /** Option letter, or the typed number for a grid-in. */
+  answer: string | null;
   isCorrect: boolean;
   timeSpentSec: number;
 }
@@ -109,7 +111,7 @@ export function MockResultsView({
                 ) : (
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-destructive">
                     <XCircle className="size-4" />
-                    Missed (Your answer: {item.selectedOption ?? "—"})
+                    Missed (Your answer: {item.answer ?? "—"})
                   </span>
                 )}
               </div>
@@ -117,31 +119,38 @@ export function MockResultsView({
             <CardContent className="space-y-4">
               {item.question.passage && (
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed">
-                  <MathText text={item.question.passage} />
+                  <PassageText text={item.question.passage} />
                 </div>
               )}
               <div className="text-sm font-medium leading-relaxed">
                 <MathText text={item.question.question_text} />
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => {
-                  const isCorrectOpt = item.question.correct_option === opt;
-                  const isSelectedOpt = item.selectedOption === opt;
-                  return (
-                    <div
-                      key={opt}
-                      className={cn(
-                        "rounded-lg border p-2.5 text-xs leading-relaxed",
-                        isCorrectOpt && "border-success bg-success/10 font-medium",
-                        isSelectedOpt && !isCorrectOpt && "border-destructive bg-destructive/10",
-                      )}
-                    >
-                      <span className="mr-1.5 font-mono font-semibold">{opt}.</span>
-                      <MathText text={item.question.options_json[opt]} />
-                    </div>
-                  );
-                })}
-              </div>
+              {item.question.question_format === "spr" ? (
+                <p className="rounded-lg border border-success bg-success/10 p-2.5 text-sm">
+                  Correct answer:{" "}
+                  <span className="font-mono font-semibold">{item.question.accepted_answers.join(" or ")}</span>
+                </p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => {
+                    const isCorrectOpt = item.question.correct_option === opt;
+                    const isSelectedOpt = item.answer === opt;
+                    return (
+                      <div
+                        key={opt}
+                        className={cn(
+                          "rounded-lg border p-2.5 text-xs leading-relaxed",
+                          isCorrectOpt && "border-success bg-success/10 font-medium",
+                          isSelectedOpt && !isCorrectOpt && "border-destructive bg-destructive/10",
+                        )}
+                      >
+                        <span className="mr-1.5 font-mono font-semibold">{opt}.</span>
+                        <MathText text={item.question.options_json[opt]} />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               <div className="rounded-lg border bg-background p-3 text-xs leading-relaxed text-muted-foreground">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -154,7 +163,7 @@ export function MockResultsView({
                     contextId={item.question.id}
                     questionPreview={item.question.question_text}
                     isMathOrDesmos={item.question.section === "math"}
-                    selectedAnswer={item.selectedOption}
+                    selectedAnswer={item.answer}
                     knownExplanation={item.question.explanation}
                     buttonSize="xs"
                   />

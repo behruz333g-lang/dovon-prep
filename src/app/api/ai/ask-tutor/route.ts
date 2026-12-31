@@ -454,7 +454,7 @@ export async function POST(request: Request) {
         supabase.from("questions").select(SAFE_QUESTION_COLUMNS).eq("id", input.contextId).maybeSingle(),
         supabase
           .from("user_answers")
-          .select("selected_option,is_correct")
+          .select("selected_option,submitted_answer,is_correct")
           .eq("user_id", user.id)
           .eq("question_id", input.contextId)
           .order("created_at", { ascending: false })
@@ -469,8 +469,8 @@ export async function POST(request: Request) {
           qRow.passage ? `Passage: ${qRow.passage}` : "",
           `Question: ${qRow.question_text}`,
           `Options: ${JSON.stringify(qRow.options_json)}`,
-          ansRow?.selected_option
-            ? `Student recorded answer: ${ansRow.selected_option} (correct=${ansRow.is_correct})`
+          (ansRow?.selected_option ?? ansRow?.submitted_answer)
+            ? `Student recorded answer: ${ansRow?.selected_option ?? ansRow?.submitted_answer} (correct=${ansRow?.is_correct})`
             : input.selectedAnswer
               ? `Student selected: ${input.selectedAnswer}`
               : "",

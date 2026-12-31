@@ -375,7 +375,7 @@ export async function renderExamDashboard(examType: "ielts") {
                       </p>
                     </div>
                     <Badge>
-                      {att.overall_score ?? "—"} ({att.cefr_level ?? "—"})
+                      Band {att.overall_score ?? "—"}
                     </Badge>
                   </Link>
                 ))
@@ -400,6 +400,7 @@ export async function renderExamSkillPage(
       .from("exam_questions")
       .select(SAFE_EXAM_QUESTION_COLUMNS)
       .eq("exam_type", examType)
+      .eq("mock_only", false)
       .eq("skill", skill)
       .order("part_number", { ascending: true }),
     fetchAllRows((from, to) =>
@@ -445,6 +446,7 @@ export async function renderExamWritingPage(examType: "ielts") {
       .from("writing_prompts")
       .select("*")
       .eq("exam_type", examType)
+      .eq("mock_only", false)
       .order("task_type", { ascending: true }),
     supabase
       .from("writing_submissions")
@@ -477,6 +479,7 @@ export async function renderExamSpeakingPage(examType: "ielts") {
       .from("speaking_prompts")
       .select("*")
       .eq("exam_type", examType)
+      .eq("mock_only", false)
       .order("part_label", { ascending: true }),
     supabase
       .from("speaking_attempts")
@@ -531,6 +534,8 @@ export async function renderMultiMockCatalogPage(examType: "ielts") {
           description: mk.description,
           sort_order: mk.sort_order,
           required_plan: mk.required_plan,
+          difficulty_tier: mk.difficulty_tier,
+          target_score_label: mk.target_score_label,
           listeningCount: mk.listening_question_ids.length,
           readingCount: mk.reading_question_ids.length,
           writingCount: mk.writing_prompt_ids.length,
@@ -543,7 +548,6 @@ export async function renderMultiMockCatalogPage(examType: "ielts") {
           listening_score: a.listening_score,
           reading_score: a.reading_score,
           overall_score: a.overall_score,
-          cefr_level: a.cefr_level,
           started_at: a.started_at,
           completed_at: a.completed_at,
         }))}
@@ -637,7 +641,6 @@ export async function renderMultiMockAttemptPage(
           writingScore={attempt.writing_score}
           speakingScore={attempt.speaking_score}
           overallScore={attempt.overall_score}
-          cefrLevel={attempt.cefr_level}
           items={items}
         />
       </PortalShell>

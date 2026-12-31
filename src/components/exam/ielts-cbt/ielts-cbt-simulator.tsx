@@ -78,9 +78,16 @@ interface QuestionBlock {
   items: { q: SafeExamQuestion; globalIdx: number }[];
 }
 
-function getBlockMeta(type: string, partNumber: number): { label: string; instruction: string } {
-  switch (type) {
+function getBlockMeta(q: SafeExamQuestion, partNumber: number): { label: string; instruction: string } {
+  switch (q.question_type) {
     case "tfng":
+      if (q.options_json && "YES" in q.options_json) {
+        return {
+          label: "YES / NO / NOT GIVEN",
+          instruction:
+            "Do the following statements agree with the claims of the writer? Choose YES, NO, or NOT GIVEN.",
+        };
+      }
       return {
         label: "TRUE / FALSE / NOT GIVEN",
         instruction:
@@ -138,7 +145,7 @@ function buildContiguousBlocks(group: PassageGroup): QuestionBlock[] {
     if (prev && prev.type === q.question_type) {
       prev.items.push({ q, globalIdx });
     } else {
-      const meta = getBlockMeta(q.question_type, group.partNumber);
+      const meta = getBlockMeta(q, group.partNumber);
       blocks.push({
         type: q.question_type,
         label: meta.label,

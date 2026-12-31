@@ -101,7 +101,7 @@ export function WritingStudioClient({
       "Appropriate register (informal letter / formal letter / forum essay)",
       "All prompt bullet points addressed clearly",
       "Clear paragraph transitions and organized arguments",
-      "B2–C1 vocabulary and accurate grammar structures",
+      "Precise academic vocabulary and accurate grammar structures",
     ];
   }, [examType]);
 
@@ -480,7 +480,7 @@ export function WritingStudioClient({
                           <div className="flex items-center gap-2">
                             {sub.ai_score !== null && (
                               <Badge variant="secondary">
-                                AI: {sub.ai_score} ({sub.ai_cefr_level ?? "Graded"})
+                                AI: {sub.ai_score}
                               </Badge>
                             )}
                             {sub.teacher_score !== null && (

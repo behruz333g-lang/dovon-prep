@@ -965,14 +965,19 @@ export type Database = {
       }
       exam_questions: {
         Row: {
+          accepted_answers: string[] | null
           audio_url: string | null
+          content_hash: string | null
           correct_answer: string
           created_at: string
           created_by: string | null
           difficulty: string
+          evidence_quote: string | null
           exam_type: string
           explanation: string
           id: string
+          mistake_trap_type: string | null
+          mock_only: boolean
           options_json: Json | null
           order_index: number | null
           part_number: number
@@ -982,18 +987,24 @@ export type Database = {
           question_text: string
           question_type: string
           skill: string
+          transcript_segments: Json | null
           visual_map_json: Json | null
         }
         ComputedFields: never
         Insert: {
+          accepted_answers?: string[] | null
           audio_url?: string | null
+          content_hash?: string | null
           correct_answer: string
           created_at?: string
           created_by?: string | null
           difficulty?: string
+          evidence_quote?: string | null
           exam_type: string
           explanation: string
           id?: string
+          mistake_trap_type?: string | null
+          mock_only?: boolean
           options_json?: Json | null
           order_index?: number | null
           part_number: number
@@ -1003,17 +1014,23 @@ export type Database = {
           question_text: string
           question_type: string
           skill: string
+          transcript_segments?: Json | null
           visual_map_json?: Json | null
         }
         Update: {
+          accepted_answers?: string[] | null
           audio_url?: string | null
+          content_hash?: string | null
           correct_answer?: string
           created_at?: string
           created_by?: string | null
           difficulty?: string
+          evidence_quote?: string | null
           exam_type?: string
           explanation?: string
           id?: string
+          mistake_trap_type?: string | null
+          mock_only?: boolean
           options_json?: Json | null
           order_index?: number | null
           part_number?: number
@@ -1023,6 +1040,7 @@ export type Database = {
           question_text?: string
           question_type?: string
           skill?: string
+          transcript_segments?: Json | null
           visual_map_json?: Json | null
         }
         Relationships: [
@@ -1559,6 +1577,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          difficulty_tier: string
           id: string
           is_free: boolean
           math_m1_ids: string[]
@@ -1569,37 +1588,42 @@ export type Database = {
           rw_m2_easy_ids: string[]
           rw_m2_hard_ids: string[]
           sort_order: number
+          target_score_label: string
           title: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
+          difficulty_tier?: string
           id?: string
           is_free?: boolean
-          required_plan?: string
           math_m1_ids: string[]
           math_m2_easy_ids: string[]
           math_m2_hard_ids: string[]
+          required_plan?: string
           rw_m1_ids: string[]
           rw_m2_easy_ids: string[]
           rw_m2_hard_ids: string[]
           sort_order?: number
+          target_score_label?: string
           title: string
         }
         Update: {
           created_at?: string
           description?: string
+          difficulty_tier?: string
           id?: string
           is_free?: boolean
-          required_plan?: string
           math_m1_ids?: string[]
           math_m2_easy_ids?: string[]
           math_m2_hard_ids?: string[]
+          required_plan?: string
           rw_m1_ids?: string[]
           rw_m2_easy_ids?: string[]
           rw_m2_hard_ids?: string[]
           sort_order?: number
+          target_score_label?: string
           title?: string
         }
         Relationships: []
@@ -1678,6 +1702,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          difficulty_tier: string
           exam_type: string
           id: string
           is_free: boolean
@@ -1686,6 +1711,7 @@ export type Database = {
           required_plan: string
           sort_order: number
           speaking_prompt_ids: string[]
+          target_score_label: string
           title: string
           writing_prompt_ids: string[]
         }
@@ -1693,28 +1719,32 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string
+          difficulty_tier?: string
           exam_type: string
           id?: string
           is_free?: boolean
-          required_plan?: string
           listening_question_ids?: string[]
           reading_question_ids?: string[]
+          required_plan?: string
           sort_order?: number
           speaking_prompt_ids?: string[]
+          target_score_label?: string
           title: string
           writing_prompt_ids?: string[]
         }
         Update: {
           created_at?: string
           description?: string
+          difficulty_tier?: string
           exam_type?: string
           id?: string
           is_free?: boolean
-          required_plan?: string
           listening_question_ids?: string[]
           reading_question_ids?: string[]
+          required_plan?: string
           sort_order?: number
           speaking_prompt_ids?: string[]
+          target_score_label?: string
           title?: string
           writing_prompt_ids?: string[]
         }
@@ -1924,47 +1954,62 @@ export type Database = {
       }
       questions: {
         Row: {
+          accepted_answers: string[] | null
           canonical_skill_rank: number | null
-          correct_option: string
+          content_hash: string | null
+          correct_option: string | null
           created_by: string | null
           difficulty: string
           domain: string
           explanation: string
           id: string
           is_math: boolean
+          mistake_trap_type: string | null
+          mock_only: boolean
           options_json: NonNullable<Json>
           passage: string | null
+          question_format: string
           question_text: string
           section: string
           skill: string | null
         }
         ComputedFields: never
         Insert: {
+          accepted_answers?: string[] | null
           canonical_skill_rank?: number | null
-          correct_option: string
+          content_hash?: string | null
+          correct_option?: string | null
           created_by?: string | null
           difficulty: string
           domain: string
           explanation: string
           id?: string
           is_math?: boolean
+          mistake_trap_type?: string | null
+          mock_only?: boolean
           options_json: NonNullable<Json>
           passage?: string | null
+          question_format?: string
           question_text: string
           section: string
           skill?: string | null
         }
         Update: {
+          accepted_answers?: string[] | null
           canonical_skill_rank?: number | null
-          correct_option?: string
+          content_hash?: string | null
+          correct_option?: string | null
           created_by?: string | null
           difficulty?: string
           domain?: string
           explanation?: string
           id?: string
           is_math?: boolean
+          mistake_trap_type?: string | null
+          mock_only?: boolean
           options_json?: NonNullable<Json>
           passage?: string | null
+          question_format?: string
           question_text?: string
           section?: string
           skill?: string | null
@@ -2128,44 +2173,53 @@ export type Database = {
       }
       speaking_prompts: {
         Row: {
+          audio_url: string | null
           created_at: string
           cue_card_bullets_json: NonNullable<Json>
           exam_type: string
           follow_up_questions_json: NonNullable<Json>
           id: string
+          mock_only: boolean
           part_data_json: Json | null
           part_label: string
           prep_sec: number
           sample_answer: string
           speak_sec: number
           topic: string
+          transcript_segments: Json | null
         }
         ComputedFields: never
         Insert: {
+          audio_url?: string | null
           created_at?: string
           cue_card_bullets_json?: NonNullable<Json>
           exam_type: string
           follow_up_questions_json?: NonNullable<Json>
           id?: string
+          mock_only?: boolean
           part_data_json?: Json | null
           part_label: string
           prep_sec?: number
           sample_answer: string
           speak_sec?: number
           topic: string
+          transcript_segments?: Json | null
         }
         Update: {
+          audio_url?: string | null
           created_at?: string
           cue_card_bullets_json?: NonNullable<Json>
           exam_type?: string
           follow_up_questions_json?: NonNullable<Json>
           id?: string
+          mock_only?: boolean
           part_data_json?: Json | null
           part_label?: string
           prep_sec?: number
           sample_answer?: string
           speak_sec?: number
           topic?: string
+          transcript_segments?: Json | null
         }
         Relationships: []
       }
@@ -2341,6 +2395,7 @@ export type Database = {
           notes: string
           question_id: string
           selected_option: string | null
+          submitted_answer: string | null
           time_spent_sec: number
           user_id: string
         }
@@ -2354,6 +2409,7 @@ export type Database = {
           notes?: string
           question_id: string
           selected_option?: string | null
+          submitted_answer?: string | null
           time_spent_sec?: number
           user_id?: string
         }
@@ -2366,6 +2422,7 @@ export type Database = {
           notes?: string
           question_id?: string
           selected_option?: string | null
+          submitted_answer?: string | null
           time_spent_sec?: number
           user_id?: string
         }
@@ -2510,6 +2567,7 @@ export type Database = {
           exam_type: string
           id: string
           min_words: number
+          mock_only: boolean
           prompt_text: string
           rubric_json: NonNullable<Json>
           sample_answer: string
@@ -2523,6 +2581,7 @@ export type Database = {
           exam_type: string
           id?: string
           min_words: number
+          mock_only?: boolean
           prompt_text: string
           rubric_json?: NonNullable<Json>
           sample_answer: string
@@ -2535,6 +2594,7 @@ export type Database = {
           exam_type?: string
           id?: string
           min_words?: number
+          mock_only?: boolean
           prompt_text?: string
           rubric_json?: NonNullable<Json>
           sample_answer?: string
@@ -2859,14 +2919,19 @@ export type Database = {
       get_class_exam_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
         Returns: {
+          accepted_answers: string[] | null
           audio_url: string | null
+          content_hash: string | null
           correct_answer: string
           created_at: string
           created_by: string | null
           difficulty: string
+          evidence_quote: string | null
           exam_type: string
           explanation: string
           id: string
+          mistake_trap_type: string | null
+          mock_only: boolean
           options_json: Json | null
           order_index: number | null
           part_number: number
@@ -2876,6 +2941,7 @@ export type Database = {
           question_text: string
           question_type: string
           skill: string
+          transcript_segments: Json | null
           visual_map_json: Json | null
         }[]
         SetofOptions: {
@@ -2888,16 +2954,21 @@ export type Database = {
       get_class_question_keys: {
         Args: { p_class_id: string; p_question_ids: string[] }
         Returns: {
+          accepted_answers: string[] | null
           canonical_skill_rank: number | null
-          correct_option: string
+          content_hash: string | null
+          correct_option: string | null
           created_by: string | null
           difficulty: string
           domain: string
           explanation: string
           id: string
           is_math: boolean
+          mistake_trap_type: string | null
+          mock_only: boolean
           options_json: NonNullable<Json>
           passage: string | null
+          question_format: string
           question_text: string
           section: string
           skill: string | null

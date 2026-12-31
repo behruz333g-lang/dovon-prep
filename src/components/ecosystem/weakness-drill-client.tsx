@@ -124,7 +124,7 @@ export function WeaknessDrillClient({
     if (examType === "sat" && activeSatQ) {
       const res = await submitPracticeAnswerAction({
         questionId: activeSatQ.id,
-        selectedOption: selectedAnswer as OptionKey,
+        selectedOption: selectedAnswer,
         timeSpentSec: elapsedSec,
       });
       setSubmitting(false);

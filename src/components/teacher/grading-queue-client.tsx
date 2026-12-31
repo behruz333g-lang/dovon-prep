@@ -204,7 +204,7 @@ export function GradingQueueClient({
                     <div className="flex items-center gap-2">
                       {item.aiScore !== null && (
                         <Badge variant="secondary">
-                          AI: {item.aiScore} ({item.aiCefr})
+                          AI: {item.aiScore}
                         </Badge>
                       )}
                       {item.status === "teacher_graded" ? (
@@ -297,7 +297,7 @@ export function GradingQueueClient({
                     <div className="flex items-center gap-2">
                       {item.aiScore !== null && (
                         <Badge variant="secondary">
-                          AI: {item.aiScore} ({item.aiCefr})
+                          AI: {item.aiScore}
                         </Badge>
                       )}
                       {item.status === "teacher_graded" && item.teacherScore !== null ? (

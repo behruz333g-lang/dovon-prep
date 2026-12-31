@@ -96,7 +96,7 @@ export default async function StudentAssignmentRunnerPage({
                 mockTitle={mock.title}
                 requiredPlan={mock.required_plan}
                 tier={access.tier}
-                label={inProgress ? "Resume Exam" : "Start Exam"}
+                unlockedLabel={inProgress ? "Resume Exam" : "Start Exam"}
               />
             ) : (
               <StartMultiMockButton

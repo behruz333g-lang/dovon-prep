@@ -44,6 +44,7 @@ export default async function WeaknessDrillPage() {
       const { data } = await supabase
         .from("questions")
         .select(SAFE_QUESTION_COLUMNS)
+        .eq("mock_only", false)
         .in("id", weakness.recommended_question_ids);
       const map = new Map((data ?? []).map((q) => [q.id, q as unknown as SafeQuestion]));
       satQuestions = weakness.recommended_question_ids
@@ -53,6 +54,7 @@ export default async function WeaknessDrillPage() {
       const { data } = await supabase
         .from("exam_questions")
         .select(SAFE_EXAM_QUESTION_COLUMNS)
+        .eq("mock_only", false)
         .in("id", weakness.recommended_question_ids);
       const map = new Map((data ?? []).map((q) => [q.id, q as unknown as SafeExamQuestion]));
       examQuestions = weakness.recommended_question_ids

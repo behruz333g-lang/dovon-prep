@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { accessRequiredCode, canAccessPlan } from "@/lib/access/types";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import type { OptionKey } from "@/lib/questions";
+import type { QuestionFormat } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import type { Json, TablesInsert } from "@/types/database";
 
@@ -76,7 +76,9 @@ export async function saveMockProgressAction(
 
 type ScopedAnswerInput = {
   questionId: string;
-  selectedOption: OptionKey | null;
+  /** Option letter, or the typed number when `format` is "spr". */
+  answer: string | null;
+  format: QuestionFormat;
   timeSpentSec: number;
   notes: string;
 };
@@ -109,7 +111,8 @@ async function insertMissingScopedAnswers(
       ...(scopeColumn === "mock_attempt_id"
         ? { mock_attempt_id: scopeId }
         : { assignment_id: scopeId }),
-      selected_option: a.selectedOption,
+      selected_option: a.format === "mcq" ? a.answer : null,
+      submitted_answer: a.format === "spr" ? (a.answer?.slice(0, 20) ?? null) : null,
       time_spent_sec: Math.min(86400, Math.max(0, Math.round(a.timeSpentSec))),
       notes: a.notes.slice(0, 10000),
     }));

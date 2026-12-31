@@ -48,7 +48,7 @@ async function loadAllQuestions(userId: string, examType: ExamTrack) {
       { data: mistakes },
     ] = await Promise.all([
       fetchAllRows((from, to) =>
-        supabase.from("questions").select(SAFE_QUESTION_COLUMNS).order("id").range(from, to),
+        supabase.from("questions").select(SAFE_QUESTION_COLUMNS).eq("mock_only", false).order("id").range(from, to),
       ),
       fetchAllRows((from, to) =>
         supabase
@@ -134,6 +134,7 @@ async function loadAllQuestions(userId: string, examType: ExamTrack) {
           .from("exam_questions")
           .select(SAFE_EXAM_QUESTION_COLUMNS)
           .eq("exam_type", examType)
+          .eq("mock_only", false)
           .order("id")
           .range(from, to),
       ),

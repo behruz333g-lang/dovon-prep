@@ -362,7 +362,6 @@ export function AnalyticsHubClient({
                       <td className="px-4 py-3 whitespace-nowrap">
                         <Badge variant="secondary" className="font-mono">
                           {m.overall_score ?? "—"}
-                          {m.cefr_level ? ` (${m.cefr_level})` : ""}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">

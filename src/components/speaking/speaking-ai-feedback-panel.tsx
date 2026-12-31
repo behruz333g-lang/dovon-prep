@@ -43,7 +43,6 @@ export function SpeakingAiFeedbackPanel({ feedback }: { feedback: AiSpeakingFeed
                 {feedback.overall_band.toFixed(1)}
               </p>
             </div>
-            <Badge className="px-3 py-1 text-sm">{feedback.cefr_level}</Badge>
           </div>
         </div>
       </CardHeader>

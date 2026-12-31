@@ -31,8 +31,6 @@ export function ieltsSectionSecondsLeft(
   return out;
 }
 
-export type CefrLevel = "A2" | "B1" | "B2" | "C1" | "C2";
-
 /**
  * Converts a raw Listening or Reading correct count (0..totalCount, scaled to 40)
  * into an official IELTS Academic Band (1.0 - 9.0 in 0.5 increments).
@@ -69,14 +67,6 @@ export function calculateIeltsOverallBand(scores: number[]): number {
   if (valid.length === 0) return 0;
   const avg = valid.reduce((sum, s) => sum + s, 0) / valid.length;
   return Math.min(9.0, Math.max(1.0, Math.round(avg * 2) / 2));
-}
-
-export function ieltsBandToCefr(band: number): CefrLevel {
-  if (band >= 8.5) return "C2";
-  if (band >= 7.0) return "C1";
-  if (band >= 5.5) return "B2";
-  if (band >= 4.0) return "B1";
-  return "A2";
 }
 
 export function formatIeltsBand(band: number | null | undefined): string {

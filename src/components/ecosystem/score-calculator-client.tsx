@@ -13,7 +13,6 @@ import { isExamTrack, type ExamTrack } from "@/lib/questions";
 import {
   calculateIeltsOverallBand,
   formatIeltsBand,
-  ieltsBandToCefr,
   rawToIeltsBand,
 } from "@/lib/scoring/ielts-scoring";
 import {
@@ -98,7 +97,6 @@ export function ScoreCalculatorClient({
     ieltsWriting,
     ieltsSpeaking,
   ]);
-  const ieltsCefr = ieltsBandToCefr(ieltsOverall);
   const ieltsDelta = Number((ieltsOverall - ieltsTarget).toFixed(1));
 
   return (
@@ -416,11 +414,6 @@ export function ScoreCalculatorClient({
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border bg-muted/30 px-4 py-3 text-sm">
-                  <span className="text-muted-foreground">{c.cefrLevel}</span>
-                  <Badge className="font-mono text-sm">{ieltsCefr}</Badge>
-                </div>
-
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">

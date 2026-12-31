@@ -16,7 +16,7 @@ export default async function MockTestsPage() {
     supabase
       .from("mock_exams")
       .select(
-        "id, title, description, sort_order, required_plan, rw_m1_ids, rw_m2_easy_ids, math_m1_ids, math_m2_easy_ids",
+        "id, title, description, sort_order, required_plan, difficulty_tier, target_score_label, rw_m1_ids, rw_m2_easy_ids, math_m1_ids, math_m2_easy_ids",
       )
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true }),
@@ -34,6 +34,8 @@ export default async function MockTestsPage() {
     description: exam.description,
     sort_order: exam.sort_order,
     required_plan: exam.required_plan,
+    difficulty_tier: exam.difficulty_tier,
+    target_score_label: exam.target_score_label,
     rwCount: exam.rw_m1_ids.length + exam.rw_m2_easy_ids.length,
     mathCount: exam.math_m1_ids.length + exam.math_m2_easy_ids.length,
   }));

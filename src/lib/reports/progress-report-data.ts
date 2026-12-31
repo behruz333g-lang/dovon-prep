@@ -154,7 +154,7 @@ export async function loadStudentProgressReport(input: {
       id: r.id,
       title: r.multi_exam_mocks?.title ?? "IELTS Mock",
       scoreDisplay: r.overall_score !== null ? `Band ${Number(r.overall_score).toFixed(1)}` : "—",
-      subScores: `L ${r.listening_score ?? "—"} · R ${r.reading_score ?? "—"} (${r.cefr_level ?? "—"})`,
+      subScores: `L ${r.listening_score ?? "—"} · R ${r.reading_score ?? "—"}`,
       completedAt: r.completed_at,
     }));
   }

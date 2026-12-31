@@ -46,3 +46,7 @@ next-env.d.ts
 /backups
 *.pdf
 *.log
+
+# generated mock drafts (contain answer keys)
+scripts/.gen_cache/
+__pycache__/

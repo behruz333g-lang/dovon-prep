@@ -38,6 +38,8 @@ import {
 import { DesmosModal } from "@/components/bluebook/desmos-modal";
 import { ReferenceSheetModal } from "@/components/bluebook/reference-sheet-modal";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
+import { SprInput } from "@/components/math/spr-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -101,7 +103,6 @@ export function TestEngine({
   const [resumingBreak, setResumingBreak] = React.useState(false);
   const [splitRatio, setSplitRatio] = React.useState(50);
   const [fontScale, setFontScale] = React.useState<"sm" | "base" | "lg">("base");
-  const [sprInput, setSprInput] = React.useState("");
 
   const [onBreak, setOnBreak] = React.useState(() => Boolean(initialProgress?.onBreak));
   const [breakSecondsLeft, setBreakSecondsLeft] = React.useState<number>(() => {
@@ -155,7 +156,6 @@ export function TestEngine({
     }
     setReviewScreen(false);
     setNavPopoverOpen(false);
-    setSprInput("");
     questionEnterRef.current = Date.now();
     timeSpentMapRef.current = {};
     autoSubmittedRef.current = false;
@@ -386,7 +386,8 @@ export function TestEngine({
     try {
       const payload = questions.map((q) => ({
         questionId: q.id,
-        selectedOption: store.answers[q.id] ?? null,
+        answer: store.answers[q.id] || null,
+        format: q.question_format,
         timeSpentSec: timeSpentMapRef.current[q.id] ?? 0,
         notes: store.notes[q.id] ?? "",
       }));
@@ -494,10 +495,7 @@ export function TestEngine({
   const fontClass =
     fontScale === "lg" ? "text-lg" : fontScale === "sm" ? "text-sm" : "text-base";
 
-  const hasOptions = Boolean(
-    currentQuestion.options_json &&
-      Object.values(currentQuestion.options_json).some((v) => Boolean(v)),
-  );
+  const hasOptions = currentQuestion.question_format === "mcq";
 
   return (
     <div className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-[#FFFFFF] text-[#0A1220]">
@@ -907,25 +905,10 @@ export function TestEngine({
                   })}
                 </div>
               ) : (
-                <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F7F8FA]/40 p-4">
-                  <label className="block text-xs font-semibold text-[#0B1B34]">
-                    Your Answer (SPR)
-                  </label>
-                  <input
-                    type="text"
-                    value={sprInput}
-                    maxLength={sprInput.startsWith("-") ? 6 : 5}
-                    onChange={(e) => setSprInput(e.target.value)}
-                    placeholder="e.g. 3/4 or -12.5"
-                    className="h-11 w-48 rounded-lg border border-[#0B1B34]/40 bg-white px-3 font-mono text-base font-semibold text-[#0B1B34]"
-                  />
-                  <div className="text-xs text-[#475569]">
-                    Answer Preview:{" "}
-                    <span className="font-mono font-semibold text-[#0B1B34]">
-                      {sprInput.trim() || "—"}
-                    </span>
-                  </div>
-                </div>
+                <SprInput
+                  value={currentAnswer ?? ""}
+                  onChange={(v) => store.setAnswer(currentQuestion.id, v)}
+                />
               )}
             </div>
           </section>
@@ -1174,7 +1157,7 @@ function FormattedBluebookPassage({
       );
     }
 
-    return <div className="whitespace-pre-line"><MathText text={text} /></div>;
+    return <div className="whitespace-pre-line"><PassageText text={text} /></div>;
   }
 
   const sorted = [...highlights].sort((a, b) => a.start - b.start);

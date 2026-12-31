@@ -1484,7 +1484,7 @@ export function ClassAnalyticsClient({
                         <div className="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] px-3 py-1.5 text-right">
                           <p className="text-[10px] text-[#64748B] uppercase">AI Preliminary</p>
                           <p className="orbis-mono text-sm font-semibold text-[#0B1B34]">
-                            {item.aiScore} {item.aiCefr ? `(${item.aiCefr})` : ""}
+                            {item.aiScore}
                           </p>
                         </div>
                       )}

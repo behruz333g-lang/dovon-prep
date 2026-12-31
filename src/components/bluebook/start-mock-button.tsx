@@ -16,7 +16,7 @@ export function StartMockButton({
   tier,
   resumeAttemptId,
   forceNew,
-  label,
+  unlockedLabel,
   variant,
   size = "default",
   className,
@@ -27,7 +27,7 @@ export function StartMockButton({
   tier: PlanTier;
   resumeAttemptId?: string;
   forceNew?: boolean;
-  label?: string;
+  unlockedLabel?: string;
   variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
   size?: "default" | "sm" | "lg" | "icon";
   className?: string;
@@ -87,10 +87,10 @@ export function StartMockButton({
         )}
         <span>
           {isLocked
-            ? (label ?? (requiredPlan === "max" ? "Unlock with Max" : "Unlock with Pro"))
+            ? requiredPlan === "max" ? "Unlock with Max" : "Unlock with Pro"
             : loading
               ? "Starting…"
-              : (label ?? (resumeAttemptId && !forceNew ? "Resume Test" : "Start Digital Test"))}
+              : (unlockedLabel ?? (resumeAttemptId && !forceNew ? "Resume Test" : "Start Digital Test"))}
         </span>
       </Button>
       <UpgradeModal

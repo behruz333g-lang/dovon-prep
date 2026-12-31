@@ -37,7 +37,7 @@ export function PracticeClient({ initialQuestions }: { initialQuestions: Practic
   const [submitting, setSubmitting] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{
     isCorrect: boolean;
-    correctOption: OptionKey;
+    correctOption: string;
     explanation: string;
   } | null>(null);
   const enteredAtRef = React.useRef<number>(Date.now());

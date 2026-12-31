@@ -22,10 +22,10 @@ export function getExamLabel(exam: ExamTrack | string | null | undefined): strin
 
 /**
  * Column projection required for browser/user-scoped reads of `public.questions`.
- * Answer keys (`correct_option`, `explanation`) are only readable via server RPCs or `createAdminClient()`.
+ * Answer keys (`correct_option`, `accepted_answers`, `explanation`) are only readable via server RPCs or `createAdminClient()`.
  */
 export const SAFE_QUESTION_COLUMNS =
-  "id,section,domain,skill,difficulty,passage,question_text,options_json,is_math" as const;
+  "id,section,domain,skill,difficulty,passage,question_text,options_json,is_math,question_format" as const;
 
 /**
  * Column projection required for browser/user-scoped reads of `public.exam_questions` (IELTS).
@@ -38,6 +38,9 @@ export type OptionKey = "A" | "B" | "C" | "D";
 
 export type QuestionOptions = Record<OptionKey, string>;
 
+/** "spr" = student-produced response: a typed number, no options. */
+export type QuestionFormat = "mcq" | "spr";
+
 export interface SafeQuestion {
   id: string;
   section: "reading_writing" | "math";
@@ -48,10 +51,13 @@ export interface SafeQuestion {
   question_text: string;
   options_json: QuestionOptions;
   is_math: boolean;
+  question_format: QuestionFormat;
 }
 
 export interface FullQuestion extends SafeQuestion {
-  correct_option: OptionKey;
+  /** Null for grid-ins, which use `accepted_answers`. */
+  correct_option: OptionKey | null;
+  accepted_answers: string[];
   explanation: string;
 }
 
@@ -80,7 +86,11 @@ export interface SafeExamQuestion {
 
 export interface FullExamQuestion extends SafeExamQuestion {
   correct_answer: string;
+  accepted_answers: string[];
   explanation: string;
+  /** Exact sentence of the passage or transcript that proves the answer. */
+  evidence_quote: string | null;
+  mistake_trap_type: string | null;
 }
 
 export function normalizeSafeQuestion(
@@ -95,6 +105,7 @@ export function normalizeSafeQuestion(
     | "question_text"
     | "options_json"
     | "is_math"
+    | "question_format"
   >,
 ): SafeQuestion {
   const rawOpts = row.options_json as Record<string, unknown>;
@@ -117,17 +128,17 @@ export function normalizeSafeQuestion(
     question_text: row.question_text,
     options_json: options,
     is_math: row.is_math,
+    question_format: row.question_format === "spr" ? "spr" : "mcq",
   };
 }
 
 export function normalizeFullQuestion(row: Tables<"questions">): FullQuestion {
   const safe = normalizeSafeQuestion(row);
   const opt = row.correct_option;
-  const correct: OptionKey =
-    opt === "A" || opt === "B" || opt === "C" || opt === "D" ? opt : "A";
   return {
     ...safe,
-    correct_option: correct,
+    correct_option: opt === "A" || opt === "B" || opt === "C" || opt === "D" ? opt : null,
+    accepted_answers: row.accepted_answers ?? [],
     explanation: row.explanation,
   };
 }
@@ -200,6 +211,9 @@ export function normalizeFullExamQuestion(row: Tables<"exam_questions">): FullEx
   return {
     ...safe,
     correct_answer: row.correct_answer,
+    accepted_answers: row.accepted_answers ?? [],
     explanation: row.explanation,
+    evidence_quote: row.evidence_quote,
+    mistake_trap_type: row.mistake_trap_type,
   };
 }

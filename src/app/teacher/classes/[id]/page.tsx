@@ -93,12 +93,16 @@ export default async function TeacherClassDetailPage({
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false }),
     supabase.rpc("get_classroom_leaderboard", { p_class_id: classId }),
-    supabase.from("mock_exams").select("id,title").order("sort_order", { ascending: true }).limit(40),
+    supabase
+      .from("mock_exams")
+      .select("id,title")
+      .neq("required_plan", "max") // a class gives Pro, not Max
+      .order("sort_order", { ascending: true }),
     supabase
       .from("multi_exam_mocks")
       .select("id,title,exam_type")
-      .order("sort_order", { ascending: true })
-      .limit(60),
+      .neq("required_plan", "max")
+      .order("sort_order", { ascending: true }),
     supabase.from("writing_prompts").select("id,title,exam_type,task_type").limit(60),
     supabase.from("speaking_prompts").select("id,topic,exam_type,part_label").limit(60),
     effectiveExamForQ === "sat"

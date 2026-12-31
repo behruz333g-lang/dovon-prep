@@ -75,12 +75,12 @@ export function StartMultiMockButton({
         onClick={() => void handleStart()}
         disabled={loading}
         variant={isLocked ? "outline" : "default"}
-        className="gap-1.5"
+        className="flex-1 gap-1.5"
       >
         {isLocked ? <Lock className="size-4 text-amber-500" /> : <Play className="size-4" />}
         <span>
           {isLocked
-            ? "Unlock with Pro"
+            ? requiredPlan === "max" ? "Unlock with Max" : "Unlock with Pro"
             : loading
               ? "Starting..."
               : hasInProgress
@@ -314,6 +314,52 @@ export function MultiMockEngine({
   );
 }
 
+/** "B" becomes "B. the full option text"; typed answers and TRUE/FALSE stay as they are. */
+function answerText(q: FullExamQuestion, answer: string): string {
+  const label = q.options_json?.[answer];
+  return label && label !== answer ? `${answer}. ${label}` : answer;
+}
+
+/** Quotes the proving sentence and marks it inside the passage or transcript. */
+function EvidenceNote({ question: q, missed }: { question: FullExamQuestion; missed: boolean }) {
+  if (!q.evidence_quote) return null;
+  const at = q.passage_or_transcript.toLowerCase().indexOf(q.evidence_quote.toLowerCase());
+  const end = at + q.evidence_quote.length;
+  return (
+    <div className="space-y-2 rounded-lg border-l-4 border-[#8F7448] bg-[#8F7448]/5 p-3 text-xs">
+      <p>
+        <span className="font-semibold">Evidence: </span>“{q.evidence_quote}”
+      </p>
+      {q.mistake_trap_type && (
+        <p>
+          <span className="font-semibold">{missed ? "Likely trap: " : "Trap to know: "}</span>
+          {q.mistake_trap_type}
+        </p>
+      )}
+      {at >= 0 && (
+        <details
+          onToggle={(e) => {
+            const box = e.currentTarget.querySelector("div");
+            const mark = e.currentTarget.querySelector("mark");
+            if (box && mark) box.scrollTop = mark.offsetTop - box.clientHeight / 3;
+          }}
+        >
+          <summary className="cursor-pointer font-medium text-[#0B1B34] underline underline-offset-2">
+            See it in the {q.skill === "listening" ? "transcript" : "passage"}
+          </summary>
+          <div className="relative mt-2 max-h-72 overflow-y-auto rounded border bg-background p-3 leading-relaxed whitespace-pre-line">
+            {q.passage_or_transcript.slice(0, at)}
+            <mark className="bg-[#FEF3C7] font-medium text-[#0A1220]">
+              {q.passage_or_transcript.slice(at, end)}
+            </mark>
+            {q.passage_or_transcript.slice(end)}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
 export function MultiMockResultsView({
   title,
   listeningScore,
@@ -321,7 +367,6 @@ export function MultiMockResultsView({
   writingScore,
   speakingScore,
   overallScore,
-  cefrLevel,
   items,
 }: {
   examType?: "ielts";
@@ -331,7 +376,6 @@ export function MultiMockResultsView({
   writingScore: number | null;
   speakingScore: number | null;
   overallScore: number | null;
-  cefrLevel: string | null;
   items: { question: FullExamQuestion; submittedAnswer: string; isCorrect: boolean }[];
 }) {
   const correctCount = items.filter((i) => i.isCorrect).length;
@@ -373,10 +417,6 @@ export function MultiMockResultsView({
             <p className="text-xs text-muted-foreground">Speaking</p>
             <p className="mt-1 font-mono text-2xl font-bold">{speakingScore ?? "—"}</p>
           </div>
-          <div className="rounded-xl border bg-muted/40 p-4">
-            <p className="text-xs text-muted-foreground">CEFR Level</p>
-            <p className="mt-1 font-mono text-2xl font-bold">{cefrLevel ?? "—"}</p>
-          </div>
           {!fourSkills && (
             <p className="col-span-full text-xs text-muted-foreground">
               Writing and Speaking were not fully graded, so this band covers Listening and Reading
@@ -407,12 +447,16 @@ export function MultiMockResultsView({
               </div>
               <p className="font-medium">{item.question.question_text}</p>
               <p className="text-xs text-muted-foreground">
-                Your answer: <span className="font-mono">{item.submittedAnswer || "(blank)"}</span> ·
-                Correct answer: <span className="font-mono font-semibold text-foreground">{item.question.correct_answer}</span>
+                Your answer: <span className="font-mono">{answerText(item.question, item.submittedAnswer) || "(blank)"}</span> ·
+                Correct answer:{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  {answerText(item.question, item.question.correct_answer)}
+                </span>
               </p>
               <p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
                 {item.question.explanation}
               </p>
+              <EvidenceNote question={item.question} missed={!item.isCorrect} />
               <div className="flex justify-end">
                 <AskAiDrawer
                   examType="ielts"

@@ -10,7 +10,6 @@ import {
   normalizeFullQuestion,
   normalizeSafeQuestion,
   SAFE_QUESTION_COLUMNS,
-  type OptionKey,
 } from "@/lib/questions";
 import type { PersistedModuleProgress } from "@/lib/stores/exam-store";
 import { createClient } from "@/lib/supabase/server";
@@ -98,12 +97,9 @@ export default async function MockAttemptPage({
         const question = qById.get(qid);
         if (!question) return null;
         const ans = answerByQ.get(qid);
-        const sel = ans?.selected_option;
-        const selectedOption: OptionKey | null =
-          sel === "A" || sel === "B" || sel === "C" || sel === "D" ? sel : null;
         return {
           question,
-          selectedOption,
+          answer: ans?.selected_option ?? ans?.submitted_answer ?? null,
           isCorrect: Boolean(ans?.is_correct),
           timeSpentSec: ans?.time_spent_sec ?? 0,
         };

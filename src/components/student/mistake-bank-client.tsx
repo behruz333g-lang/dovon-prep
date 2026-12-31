@@ -10,6 +10,8 @@ import {
 import { AskAiDrawer } from "@/components/ai/ask-ai-drawer";
 import { FocusQuestionSolver, type FocusQuestion } from "@/components/focus/focus-question-solver";
 import { MathText } from "@/components/math/math-text";
+import { PassageText } from "@/components/math/passage-text";
+import { SprInput } from "@/components/math/spr-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,10 +31,10 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
   const [showMastered, setShowMastered] = React.useState(false);
   const [retryingId, setRetryingId] = React.useState<string | null>(null);
   const [focusStartIdx, setFocusStartIdx] = React.useState<number | null>(null);
-  const [selectedOpt, setSelectedOpt] = React.useState<OptionKey | null>(null);
+  const [selectedOpt, setSelectedOpt] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{
     isCorrect: boolean;
-    correctOption: OptionKey;
+    correctOption: string;
     explanation: string;
   } | null>(null);
 
@@ -50,10 +52,10 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
         isMath: m.question.is_math,
         passage: m.question.passage,
         questionText: m.question.question_text,
-        options: Object.entries(m.question.options_json).map(([key, label]) => ({
-          key,
-          label,
-        })),
+        options:
+          m.question.question_format === "spr"
+            ? []
+            : Object.entries(m.question.options_json).map(([key, label]) => ({ key, label })),
         priorAttempts: m.times_missed,
       })),
     [visible],
@@ -205,7 +207,7 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
                 <CardContent className="space-y-4">
                   {item.question.passage && (
                     <div className="rounded-lg border bg-muted/40 p-3 text-sm leading-relaxed">
-                      <MathText text={item.question.passage} />
+                      <PassageText text={item.question.passage} />
                     </div>
                   )}
                   <CardTitle className="text-base font-medium leading-relaxed">
@@ -214,30 +216,38 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
 
                   {isRetrying && (
                     <div className="space-y-3 border-t pt-4">
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => (
-                          <button
-                            key={opt}
-                            type="button"
-                            disabled={Boolean(feedback)}
-                            onClick={() => setSelectedOpt(opt)}
-                            className={cn(
-                              "flex items-start gap-2.5 rounded-lg border p-3 text-left text-sm transition-colors",
-                              !feedback && selectedOpt === opt && "border-primary bg-secondary/70",
-                              feedback && feedback.correctOption === opt && "border-success bg-success/10",
-                              feedback &&
-                                selectedOpt === opt &&
-                                !feedback.isCorrect &&
-                                "border-destructive bg-destructive/10",
-                            )}
-                          >
-                            <span className="font-mono font-semibold">{opt}.</span>
-                            <span>
-                              <MathText text={item.question.options_json[opt]} />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+                      {item.question.question_format === "spr" ? (
+                        <SprInput
+                          value={selectedOpt ?? ""}
+                          onChange={setSelectedOpt}
+                          disabled={Boolean(feedback)}
+                        />
+                      ) : (
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {(["A", "B", "C", "D"] as OptionKey[]).map((opt) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              disabled={Boolean(feedback)}
+                              onClick={() => setSelectedOpt(opt)}
+                              className={cn(
+                                "flex items-start gap-2.5 rounded-lg border p-3 text-left text-sm transition-colors",
+                                !feedback && selectedOpt === opt && "border-primary bg-secondary/70",
+                                feedback && feedback.correctOption === opt && "border-success bg-success/10",
+                                feedback &&
+                                  selectedOpt === opt &&
+                                  !feedback.isCorrect &&
+                                  "border-destructive bg-destructive/10",
+                              )}
+                            >
+                              <span className="font-mono font-semibold">{opt}.</span>
+                              <span>
+                                <MathText text={item.question.options_json[opt]} />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {!feedback ? (
                         <Button
                           size="sm"
