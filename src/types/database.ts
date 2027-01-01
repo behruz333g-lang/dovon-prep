@@ -295,6 +295,236 @@ export type Database = {
           },
         ]
       }
+      sat_books: {
+        Row: {
+          cover_accent: string
+          created_at: string
+          description: string
+          edition_badge: string
+          id: string
+          is_published: boolean
+          required_plan: string
+          slug: string
+          sort_order: number
+          subtitle: string
+          target_band: string
+          title: string
+          track: string
+          volume_label: string
+        }
+        ComputedFields: never
+        Insert: {
+          cover_accent?: string
+          created_at?: string
+          description?: string
+          edition_badge?: string
+          id?: string
+          is_published?: boolean
+          required_plan?: string
+          slug: string
+          sort_order?: number
+          subtitle?: string
+          target_band: string
+          title: string
+          track: string
+          volume_label: string
+        }
+        Update: {
+          cover_accent?: string
+          created_at?: string
+          description?: string
+          edition_badge?: string
+          id?: string
+          is_published?: boolean
+          required_plan?: string
+          slug?: string
+          sort_order?: number
+          subtitle?: string
+          target_band?: string
+          title?: string
+          track?: string
+          volume_label?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      sat_book_chapters: {
+        Row: {
+          book_id: string
+          chapter_number: number
+          difficulty_level: string
+          domain_tags: string[]
+          estimated_minutes: number
+          id: string
+          is_free_preview: boolean
+          skill_tags: string[]
+          slug: string
+          sort_order: number
+          subtitle: string
+          title: string
+          word_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          chapter_number: number
+          difficulty_level?: string
+          domain_tags?: string[]
+          estimated_minutes?: number
+          id?: string
+          is_free_preview?: boolean
+          skill_tags?: string[]
+          slug: string
+          sort_order?: number
+          subtitle?: string
+          title: string
+          word_count?: number
+        }
+        Update: {
+          book_id?: string
+          chapter_number?: number
+          difficulty_level?: string
+          domain_tags?: string[]
+          estimated_minutes?: number
+          id?: string
+          is_free_preview?: boolean
+          skill_tags?: string[]
+          slug?: string
+          sort_order?: number
+          subtitle?: string
+          title?: string
+          word_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sat_book_chapters_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "sat_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sat_book_chapter_content: {
+        Row: {
+          chapter_id: string
+          content_markdown: string
+          key_takeaways: Json
+          vocab_entries: Json
+        }
+        ComputedFields: never
+        Insert: {
+          chapter_id: string
+          content_markdown: string
+          key_takeaways?: Json
+          vocab_entries?: Json
+        }
+        Update: {
+          chapter_id?: string
+          content_markdown?: string
+          key_takeaways?: Json
+          vocab_entries?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sat_book_chapter_content_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: true
+            referencedRelation: "sat_book_chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sat_book_chapter_questions: {
+        Row: {
+          chapter_id: string
+          difficulty_slot: string
+          id: string
+          question_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          chapter_id: string
+          difficulty_slot: string
+          id?: string
+          question_id: string
+          sort_order?: number
+        }
+        Update: {
+          chapter_id?: string
+          difficulty_slot?: string
+          id?: string
+          question_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sat_book_chapter_questions_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "sat_book_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sat_book_chapter_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_book_progress: {
+        Row: {
+          book_id: string
+          chapter_id: string
+          drill_score: number
+          drill_total: number
+          id: string
+          is_completed: boolean
+          last_read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          chapter_id: string
+          drill_score?: number
+          drill_total?: number
+          id?: string
+          is_completed?: boolean
+          last_read_at?: string
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          chapter_id?: string
+          drill_score?: number
+          drill_total?: number
+          id?: string
+          is_completed?: boolean
+          last_read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_book_progress_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "sat_books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_book_progress_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "sat_book_chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articles: {
         Row: {
           category: string
@@ -3268,6 +3498,15 @@ export type Database = {
       }
       submit_live_answer: {
         Args: { p_selected_option: string; p_session_id: string }
+        Returns: Json
+      }
+      save_book_progress: {
+        Args: {
+          p_chapter_id: string
+          p_completed: boolean
+          p_drill_score?: number
+          p_drill_total?: number
+        }
         Returns: Json
       }
       submit_practice_answer: {

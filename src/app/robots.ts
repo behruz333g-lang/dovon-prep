@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           "/saved-words",
           "/lessons",
           "/articles",
+          "/books",
           "/classes",
           "/onboarding",
           "/profile",

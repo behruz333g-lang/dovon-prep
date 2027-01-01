@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BooksDashboardCard } from "@/components/books/books-dashboard-card";
 import { ArrowRight, ClipboardList, Flame, Printer, Sparkles, Target, TrendingUp } from "lucide-react";
 import { ScorePredictorCard } from "@/components/analytics/score-predictor-card";
 import { AdaptivePlanBanner } from "@/components/dashboard/adaptive-plan-banner";
@@ -192,6 +193,8 @@ export default async function StudentDashboardPage() {
             <Link href="/mock-tests">Launch Digital Test</Link>
           </Button>
         </div>
+
+        <BooksDashboardCard userId={user.id} />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <ExamCountdownCard examType="sat" initialDate={profile.sat_exam_date ?? null} />

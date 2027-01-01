@@ -49,6 +49,7 @@ function studentTiers(mocks: MockCounts | null): StudentTier[] {
     features: [
       `3 full mocks (#1–#3): ${MOCK_FACTS}`,
       "The first lesson in each track",
+      "Chapter 1 of all five Orbis 1500+ textbooks",
       "Question bank preview",
       "5 Ask AI questions and 2 Feynman turns per day",
     ],
@@ -61,6 +62,7 @@ function studentTiers(mocks: MockCounts | null): StudentTier[] {
     features: [
       open > 0 ? `${open} full mocks (3 Free + ${open - 3} Pro Hard): ${MOCK_FACTS}` : `Every Pro Hard mock: ${MOCK_FACTS}`,
       "All lessons and the full question bank",
+      "The Orbis 1500+ Library: 5 textbooks, 39 chapters, 500+ word cards, printable",
       "Weakness drill, mistake bank, analytics and PDF reports",
       "40 Ask AI questions and 10 Feynman turns per day",
     ],

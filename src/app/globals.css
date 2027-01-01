@@ -204,6 +204,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Shown only in print: the book license line (see chapter-reader.tsx). */
+.book-print-footer {
+  display: none;
+}
+
 @media print {
   aside,
   header,
@@ -226,6 +231,32 @@
 
   h1, h2, h3, h4 {
     color: #0B1B34 !important;
+  }
+
+  .book-print-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 6px 0;
+    border-top: 1px solid #CBD5E1;
+    background: #ffffff;
+    font-size: 9pt;
+    color: #475569 !important;
+    text-align: center;
+  }
+
+  .book-print-blocked > * {
+    display: none !important;
+  }
+
+  .book-print-blocked::before {
+    content: "The printable edition of the Orbis 1500+ Library is included with Orbis Pro.";
+    display: block;
+    padding: 48px 0;
+    text-align: center;
+    font-size: 14pt;
   }
 
   .print-card {

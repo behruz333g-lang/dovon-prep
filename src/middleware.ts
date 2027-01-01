@@ -12,6 +12,7 @@ const STUDENT_PREFIXES = [
   "/saved-words",
   "/lessons",
   "/articles",
+  "/books",
   "/classes",
   "/classroom",
   "/calculator",

@@ -235,6 +235,47 @@ export default async function HomePage() {
           </ol>
         </section>
 
+        {/* Orbis 1500+ Library */}
+        <section className="border-b border-[#E2E8F0] bg-[#FBF7EE]">
+          <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.1fr] lg:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8F7448]">New · Orbis SAT 1500+ Series</p>
+              <h2 className="orbis-serif mt-2 text-2xl font-semibold tracking-tight text-[#0B1B34] sm:text-3xl">
+                Five textbooks, written for the Digital SAT®
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                Two Math volumes, two English volumes and the Essential Lexicon: 39 chapters that teach every tested
+                skill with worked examples, Desmos methods, the traps behind wrong answers, and a drill of bank questions
+                at the end of each chapter. Chapter 1 of every book is free.
+              </p>
+              <Button asChild className="mt-6 rounded-lg bg-[#0B1B34] text-white hover:bg-[#13284A]">
+                <Link href="/books">
+                  Open the library <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+            <ul className="grid grid-cols-5 gap-2 sm:gap-3" aria-label="The five Orbis textbooks">
+              {[
+                ["#0B1B34", "Math I"],
+                ["#1E293B", "Math II"],
+                ["#8F7448", "English I"],
+                ["#334155", "English II"],
+                ["#5B4A2E", "Lexicon"],
+              ].map(([color, label]) => (
+                <li
+                  key={label}
+                  className="flex h-36 items-end justify-center sm:h-52 md:h-64 rounded-r-md rounded-l-sm pb-3 shadow-[3px_4px_0_rgba(11,27,52,0.12)]"
+                  style={{ backgroundColor: color }}
+                >
+                  <span className="orbis-serif text-[11px] font-semibold text-white [writing-mode:vertical-rl] rotate-180 sm:text-sm">
+                    {label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Plans Teaser */}
         <section className="bg-[#F7F8FA] py-16">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">

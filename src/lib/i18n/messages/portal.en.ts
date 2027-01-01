@@ -11,6 +11,7 @@ export const portalEn = {
     savedWords: "Saved Words",
     lessons: "Lessons",
     articles: "Articles",
+    books: "Books",
     classes: "Classes",
     liveJoin: "Join Live",
     teacherOverview: "Overview",
