@@ -147,6 +147,8 @@ def grid_forms(value: str) -> list[str]:
 def verify(code: str, options: list[str] | None, key: int | None, accepted: list[str] | None,
            conceptual: bool = False) -> tuple[str | None, dict]:
     """(reason to reject or None, what the program computed). `conceptual` allows stated True/False choices."""
+    if isinstance(code, str):  # every name is there already, so this common line is dropped; any other import is refused
+        code = re.sub(r"(?m)^from sympy import [\w, *]+$\n?", "", code)
     why = unsafe(code)
     if why:
         return why, {}
