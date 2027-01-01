@@ -8,28 +8,17 @@ import {
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
-/** Free accounts get this many questions per skill as a preview of the bank. */
-const FREE_QUESTIONS_PER_SKILL = 5;
-
-function limitToPreview(items: QuestionBankItem[]): QuestionBankItem[] {
-  const perSkill = new Map<string, number>();
-  return items.filter((item) => {
-    const key = `${item.sectionKey}|${item.domain}|${item.subLabel}`;
-    const used = perSkill.get(key) ?? 0;
-    perSkill.set(key, used + 1);
-    return used < FREE_QUESTIONS_PER_SKILL;
-  });
-}
-
+/** Free accounts practice the free preview set (about 200 questions across all 29 skills). */
 export async function loadQuestionBankData(userId: string) {
-  const [access, { items, bookmarkedIds }] = await Promise.all([
+  const [access, { items, freeIds, bookmarkedIds }] = await Promise.all([
     getStudentAccess(userId),
     loadAllQuestions(userId),
   ]);
+  const open = access.has_full_access ? items : items.filter((item) => freeIds.has(item.id));
   return {
-    items: access.has_full_access ? items : limitToPreview(items),
+    items: open,
     bookmarkedIds,
-    lockedCount: access.has_full_access ? 0 : items.length - limitToPreview(items).length,
+    lockedCount: items.length - open.length,
   };
 }
 
@@ -40,11 +29,19 @@ async function loadAllQuestions(userId: string) {
     { data: questions },
     { data: answers },
     { data: mocks },
+    { data: finished },
     { data: bookmarks },
     { data: mistakes },
   ] = await Promise.all([
     fetchAllRows((from, to) =>
-      supabase.from("questions").select(SAFE_QUESTION_COLUMNS).eq("mock_only", false).order("id").range(from, to),
+      supabase
+        .from("questions")
+        .select(`${SAFE_QUESTION_COLUMNS},required_plan`)
+        .eq("mock_only", false)
+        .is("created_by", null)
+        .eq("is_active_in_bank", true)
+        .order("id")
+        .range(from, to),
     ),
     fetchAllRows((from, to) =>
       supabase
@@ -57,8 +54,9 @@ async function loadAllQuestions(userId: string) {
     ),
     supabase
       .from("mock_exams")
-      .select("rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids")
+      .select("id,rw_m1_ids,rw_m2_easy_ids,rw_m2_hard_ids,math_m1_ids,math_m2_easy_ids,math_m2_hard_ids")
       .eq("is_published", true),
+    supabase.from("mock_attempts").select("mock_exam_id").eq("user_id", userId).eq("status", "completed"),
     supabase
       .from("question_bookmarks")
       .select("question_id")
@@ -71,8 +69,11 @@ async function loadAllQuestions(userId: string) {
       .eq("is_mastered", false),
   ]);
 
+  // Questions of mocks the student has not finished yet: hidden by default as spoilers.
+  const finishedMocks = new Set((finished ?? []).map((a) => a.mock_exam_id));
   const mockSet = new Set<string>();
   for (const m of mocks ?? []) {
+    if (finishedMocks.has(m.id)) continue;
     for (const id of [
       ...m.rw_m1_ids,
       ...m.rw_m2_easy_ids,
@@ -120,6 +121,7 @@ async function loadAllQuestions(userId: string) {
 
   return {
     items,
+    freeIds: new Set((questions ?? []).filter((q) => q.required_plan === "free").map((q) => q.id)),
     bookmarkedIds: (bookmarks ?? []).map((b) => b.question_id),
   };
 }

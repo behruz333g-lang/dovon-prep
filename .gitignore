@@ -54,3 +54,7 @@ __pycache__/
 # generated exam recordings (published to Supabase Storage)
 /audio-output/
 /audio-imports/
+
+# Question Bank import inbox (only the README is tracked)
+/data/question-bank-imports/*
+!/data/question-bank-imports/README.md

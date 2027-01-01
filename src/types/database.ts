@@ -2211,6 +2211,14 @@ export type Database = {
           is_math: boolean
           mistake_trap_type: string | null
           mock_only: boolean
+          bank_difficulty: string | null
+          import_batch: string | null
+          in_active_mock: boolean
+          is_active_in_bank: boolean
+          is_elite: boolean
+          required_plan: string
+          source_pool: string
+          source_skill: string | null
           options_json: NonNullable<Json>
           passage: string | null
           question_format: string
@@ -2232,6 +2240,13 @@ export type Database = {
           is_math?: boolean
           mistake_trap_type?: string | null
           mock_only?: boolean
+          import_batch?: string | null
+          in_active_mock?: boolean
+          is_active_in_bank?: boolean
+          is_elite?: boolean
+          required_plan?: string
+          source_pool?: string
+          source_skill?: string | null
           options_json: NonNullable<Json>
           passage?: string | null
           question_format?: string
@@ -2252,6 +2267,13 @@ export type Database = {
           is_math?: boolean
           mistake_trap_type?: string | null
           mock_only?: boolean
+          import_batch?: string | null
+          in_active_mock?: boolean
+          is_active_in_bank?: boolean
+          is_elite?: boolean
+          required_plan?: string
+          source_pool?: string
+          source_skill?: string | null
           options_json?: NonNullable<Json>
           passage?: string | null
           question_format?: string
@@ -3498,6 +3520,41 @@ export type Database = {
       }
       submit_live_answer: {
         Args: { p_selected_option: string; p_session_id: string }
+        Returns: Json
+      }
+      question_bank_facets: {
+        Args: { p_hide_mock?: boolean; p_pool?: string }
+        Returns: Json
+      }
+      question_bank_pick: {
+        Args: {
+          p_count?: number
+          p_difficulties?: string[]
+          p_domains?: string[]
+          p_format?: string
+          p_hide_mock?: boolean
+          p_pool?: string
+          p_search?: string
+          p_section?: string
+          p_skills?: string[]
+          p_status?: string
+        }
+        Returns: Json
+      }
+      question_bank_search: {
+        Args: {
+          p_difficulties?: string[]
+          p_domains?: string[]
+          p_format?: string
+          p_hide_mock?: boolean
+          p_page?: number
+          p_page_size?: number
+          p_pool?: string
+          p_search?: string
+          p_section?: string
+          p_skills?: string[]
+          p_status?: string
+        }
         Returns: Json
       }
       save_book_progress: {

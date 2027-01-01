@@ -1,20 +1,38 @@
-import { QuestionBankBuilder } from "@/components/focus/question-bank-builder";
-import { QuestionBankPreviewNotice } from "@/components/paywall/upgrade-modal";
+import type { Metadata } from "next";
+import { QuestionBankBrowser } from "@/components/question-bank/question-bank-browser";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { requireOnboardedUser } from "@/lib/auth/session";
-import { loadQuestionBankData } from "@/lib/practice/question-bank-loader";
+import { loadBankFacets, searchBank } from "@/lib/question-bank/data";
+import { toBankRow } from "@/lib/question-bank/rows";
+import { parseBankFilters } from "@/lib/question-bank/taxonomy";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function QuestionBankPage() {
+export const metadata: Metadata = { title: "Question Bank" };
+
+export default async function QuestionBankPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { user, profile } = await requireOnboardedUser(["student"]);
-  const { items, bookmarkedIds, lockedCount } = await loadQuestionBankData(user.id);
-
-  const title =
-    "Digital SAT® Question Bank";
+  const filters = parseBankFilters(await searchParams);
+  const supabase = await createClient();
+  const [facets, page, bookmarks] = await Promise.all([
+    loadBankFacets(filters),
+    searchBank(filters),
+    supabase.from("question_bookmarks").select("question_id").eq("user_id", user.id).eq("exam_type", "sat"),
+  ]);
 
   return (
     <PortalShell profile={profile}>
-      {lockedCount > 0 && <QuestionBankPreviewNotice shown={items.length} locked={lockedCount} />}
-      <QuestionBankBuilder title={title} items={items} bookmarkedIds={bookmarkedIds} />
+      <QuestionBankBrowser
+        filters={filters}
+        facets={facets}
+        total={page.total}
+        rows={page.items.map(toBankRow)}
+        fullAccess={page.full_access || facets.full_access}
+        bookmarkedIds={(bookmarks.data ?? []).map((b) => b.question_id)}
+      />
     </PortalShell>
   );
 }

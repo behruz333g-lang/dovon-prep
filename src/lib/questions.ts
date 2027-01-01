@@ -81,7 +81,24 @@ export function normalizeSafeQuestion(
   };
 }
 
-export function normalizeFullQuestion(row: Tables<"questions">): FullQuestion {
+export function normalizeFullQuestion(
+  row: Pick<
+    Tables<"questions">,
+    | "id"
+    | "section"
+    | "domain"
+    | "skill"
+    | "difficulty"
+    | "passage"
+    | "question_text"
+    | "options_json"
+    | "is_math"
+    | "question_format"
+    | "correct_option"
+    | "accepted_answers"
+    | "explanation"
+  >,
+): FullQuestion {
   const safe = normalizeSafeQuestion(row);
   const opt = row.correct_option;
   return {

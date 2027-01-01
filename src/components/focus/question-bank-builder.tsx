@@ -66,7 +66,7 @@ export function QuestionBankBuilder({
   const [expandedDomains, setExpandedDomains] = React.useState<Set<string>>(() => new Set());
 
   // Right column: Advanced Filters
-  const [mockInclusion, setMockInclusion] = React.useState<"include" | "exclude">("include");
+  const [mockInclusion, setMockInclusion] = React.useState<"include" | "exclude">("exclude");
   const [difficulties, setDifficulties] = React.useState<Set<"easy" | "medium" | "hard">>(
     () => new Set(["easy", "medium", "hard"]),
   );
@@ -407,7 +407,7 @@ export function QuestionBankBuilder({
               {/* Mock Inclusion */}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-[#0B1B34]">
-                  Questions also in full mock tests
+                  Questions from mocks you have not finished
                 </Label>
                 <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F1F4F8] p-1">
                   <button
