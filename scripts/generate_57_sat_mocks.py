@@ -51,10 +51,12 @@ BLUEPRINTS = os.path.join(CACHE, "sat_blueprints.json")
 # Strongest first. Only models that answered on this key are listed.
 # The free tier allows 20 requests a day for each of these, so they write only Reading and Writing.
 # gemini-3.8-flash is left out: the site's own tutor uses it.
-WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-4-helium", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash"]
+WRITERS = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-4-helium"]
 # Open models with their own, larger free limit. They write Math, where SymPy has the last word, and
 # check everything. Their Reading texts contained false facts, so they do not write those.
 SOLVERS = ["gemma-4-26b-a4b-it", "gemma-4-31b-it"]
+# These Flash models help with checking when Gemma is busy, so they never write: nobody checks their own work.
+CHECK_HELP = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"]
 MATH_WRITERS = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]
 WORKERS = 4
 WRITE_SIZE, CHECK_SIZE = (21, 8), (9, 7)  # questions per request: Reading and Writing, Math
@@ -671,7 +673,7 @@ def solve_sat(g: Gemini, qs: list[tuple[dict, dict]], avoid: set[str] = frozense
         if not ids <= set(by):
             raise ValueError("solver skipped questions")
         return by
-    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else RIVAL_RULES) + "\n\n" + "\n\n".join(parts), SOLVERS, check, avoid)
+    return g.ask(SOLVE_RULES + (PROOF_RULES if qs[0][0]["section"] == MATH else RIVAL_RULES) + "\n\n" + "\n\n".join(parts), SOLVERS + CHECK_HELP, check, avoid)
 
 
 def order_options(q: dict, seed: str) -> None:
