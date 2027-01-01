@@ -303,6 +303,8 @@ export type Database = {
           difficulty: string
           id: string
           reading_time_min: number
+          slug: string
+          summary: string
           title: string
         }
         ComputedFields: never
@@ -313,6 +315,8 @@ export type Database = {
           difficulty: string
           id?: string
           reading_time_min: number
+          slug?: never
+          summary?: string
           title: string
         }
         Update: {
@@ -322,6 +326,8 @@ export type Database = {
           difficulty?: string
           id?: string
           reading_time_min?: number
+          slug?: never
+          summary?: string
           title?: string
         }
         Relationships: []

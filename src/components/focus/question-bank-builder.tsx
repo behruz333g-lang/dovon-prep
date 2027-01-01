@@ -28,6 +28,17 @@ export interface QuestionBankItem extends FocusQuestion {
   inMistakeBank: boolean;
 }
 
+// Passed to SelectValue as children: Radix fills the label in only after mounting,
+// so without them the first paint shows empty boxes.
+const SOLVED_LABELS = {
+  all: "All Questions",
+  unsolved: "Unsolved Only",
+  solved: "Solved Only",
+  incorrect: "Incorrect Only",
+} as const;
+const BOOKMARK_LABELS = { all: "All", marked: "Marked Only", unmarked: "Unmarked Only" } as const;
+const REDO_LABELS = { all: "Include Entire Pool", mistake_bank: "In Mistake Bank Only" } as const;
+
 export function QuestionBankBuilder({
   title,
   items,
@@ -478,13 +489,14 @@ export function QuestionBankBuilder({
                     }
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue placeholder="All Questions" />
+                      <SelectValue>{SOLVED_LABELS[solvedFilter]}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Questions</SelectItem>
-                      <SelectItem value="unsolved">Unsolved Only</SelectItem>
-                      <SelectItem value="solved">Solved Only</SelectItem>
-                      <SelectItem value="incorrect">Incorrect Only</SelectItem>
+                      {Object.entries(SOLVED_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -500,12 +512,14 @@ export function QuestionBankBuilder({
                     }
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue placeholder="All" />
+                      <SelectValue>{BOOKMARK_LABELS[bookmarkFilter]}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All</SelectItem>
-                      <SelectItem value="marked">Marked Only</SelectItem>
-                      <SelectItem value="unmarked">Unmarked Only</SelectItem>
+                      {Object.entries(BOOKMARK_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -519,11 +533,14 @@ export function QuestionBankBuilder({
                     onValueChange={(v) => setRedoFilter(v as "all" | "mistake_bank")}
                   >
                     <SelectTrigger className="w-full border-[#CBD5E1] bg-white">
-                      <SelectValue placeholder="Include Entire Pool" />
+                      <SelectValue>{REDO_LABELS[redoFilter]}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Include Entire Pool</SelectItem>
-                      <SelectItem value="mistake_bank">In Mistake Bank Only</SelectItem>
+                      {Object.entries(REDO_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

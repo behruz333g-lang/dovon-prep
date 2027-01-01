@@ -235,3 +235,8 @@
     box-shadow: none !important;
   }
 }
+
+/* Article highlights, painted with the CSS Custom Highlight API (see article-reader.tsx). */
+::highlight(article-yellow) { background-color: #FDE68A; }
+::highlight(article-blue) { background-color: #BFDBFE; }
+::highlight(article-pink) { background-color: #FBCFE8; }

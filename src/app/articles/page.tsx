@@ -1,27 +1,21 @@
+import { ArticleIndex } from "@/components/articles/article-index";
 import { PortalShell } from "@/components/portal/portal-shell";
-import { ArticlesClient } from "@/components/student/articles-client";
 import { requireOnboardedUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ArticlesPage() {
-  const { user, profile } = await requireOnboardedUser(["student"]);
+  const { profile } = await requireOnboardedUser(["student"]);
   const supabase = await createClient();
-
-  const [{ data: articles }, { data: annotations }] = await Promise.all([
-    supabase.from("articles").select("*").order("created_at", { ascending: true }),
-    supabase
-      .from("article_annotations")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("start_offset", { ascending: true }),
-  ]);
+  const { data, error } = await supabase
+    .from("articles")
+    .select("id,slug,title,summary,category,difficulty,reading_time_min")
+    .order("created_at", { ascending: true })
+    .order("id");
+  if (error) throw new Error(`Could not load articles: ${error.message}`);
 
   return (
     <PortalShell profile={profile}>
-      <ArticlesClient
-        articles={articles ?? []}
-        initialAnnotations={annotations ?? []}
-      />
+      <ArticleIndex articles={data} />
     </PortalShell>
   );
 }

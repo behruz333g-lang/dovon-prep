@@ -30,7 +30,6 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
   const [items, setItems] = React.useState(initialItems);
   const [showMastered, setShowMastered] = React.useState(false);
   const [retryingId, setRetryingId] = React.useState<string | null>(null);
-  const [focusStartIdx, setFocusStartIdx] = React.useState<number | null>(null);
   const [selectedOpt, setSelectedOpt] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{
     isCorrect: boolean;
@@ -38,10 +37,20 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
     explanation: string;
   } | null>(null);
 
-  const visible = items.filter((item) => (showMastered ? item.is_mastered : !item.is_mastered));
+  const [domain, setDomain] = React.useState<string | null>(null);
+  const [focusQuestions, setFocusQuestions] = React.useState<FocusQuestion[] | null>(null);
 
-  const focusQuestions = React.useMemo<FocusQuestion[]>(
-    () =>
+  const inTab = items.filter((item) => item.is_mastered === showMastered);
+  const domainCounts = new Map<string, number>();
+  for (const item of inTab) {
+    domainCounts.set(item.question.domain, (domainCounts.get(item.question.domain) ?? 0) + 1);
+  }
+  // Mastering the last question of a domain must not leave an empty list behind.
+  const activeDomain = domain !== null && domainCounts.has(domain) ? domain : null;
+  const visible = activeDomain ? inTab.filter((i) => i.question.domain === activeDomain) : inTab;
+
+  function startFocus() {
+    setFocusQuestions(
       visible.map((m) => ({
         id: m.question.id,
         source: "sat",
@@ -58,16 +67,15 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
             : Object.entries(m.question.options_json).map(([key, label]) => ({ key, label })),
         priorAttempts: m.times_missed,
       })),
-    [visible],
-  );
+    );
+  }
 
-  if (focusStartIdx !== null && focusQuestions.length > 0) {
+  if (focusQuestions) {
     return (
       <FocusQuestionSolver
         title="Mistake Bank Focus Review"
         questions={focusQuestions}
-        initialIndex={focusStartIdx}
-        onExit={() => setFocusStartIdx(null)}
+        onExit={() => setFocusQuestions(null)}
       />
     );
   }
@@ -119,7 +127,7 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
             <Button
               type="button"
               size="sm"
-              onClick={() => setFocusStartIdx(0)}
+              onClick={startFocus}
               className="gap-1.5 bg-[#0B1B34] text-[#FFFFFF]"
             >
               <Play className="size-3.5" />
@@ -142,6 +150,26 @@ export function MistakeBankClient({ initialItems }: { initialItems: MistakeItem[
           </Button>
         </div>
       </div>
+
+      {domainCounts.size > 1 && (
+        <div role="group" aria-label="Filter by domain" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {[[null, inTab.length] as const, ...[...domainCounts].sort(([a], [b]) => a.localeCompare(b))].map(
+            ([name, count]) => (
+              <Button
+                key={name ?? "all"}
+                type="button"
+                size="sm"
+                variant={activeDomain === name ? "default" : "outline"}
+                aria-pressed={activeDomain === name}
+                onClick={() => setDomain(name)}
+                className="shrink-0"
+              >
+                {name ?? "All domains"} ({count})
+              </Button>
+            ),
+          )}
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <Card>
