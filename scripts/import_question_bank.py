@@ -109,7 +109,7 @@ def check(q: dict) -> tuple[dict | None, str | None]:
     blob = " ".join([passage or "", stem, explanation, *options.values()])
     if BANNED.search(blob):
         return None, "contains banned text (non-English script, other exams, or banned words)"
-    if blob.count("$") % 2:
+    if len(re.findall(r"(?<!\\)\$", blob)) % 2:
         return None, "unbalanced $ in math markup"
     return {
         "section": section, "domain": domain, "skill": skill, "difficulty": difficulty,
