@@ -135,6 +135,7 @@ const subscriptionSchema = z.object({
   cancel_at_next_billing_date: z.boolean().nullish(),
   payment_frequency_interval: z.string().nullish(),
   metadata: z.record(z.string(), z.unknown()).nullish(),
+  customer: z.object({ email: z.string().nullish() }).nullish(),
 });
 const envelopeSchema = z.object({ type: z.string(), timestamp: dateString, data: z.unknown() });
 
@@ -154,9 +155,6 @@ export function parseDodoEvent(body: unknown, nowMs = Date.now()): ParsedBilling
   const plan = getPlanByProductId(sub.product_id) ?? metadataPlan;
   if (!plan) return { kind: "ignored", reason: "unknown product" };
 
-  const userId = z.guid().safeParse(sub.metadata?.user_id);
-  if (!userId.success) return { kind: "ignored", reason: "no Orbis user id" };
-
   const cancelAtPeriodEnd = sub.cancel_at_next_billing_date === true;
   const periodEndMs = sub.next_billing_date ? Date.parse(sub.next_billing_date) : null;
   let accessUntilMs: number;
@@ -169,10 +167,9 @@ export function parseDodoEvent(body: unknown, nowMs = Date.now()): ParsedBilling
   }
 
   const interval = sub.payment_frequency_interval?.toLowerCase();
-  const change: BillingChange = {
+  const change: Omit<BillingChange, "userId"> = {
     eventType: type,
     occurredAt: timestamp,
-    userId: userId.data,
     plan,
     interval: interval === "month" || interval === "year" ? interval : null,
     subscriptionId: sub.subscription_id,
@@ -180,5 +177,7 @@ export function parseDodoEvent(body: unknown, nowMs = Date.now()): ParsedBilling
     cancelAtPeriodEnd,
     accessUntil: new Date(accessUntilMs).toISOString(),
   };
-  return { kind: "change", change };
+  const userId = z.guid().safeParse(sub.metadata?.user_id);
+  if (userId.success) return { kind: "change", change: { ...change, userId: userId.data } };
+  return { kind: "unresolved", change, customerEmail: sub.customer?.email?.trim().toLowerCase() || null };
 }

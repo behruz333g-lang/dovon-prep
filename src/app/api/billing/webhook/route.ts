@@ -5,7 +5,7 @@ import {
   parseWebhookEvent,
   verifyWebhookSignature,
 } from "@/lib/billing/provider";
-import type { ParsedBillingEvent } from "@/lib/billing/types";
+import type { BillingChange, ParsedBillingEvent } from "@/lib/billing/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -39,8 +39,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ outcome: "ignored" }, { status: 202 });
   }
 
-  const { change } = event;
-  const { data: outcome, error } = await createAdminClient().rpc("apply_billing_event", {
+  const admin = createAdminClient();
+  let change: BillingChange;
+  if (event.kind === "unresolved") {
+    const userId = await findBuyer(admin, provider, event.change.subscriptionId, event.customerEmail);
+    if (!userId) {
+      // A paid subscription nobody can be matched to: loud, and retried by the provider.
+      console.error("[billing] no Orbis account for subscription", event.change.subscriptionId);
+      return NextResponse.json({ error: "Unknown buyer" }, { status: 422 });
+    }
+    change = { ...event.change, userId };
+  } else {
+    change = event.change;
+  }
+
+  const { data: outcome, error } = await admin.rpc("apply_billing_event", {
     p_provider: provider,
     p_event_id: request.headers.get("webhook-id") ?? "",
     p_event_type: change.eventType,
@@ -58,4 +71,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not apply event" }, { status: 500 });
   }
   return NextResponse.json({ outcome }, { status: 202 });
+}
+
+/** An earlier event of the same subscription, else the one account with the checkout email. */
+async function findBuyer(
+  admin: ReturnType<typeof createAdminClient>,
+  provider: string,
+  subscriptionId: string,
+  email: string | null,
+): Promise<string | null> {
+  const { data: known } = await admin
+    .from("billing_subscriptions")
+    .select("user_id")
+    .eq("provider", provider)
+    .eq("provider_subscription_id", subscriptionId)
+    .maybeSingle();
+  if (known?.user_id) return known.user_id;
+  if (!email) return null;
+  const { data: byEmail } = await admin.from("profiles").select("id").ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).limit(2);
+  return byEmail?.length === 1 ? byEmail[0].id : null;
 }

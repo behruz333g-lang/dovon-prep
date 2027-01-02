@@ -15,4 +15,6 @@ export interface BillingChange {
 
 export type ParsedBillingEvent =
   | { kind: "change"; change: BillingChange }
-  | { kind: "ignored"; reason: string };
+  | { kind: "ignored"; reason: string }
+  /** The payload names no Orbis user: the webhook finds one from the subscription or the email. */
+  | { kind: "unresolved"; change: Omit<BillingChange, "userId">; customerEmail: string | null };
