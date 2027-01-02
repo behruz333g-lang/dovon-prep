@@ -8,7 +8,7 @@ import { getHomeForRole, getSessionContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Payment", robots: { index: false } };
 
-/** Polar sends the buyer here. Only the signed webhook opens access, so this page waits for it. */
+/** The payment provider sends the buyer here. Only the signed webhook opens access, so this page waits for it. */
 export default async function BillingSuccessPage() {
   const { user, profile } = await getSessionContext();
   if (!user || user.isAnonymous || !profile) redirect("/login");

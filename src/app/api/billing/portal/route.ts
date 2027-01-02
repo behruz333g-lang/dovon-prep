@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionContext } from "@/lib/auth/session";
-import { createPolarPortalUrl, isBillingConfigured } from "@/lib/billing/polar";
+import { createPortalUrl, isBillingConfigured } from "@/lib/billing/provider";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
 
@@ -21,7 +21,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Billing is not available right now." }, { status: 503 });
   }
   try {
-    return NextResponse.json({ url: await createPolarPortalUrl(user.id) });
+    const url = await createPortalUrl(user.id);
+    if (!url) {
+      return NextResponse.json({ error: "No online subscription was found for this account." }, { status: 404 });
+    }
+    return NextResponse.json({ url });
   } catch (error) {
     console.error("[billing] portal failed:", error instanceof Error ? error.message : "unknown");
     return NextResponse.json(

@@ -1,28 +1,35 @@
 import { NextResponse } from "next/server";
-import { isBillingConfigured, parsePolarEvent, verifyPolarSignature } from "@/lib/billing/polar";
+import {
+  getBillingProvider,
+  getWebhookSecret,
+  parseWebhookEvent,
+  verifyWebhookSignature,
+} from "@/lib/billing/provider";
+import type { ParsedBillingEvent } from "@/lib/billing/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Called by Polar, so there is no session or origin check: the signature is the authentication.
- * Any non-2xx answer makes Polar send the event again.
+ * Called by the payment provider (Dodo or Polar), so there is no session or origin check: the signature is the authentication.
+ * Any non-2xx answer makes the provider send the event again.
  */
 export async function POST(request: Request) {
-  const secret = process.env.POLAR_WEBHOOK_SECRET?.trim();
-  if (!secret || !isBillingConfigured()) {
+  const provider = getBillingProvider();
+  const secret = provider ? getWebhookSecret(provider) : null;
+  if (!provider || !secret) {
     return NextResponse.json({ error: "Billing is not configured" }, { status: 503 });
   }
 
   const rawBody = await request.text();
-  if (!verifyPolarSignature(rawBody, request.headers, secret)) {
+  if (!verifyWebhookSignature(provider, rawBody, request.headers, secret)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  let event: ReturnType<typeof parsePolarEvent>;
+  let event: ParsedBillingEvent;
   try {
-    event = parsePolarEvent(JSON.parse(rawBody));
+    event = parseWebhookEvent(provider, JSON.parse(rawBody));
   } catch (error) {
     console.error("[billing] unreadable webhook:", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: "Unreadable payload" }, { status: 400 });
@@ -34,7 +41,7 @@ export async function POST(request: Request) {
 
   const { change } = event;
   const { data: outcome, error } = await createAdminClient().rpc("apply_billing_event", {
-    p_provider: "polar",
+    p_provider: provider,
     p_event_id: request.headers.get("webhook-id") ?? "",
     p_event_type: change.eventType,
     p_occurred_at: change.occurredAt,

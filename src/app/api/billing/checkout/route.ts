@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getStudentAccess } from "@/lib/access/student-access";
 import { getSessionContext } from "@/lib/auth/session";
 import { BILLING_PLAN_IDS, isTeacherPlan } from "@/lib/billing/plans";
-import { createPolarCheckout, isBillingConfigured } from "@/lib/billing/polar";
+import { createCheckout, isBillingConfigured } from "@/lib/billing/provider";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { verifySameOrigin } from "@/lib/security/validators";
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const url = await createPolarCheckout({ userId: user.id, email: user.email, plan, interval });
+    const url = await createCheckout({ userId: user.id, email: user.email, plan, interval });
     if (!url) return checkoutNotOpen();
     return NextResponse.json({ url });
   } catch (error) {

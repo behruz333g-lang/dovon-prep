@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { BILLING_PLAN_IDS, type BillingInterval, type BillingPlanId } from "@/lib/billing/plans";
+import type { ParsedBillingEvent } from "@/lib/billing/types";
 import { getSiteUrl } from "@/lib/env";
 
 const PRODUCT_ENV: Record<BillingPlanId, Partial<Record<BillingInterval, string>>> = {
@@ -159,21 +160,7 @@ const subscriptionSchema = z.object({
 });
 const envelopeSchema = z.object({ type: z.string(), data: z.unknown() });
 
-export interface BillingChange {
-  eventType: string;
-  occurredAt: string;
-  userId: string;
-  plan: BillingPlanId;
-  interval: BillingInterval | null;
-  subscriptionId: string;
-  providerStatus: string;
-  cancelAtPeriodEnd: boolean;
-  accessUntil: string;
-}
-
-export type ParsedPolarEvent =
-  | { kind: "change"; change: BillingChange }
-  | { kind: "ignored"; reason: string };
+export type ParsedPolarEvent = ParsedBillingEvent;
 
 /**
  * Reads the subscription's current state from the payload instead of trusting the event name,

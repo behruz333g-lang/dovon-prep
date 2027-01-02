@@ -290,7 +290,7 @@ export function AdminClient({
       if (plan === "free") {
         toast.success(
           res.hasPaidSubscription
-            ? `Grant removed. ${acc.fullName} still has a paid subscription, which must be cancelled in Polar.`
+            ? `Grant removed. ${acc.fullName} still has a paid subscription, which must be cancelled in the payment provider's dashboard.`
             : acc.role === "teacher"
               ? `${acc.fullName}'s plan has ended`
               : `${acc.fullName} is now on Free`,

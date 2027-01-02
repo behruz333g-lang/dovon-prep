@@ -2,6 +2,18 @@
 
 Until every step here is done, the site stays open and "Get Pro" shows "Online Checkout Opening Soon". Nothing breaks.
 
+## Dodo Payments (built, 2 January 2027)
+
+The Dodo adapter is `src/lib/billing/dodo.ts`; `src/lib/billing/provider.ts` picks the provider from `BILLING_PROVIDER`.
+
+- [ ] Sign up at dodopayments.com and finish identity verification (KYC) and payout bank details yourself.
+- [ ] Optional but safer: email compliance@dodopayments.com with the text in step 0 and keep the written yes. Their policy lists "exam tools" under businesses that need a review.
+- [ ] In **test mode** create subscription products in USD: Pro $17 monthly and $149 yearly, Max $35 monthly and $299 yearly, teacher plans $49 / $99 / $199 monthly.
+- [ ] Developer -> API Keys: create a key. Developer -> Webhooks: add `https://dovon-prep.vercel.app/api/billing/webhook` with all `subscription.*` events and copy the `whsec_...` secret.
+- [ ] In Vercel set `BILLING_PROVIDER=dodo`, `DODO_ENV=test`, `DODO_API_KEY`, `DODO_WEBHOOK_SECRET` and the `DODO_PRODUCT_*` ids, then redeploy.
+- [ ] Buy Pro with Dodo's test card; `/billing/success` must turn into Pro within a minute; cancel it in the portal.
+- [ ] Repeat the products in **live mode**, switch the key, secret, product ids and `DODO_ENV=live`.
+
 ## 0. Get approval first
 
 Checked on 31 December 2026. Payment companies treat exam preparation as a risky category:
